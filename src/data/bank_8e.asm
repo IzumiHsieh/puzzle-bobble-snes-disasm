@@ -14,20 +14,26 @@
 
 D_8E8000:
         .incbin "assets/data/bank_8e/8e8000.bin", $0000, $03b6
-D_8E83B6:
-        .incbin "assets/data/bank_8e/8e8000.bin", $03b6, $1bfd
+; compressed graphics: title logo
+; 7165 bytes, 7840 unpacked. preview: assets/gfx/8E83B6.png
+Gfx_8E83B6:
+        .incbin "assets/gfx/8E83B6.lz"
 D_8E9FB3:
         .incbin "assets/data/bank_8e/8e8000.bin", $1fb3, $0280
 D_8EA233:
         .incbin "assets/data/bank_8e/8e8000.bin", $2233, $0020
-D_8EA253:
-        .incbin "assets/data/bank_8e/8e8000.bin", $2253, $0e39
+; compressed graphics: outline art
+; 3641 bytes, 3744 unpacked. preview: assets/gfx/8EA253.png
+Gfx_8EA253:
+        .incbin "assets/gfx/8EA253.lz"
 D_8EB08C:
         .incbin "assets/data/bank_8e/8e8000.bin", $308c, $0700
 D_8EB78C:
         .incbin "assets/data/bank_8e/8e8000.bin", $378c, $0020
-D_8EB7AC:
-        .incbin "assets/data/bank_8e/8e8000.bin", $37ac, $03ad
+; compressed graphics: scenery
+; 941 bytes, 1632 unpacked. preview: assets/gfx/8EB7AC.png
+Gfx_8EB7AC:
+        .incbin "assets/gfx/8EB7AC.lz"
 D_8EBB59:
         .incbin "assets/data/bank_8e/8e8000.bin", $3b59, $0150
 D_8EBCA9:

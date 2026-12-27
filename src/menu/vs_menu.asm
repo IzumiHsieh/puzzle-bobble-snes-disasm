@@ -523,18 +523,18 @@ L_8FE770:
         lda     #$52
         sta     hBG1SC
         longa
-        lda     #.loword(D_8EA253)
+        lda     #.loword(Gfx_8EA253)
         sta     $c0
         stz     $c4
         lda     #$0075
         sta     $b0
         shorta
-        lda     #^D_8EA253
+        lda     #^Gfx_8EA253
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0ea0
         sta     $b0
         lda     #$0000
@@ -557,18 +557,18 @@ L_8FE770:
         sta     $c2
         longa
         jsl     L_8F81E4
-        lda     #.loword(D_8DF323)
+        lda     #.loword(Gfx_8DF323)
         sta     $c0
         stz     $c4
         lda     #$0020
         sta     $b0
         shorta
-        lda     #^D_8DF323
+        lda     #^Gfx_8DF323
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0400
         sta     $b0
         lda     #$0000

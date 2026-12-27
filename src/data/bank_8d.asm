@@ -14,8 +14,10 @@
 
 D_8D8000:
         .incbin "assets/data/bank_8d/8d8000.bin", $0000, $5968
-D_8DD968:
-        .incbin "assets/data/bank_8d/8d8000.bin", $5968, $1347
+; compressed graphics: characters and large lettering
+; 4935 bytes, 7168 unpacked. preview: assets/gfx/8DD968.png
+Gfx_8DD968:
+        .incbin "assets/gfx/8DD968.lz"
 D_8DECAF:
         .incbin "assets/data/bank_8d/8d8000.bin", $6caf, $000a
 D_8DECB9:
@@ -30,18 +32,24 @@ D_8DECFD:
         .incbin "assets/data/bank_8d/8d8000.bin", $6cfd, $0060
 D_8DED5D:
         .incbin "assets/data/bank_8d/8d8000.bin", $6d5d, $0020
-D_8DED7D:
-        .incbin "assets/data/bank_8d/8d8000.bin", $6d7d, $0586
+; compressed graphics: font
+; 1414 bytes, 1536 unpacked. preview: assets/gfx/8DED7D.png
+Gfx_8DED7D:
+        .incbin "assets/gfx/8DED7D.lz"
 D_8DF303:
         .incbin "assets/data/bank_8d/8d8000.bin", $7303, $0008
 D_8DF30B:
         .incbin "assets/data/bank_8d/8d8000.bin", $730b, $0018
-D_8DF323:
-        .incbin "assets/data/bank_8d/8d8000.bin", $7323, $0165
+; compressed graphics: "VS." lettering
+; 357 bytes, 1024 unpacked. preview: assets/gfx/8DF323.png
+Gfx_8DF323:
+        .incbin "assets/gfx/8DF323.lz"
 D_8DF488:
         .incbin "assets/data/bank_8d/8d8000.bin", $7488, $0020
-D_8DF4A8:
-        .incbin "assets/data/bank_8d/8d8000.bin", $74a8, $0559
+; compressed graphics: large lettering
+; 1369 bytes, 1600 unpacked. preview: assets/gfx/8DF4A8.png
+Gfx_8DF4A8:
+        .incbin "assets/gfx/8DF4A8.lz"
 D_8DFA01:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a01, $0048
 D_8DFA49:

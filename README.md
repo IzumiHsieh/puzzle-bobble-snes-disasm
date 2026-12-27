@@ -47,6 +47,11 @@ with a list of the regions that differ if it is another version.
 | `notes` | ROM map, original listing header, open questions |
 | `assets` | created by `make rip` |
 
+Compressed graphics are listed in `tools/gfx_list.json`, labeled `Gfx_` in
+`src/data`, and unpacked by `DecompressGfx`. `make rip` writes each one to
+`assets/gfx` as the stream the build includes (`.lz`) and a grayscale preview
+(`.png`). Editing a preview does not change the build.
+
 Each module is one object file. `src/<module>/<module>_main.asm` includes the
 other files in ROM order, so the order matters.
 

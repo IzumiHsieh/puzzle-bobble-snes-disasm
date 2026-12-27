@@ -47,18 +47,18 @@ L_8F811F:
 ; [ L_8F8130 ]  $8F8130
 
 L_8F8130:
-        lda     #.loword(D_8DED7D)
+        lda     #.loword(Gfx_8DED7D)
         sta     $c0
         stz     $c4
         lda     #$0060
         sta     $b0
         shorta
-        lda     #^D_8DED7D
+        lda     #^Gfx_8DED7D
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0600
         sta     hDASL0
         lda     #$4d00

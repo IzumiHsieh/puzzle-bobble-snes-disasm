@@ -82,18 +82,18 @@ L_8FBBC3:
         stz     $036e
         stz     $0370
         stz     $0372
-        lda     #.loword(D_8EB7AC)
+        lda     #.loword(Gfx_8EB7AC)
         sta     $c0
         stz     $c4
         lda     #$0033
         sta     $b0
         shorta
-        lda     #^D_8EB7AC
+        lda     #^Gfx_8EB7AC
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0660
         sta     $b0
         lda     #$0000
@@ -283,18 +283,18 @@ L_8FBDC4:
         stz     $0370
         stz     $0372
         stz     wPalBuf
-        lda     #.loword(D_8DD968)
+        lda     #.loword(Gfx_8DD968)
         sta     $c0
         stz     $c4
         lda     #$00e0
         sta     $b0
         shorta
-        lda     #^D_8DD968
+        lda     #^Gfx_8DD968
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1c00
         sta     $b0
         lda     #$0000
@@ -306,18 +306,18 @@ L_8FBDC4:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_82A634)
+        lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
         lda     #$0200
         sta     $b0
         shorta
-        lda     #^D_82A634
+        lda     #^Gfx_82A634
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1200
         sta     $b0
         lda     #$0200
@@ -373,7 +373,7 @@ L_8FBDC4:
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0800
         sta     $b0
         lda     #$0000
@@ -385,18 +385,18 @@ L_8FBDC4:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_8A8000)
+        lda     #.loword(Gfx_8A8000)
         sta     $c0
         stz     $c4
         lda     #$0317
         sta     $b0
         shorta
-        lda     #^D_8A8000
+        lda     #^Gfx_8A8000
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$62e0
         sta     $b0
         lda     #$0000
@@ -408,18 +408,18 @@ L_8FBDC4:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_86B38D)
+        lda     #.loword(Gfx_86B38D)
         sta     $c0
         stz     $c4
         lda     #$0016
         sta     $b0
         shorta
-        lda     #^D_86B38D
+        lda     #^Gfx_86B38D
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0160
         sta     $b0
         lda     #$0000
@@ -431,18 +431,18 @@ L_8FBDC4:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_8DF4A8)
+        lda     #.loword(Gfx_8DF4A8)
         sta     $c0
         stz     $c4
         lda     #$0032
         sta     $b0
         shorta
-        lda     #^D_8DF4A8
+        lda     #^Gfx_8DF4A8
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0640
         sta     $b0
         lda     #$0000

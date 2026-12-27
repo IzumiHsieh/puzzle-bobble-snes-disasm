@@ -10,9 +10,13 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8EBF ]  $8F8EBF
+; [ DecompressGfx ]  $8F8EBF
 
-L_8F8EBF:
+; unpack graphics from [$c0] to [$c4] (24-bit pointers), then advance $c0
+; past the stream. format: a word with the block count, then for each block
+; 4 mask bytes, 1 fill byte and literals. mask bits, msb first: 1 = fill byte,
+; 0 = next literal. one block = 32 bytes = one 4bpp tile
+DecompressGfx:
 .i16
         ldy     #$0000
         lda     [$c0],y
@@ -33,13 +37,13 @@ L_8F8EBF:
         sta     $b6
         iny
         lda     $b2
-        jsr     L_8F8EFC
+        jsr     DecompressByte
         lda     $b3
-        jsr     L_8F8EFC
+        jsr     DecompressByte
         lda     $b4
-        jsr     L_8F8EFC
+        jsr     DecompressByte
         lda     $b5
-        jsr     L_8F8EFC
+        jsr     DecompressByte
         longa
         dec     $be
         bne     @8ec8
@@ -51,9 +55,9 @@ L_8F8EBF:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8EFC ]  $8F8EFC
+; [ DecompressByte ]  $8F8EFC
 
-L_8F8EFC:
+DecompressByte:
 .a8
         sta     $b8
         lda     #$80

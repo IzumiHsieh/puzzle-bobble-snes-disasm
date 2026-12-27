@@ -57,18 +57,18 @@ ModeMenu:
         stz     $b0
         jsl     L_85B8BB
         jsr     L_8F9904
-        lda     #.loword(D_82A634)
+        lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
         lda     #$0200
         sta     $b0
         shorta
-        lda     #^D_82A634
+        lda     #^Gfx_82A634
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$4000
         sta     $b0
         lda     #$0000

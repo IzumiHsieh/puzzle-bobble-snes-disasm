@@ -72,7 +72,7 @@ L_85BEE9:
         sta     $c6
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         longai
         lda     #$7800
         sta     hVMADDL

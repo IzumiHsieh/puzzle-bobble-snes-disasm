@@ -195,18 +195,18 @@ L_8FB164:
         jsr     L_8F97B2
         lda     #$0202
         sta     wOamHiBuf
-        lda     #.loword(D_89CA5D)
+        lda     #.loword(Gfx_89CA5D)
         sta     $c0
         stz     $c4
         lda     #$0002
         sta     $b0
         shorta
-        lda     #^D_89CA5D
+        lda     #^Gfx_89CA5D
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0040
         sta     $b0
         lda     #$0000
@@ -240,7 +240,7 @@ L_8FB164:
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$00c0
         sta     $b0
         lda     #$0000
@@ -263,7 +263,7 @@ L_8FB164:
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$58c0
         sta     $b0
         lda     #$0000
@@ -275,18 +275,18 @@ L_8FB164:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_8DF4A8)
+        lda     #.loword(Gfx_8DF4A8)
         sta     $c0
         stz     $c4
         lda     #$0032
         sta     $b0
         shorta
-        lda     #^D_8DF4A8
+        lda     #^Gfx_8DF4A8
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0640
         sta     $b0
         lda     #$0000
@@ -309,18 +309,18 @@ L_8FB164:
         sta     $c2
         longa
         jsl     L_8F81E4
-        lda     #.loword(D_89D886)
+        lda     #.loword(Gfx_89D886)
         sta     $c0
         stz     $c4
         lda     #$020d
         sta     $b0
         shorta
-        lda     #^D_89D886
+        lda     #^Gfx_89D886
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$20d0
         sta     $b0
         lda     #$0000
@@ -343,18 +343,18 @@ L_8FB164:
         sta     $c2
         longa
         jsl     L_8F81E4
-        lda     #.loword(D_82A634)
+        lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
         lda     #$0200
         sta     $b0
         shorta
-        lda     #^D_82A634
+        lda     #^Gfx_82A634
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$4000
         sta     $b0
         lda     #$0000

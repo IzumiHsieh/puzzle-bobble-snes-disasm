@@ -42,18 +42,18 @@ L_8F9DF9:
         lda     #$05
         sta     wCGADSUB
         longa
-        lda     #.loword(D_898000)
+        lda     #.loword(Gfx_898000)
         sta     $c0
         stz     $c4
         lda     #$0305
         sta     $b0
         shorta
-        lda     #^D_898000
+        lda     #^Gfx_898000
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$3050
         sta     $b0
         lda     #$0000
@@ -65,18 +65,18 @@ L_8F9DF9:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_8E83B6)
+        lda     #.loword(Gfx_8E83B6)
         sta     $c0
         stz     $c4
         lda     #$00f5
         sta     $b0
         shorta
-        lda     #^D_8E83B6
+        lda     #^Gfx_8E83B6
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1ea0
         sta     $b0
         lda     #$0000
@@ -88,18 +88,18 @@ L_8F9DF9:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_8ADFAD)
+        lda     #.loword(Gfx_8ADFAD)
         sta     $c0
         stz     $c4
         lda     #$000b
         sta     $b0
         shorta
-        lda     #^D_8ADFAD
+        lda     #^Gfx_8ADFAD
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0160
         sta     $b0
         lda     #$0000
@@ -111,18 +111,18 @@ L_8F9DF9:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_89CAB1)
+        lda     #.loword(Gfx_89CAB1)
         sta     $c0
         stz     $c4
         lda     #$00a0
         sta     $b0
         shorta
-        lda     #^D_89CAB1
+        lda     #^Gfx_89CAB1
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1400
         sta     $b0
         lda     #$0000
