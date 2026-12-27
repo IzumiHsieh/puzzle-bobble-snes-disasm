@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C054 ]  $80C054
+; [ CheckBoardLost ]  $80C054
 
-L_80C054:
+; $0994 (wRoundResult) marks a LOSS (ball below the limit), not a clear
+CheckBoardLost:
         php
         longai
         ldy     wPlayer

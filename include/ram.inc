@@ -73,6 +73,10 @@ wBossHits              = $0ab0
 wCpuLevel              = $0abc                  ; 0 = human
 wWarmBootSig           = $0b5a                  ; matches WarmBootSig after a warm boot
 
+wClearTimer            = $098e                  ; frames since clear; $8000 = stage cleared
+wClearWait             = $0990                  ; 1 = waiting for background, $8000 = done
+wBackgroundStyle       = $08d6                  ; see BackgroundAnim
+
 ; bank $7f
 wBoard                 = $7fd200                ; P1 board, P2 at +$100; 16 bytes per row
 wBoardVisited          = $7fd400                ; flood fill marks

@@ -77,7 +77,7 @@ L_80C99F:
         sta     $7fd184
         sta     $7fd186
         sta     $7fd188
-        stz     $0990
+        stz     wClearWait
         lda     wTwoBoards
         beq     @c9cb
         lda     wCpuLevel
@@ -122,7 +122,7 @@ L_80C99F:
         lda     .loword(D_80C97F),y
         pha
         and     #$0003
-        sta     $08d6
+        sta     wBackgroundStyle
         pla
         and     #$0010
         xba

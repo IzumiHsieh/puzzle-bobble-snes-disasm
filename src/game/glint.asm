@@ -224,6 +224,9 @@ L_80FCC0:
 ; Empty spot: pick again next frame (an empty P2 board in 1P does this every frame).
 ; Occupied spot: 3 animation steps of 6 frames, then pick again.
 
+; one picker per board. empty spot: pick again next frame (so an empty P2
+; board costs one RNG call every unpaused frame). occupied spot: 3 steps of
+; 6 frames, then pick again. not run while paused
 GlintUpdate:
         phy
         lda     wGlintCell,y            ; glint spot (cell offset)
