@@ -1,0 +1,85 @@
+# -----------------------------------------------------------------------------
+# define variables
+# -----------------------------------------------------------------------------
+
+# the assembler
+ASM := ca65
+ASMFLAGS := -g -I include --bin-include-dir . -I .
+
+# the linker
+LINK := ld65
+CFG_FILE := cfg/puzzle-bobble.cfg
+
+# python interpreter
+PYTHON := python3
+
+# build directories
+BUILD_DIR := build
+OBJ_DIR := $(BUILD_DIR)/obj
+DEP_DIR := $(BUILD_DIR)/dep
+LST_DIR := $(BUILD_DIR)/lst
+ROM_DIR := $(BUILD_DIR)/rom
+
+# list of modules
+MODULES := game system demo menu data
+OBJ_FILES := $(foreach M,$(MODULES),$(OBJ_DIR)/$(M).o)
+
+ROM_PATH := $(ROM_DIR)/puzzle-bobble.sfc
+
+# created once the ROM data has been extracted
+RIP_STAMP := assets/.ripped
+
+.PHONY: all rip verify clean distclean
+.SUFFIXES:
+.DELETE_ON_ERROR:
+
+all: $(ROM_PATH)
+
+# -----------------------------------------------------------------------------
+# ROM file
+# -----------------------------------------------------------------------------
+
+$(ROM_PATH): $(CFG_FILE) $(OBJ_FILES)
+	@mkdir -p $(ROM_DIR)
+	$(LINK) -C $(CFG_FILE) --dbgfile $(@:sfc=dbg) -m $(@:sfc=map) -Ln $(@:sfc=lbl) -o $@ $(OBJ_FILES)
+	$(PYTHON) tools/fix_checksum.py $@
+
+# compare the result with the ROM in the vanilla directory
+verify: $(ROM_PATH)
+	$(PYTHON) tools/verify.py $(ROM_PATH)
+
+# -----------------------------------------------------------------------------
+# assembly modules
+# -----------------------------------------------------------------------------
+
+define MAKE_MODULE
+$$(OBJ_DIR)/$1.o: src/$1/$1_main.asm $$(RIP_STAMP)
+	@mkdir -p $$(OBJ_DIR) $$(DEP_DIR) $$(LST_DIR)
+	$$(ASM) $$(ASMFLAGS) --create-dep $$(DEP_DIR)/$1.d -l $$(LST_DIR)/$1.lst $$< -o $$@
+endef
+
+$(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
+
+# -----------------------------------------------------------------------------
+# data extraction
+# -----------------------------------------------------------------------------
+
+# only creates files that do not exist, so edited assets are kept
+rip:
+	$(PYTHON) tools/extract_assets.py
+
+$(RIP_STAMP):
+	$(PYTHON) tools/extract_assets.py
+
+# -----------------------------------------------------------------------------
+# cleaning
+# -----------------------------------------------------------------------------
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+# also deletes the extracted (and any edited) assets
+distclean: clean
+	rm -rf assets
+
+-include $(wildcard $(DEP_DIR)/*.d)

@@ -1,0 +1,98 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: sound.asm                                                            |
+; |                                                                            |
+; | description: sound command queue                                           |
+; +----------------------------------------------------------------------------+
+
+.segment "system_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_85B8BB ]  $85B8BB
+
+L_85B8BB:
+        phy
+        phx
+        php
+        phb
+        phk
+        plb
+        shorta
+        longi
+        ldx     wSndQueueIn
+        lda     wSndQueueUsed,x
+        bne     @b8e8
+        lda     $b0
+        sta     wSndQueueB0,x
+        lda     $b4
+        sta     wSndQueueB4,x
+        lda     $b6
+        sta     wSndQueueB6,x
+        lda     #$01
+        sta     wSndQueueUsed,x
+        inx
+        txa
+        and     #$07
+        sta     wSndQueueIn
+@b8e8:
+        plb
+        plp
+        plx
+        ply
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_85B8ED ]  $85B8ED
+
+L_85B8ED:
+        php
+        longai
+        lda     $0830
+        beq     @b90b
+        dec     a
+        sta     $0830
+        bne     @b90b
+        lda     $0832
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+@b90b:
+        shorta
+        longi
+        ldx     wSndQueueOut
+        lda     wSndQueueUsed,x
+        beq     @b945
+        lda     $04f4
+        cmp     hAPUIO1
+        bne     @b945
+        eor     #$01
+        pha
+        lda     wSndQueueB0,x
+        sta     hAPUIO0
+        lda     wSndQueueB4,x
+        sta     hAPUIO2
+        lda     wSndQueueB6,x
+        sta     hAPUIO3
+        stz     wSndQueueUsed,x
+        inx
+        txa
+        and     #$07
+        sta     wSndQueueOut
+        pla
+        sta     $04f4
+        sta     hAPUIO1
+@b945:
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; $85B947-$85BA49 (259 bytes)
+
+D_85B947:
+        .incbin "assets/data/bank_85/85b947.bin"

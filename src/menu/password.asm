@@ -1,0 +1,274 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: password.asm                                                         |
+; |                                                                            |
+; | description: password encode and decode                                    |
+; +----------------------------------------------------------------------------+
+
+.segment "menu_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_8F8F39 ]  $8F8F39
+
+L_8F8F39:
+.a16
+        lda     wRound
+        and     #$007f
+        sta     $bc
+        lda     wPasswordValue
+        and     #$07ff
+        sta     $be
+        and     #$000f
+        sta     $c0
+        lda     $be
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $be
+        xba
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $bc
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $bc
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        and     #$000f
+        clc
+        adc     $c0
+        and     #$007f
+        sta     $c0
+        stz     $b0
+        stz     $b2
+        stz     $b4
+        stz     $b6
+        stz     $b8
+        lda     wFrameCounter
+        and     #$001f
+        sta     $ba
+        lda     $bc
+        lsr     a
+        rol     $b0
+        lsr     a
+        rol     $b2
+        lsr     a
+        rol     $b4
+        lsr     a
+        rol     $b6
+        lsr     a
+        rol     $b8
+        lsr     a
+        rol     $b0
+        lsr     a
+        rol     $b2
+        lda     $be
+        lsr     a
+        rol     $b4
+        lsr     a
+        rol     $b6
+        lsr     a
+        rol     $b8
+        lsr     a
+        rol     $b0
+        lsr     a
+        rol     $b2
+        lsr     a
+        rol     $b4
+        lsr     a
+        rol     $b6
+        lsr     a
+        rol     $b8
+        lsr     a
+        rol     $b0
+        lsr     a
+        rol     $b2
+        lsr     a
+        rol     $b4
+        lda     $c0
+        lsr     a
+        rol     $b6
+        lsr     a
+        rol     $b8
+        lsr     a
+        rol     $b0
+        lsr     a
+        rol     $b2
+        lsr     a
+        rol     $b4
+        lsr     a
+        rol     $b6
+        lsr     a
+        rol     $b8
+        lda     $b0
+        eor     $ba
+        sta     $b0
+        lda     $b2
+        eor     $ba
+        sta     $b2
+        lda     $b4
+        eor     $ba
+        sta     $b4
+        lda     $b6
+        eor     $ba
+        sta     $b6
+        lda     $b8
+        eor     $ba
+        sta     $b8
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ DecodePassword ]  $8F9004
+; in: chars $B0-$BA; out: $B0!=0 ok, $B2 round (1-100), $09F8 value (1-999)
+
+DecodePassword:
+        lda     $b0
+        eor     $ba
+        sta     $b0
+        lda     $b2
+        eor     $ba
+        sta     $b2
+        lda     $b4
+        eor     $ba
+        sta     $b4
+        lda     $b6
+        eor     $ba
+        sta     $b6
+        lda     $b8
+        eor     $ba
+        sta     $b8
+        lsr     $b8
+        rol     a
+        lsr     $b6
+        rol     a
+        lsr     $b4
+        rol     a
+        lsr     $b2
+        rol     a
+        lsr     $b0
+        rol     a
+        lsr     $b8
+        rol     a
+        lsr     $b6
+        rol     a
+        and     #$007f
+        sta     $c4
+        lsr     $b4
+        rol     a
+        lsr     $b2
+        rol     a
+        lsr     $b0
+        rol     a
+        lsr     $b8
+        rol     a
+        lsr     $b6
+        rol     a
+        lsr     $b4
+        rol     a
+        lsr     $b2
+        rol     a
+        lsr     $b0
+        rol     a
+        lsr     $b8
+        rol     a
+        lsr     $b6
+        rol     a
+        lsr     $b4
+        rol     a
+        and     #$07ff
+        sta     $be
+        lsr     $b2
+        rol     a
+        lsr     $b0
+        rol     a
+        lsr     $b8
+        rol     a
+        lsr     $b6
+        rol     a
+        lsr     $b4
+        rol     a
+        lsr     $b2
+        rol     a
+        lsr     $b0
+        rol     a
+        and     #$007f
+        sta     $bc
+        and     #$000f
+        sta     $c0
+        lda     $bc
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $be
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $be
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        and     #$000f
+        clc
+        adc     $c0
+        sta     $c0
+        lda     $be
+        xba
+        and     #$000f
+        clc
+        adc     $c0
+        and     #$007f
+        sta     $c0
+        stz     $b0
+        stz     wPasswordValue
+        lda     $c0
+        cmp     $c4
+        bne     @90d9
+        lda     $bc
+        beq     @90d9
+        cmp     #$0065
+        bcs     @90d9
+        sta     $b2
+        lda     $be
+        beq     @90d9
+        cmp     #$03e8
+        bcs     @90d9
+        sta     wPasswordValue
+        dec     $b0
+@90d9:
+        rts
+
+; ------------------------------------------------------------------------------
+
+; $8F90DA-$8F969D (1476 bytes)
+
+D_8F90DA:
+        .incbin "assets/data/bank_8f/8f90da.bin", $0000, $0216
+D_8F92F0:
+        .incbin "assets/data/bank_8f/8f90da.bin", $0216, $0014
+D_8F9304:
+        .incbin "assets/data/bank_8f/8f90da.bin", $022a, $0374
+D_8F9678:
+        .incbin "assets/data/bank_8f/8f90da.bin", $059e, $0016
+D_8F968E:
+        .incbin "assets/data/bank_8f/8f90da.bin", $05b4

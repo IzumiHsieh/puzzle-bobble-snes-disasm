@@ -1,0 +1,188 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: held_ball.asm                                                        |
+; |                                                                            |
+; | description: current and next ball sprites                                 |
+; +----------------------------------------------------------------------------+
+
+.segment "game_code"
+
+; ------------------------------------------------------------------------------
+
+; $809E82-$809EA1 (32 bytes)
+
+D_809E82:
+        .incbin "assets/data/bank_80/809e82.bin", $0000, $0018
+D_809E9A:
+        .incbin "assets/data/bank_80/809e82.bin", $0018
+
+; ------------------------------------------------------------------------------
+
+; [ L_809EA2 ]  $809EA2
+
+L_809EA2:
+        php
+        phb
+        phk
+        plb
+        longai
+        ldy     wPlayer
+        lda     #$3000
+        sta     $bc
+        sta     $be
+        lda     $086a,y
+        cmp     #$c800
+        bne     @9ecd
+        lda     $0866,y
+        cmp     #$6100
+        bcs     @9ecd
+        adc     #$00c0
+        sta     $0866,y
+        lda     #$1000
+        sta     $bc
+@9ecd:
+        lda     $0910,y
+        cmp     #$0005
+        bne     @9ee3
+        lda     #$6b00
+        sta     $0866,y
+        lda     #$c100
+        sta     $086a,y
+        bra     @9f08
+@9ee3:
+        cmp     #$0006
+        bne     @9f08
+        lda     $0924,y
+        dec     a
+        beq     @9efc
+        lda     #$7500
+        sta     $0866,y
+        lda     #$bb00
+        sta     $086a,y
+        bra     @9f08
+@9efc:
+        lda     #$7f00
+        sta     $0866,y
+        lda     #$b400
+        sta     $086a,y
+@9f08:
+        lda     wTwoBoards
+        asl     a
+        ora     wPlayer
+        tay
+        lda     .loword(D_809E9A),y
+        tax
+        ldy     wPlayer
+        lda     $085a,y
+        sta     $b2
+        lda     $085e,y
+        sta     $b4
+        lda     wCurBall,y
+        sta     $b6
+        jsr     L_809F74
+        inx
+        inx
+        inx
+        inx
+        lda     $bc
+        sta     $be
+        lda     $0866,y
+        sta     $b2
+        lda     $086a,y
+        sta     $b4
+        lda     wNextBall,y
+        sta     $b6
+        jsr     L_809F62
+        lda     wTwoBoards
+        asl     a
+        ora     wPlayer
+        tay
+        lda     .loword(D_809E9A),y
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        tax
+        ldy     wPlayer
+        shorta
+        lda     #$aa
+        sta     wOamHiBuf,x
+        longa
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_809F62 ]  $809F62
+
+L_809F62:
+        lda     wTwoBoards
+        beq     L_809F8E
+        lda     wPlayer
+        beq     L_809F7E
+        lda     #$3e00
+        sec
+        sbc     $b2
+        bra     L_809F90
+
+; ------------------------------------------------------------------------------
+
+; [ L_809F74 ]  $809F74
+
+L_809F74:
+        lda     wTwoBoards
+        beq     L_809F8E
+        lda     wPlayer
+        bne     L_809F86
+
+L_809F7E:
+        lda     $b2
+        sec
+        sbc     #$4000
+        bra     L_809F90
+
+L_809F86:
+        lda     $b2
+        clc
+        adc     #$4000
+        bra     L_809F90
+
+L_809F8E:
+        lda     $b2
+
+L_809F90:
+        and     #$ff00
+        xba
+        sta     $b0
+        lda     $b4
+        and     #$ff00
+        ora     $b0
+        sec
+        sbc     #$0605
+        sta     wOamBuf,x
+        lda     $b6
+        cmp     #$000c
+        beq     @9fb9
+        dec     a
+        asl     a
+        phx
+        tax
+        lda     .loword(D_809E82),x
+        ora     $be
+        plx
+        sta     wOamBuf+2,x
+        rts
+@9fb9:
+        dec     a
+        asl     a
+        phx
+        tax
+        lda     .loword(D_809E82),x
+        ora     $be
+        plx
+        clc
+        adc     $082c
+        sta     wOamBuf+2,x
+        rts

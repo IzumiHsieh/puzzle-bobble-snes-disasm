@@ -1,0 +1,388 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: handicap.asm                                                         |
+; |                                                                            |
+; | description: 2P handicap select                                            |
+; +----------------------------------------------------------------------------+
+
+.segment "menu_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FEB10 ]  $8FEB10
+
+L_8FEB10:
+.a16
+        lda     #$0000
+        sta     $b0
+        lda     $04da
+        sta     $b2
+        lda     #$0004
+        sta     $b4
+        jsr     L_8F9893
+        lda     #$0001
+        sta     $b0
+        lda     $04dc
+        sta     $b2
+        lda     #$0005
+        sta     $b4
+        jsr     L_8F9893
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FEB35 ]  $8FEB35
+
+L_8FEB35:
+        lda     $04de
+        beq     @eb8b
+        cmp     #$0006
+        beq     @eb8b
+        dec     $04e0
+        bne     @eb8b
+        lda     #$0003
+        sta     $04e0
+        inc     $04de
+        lda     #$0008
+        sta     $b0
+        lda     #$0005
+        sta     $b2
+        lda     #$0000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+        lda     $04da
+        inc     a
+        sta     $b0
+        stz     $b2
+        lda     #$2000
+        sta     $b4
+        lda     $04de
+        and     #$0001
+        beq     @eb7b
+        lda     #$0000
+        sta     $b4
+@eb7b:
+        stz     $b6
+        lda     $04da
+        asl     a
+        asl     a
+        clc
+        adc     #$04c6
+        sta     $c0
+        jsr     L_8F970A
+@eb8b:
+        lda     $04e2
+        beq     @ebe1
+        cmp     #$0006
+        beq     @ebe1
+        dec     $04e4
+        bne     @ebe1
+        lda     #$0003
+        sta     $04e4
+        inc     $04e2
+        lda     #$0008
+        sta     $b0
+        lda     #$0006
+        sta     $b2
+        lda     #$0000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+        lda     $04dc
+        inc     a
+        sta     $b0
+        stz     $b2
+        lda     #$2000
+        sta     $b4
+        lda     $04e2
+        and     #$0001
+        beq     @ebd1
+        lda     #$0000
+        sta     $b4
+@ebd1:
+        stz     $b6
+        lda     $04dc
+        asl     a
+        asl     a
+        clc
+        adc     #$04e6
+        sta     $c0
+        jsr     L_8F970A
+@ebe1:
+        rts
+
+; ------------------------------------------------------------------------------
+
+; $8FEBE2-$8FEBEB (10 bytes)
+
+D_8FEBE2:
+        .incbin "assets/data/bank_8f/8febe2.bin", $0000, $0005
+D_8FEBE7:
+        .incbin "assets/data/bank_8f/8febe2.bin", $0005
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FEBEC ]  $8FEBEC
+
+L_8FEBEC:
+.a16
+.i16
+        ldx     #$0000
+@ebef:
+        lda     #$0008
+        sta     $b0
+        lda     f:D_8FEBE2,x
+        and     #$00ff
+        sta     $b2
+        lda     #$0000
+        cpx     $04da
+        bne     @ec0d
+        lda     $04de
+        bne     @ec0d
+        lda     #$2000
+@ec0d:
+        sta     $b4
+        stz     $b6
+        phx
+        jsr     L_8F969E
+        plx
+        inx
+        cpx     #$0005
+        bne     @ebef
+        ldx     #$0000
+@ec1f:
+        lda     #$0008
+        sta     $b0
+        lda     f:D_8FEBE7,x
+        and     #$00ff
+        sta     $b2
+        lda     #$0000
+        cpx     $04dc
+        bne     @ec3d
+        lda     $04e2
+        bne     @ec3d
+        lda     #$2000
+@ec3d:
+        sta     $b4
+        stz     $b6
+        phx
+        jsr     L_8F969E
+        plx
+        inx
+        cpx     #$0005
+        bne     @ec1f
+        rts
+
+L_8FEC4D:
+        ldx     #$0020
+@ec50:
+        phx
+        lda     #$0000
+        sta     $b0
+        lda     #$0100
+        sta     $b2
+        jsl     L_8F8410
+        plx
+        jsl     L_8584A5
+        dex
+        bne     @ec50
+        lda     #$0000
+        sta     $b6
+        stz     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        stz     $0370
+        stz     $0372
+        lda     $04da
+        inc     a
+        sta     $0a42
+        lda     $04dc
+        inc     a
+        sta     $0a44
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FEC89 ]  $8FEC89
+
+L_8FEC89:
+        lda     $0a42
+        dec     a
+        sta     $04da
+        lda     $0a44
+        dec     a
+        sta     $04dc
+        jsl     L_8F811F
+        ldx     #$0000
+        lda     #$0010
+@eca1:
+        sta     $7fb000,x
+        inx
+        inx
+        cpx     #$0800
+        bne     @eca1
+        lda     #$001f
+        sta     hTM
+        lda     #$0001
+        sta     $0370
+        sta     $0372
+        lda     #$e000
+        sta     wOamBuf+$20
+        lda     #$e000
+        sta     wOamBuf+$24
+        lda     #$e000
+        sta     wOamBuf+$28
+        lda     #$005a
+        sta     $04d6
+        stz     $04de
+        stz     $04e2
+        ldx     #$0000
+@ecdc:
+        lda     #$0008
+        sta     $b0
+        txa
+        sta     $b2
+        lda     #$2000
+        sta     $b4
+        stz     $b6
+        phx
+        jsr     L_8F969E
+        plx
+        inx
+        cpx     #$0007
+        bne     @ecdc
+        lda     #$0008
+        sta     $b0
+        lda     #$0000
+        sta     $b2
+        lda     #.loword(D_89FDDF)
+        sta     $c0
+        shorta
+        lda     #^D_89FDDF
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$0004
+        sta     $b0
+        lda     #$0040
+        sta     $b2
+        lda     #.loword(D_89CAA9)
+        sta     $c0
+        shorta
+        lda     #^D_89CAA9
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$0010
+        sta     $b0
+        lda     #$0140
+        sta     $b2
+        lda     #.loword(D_8DF488)
+        sta     $c0
+        shorta
+        lda     #^D_8DF488
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$000f
+        sta     wINIDISP
+        bra     @ed65
+@ed4f:
+        jsl     L_8584A5
+        lda     $04de
+        beq     @ed65
+        lda     $04e2
+        beq     @ed65
+        dec     $04d6
+        bne     @ed65
+        jmp     L_8FEC4D
+@ed65:
+        jsr     L_8FEB10
+        jsr     L_8FEBEC
+        jsr     L_8FEB35
+        lda     $04de
+        bne     @edbd
+        lda     wJoy1Press
+        sta     $04e8
+        and     #$0100
+        beq     @ed8c
+        inc     $04da
+        lda     $04da
+        cmp     #$0005
+        bne     @ed8c
+        dec     $04da
+@ed8c:
+        lda     $04e8
+        and     #$0200
+        beq     @ed9c
+        dec     $04da
+        bpl     @ed9c
+        inc     $04da
+@ed9c:
+        lda     $04e8
+        and     #$9080
+        beq     @edbd
+        inc     $04de
+        lda     #$0003
+        sta     $04e0
+        lda     #$000c
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+@edbd:
+        lda     $04e2
+        bne     @ee0c
+        lda     wJoy2Press
+        sta     $04e8
+        and     #$0100
+        beq     @eddb
+        inc     $04dc
+        lda     $04dc
+        cmp     #$0005
+        bne     @eddb
+        dec     $04dc
+@eddb:
+        lda     $04e8
+        and     #$0200
+        beq     @edeb
+        dec     $04dc
+        bpl     @edeb
+        inc     $04dc
+@edeb:
+        lda     $04e8
+        and     #$9080
+        beq     @ee0c
+        inc     $04e2
+        lda     #$0003
+        sta     $04e4
+        lda     #$000c
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+@ee0c:
+        jmp     @ed4f
+
+; ------------------------------------------------------------------------------
+
+; $8FEE0F-$8FEE90 (130 bytes)
+
+D_8FEE0F:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0000, $0002
+D_8FEE11:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0002, $0002
+D_8FEE13:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0004, $003e
+D_8FEE51:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0042, $0002
+D_8FEE53:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0044, $0002
+D_8FEE55:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0046, $0002
+D_8FEE57:
+        .incbin "assets/data/bank_8f/8fee0f.bin", $0048

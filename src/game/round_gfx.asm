@@ -1,0 +1,110 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: round_gfx.asm                                                        |
+; |                                                                            |
+; | description: loads round palettes and graphics                             |
+; +----------------------------------------------------------------------------+
+
+.segment "game_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_80C0A3 ]  $80C0A3
+
+L_80C0A3:
+        php
+        phb
+        shorta
+        lda     #$80
+        sta     hVMAIN
+        lda     #$82
+        pha
+        plb
+        longai
+        stz     wBossFlag
+        ldy     wTwoBoards
+        bne     @c0cb
+        ldy     wPlayer
+        lda     wRound,y
+        cmp     #$0064
+        bne     @c0cb
+        lda     #$ffff
+        sta     wBossFlag
+@c0cb:
+        ldx     #$001e
+@c0ce:
+        lda     f:D_83EB9E,x
+        sta     wPalBuf+$e0,x
+        lda     f:D_88F7B9,x
+        sta     wPalBuf+$80,x
+        sta     wPalBuf+$100,x
+        lda     f:D_88F7D9,x
+        sta     wPalBuf+$a0,x
+        sta     wPalBuf+$120,x
+        lda     f:D_88F7F9,x
+        sta     wPalBuf+$c0,x
+        sta     wPalBuf+$140,x
+        lda     f:D_88F819,x
+        sta     wPalBuf+$160,x
+        lda     wBossFlag
+        beq     @c108
+        lda     f:D_88F739,x
+        sta     wPalBuf+$80,x
+        bra     @c10e
+@c108:
+        lda     .loword(D_82D3BF),x
+        sta     wPalBuf+$1e0,x
+@c10e:
+        lda     .loword(D_82D37F),x
+        sta     wPalBuf+$180,x
+        lda     .loword(D_82D39F),x
+        sta     wPalBuf+$1a0,x
+        lda     f:D_83FBDE,x
+        sta     wPalBuf+$1c0,x
+        dex
+        dex
+        bpl     @c0ce
+        lda     #$6000
+        ldy     #$2000
+        ldx     #$a634
+        jsr     L_80C138
+        jsl     L_85BEE9
+        plb
+        plp
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ L_80C138 ]  $80C138
+
+L_80C138:
+        sta     hVMADDL
+        phy
+        shorta
+        phb
+        pla
+        sta     $c2
+        lda     #$7e
+        sta     $c6
+        longa
+        stx     $c0
+        lda     #$8000
+        sta     $c4
+        jsl     L_8F8EBF
+        longai
+        pla
+        asl     a
+        sta     hDASL0
+        lda     #$8000
+        sta     hA1TL0
+        shorta
+        lda     #$7e
+        sta     hA1B0
+        lda     #$18
+        sta     hBBAD0
+        lda     #$01
+        sta     hDMAP0
+        sta     hMDMAEN
+        longa
+        rts

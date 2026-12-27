@@ -1,0 +1,198 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: floating.asm                                                         |
+; |                                                                            |
+; | description: floating ball search (flood fill from the ceiling)            |
+; +----------------------------------------------------------------------------+
+
+.segment "game_code"
+
+; ------------------------------------------------------------------------------
+
+; [ FindFloating ]  $80D53A
+; flood from ceiling; unvisited balls fall
+
+FindFloating:
+        php
+        phb
+        longai
+        tsc
+        sta     $b8
+        ldx     wPlayer
+        lda     f:D_80D66A,x            ; switch to a private stack
+        tcs
+        lda     wPlayer
+        tax
+        lda     wCeilingRow,x           ; ceiling row $08E2 (only ever seen cleared to 0)
+        sta     $dc
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        sta     $de
+        lda     wRowParity,x
+        eor     wCeilingRow,x
+        and     #$0001
+        sta     $bc                     ; first pos on ceiling row: 0 or 1
+        txa
+        lsr     a
+        xba
+        sta     $b0
+        clc
+        adc     $de
+        tax
+        txa
+        clc
+        adc     #$d400
+        tay
+        txa
+        clc
+        adc     #$d200
+        tax
+        lda     #$00ff
+        sec
+        sbc     $de
+        mvn     #$7f,#$7f               ; copy board $D200 -> $D400 (mark every ball as floating)
+        lda     $bc
+        pha
+        lda     $dc
+        pha
+        jsr     FloodAttached           ; flood from 8 positions along the ceiling
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        lda     $03,s
+        inc     a
+        inc     a
+        sta     $03,s
+        jsr     FloodAttached
+        pla
+        pla
+        lda     $b8
+        tcs
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ FloodAttached ]  $80D5D1
+; recursive; stack args pos,row. Clears $D400 for every occupied cell linked to the ceiling
+
+FloodAttached:
+        lda     $05,s
+        bmi     @d64f
+        cmp     #$000f                  ; pos must be 0..14
+        bcs     @d64f
+        lda     $03,s
+        cmp     $dc
+        bmi     @d64f
+        cmp     #$000e                  ; row must be < 14
+        bcs     @d64f
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        ora     $05,s
+        ora     $b0
+        and     #$01fe
+        tax
+        lda     .loword(wBoard),x
+        beq     @d64f                   ; empty: stop
+        lda     .loword(wBoardVisited),x
+        beq     @d64f                   ; already cleared (visited): stop
+        lda     #$0000
+        sta     .loword(wBoardVisited),x ; attached: clear mark
+        lda     $05,s
+        dec     a
+        dec     a
+        pha
+        lda     $05,s
+        pha
+        jsr     FloodAttached           ; left
+        pla
+        pla
+        lda     $05,s
+        inc     a
+        inc     a
+        pha
+        lda     $05,s
+        pha
+        jsr     FloodAttached           ; right
+        pla
+        pla
+        lda     $05,s
+        dec     a
+        pha
+        lda     $05,s
+        dec     a
+        pha
+        jsr     FloodAttached           ; up-left
+        pla
+        pla
+        lda     $05,s
+        inc     a
+        pha
+        lda     $05,s
+        dec     a
+        pha
+        jsr     FloodAttached           ; down-left
+        pla
+        pla
+        lda     $05,s
+        dec     a
+        pha
+        lda     $05,s
+        inc     a
+        pha
+        jsr     FloodAttached           ; up-right
+        pla
+        pla
+        lda     $05,s
+        inc     a
+        pha
+        lda     $05,s
+        inc     a
+        pha
+        jsr     FloodAttached           ; down-right
+        pla
+        pla
+@d64f:
+        rts
+
+; ------------------------------------------------------------------------------
+
+; $80D650-$80D66D (30 bytes)
+
+D_80D650:
+        .incbin "assets/data/bank_80/80d650.bin", $0000, $001a
+D_80D66A:
+        .incbin "assets/data/bank_80/80d650.bin", $001a

@@ -1,0 +1,403 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: launcher_anim.asm                                                    |
+; |                                                                            |
+; | description: launcher operator animation                                   |
+; +----------------------------------------------------------------------------+
+
+.segment "game_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EAA9 ]  $80EAA9
+
+L_80EAA9:
+        php
+        phb
+        phk
+        plb
+        longai
+        ldy     #$0000
+        jsr     L_80EABD
+        iny
+        iny
+        jsr     L_80EABD
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EABD ]  $80EABD
+
+L_80EABD:
+        lda     #.loword(D_80ED66)
+        sta     $093c,y
+        lda     #$0001
+        sta     $0940,y
+        lda     #$0000
+        sta     $0944,y
+        lda     #.loword(D_80ED7E)
+        sta     $0948,y
+        lda     #$0001
+        sta     $094c,y
+        lda     #$0000
+        sta     $0950,y
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EAE2 ]  $80EAE2
+
+L_80EAE2:
+        php
+        phb
+        phk
+        plb
+        ldy     wPlayer
+        lda     $0940,y
+        dec     a
+        bne     @eb0e
+        lda     $093c,y
+@eaf2:
+        tax
+        lda     a:$0000,x
+        bpl     @eb00
+        lda     #.loword(D_80ED66)
+        sta     $093c,y
+        bra     @eaf2
+@eb00:
+        sta     $0944,y
+        txa
+        clc
+        adc     #$0004
+        sta     $093c,y
+        lda     a:$0002,x
+@eb0e:
+        sta     $0940,y
+        lda     wPlayerState,y
+        bne     @eb79
+        lda     $094c,y
+        dec     a
+        bpl     @eb76
+        lda     $0948,y
+@eb1f:
+        tax
+@eb20:
+        lda     a:$0000,x
+        cmp     #$fffe
+        bne     @eb3c
+        lda     #$0012
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        inx
+        inx
+        bra     @eb20
+@eb3c:
+        cmp     #$fffd
+        bne     @eb4b
+        lda     #$0001
+        sta     $08f6,y
+        inx
+        inx
+        bra     @eb20
+@eb4b:
+        cmp     #$fffc
+        bne     @eb5b
+        lda     #$0001
+        jsl     L_80EA3D
+        inx
+        inx
+        bra     @eb20
+@eb5b:
+        cmp     #$0000
+        bpl     @eb68
+        lda     #.loword(D_80ED7E)
+        sta     $0948,y
+        bra     @eb1f
+@eb68:
+        sta     $0950,y
+        txa
+        clc
+        adc     #$0004
+        sta     $0948,y
+        jsr     L_80EDF6
+@eb76:
+        sta     $094c,y
+@eb79:
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; $80EB7C-$80EB83 (8 bytes)
+
+D_80EB7C:
+        .incbin "assets/data/bank_80/80eb7c.bin"
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EB84 ]  $80EB84
+
+L_80EB84:
+        php
+        phb
+        phk
+        plb
+        longai
+        lda     wTwoBoards
+        asl     a
+        ora     wPlayer
+        tay
+        lda     .loword(D_80EAA1),y
+        sta     $c4
+        pha
+        lsr     a
+        lsr     a
+        tax
+        ldy     wPlayer
+        lda     $0944,y
+        dec     a
+        and     #$0002
+        bne     @ebac
+        lda     #$aaaa
+        bra     @ebaf
+@ebac:
+        lda     #$aaa2
+@ebaf:
+        sta     wOamHiBuf,x
+        stz     $c8
+        lda     #$a018
+        sta     $b0
+        lda     #$3800
+        sta     $b2
+        ldy     wPlayer
+        lda     $0944,y
+        dec     a
+        asl     a
+        asl     a
+        asl     a
+        adc     #.loword(D_80ECBA)
+        sta     $ba
+        stz     $bc
+        lda     #$0002
+        sta     $be
+        jsr     L_80EC3F
+        pla
+        asl     a
+        asl     a
+        tax
+        ldy     wPlayer
+        tya
+        and     wTwoBoards
+        beq     @ebf7
+        lda     $0944,y
+        dec     a
+        and     #$0002
+        beq     @ebf7
+        lda     wOamBuf+4,x
+        clc
+        adc     #$0008
+        sta     wOamBuf+4,x
+@ebf7:
+        lda     #$ffff
+        sta     $c8
+        lda     #$9bf8
+        sta     $b0
+        ldy     wPlayer
+        lda     $0902,y
+        sta     $b2
+        lda     $0950,y
+        asl     a
+        asl     a
+        adc     #.loword(D_80ED4A)
+        sta     $ba
+        lda     #$0001
+        sta     $be
+        jsr     L_80EC3F
+        lda     #$9bf8
+        sta     $b0
+        ldy     wPlayer
+        lda     $0902,y
+        sta     $b2
+        lda     $0950,y
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        adc     #.loword(D_80ECDA)
+        sta     $ba
+        lda     #$0004
+        sta     $be
+        jsr     L_80EC3F
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EC3F ]  $80EC3F
+
+L_80EC3F:
+        lda     wTwoBoards
+        and     wPlayer
+        bne     @ec50
+        stz     $b4
+        lda     #$ffff
+        sta     $b8
+        bra     @ec79
+@ec50:
+        lda     $c8
+        bne     @ec67
+        lda     #$4000
+        eor     $b2
+        sta     $b2
+        lda     #$00ff
+        sta     $b4
+        lda     #$00de
+        sta     $b8
+        bra     @ec6e
+@ec67:
+        stz     $b4
+        lda     #$ffff
+        sta     $b8
+@ec6e:
+        lda     $b0
+        eor     #$00ff
+        clc
+        sbc     #$00ce
+        sta     $b0
+@ec79:
+        lda     wTwoBoards
+        asl     a
+        ora     wPlayer
+        tax
+        lda     .loword(D_80EB7C),x
+        adc     $b0
+        sta     $b0
+        lda     $c4
+        adc     $bc
+        asl     a
+        asl     a
+        tax
+        lda     $bc
+        adc     $be
+        sta     $bc
+        ldy     #$0000
+@ec98:
+        lda     ($ba),y
+        bmi     @eca3
+        eor     $b4
+        sbc     $b8
+        clc
+        adc     $b0
+@eca3:
+        sta     wOamBuf,x
+        iny
+        iny
+        lda     ($ba),y
+        iny
+        iny
+        eor     $b2
+        sta     wOamBuf+2,x
+        inx
+        inx
+        inx
+        inx
+        dec     $be
+        bne     @ec98
+        rts
+
+; ------------------------------------------------------------------------------
+
+; $80ECBA-$80EDBD (260 bytes)
+
+D_80ECBA:
+        .incbin "assets/data/bank_80/80ecba.bin", $0000, $0020
+D_80ECDA:
+        .incbin "assets/data/bank_80/80ecba.bin", $0020, $0070
+D_80ED4A:
+        .incbin "assets/data/bank_80/80ecba.bin", $0090, $001c
+D_80ED66:
+        .incbin "assets/data/bank_80/80ecba.bin", $00ac, $0006
+D_80ED6C:
+        .incbin "assets/data/bank_80/80ecba.bin", $00b2, $0012
+D_80ED7E:
+        .incbin "assets/data/bank_80/80ecba.bin", $00c4
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EDBE ]  $80EDBE
+
+L_80EDBE:
+        phy
+        php
+        phb
+        phk
+        plb
+        longai
+        ldy     wPlayer
+        lda     #.loword(D_80ED6C)
+        sta     $093c,y
+        lda     #$0001
+        sta     $0940,y
+        plb
+        plp
+        ply
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EDD8 ]  $80EDD8
+
+L_80EDD8:
+        phy
+        php
+        phb
+        phk
+        plb
+        longai
+        ldy     wPlayer
+        lda     #.loword(D_80ED7E)
+        sta     $0948,y
+        lda     #$0001
+        sta     $094c,y
+        dec     a
+        sta     $0950,y
+        plb
+        plp
+        ply
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_80EDF6 ]  $80EDF6
+
+L_80EDF6:
+        lda     a:$0002,x
+        cmp     #$012c
+        bne     @ee21
+        lda     wTwoBoards
+        eor     #$0002
+        ora     wCpuLevel
+        ora     wCpuLevel+2
+        beq     @ee11
+        lda     a:$0002,x
+        bra     @ee21
+@ee11:
+        lda     $0a42,y
+        dec     a
+        asl     a
+        phx
+        tax
+        lda     f:D_80EE22,x
+        plx
+        clc
+        adc     a:$0002,x
+@ee21:
+        rts

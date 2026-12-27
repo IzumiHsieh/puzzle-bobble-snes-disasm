@@ -1,0 +1,574 @@
+; +----------------------------------------------------------------------------+
+; |                             PUZZLE BOBBLE (J)                              |
+; +----------------------------------------------------------------------------+
+; | file: continue.asm                                                         |
+; |                                                                            |
+; | description: game over / continue screen                                   |
+; +----------------------------------------------------------------------------+
+
+.segment "menu_code"
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FB01C ]  $8FB01C
+
+L_8FB01C:
+.a16
+        lda     $04d4
+        and     #$0001
+        sta     $b0
+        lda     #$0005
+        sta     $b2
+        lda     $04d4
+        and     #$0001
+        clc
+        adc     #$0006
+        sta     $b4
+        jsr     L_8F9893
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FB039 ]  $8FB039
+
+L_8FB039:
+.i16
+        ldx     #$0000
+        lda     #$0010
+@b03f:
+        sta     $7fb000,x
+        inx
+        inx
+        cpx     #$0800
+        bne     @b03f
+        lda     $051a
+        beq     @b052
+        jmp     @b0e1
+@b052:
+        lda     $04dc
+        cmp     #$0002
+        beq     @b083
+        stz     $b6
+        lda     #$0012
+        sta     $b0
+        lda     #$0002
+        sta     $b2
+        lda     #$3410
+        sta     $b4
+        lda     #.loword(D_8DFA01)
+        sta     $c0
+        shorta
+        lda     #^D_8DFA01
+        sta     $c2
+        longa
+        lda     #$018e
+        sta     $c4
+        jsl     L_8F82A7
+        bra     @b097
+@b083:
+        lda     #$0009
+        sta     $b0
+        lda     #$0003
+        sta     $b2
+        lda     #$2000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+@b097:
+        lda     $04da
+        asl     a
+        tax
+        lda     f:D_8FB018,x
+        sta     $c0
+        lda     #$0001
+        sta     $b0
+        lda     #$2010
+        sta     $b4
+        jsr     L_8F9780
+        lda     #$0038
+        sta     $b0
+        lda     $04da
+        asl     a
+        tax
+        lda     f:D_8FB010,x
+        sta     $b2
+        lda     $04d4
+        and     #$0002
+        tax
+        lda     f:D_8FB014,x
+        sta     $b4
+        stz     $b6
+        ldx     $04e0
+        lda     f:D_8F8671,x
+        sta     $c0
+        lda     #$008f
+        sta     $c2
+        jsl     L_8F84B8
+        rts
+@b0e1:
+        stz     $b6
+        lda     #$0012
+        sta     $b0
+        lda     #$0002
+        sta     $b2
+        lda     #$3410
+        sta     $b4
+        lda     #.loword(D_8DFA95)
+        sta     $c0
+        shorta
+        lda     #^D_8DFA95
+        sta     $c2
+        longa
+        lda     #$038e
+        sta     $c4
+        jsl     L_8F82A7
+        jsr     L_8FB01C
+        lda     #$e000
+        sta     wOamBuf
+        sta     wOamBuf+4
+        sta     wOamBuf+8
+        sta     wOamBuf+$0c
+        stz     wOamBuf+2
+        stz     wOamBuf+6
+        stz     wOamBuf+$0a
+        stz     wOamBuf+$0e
+        rts
+
+L_8FB127:
+        ldx     #$0020
+@b12a:
+        phx
+        lda     #$0000
+        sta     $b0
+        lda     #$0100
+        sta     $b2
+        jsl     L_8F8410
+        plx
+        jsl     L_8584A5
+        dex
+        bne     @b12a
+        stz     $0370
+        stz     $0372
+        lda     $04da
+        sta     $b0
+        beq     @b163
+        lda     #$0024
+        sta     $b6
+        stz     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        jsl     L_8FF281
+        stz     $b0
+        inc     $b0
+@b163:
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ L_8FB164 ]  $8FB164
+
+L_8FB164:
+        lda     $b0
+        sta     $04dc
+        lda     $b2
+        sta     $04d4
+        eor     #$ffff
+        sta     $04d2
+        jsl     L_8F8000
+        shorta
+        lda     #$52
+        sta     hBG1SC
+        lda     #$11
+        sta     hBG12NBA
+        lda     #$00
+        sta     hBG34NBA
+        longa
+        lda     #$aaaa
+        sta     $b0
+        jsl     L_8F80A6
+        lda     #$001f
+        sta     hTM
+        lda     #$0001
+        stz     $036e
+        sta     $0370
+        sta     $0372
+        jsr     L_8F97B2
+        lda     #$0202
+        sta     wOamHiBuf
+        lda     #.loword(D_89CA5D)
+        sta     $c0
+        stz     $c4
+        lda     #$0002
+        sta     $b0
+        shorta
+        lda     #^D_89CA5D
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$0040
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$1110
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #$0004
+        sta     $b0
+        lda     #$0040
+        sta     $b2
+        lda     #.loword(D_89CAA9)
+        sta     $c0
+        shorta
+        lda     #^D_89CAA9
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #.loword(D_8E8000)
+        sta     $c0
+        stz     $c4
+        lda     #$0006
+        sta     $b0
+        shorta
+        lda     #^D_8E8000
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$00c0
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$1130
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #.loword(D_8D8000)
+        sta     $c0
+        stz     $c4
+        lda     #$02c6
+        sta     $b0
+        shorta
+        lda     #^D_8D8000
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$58c0
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$1190
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #.loword(D_8DF4A8)
+        sta     $c0
+        stz     $c4
+        lda     #$0032
+        sta     $b0
+        shorta
+        lda     #^D_8DF4A8
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$0640
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$4900
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #$0010
+        sta     $b0
+        lda     #$00a0
+        sta     $b2
+        lda     #.loword(D_8DFB25)
+        sta     $c0
+        shorta
+        lda     #^D_8DFB25
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #.loword(D_89D886)
+        sta     $c0
+        stz     $c4
+        lda     #$020d
+        sta     $b0
+        shorta
+        lda     #^D_89D886
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$20d0
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$0008
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #$0008
+        sta     $b0
+        lda     #$0000
+        sta     $b2
+        lda     #.loword(D_89FDDF)
+        sta     $c0
+        shorta
+        lda     #^D_89FDDF
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #.loword(D_82A634)
+        sta     $c0
+        stz     $c4
+        lda     #$0200
+        sta     $b0
+        shorta
+        lda     #^D_82A634
+        sta     $c2
+        lda     #$7f
+        sta     $c6
+        longa
+        jsl     L_8F8EBF
+        lda     #$4000
+        sta     $b0
+        lda     #$0000
+        sta     $c0
+        lda     #$6000
+        sta     $c4
+        shorta
+        lda     #$7f
+        sta     $c2
+        longa
+        jsl     L_8F818F
+        lda     #$0020
+        sta     $b0
+        lda     #$0100
+        sta     $b2
+        lda     #.loword(D_83FBBE)
+        sta     $c0
+        shorta
+        lda     #^D_83FBBE
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        stz     $04da
+        lda     #$0078
+        sta     $04de
+        stz     $04e0
+        stz     $051a
+        stz     $04f0
+        lda     #$0009
+        sta     $b0
+        lda     #$0000
+        sta     $b2
+        lda     #$2000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+        lda     #$0009
+        sta     $b0
+        lda     #$0001
+        sta     $b2
+        lda     #$2000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+        lda     #$0008
+        sta     $b0
+        lda     #$0000
+        sta     $b2
+        lda     #.loword(D_89FDDF)
+        sta     $c0
+        shorta
+        lda     #^D_89FDDF
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$0004
+        sta     $b0
+        lda     #$0040
+        sta     $b2
+        lda     #.loword(D_89CAA9)
+        sta     $c0
+        shorta
+        lda     #^D_89CAA9
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$0010
+        sta     $b0
+        lda     #$0140
+        sta     $b2
+        lda     #.loword(D_8DF488)
+        sta     $c0
+        shorta
+        lda     #^D_8DF488
+        sta     $c2
+        longa
+        jsl     L_8F81E4
+        lda     #$000f
+        sta     wINIDISP
+        lda     #$0024
+        sta     $b6
+        stz     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        bra     @b409
+@b405:
+        jsl     L_8584A5
+@b409:
+        jsr     L_8FB039
+        lda     wJoy1Press
+        and     $04d2
+        sta     $04e8
+        lda     wJoy2Press
+        and     $04d4
+        ora     $04e8
+        sta     $04e8
+        and     #$2c00
+        beq     @b44e
+        lda     $051a
+        bne     @b44e
+        lda     #$000b
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        lda     $04da
+        inc     a
+        and     #$0001
+        sta     $04da
+        lda     #$0078
+        sta     $04de
+        stz     $04e0
+@b44e:
+        lda     $04e8
+        and     #$9080
+        bne     @b46e
+        lda     $051a
+        beq     @b46b
+        lda     $04dc
+        beq     @b46b
+        inc     $04f0
+        lda     $04f0
+        cmp     #$0258
+        beq     @b46e
+@b46b:
+        jmp     @b537
+@b46e:
+        lda     #$000c
+        sta     $b6
+        lda     #$0009
+        sta     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        lda     #$0000
+        sta     $b6
+        stz     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        ldx     #$001e
+@b48e:
+        jsl     L_8584A5
+        dex
+        bne     @b48e
+        lda     $051a
+        bne     @b4a2
+        lda     $04da
+        sta     $051a
+        bne     @b4a5
+@b4a2:
+        jmp     L_8FB127
+@b4a5:
+        lda     #$0022
+        sta     $b6
+        stz     $b4
+        stz     $b0
+        jsl     L_85B8BB
+        jsl     L_8F811F
+        lda     $04dc
+        bne     @b511
+        lda     #$0009
+        sta     $b0
+        lda     #$0002
+        sta     $b2
+        lda     #$2000
+        sta     $b4
+        stz     $b6
+        jsr     L_8F969E
+        jsr     L_8F8F39
+        lda     $b0
+        sta     $052e
+        lda     $b2
+        sta     $0530
+        lda     $b4
+        sta     $0532
+        lda     $b6
+        sta     $0534
+        lda     $b8
+        sta     $0536
+        lda     $ba
+        sta     $0538
+        ldx     #$0000
+@b4f3:
+        lda     $052e,x
+        sta     $b0
+        lda     #$2000
+        sta     $b4
+        txa
+        asl     a
+        clc
+        adc     #$0514
+        sta     $c0
+        phx
+        jsr     L_8F96E7
+        plx
+        inx
+        inx
+        cpx     #$000c
+        bne     @b4f3
+@b511:
+        dec     $04de
+        bne     @b537
+        inc     $04e0
+        inc     $04e0
+        inc     $04e0
+        inc     $04e0
+@b522:
+        ldx     $04e0
+        lda     f:D_8F8671,x
+        bne     @b530
+        stz     $04e0
+        bra     @b522
+@b530:
+        lda     f:D_8F8673,x
+        sta     $04de
+@b537:
+        jmp     @b405

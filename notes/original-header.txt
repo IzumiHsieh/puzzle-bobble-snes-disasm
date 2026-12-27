@@ -1,0 +1,22 @@
+Puzzle Bobble (J) SNES - annotated listing, v3 (static analysis, not reassemblable)
+"?" = reached only from heuristic seeds; verify before relying on it
+NMI/IRQ go through RAM $00A8/$00AC; handler entry points not confirmed
+RNG per frame: 1 in vblank ($85:843E) + glint pickers ($80:FD05), none of the latter while paused
+Glint RAM (+2 for P2): $09E0 spot, $09D8 step timer, $09D4 step; table $80:FD63
+RAM: $0332 seed  $0822 player*2  $0852 state  $0856 parity  $0862 ball  $086E next
+     $087A landing cell  $0892 balls to drop  $08AE color mask  $08BA angle
+     $0AAA boss/no-black flag  $0AAC boss HP  $0AAE shot count  $0AB0 hit count
+     $052A password chars  $097A color counts  $09F8 password value  $08BE aim (never 64)
+Cell values: 1-8 colors, 9 fire, A thunder, B water, C boss; bit 15 = not matchable
+Level nibbles: 9 random, A fire, B water, C thunder, D boss
+     $0A48 survival flag  $0A46 shots between drops  $08D2 drop countdown  $08A2 ball count
+     $0A4A+ per-color removed counts (48 => wild ball)  $0A5E wild ball pending
+     $7F:D200 board (P1), $7F:D400 flood-fill visited
+BOARD: $7F:D200 (P1), $7F:D300 (P2). Row 0 = top. 16 bytes per row = 8 words.
+  cell address = base + 16*row + 2*(pos >> 1)    pos = half-ball position 0..14
+  pos & 1 = (row ^ $0856) & 1.  0 = row of 8, 1 = row of 7 (its 8th word is unused)
+NEIGHBORS of (row, pos): (row, pos-2) (row, pos+2) (row-1, pos-1) (row-1, pos+1)
+  (row+1, pos-1) (row+1, pos+1). In memory, for word i of an 8 row the rows above
+  and below use words i-1 and i; for a 7 row they use words i and i+1.
+Data, not listed: bank $81 = velocity tables, level data ($8200) and shot path tables
+$85:E7AB-E86A = special ball effect scripts
