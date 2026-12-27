@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809DF6 ]  $809DF6
+; [ InitRoundBothPlayers ]  $809DF6
 
-L_809DF6:
+; runs InitRound for P1, then P2, also in one player: two extra color rolls
+InitRoundBothPlayers:
         php
         longai
         stz     $0832

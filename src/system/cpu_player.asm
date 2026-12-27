@@ -90,7 +90,7 @@ L_85F6C8:
         trb     wJoyPress
         trb     wJoyHeld
         lda     $098c
-        ora     $0990
+        ora     wClearWait
         ora     $0aec
         bne     @f6e4
         lda     $0ad6

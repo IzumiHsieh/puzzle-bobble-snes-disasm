@@ -17,9 +17,10 @@ D_80F1A4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F1C4 ]  $80F1C4
+; [ LoseSequence ]  $80F1C4
 
-L_80F1C4:
+; game over sequence; one player returns early, the rest is for two players
+LoseSequence:
         php
         phb
         phk
@@ -491,13 +492,13 @@ L_80F521:
         pha
         eor     #$0002
         sta     wPlayer
-        jsl     L_80E299
-        jsl     L_80E337
+        jsl     CharacterAnimScripts
+        jsl     CharacterDraw
         pla
         sta     wPlayer
 @f541:
-        jsl     L_80E299
-        jsl     L_80E337
+        jsl     CharacterAnimScripts
+        jsl     CharacterDraw
         jsl     L_85DEE3
         jsl     L_80DDE7
         jsl     L_80E0E8
@@ -535,13 +536,13 @@ L_80F58B:
         pha
         eor     #$0002
         sta     wPlayer
-        jsl     L_80E299
-        jsl     L_80E337
+        jsl     CharacterAnimScripts
+        jsl     CharacterDraw
         pla
         sta     wPlayer
 @f5ab:
-        jsl     L_80E299
-        jsl     L_80E337
+        jsl     CharacterAnimScripts
+        jsl     CharacterDraw
         jsr     L_80F4C0
         jsr     L_80F27D
         lda     $0a40

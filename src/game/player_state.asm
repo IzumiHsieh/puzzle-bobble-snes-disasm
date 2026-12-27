@@ -64,7 +64,7 @@ State01_Aim:
 @a026:
         lda     $098c
         bne     L_809FFF
-        lda     $0990
+        lda     wClearWait
         bne     L_809FFF
         lda     $0aec
         bne     L_809FFF
@@ -842,7 +842,7 @@ State12_NextBall:
         sta     $0866,y
         lda     #$c800
         sta     $086a,y
-        lda     $098e
+        lda     wClearTimer
         bne     @a5db
         lda     #$0000
         jsl     L_80EA3D

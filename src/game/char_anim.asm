@@ -60,9 +60,10 @@ L_80E256:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E299 ]  $80E299
+; [ CharacterAnimScripts ]  $80E299
 
-L_80E299:
+; character animation scripts (tentative). no RNG calls
+CharacterAnimScripts:
         php
         phb
         phk
@@ -153,9 +154,9 @@ D_80E333:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E337 ]  $80E337
+; [ CharacterDraw ]  $80E337
 
-L_80E337:
+CharacterDraw:
         php
         phb
         phk

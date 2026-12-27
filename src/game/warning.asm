@@ -10,22 +10,27 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D18D ]  $80D18D
+; [ BackgroundAnim ]  $80D18D
 
-L_80D18D:
+; style in wBackgroundStyle (from the round background table). after a clear,
+; sets wClearWait = $8000 when the animation is done:
+;  0: at once. 1: counter $7fd184 += 2 until it wraps (up to ~127 frames).
+;  2+: 4 steps of 10 frames, waits for step 0 (40-frame cycle). no RNG calls.
+; static reading, not yet timed in an emulator
+BackgroundAnim:
         php
         longai
-        lda     f:$0008d6
+        lda     f:wBackgroundStyle
         lsr     a
         beq     @d19a
         jmp     @d1fb
 @d19a:
         lda     $098c
         bne     @d1d7
-        lda     $0990
+        lda     wClearWait
         bmi     @d1d7
         bne     @d1d9
-        lda     f:$0008d6
+        lda     f:wBackgroundStyle
         beq     @d1d7
         lda     $7fd188
         clc
@@ -51,9 +56,9 @@ L_80D18D:
         plp
         rtl
 @d1d9:
-        lda     f:$0008d6
+        lda     f:wBackgroundStyle
         beq     @d1f3
-        lda     $0990
+        lda     wClearWait
         bmi     @d1f9
         lda     $7fd184
         inc     a
@@ -63,14 +68,14 @@ L_80D18D:
         bne     @d1f9
 @d1f3:
         lda     #$8000
-        sta     $0990
+        sta     wClearWait
 @d1f9:
         plp
         rtl
 @d1fb:
         lda     $098c
         bne     @d1d7
-        lda     $0990
+        lda     wClearWait
         bmi     @d1d7
         beq     @d20d
         lda     $7fd184
@@ -105,15 +110,15 @@ L_80D243:
         php
         longai
         ldy     wPlayer
-        jsr     L_80D24E
+        jsr     CeilingShakeWarning
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D24E ]  $80D24E
+; [ CeilingShakeWarning ]  $80D24E
 
-L_80D24E:
+CeilingShakeWarning:
         lda     wBossFlag
         beq     @d259
         lda     #$0008

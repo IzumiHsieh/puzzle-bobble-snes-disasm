@@ -260,7 +260,7 @@ L_80B9E3:
         jsl     L_85F4CC
         jsl     L_85F587
 @baa5:
-        jsl     L_809DF6
+        jsl     InitRoundBothPlayers
         jsl     L_85E954
         jsl     L_85EECF
         lda     wDemoMode
@@ -305,8 +305,8 @@ L_80B9E3:
         stz     $0844
         lda     #$00a0
         sta     $098c
-        stz     $098e
-        stz     $0990
+        stz     wClearTimer
+        stz     wClearWait
         stz     wRoundResult
         jmp     @bd4b
 @bb21:
@@ -375,7 +375,7 @@ L_80B9E3:
         beq     @bbb2
         jmp     @bc5a
 @bbb2:
-        lda     $098e
+        lda     wClearTimer
         bpl     @bbba
         jmp     @bc5a
 @bbba:
@@ -385,16 +385,16 @@ L_80B9E3:
         beq     @bbc7
         jmp     @bc5a
 @bbc7:
-        lda     $0990
+        lda     wClearWait
         bmi     @bbd5
         lda     #$0001
-        sta     $0990
+        sta     wClearWait
         jmp     @bc5a
 @bbd5:
         lda     #$0000
 @bbd8:
         inc     a
-        sta     $098e
+        sta     wClearTimer
         cmp     #$0003
         bne     @bbf0
         stz     $036e
@@ -448,18 +448,18 @@ L_80B9E3:
         cmp     #$01ea
         bne     @bc5a
         lda     #$8000
-        sta     $098e
+        sta     wClearTimer
         bra     @bc5a
 @bc4e:
         pla
         cmp     #$012c
         bne     @bc5a
         lda     #$8000
-        sta     $098e
+        sta     wClearTimer
 @bc5a:
         lda     $098c
         bne     @bc82
-        lda     $0990
+        lda     wClearWait
         bne     @bc82
         lda     $0842
         inc     a
@@ -492,7 +492,7 @@ L_80B9E3:
         adc     $08f0
         sta     $08f0
 @bca6:
-        jsl     L_80D18D
+        jsl     BackgroundAnim
         jsl     L_80DDE7
         jsl     L_80E0E8
         jsl     UpdateBoardEffects
@@ -513,13 +513,13 @@ L_80B9E3:
         lda     wPlayerState,y
         bne     @bd17
 @bcec:
-        lda     $098e
+        lda     wClearTimer
         bpl     @bd12
         lda     #$8000
         sta     $0838
         rts
 @bcf8:
-        jsl     L_80F1C4
+        jsl     LoseSequence
         lda     $0a40
         beq     @bd0b
         lda     #$2000
@@ -740,7 +740,7 @@ L_80BDE5:
 @becc:
         pla
 @becd:
-        lda     $098e
+        lda     wClearTimer
         beq     @bed8
         stz     $b0
         stz     $b4
@@ -818,7 +818,7 @@ L_80BDE5:
         jsl     L_809EA2
         lda     $098c
         bne     @bf6e
-        lda     $0990
+        lda     wClearWait
         beq     @bf74
 @bf6e:
         jsl     L_80EDD8
@@ -827,11 +827,11 @@ L_80BDE5:
         jsl     L_80D243
 @bf78:
         jsl     L_8083C1
-        jsl     L_80E299
-        jsl     L_80E337
+        jsl     CharacterAnimScripts
+        jsl     CharacterDraw
         jsl     L_80EAE2
         jsl     L_80EB84
-        jsr     L_80C054
+        jsr     CheckBoardLost
         ldy     wTwoBoards
         beq     @bf95
         rts
