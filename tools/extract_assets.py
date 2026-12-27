@@ -6,6 +6,7 @@ import json
 import os
 import sys
 
+from gfx import decompress, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +83,14 @@ def main():
         else:
             data = raw_data(rom, item)
         written += write_new(item['asset_path'], data)
+
+    # compressed graphics: the stream for the build, and a picture to look at
+    for item in load_json('gfx_list.json'):
+        address = int(item['address'], 16)
+        offset = (address >> 16 & 0x7f) * 0x8000 + (address & 0x7fff)
+        data = rom[offset:offset + item['packed']]
+        write_new('assets/gfx/%s.lz' % item['address'], data)
+        write_new('assets/gfx/%s.png' % item['address'], tiles_png(decompress(data)))
 
     with open('assets/.ripped', 'w') as f:
         f.write(hashlib.sha1(rom).hexdigest() + '\n')

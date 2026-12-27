@@ -62,11 +62,11 @@ L_85EECF:
         sta     $c2
         lda     #$007e
         sta     $c6
-        lda     #.loword(D_82F339)
+        lda     #.loword(Gfx_82F339)
         sta     $c0
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$7800
         sta     hVMADDL
         lda     #$1000

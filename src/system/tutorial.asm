@@ -47,11 +47,11 @@ L_85E954:
         sta     $c2
         lda     #$007e
         sta     $c6
-        lda     #.loword(D_82D645)
+        lda     #.loword(Gfx_82D645)
         sta     $c0
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$7800
         sta     hVMADDL
         lda     #$0480
@@ -73,11 +73,11 @@ L_85E954:
         sta     $c2
         lda     #$007e
         sta     $c6
-        lda     #.loword(D_82DA4E)
+        lda     #.loword(Gfx_82DA4E)
         sta     $c0
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1400
         sta     hVMADDL
         lda     #$14a0

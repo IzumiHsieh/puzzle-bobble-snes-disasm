@@ -411,7 +411,7 @@ L_80CC1A:
         stx     $c0
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         longai
         pla
         asl     a
@@ -469,7 +469,7 @@ L_80CC81:
         stx     $c0
         lda     #$f400
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         longai
         pla
         pla

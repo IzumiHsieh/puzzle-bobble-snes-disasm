@@ -22,16 +22,22 @@ D_828F57:
         .incbin "assets/data/bank_82/828000.bin", $0f57, $0002
 D_828F59:
         .incbin "assets/data/bank_82/828000.bin", $0f59, $0c12
-D_829B6B:
-        .incbin "assets/data/bank_82/828000.bin", $1b6b, $0634
+; compressed graphics: large lettering
+; 1588 bytes, 2560 unpacked. preview: assets/gfx/829B6B.png
+Gfx_829B6B:
+        .incbin "assets/gfx/829B6B.lz"
 D_82A19F:
         .incbin "assets/data/bank_82/828000.bin", $219f, $0020
-D_82A1BF:
-        .incbin "assets/data/bank_82/828000.bin", $21bf, $0455
+; compressed graphics: large lettering
+; 1109 bytes, 2048 unpacked. preview: assets/gfx/82A1BF.png
+Gfx_82A1BF:
+        .incbin "assets/gfx/82A1BF.lz"
 D_82A614:
         .incbin "assets/data/bank_82/828000.bin", $2614, $0020
-D_82A634:
-        .incbin "assets/data/bank_82/828000.bin", $2634, $2ccb
+; compressed graphics: sprites: characters, balls, effects, HURRY, PAUSE
+; 11467 bytes, 16384 unpacked. preview: assets/gfx/82A634.png
+Gfx_82A634:
+        .incbin "assets/gfx/82A634.lz"
 D_82D2FF:
         .incbin "assets/data/bank_82/828000.bin", $52ff, $0080
 D_82D37F:
@@ -40,12 +46,16 @@ D_82D39F:
         .incbin "assets/data/bank_82/828000.bin", $539f, $0020
 D_82D3BF:
         .incbin "assets/data/bank_82/828000.bin", $53bf, $0286
-D_82D645:
-        .incbin "assets/data/bank_82/828000.bin", $5645, $03e9
+; compressed graphics: launcher parts
+; 1001 bytes, 1536 unpacked. preview: assets/gfx/82D645.png
+Gfx_82D645:
+        .incbin "assets/gfx/82D645.lz"
 D_82DA2E:
         .incbin "assets/data/bank_82/828000.bin", $5a2e, $0020
-D_82DA4E:
-        .incbin "assets/data/bank_82/828000.bin", $5a4e, $1427
+; compressed graphics: line-art characters (bit depth unconfirmed)
+; 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
+Gfx_82DA4E:
+        .incbin "assets/gfx/82DA4E.lz"
 D_82EE75:
         .incbin "assets/data/bank_82/828000.bin", $6e75, $04be
 D_82F333:
@@ -54,8 +64,10 @@ D_82F335:
         .incbin "assets/data/bank_82/828000.bin", $7335, $0002
 D_82F337:
         .incbin "assets/data/bank_82/828000.bin", $7337, $0002
-D_82F339:
-        .incbin "assets/data/bank_82/828000.bin", $7339, $0ae3
+; compressed graphics: characters
+; 2787 bytes, 4096 unpacked. preview: assets/gfx/82F339.png
+Gfx_82F339:
+        .incbin "assets/gfx/82F339.lz"
 D_82FE1C:
         .incbin "assets/data/bank_82/828000.bin", $7e1c, $0040
 D_82FE5C:

@@ -30,7 +30,7 @@ L_80F911:
         bpl     @f922
         lda     #$0082
         sta     $c2
-        lda     #.loword(D_829B6B)
+        lda     #.loword(Gfx_829B6B)
         sta     $c0
         bra     @f951
 @f939:
@@ -43,14 +43,14 @@ L_80F911:
         bpl     @f93c
         lda     #$0082
         sta     $c2
-        lda     #.loword(D_82A1BF)
+        lda     #.loword(Gfx_82A1BF)
         sta     $c0
 @f951:
         lda     #$007e
         sta     $c6
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         longai
         lda     #$0a00
         sta     $0376
@@ -110,7 +110,7 @@ L_80F998:
         sta     $c6
         lda     #$8000
         sta     $c4
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         longai
         lda     #$0800
         sta     $0376

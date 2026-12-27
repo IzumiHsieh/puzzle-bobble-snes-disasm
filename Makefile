@@ -68,7 +68,7 @@ $(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
 rip:
 	$(PYTHON) tools/extract_assets.py
 
-$(RIP_STAMP):
+$(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

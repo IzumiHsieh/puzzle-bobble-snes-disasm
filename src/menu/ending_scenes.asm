@@ -1081,18 +1081,18 @@ L_8FCFA7:
         lda     #$0000
         sta     $c4
         jsl     L_8F830B
-        lda     #.loword(D_869F3F)
+        lda     #.loword(Gfx_869F3F)
         sta     $c0
         stz     $c4
         lda     #$0049
         sta     $b0
         shorta
-        lda     #^D_869F3F
+        lda     #^Gfx_869F3F
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$4008
         sta     $037e
         lda     #$ffff
@@ -1720,18 +1720,18 @@ L_8FD515:
         lda     #$80
         sta     hINIDISP
         longa
-        lda     #.loword(D_82A634)
+        lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
         lda     #$0200
         sta     $b0
         shorta
-        lda     #^D_82A634
+        lda     #^Gfx_82A634
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$0020
         sta     $b0
         lda     #$0020
@@ -2347,7 +2347,7 @@ L_8FDAE1:
         lda     #$7f
         sta     $c6
         longa
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$7400
         sta     $037e
         lda     #$ffff

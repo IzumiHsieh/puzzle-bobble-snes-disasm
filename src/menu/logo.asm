@@ -40,12 +40,12 @@ L_8F9A9C:
         lda     #$7f
         sta     $c6
         longa
-        lda     #.loword(D_8AF0DF)
+        lda     #.loword(Gfx_8AF0DF)
         sta     $c0
         stz     $c4
         lda     #$0049
         sta     $b0
-        jsl     L_8F8EBF
+        jsl     DecompressGfx
         lda     #$1240
         sta     $b0
         shorta

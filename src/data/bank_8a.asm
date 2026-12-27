@@ -12,8 +12,10 @@
 
 ; $8A8000-$8AFFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_8A8000:
-        .incbin "assets/data/bank_8a/8a8000.bin", $0000, $531b
+; compressed graphics: round background art
+; 21275 bytes, 25312 unpacked. preview: assets/gfx/8A8000.png
+Gfx_8A8000:
+        .incbin "assets/gfx/8A8000.lz"
 D_8AD31B:
         .incbin "assets/data/bank_8a/8a8000.bin", $531b, $0270
 D_8AD58B:
@@ -42,14 +44,18 @@ D_8ADF6D:
         .incbin "assets/data/bank_8a/8a8000.bin", $5f6d, $0020
 D_8ADF8D:
         .incbin "assets/data/bank_8a/8a8000.bin", $5f8d, $0020
-D_8ADFAD:
-        .incbin "assets/data/bank_8a/8a8000.bin", $5fad, $00f2
+; compressed graphics: stars
+; 242 bytes, 352 unpacked. preview: assets/gfx/8ADFAD.png
+Gfx_8ADFAD:
+        .incbin "assets/gfx/8ADFAD.lz"
 D_8AE09F:
         .incbin "assets/data/bank_8a/8a8000.bin", $609f, $1000
 D_8AF09F:
         .incbin "assets/data/bank_8a/8a8000.bin", $709f, $0040
-D_8AF0DF:
-        .incbin "assets/data/bank_8a/8a8000.bin", $70df, $076d
+; compressed graphics: unknown format (possibly a tilemap)
+; 1901 bytes, 4672 unpacked. preview: assets/gfx/8AF0DF.png
+Gfx_8AF0DF:
+        .incbin "assets/gfx/8AF0DF.lz"
 D_8AF84C:
         .incbin "assets/data/bank_8a/8a8000.bin", $784c, $0380
 D_8AFBCC:
