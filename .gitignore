@@ -1,0 +1,5 @@
+assets/
+build/
+tools/__pycache__/
+vanilla/*.sfc
+vanilla/*.smc
