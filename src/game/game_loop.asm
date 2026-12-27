@@ -381,8 +381,8 @@ L_80B9E3:
 @bbba:
         bne     @bbd8
         ldy     wPlayer
-        lda     wBallCount,y
-        beq     @bbc7
+        lda     wBallCount,y            ; 0 balls starts the clear sequence,
+        beq     @bbc7                   ; with no survival exception here
         jmp     @bc5a
 @bbc7:
         lda     wClearWait
@@ -508,8 +508,8 @@ L_80B9E3:
         ldy     wTwoBoards
         bne     @bd12
         ldy     wPlayer
-        lda     wSurvival
-        beq     @bcec
+        lda     wSurvival               ; survival: a clear only ends the stage
+        beq     @bcec                   ; once the player state is also 0
         lda     wPlayerState,y
         bne     @bd17
 @bcec:

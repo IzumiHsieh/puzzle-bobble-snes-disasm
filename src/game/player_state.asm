@@ -871,6 +871,8 @@ L_80A604:
 
 ; [ SurvivalRefillCheck ]  $80A605
 ; survival: if ball count $08A2 == 1, lower $0A46 by 2 and add 4 random rows (state 15)
+; only a count of exactly 1 is tested. popping everything (count 0) skips the
+; refill and is seen by the normal clear check (untested, see notes/findings.md)
 
 SurvivalRefillCheck:
         lda     wBallCount,y
@@ -901,6 +903,16 @@ SurvivalRefillCheck:
 ; ------------------------------------------------------------------------------
 
 ; [ State15_SurvivalRefill ]  $80A635
+;
+; wPlayerState = 15. $0896 is a counter, +2 per frame:
+;   $00-$ee  wait (120 frames)
+;   $f0      call L_80EEB6 (does not clear the board)
+;   $f2-$130 one cell per frame, board offsets $00-$3e (rows 0-3, 30 balls,
+;            the unused word of 7-ball rows is skipped)
+;   $132     go to state 16
+; cells are overwritten without a check. the one ball left at the first refill is
+; in row 0, so it is replaced but still counted: wBallCount is then 1 too high,
+; and a later full clear leaves it at 1, which refills again
 
 State15_SurvivalRefill:
         lda     #$0000                  ; refill: overwrites offsets $00-$3F with (rng & 7)+1
