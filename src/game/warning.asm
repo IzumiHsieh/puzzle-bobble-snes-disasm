@@ -14,8 +14,11 @@
 
 ; style in wBackgroundStyle (from the round background table). after a clear,
 ; sets wClearWait = $8000 when the animation is done:
-;  0: at once. 1: counter $7fd184 += 2 until it wraps (up to ~127 frames).
-;  2+: 4 steps of 10 frames, waits for step 0 (40-frame cycle). no RNG calls.
+;  0: at once. 1: counter wBgAnimStep += 2 until it wraps (up to ~127 frames).
+;  2+: wBgAnimStep = $00,$40,$80,$c0, 10 frames each (40-frame cycle). any frame
+;      of step 0 ends the wait, so it is 0-30 frames: (4-step/$40)*10 - wBgAnimCount
+;      when the step is not 0. only rounds 51-57 (gears) use this style.
+; no RNG calls here (the glint still calls it during the wait).
 ; static reading, not yet timed in an emulator
 BackgroundAnim:
         php
@@ -32,10 +35,10 @@ BackgroundAnim:
         bne     @d1d9
         lda     f:wBackgroundStyle
         beq     @d1d7
-        lda     $7fd188
+        lda     wBgAnimCount
         clc
         adc     #$0010
-        sta     $7fd188
+        sta     wBgAnimCount
         bpl     @d1bd
         eor     #$ffff
 @d1bd:
@@ -47,11 +50,11 @@ BackgroundAnim:
         lsr     a
         lsr     a
         sec
-        adc     $7fd186
-        sta     $7fd186
+        adc     wBgAnimAccum
+        sta     wBgAnimAccum
         xba
         and     #$00ff
-        sta     $7fd184
+        sta     wBgAnimStep
 @d1d7:
         plp
         rtl
@@ -60,11 +63,11 @@ BackgroundAnim:
         beq     @d1f3
         lda     wClearWait
         bmi     @d1f9
-        lda     $7fd184
+        lda     wBgAnimStep
         inc     a
         inc     a
         and     #$00fe
-        sta     $7fd184
+        sta     wBgAnimStep
         bne     @d1f9
 @d1f3:
         lda     #$8000
@@ -78,27 +81,27 @@ BackgroundAnim:
         lda     wClearWait
         bmi     @d1d7
         beq     @d20d
-        lda     $7fd184
+        lda     wBgAnimStep
         beq     @d1f3
 @d20d:
-        lda     $7fd188
+        lda     wBgAnimCount
         and     #$00ff
         inc     a
-        sta     $7fd188
+        sta     wBgAnimCount
         cmp     #$000a
         bcc     @d234
         lda     #$0000
-        sta     $7fd188
-        lda     $7fd184
+        sta     wBgAnimCount
+        lda     wBgAnimStep
         clc
         adc     #$0040
         and     #$00c0
-        sta     $7fd184
+        sta     wBgAnimStep
 @d234:
-        lda     $7fd184
+        lda     wBgAnimStep
         xba
-        ora     $7fd188
-        sta     $7fd188
+        ora     wBgAnimCount
+        sta     wBgAnimCount
         plp
         rtl
 

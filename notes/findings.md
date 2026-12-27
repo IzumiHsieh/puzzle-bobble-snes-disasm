@@ -22,6 +22,10 @@ From static reading of the code unless marked *checked*.
 
 ## Stage end
 - Clear: `wBallCount` = 0, background wait (`BackgroundAnim`), then `wClearTimer`.
+- Background wait by style: 0 none; 1 up to ~127 frames (rounds 16-22, 93-99);
+  2 up to 30 frames (rounds 51-57, gears). The gears cycle is 40 frames, but any of the
+  10 frames of step 0 is accepted, which gives the roughly 30-frame rule. Not yet timed
+  in an emulator.
 
 ## ACE
 None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were not fully read.
