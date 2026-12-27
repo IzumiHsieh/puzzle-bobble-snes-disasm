@@ -287,7 +287,7 @@ L_85F075:
 @f0ae:
         lda     #$e000
 @f0b1:
-        ldy     $0a06
+        ldy     wSprOffset
         sta     wOamBuf,y
         lda     a:$0002,x
         clc
@@ -295,7 +295,7 @@ L_85F075:
         sta     wOamBuf+2,y
         lda     a:$0004,x
         phx
-        jsl     L_85DF02
+        jsl     SpriteSlotCustomFar
         pla
         clc
         adc     #$0006

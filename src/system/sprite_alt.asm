@@ -107,11 +107,11 @@ L_85DF95:
         ora     $b4
         sec
         sbc     #$0101
-        ldy     $0a06
+        ldy     wSprOffset
         sta     wOamBuf,y
         lda     #$3624
         sta     wOamBuf+2,y
-        jsr     L_85DF13
+        jsr     SpriteSlotSmall
 @e048:
         sec
         lda     $bc
@@ -174,14 +174,14 @@ L_85E09D:
 @e0a6:
         lda     $7ff100,x
         beq     @e0c7
-        ldy     $0a06
+        ldy     wSprOffset
         lda     $7ff200,x
         sta     wOamBuf+2,y
         lda     $7fd700,x
         and     #$ff00
         ora     $7fd600,x
         sta     wOamBuf,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
 @e0c7:
         dex
         dex
@@ -245,7 +245,7 @@ L_85E0CE:
 @e125:
         jmp     @e1b0
 @e128:
-        ldy     $0a06
+        ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
         adc     $b0
@@ -254,10 +254,10 @@ L_85E0CE:
         lda     f:D_80E018,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
         jmp     @e218
 @e145:
-        ldy     $0a06
+        ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
         adc     $b0
@@ -266,8 +266,8 @@ L_85E0CE:
         lda     f:D_80E018,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
-        ldy     $0a06
+        jsr     SpriteSlotLarge
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDA,x
         adc     $b0
@@ -276,8 +276,8 @@ L_85E0CE:
         lda     f:D_80E01A,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
-        ldy     $0a06
+        jsr     SpriteSlotLarge
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDC,x
         adc     $b0
@@ -286,8 +286,8 @@ L_85E0CE:
         lda     f:D_80E01C,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
-        ldy     $0a06
+        jsr     SpriteSlotLarge
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDE,x
         adc     $b0
@@ -296,10 +296,10 @@ L_85E0CE:
         lda     f:D_80E01E,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
         jmp     @e218
 @e1b0:
-        ldy     $0a06
+        ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
         adc     $b0
@@ -308,8 +308,8 @@ L_85E0CE:
         lda     f:D_80E018,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
-        ldy     $0a06
+        jsr     SpriteSlotLarge
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDA,x
         adc     $b0
@@ -318,8 +318,8 @@ L_85E0CE:
         lda     f:D_80E01A,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF13
-        ldy     $0a06
+        jsr     SpriteSlotSmall
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDC,x
         adc     $b0
@@ -328,8 +328,8 @@ L_85E0CE:
         lda     f:D_80E01C,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF13
-        ldy     $0a06
+        jsr     SpriteSlotSmall
+        ldy     wSprOffset
         clc
         lda     f:D_80DFDE,x
         adc     $b0
@@ -338,7 +338,7 @@ L_85E0CE:
         lda     f:D_80E01E,x
         adc     $b2
         sta     wOamBuf+2,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
 @e218:
         plx
         dex
@@ -456,11 +456,11 @@ L_85E2A6:
         lda     f:D_809E82,x
         ora     #$3e00
 @e2ce:
-        ldy     $0a06
+        ldy     wSprOffset
         sta     wOamBuf+2,y
         lda     $b0
         sta     wOamBuf,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
 @e2dc:
         lda     $c4
         inc     a

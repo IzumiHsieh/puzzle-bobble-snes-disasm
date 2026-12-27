@@ -306,7 +306,7 @@ L_80E10F:
 
 ; $80E22F-$80E23E (16 bytes)
 
-D_80E22F:
+CharSlotTbl:
         .incbin "assets/data/bank_80/80e22f.bin", $0000, $0008
-D_80E237:
+CharHideSlotTbl:
         .incbin "assets/data/bank_80/80e22f.bin", $0008

@@ -165,11 +165,11 @@ L_80F293:
         ldx     #$00b4
 @f31a:
         phx
-        jsl     L_85DEE3
+        jsl     SpriteSlotReset
         jsr     L_80F3BD
         jsl     L_80F6D9
         jsl     L_80F5E9
-        jsl     L_85DE6C
+        jsl     SpriteSlotFinish
         ldx     #$0001
         jsr     L_80F58B
         plx
@@ -499,7 +499,7 @@ L_80F521:
 @f541:
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
-        jsl     L_85DEE3
+        jsl     SpriteSlotReset
         jsl     L_80DDE7
         jsl     L_80E0E8
         jsl     RunSpecialEffect
@@ -509,7 +509,7 @@ L_80F521:
         jsl     L_85E638
         jsl     L_85EAD3
         jsl     L_85EF7A
-        jsl     L_85DE6C
+        jsl     SpriteSlotFinish
         jsr     L_80F4C0
         jsr     L_80F27D
         lda     $0a40

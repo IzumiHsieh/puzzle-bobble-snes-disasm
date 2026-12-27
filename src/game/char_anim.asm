@@ -214,7 +214,7 @@ CharacterDraw:
         adc     #$0004
         sta     $ba
 @e3a1:
-        jsr     L_80E3EE
+        jsr     BuildCharSprites
         lda     #$a808
         sta     $b0
         ldy     wPlayer
@@ -225,7 +225,7 @@ CharacterDraw:
         adc     #$0016
         sta     $ba
         inc     $bc
-        jsr     L_80E3EE
+        jsr     BuildCharSprites
         lda     $0906
         beq     @e3eb
         lda     #$a808
@@ -244,7 +244,7 @@ CharacterDraw:
         inc     a
         sta     $ba
 @e3e8:
-        jsr     L_80E3EE
+        jsr     BuildCharSprites
 @e3eb:
         plb
         plp
@@ -252,9 +252,10 @@ CharacterDraw:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E3EE ]  $80E3EE
+; [ BuildCharSprites ]  $80E3EE
 
-L_80E3EE:
+; build one character from fixed slots; mirrored for player 2
+BuildCharSprites:
         lda     wTwoBoards
         and     wPlayer
         bne     @e401
@@ -295,7 +296,7 @@ L_80E3EE:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80E22F),y
+        lda     .loword(CharSlotTbl),y
         lsr     a
         lsr     a
         clc
@@ -317,7 +318,7 @@ L_80E3EE:
         asl     a
         asl     a
         tay
-        lda     .loword(D_80E527),x
+        lda     .loword(CharFrameSprites),x
         bmi     @e46c
         eor     $b4
         sbc     $b6
@@ -367,7 +368,7 @@ L_80E3EE:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80E237),y
+        lda     .loword(CharHideSlotTbl),y
         lsr     a
         lsr     a
         tay
@@ -394,7 +395,7 @@ L_80E3EE:
         asl     a
         asl     a
         tax
-        lda     .loword(D_80E8C7),x
+        lda     .loword(CharExtraSprites),x
         bmi     @e504
         eor     $b4
         sbc     $b6
@@ -423,7 +424,8 @@ L_80E3EE:
 
 ; $80E527-$80E9F0 (1226 bytes)
 
-D_80E527:
+; 16 bytes per frame: 4 x (position word: x low, y high; tile/attribute word)
+CharFrameSprites:
         .incbin "assets/data/bank_80/80e527.bin", $0000, $0002
 D_80E529:
         .incbin "assets/data/bank_80/80e527.bin", $0002, $0002
@@ -439,7 +441,8 @@ D_80E533:
         .incbin "assets/data/bank_80/80e527.bin", $000c, $0002
 D_80E535:
         .incbin "assets/data/bank_80/80e527.bin", $000e, $0392
-D_80E8C7:
+; 8 bytes per entry: 2 more sprites, same format
+CharExtraSprites:
         .incbin "assets/data/bank_80/80e527.bin", $03a0, $0002
 D_80E8C9:
         .incbin "assets/data/bank_80/80e527.bin", $03a2, $0002

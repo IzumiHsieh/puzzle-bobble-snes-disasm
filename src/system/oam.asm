@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DE6C ]  $85DE6C
+; [ SpriteSlotFinish ]  $85DE6C
 
-L_85DE6C:
+; hide every slot not used this frame (also steps a counter at $082c)
+SpriteSlotFinish:
         php
         phb
         phk
@@ -35,28 +36,28 @@ L_85DE6C:
         bcc     @de93
         stz     $082c
 @de93:
-        ldy     $0a0e
+        ldy     wSprWrapped
         bne     @deae
 @de98:
-        ldy     $0a0e
+        ldy     wSprWrapped
         bne     @deab
-        ldy     $0a06
+        ldy     wSprOffset
         lda     #$e000
         sta     wOamBuf,y
-        jsr     L_85DF1A
+        jsr     SpriteSlotLarge
         bra     @de98
 @deab:
         plb
         plp
         rtl
 @deae:
-        lda     $0a0c
+        lda     wSprLeft
         cmp     #$0008
         beq     @deab
         tay
         asl     a
         pha
-        lda     $0a0a
+        lda     wSprHiBits
 @debc:
         lsr     a
         lsr     a
@@ -65,7 +66,7 @@ L_85DE6C:
         sta     $b0
         ply
         lda     .loword(D_85DED5-2),y
-        ldy     $0a08
+        ldy     wSprHiOffset
         and     wOamHiBuf,y
         ora     $b0
         sta     wOamHiBuf,y
@@ -82,29 +83,32 @@ D_85DED5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DEE3 ]  $85DEE3
+; [ SpriteSlotReset ]  $85DEE3
 
-L_85DEE3:
+; sprite slot allocator: start a new frame. wSprOffset / wSprHiOffset are the
+; next slot in wOamBuf / wOamHiBuf. only listed slots are handed out, and at the
+; end of the list it wraps to the start, so it cannot run past the buffer
+SpriteSlotReset:
         php
         phb
         phk
         plb
         longai
-        stz     $0a0e
-        jsr     L_85DF3A
+        stz     wSprWrapped
+        jsr     SpriteSlotRewind
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DEF2 ]  $85DEF2
+; [ SpriteSlotSmallFar ]  $85DEF2
 
-L_85DEF2:
+SpriteSlotSmallFar:
         phb
         phk
         plb
-        jsr     L_85DF13
+        jsr     SpriteSlotSmall
         plb
         rtl
 
@@ -117,64 +121,68 @@ D_85DEFA:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF02 ]  $85DF02
+; [ SpriteSlotCustomFar ]  $85DF02
 
-L_85DF02:
+SpriteSlotCustomFar:
         phb
         phk
         plb
-        lsr     $0a0a
-        lsr     $0a0a
-        ora     $0a0a
-        jsr     L_85DF20
+        lsr     wSprHiBits
+        lsr     wSprHiBits
+        ora     wSprHiBits
+        jsr     SpriteSlotStore
         plb
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF13 ]  $85DF13
+; [ SpriteSlotSmall ]  $85DF13
 
-L_85DF13:
-        lda     $0a0a
+; finish the current slot (high bits: small size) and take the next one
+SpriteSlotSmall:
+        lda     wSprHiBits
         lsr     a
         lsr     a
-        bra     L_85DF20
+        bra     SpriteSlotStore
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF1A ]  $85DF1A
+; [ SpriteSlotLarge ]  $85DF1A
 
-L_85DF1A:
-        lda     $0a0a
+; finish the current slot (high bits: large size) and take the next one
+SpriteSlotLarge:
+        lda     wSprHiBits
         lsr     a
         sec
         ror     a
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF20 ]  $85DF20
+; [ SpriteSlotStore ]  $85DF20
 
-L_85DF20:
-        sta     $0a0a
-        ldy     $0a0c
+SpriteSlotStore:
+        sta     wSprHiBits
+        ldy     wSprLeft
         dey
         bne     L_85DF5B
-        ldy     $0a08
+        ldy     wSprHiOffset
         sta     wOamHiBuf,y
-        ldy     $0a04
+        ldy     wSprListPtr
 
 L_85DF32:
         lda     a:$0000,y
         bpl     L_85DF43
-        sta     $0a0e
+        sta     wSprWrapped
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF3A ]  $85DF3A
+; [ SpriteSlotRewind ]  $85DF3A
 
-L_85DF3A:
+; load the list for one or two boards; entries are first sprite numbers of
+; groups of 8, ended by a negative word (stored in wSprWrapped)
+SpriteSlotRewind:
         ldy     wTwoBoards
-        lda     .loword(D_85DF69),y
+        lda     .loword(SpriteSlotLists),y
         tay
         bra     L_85DF32
 
@@ -182,30 +190,30 @@ L_85DF43:
 .a16
         iny
         iny
-        sty     $0a04
+        sty     wSprListPtr
         pha
         asl     a
         asl     a
-        sta     $0a06
+        sta     wSprOffset
         pla
         lsr     a
         lsr     a
-        sta     $0a08
+        sta     wSprHiOffset
         lda     #$0008
-        sta     $0a0c
+        sta     wSprLeft
         rts
 
 L_85DF5B:
-        sty     $0a0c
-        lda     $0a06
+        sty     wSprLeft
+        lda     wSprOffset
         clc
         adc     #$0004
-        sta     $0a06
+        sta     wSprOffset
         rts
 
 ; ------------------------------------------------------------------------------
 
 ; $85DF69-$85DF94 (44 bytes)
 
-D_85DF69:
+SpriteSlotLists:
         .incbin "assets/data/bank_85/85df69.bin"

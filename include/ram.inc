@@ -77,6 +77,13 @@ wClearTimer            = $098e                  ; frames since clear; $8000 = st
 wClearWait             = $0990                  ; 1 = waiting for background, $8000 = done
 wBackgroundStyle       = $08d6                  ; see BackgroundAnim
 
+wSprListPtr            = $0a04                  ; sprite slot allocator: next list entry
+wSprOffset             = $0a06                  ; offset into wOamBuf
+wSprHiOffset           = $0a08                  ; offset into wOamHiBuf
+wSprHiBits             = $0a0a                  ; high table bits being collected
+wSprLeft               = $0a0c                  ; slots left in this group
+wSprWrapped            = $0a0e                  ; nonzero once the list wrapped
+
 ; bank $7f
 wBgAnimStep            = $7fd184                ; background animation position
 wBgAnimAccum           = $7fd186                ; style 1 only

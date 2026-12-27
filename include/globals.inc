@@ -45,10 +45,10 @@
 .global L_85C096
 .global L_85C0BE
 .global L_85C0DC
-.global L_85DE6C
-.global L_85DEE3
-.global L_85DEF2
-.global L_85DF02
+.global SpriteSlotFinish
+.global SpriteSlotReset
+.global SpriteSlotSmallFar
+.global SpriteSlotCustomFar
 .global L_85DF95
 .global L_85E09D
 .global L_85E0CE

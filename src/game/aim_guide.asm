@@ -10,9 +10,12 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809BC5 ]  $809BC5
+; [ DrawAimGuide ]  $809BC5
 
-L_809BC5:
+; dots go to sprites 0-47 with no bounds check, then the rest are hidden until
+; y == $c0 exactly. more than 48 dots would make that loop run through memory.
+; worst case for angles 4-124 is 47 dots (angle 4), computed from the path times
+DrawAimGuide:
         php
         longai
         lda     $0a02
