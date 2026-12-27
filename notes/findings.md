@@ -52,3 +52,13 @@ None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
 | `pb_password.py` | decode and encode passwords (not tried in the game) |
+
+## Computer player (`src/system/cpu_player.asm`)
+From static reading.
+- Tries angles 4-123, one per frame, then scores each reachable cell by the size of the
+  color group there. No falling balls, next ball or attack size.
+- "Danger" (a ball in row 6) always takes the best score and uses a shorter delay.
+- Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
+  of an aim error of -3 or +1.
+- Calls the RNG up to 4 times per shot.
+- A two-ball lookahead (planner states 6 and 7) appears unused.

@@ -56,7 +56,7 @@ L_80B85A:
         stz     $08fe
         stz     $0900
 @b8be:
-        jsl     L_85F655
+        jsl     CpuInit
         jsl     L_85FE93
         jsr     L_80B9E3
         shorta
@@ -646,7 +646,7 @@ L_80BDE5:
         sta     wJoyPress
 @be0c:
         jsl     L_85EE70
-        jsl     L_85F6A3
+        jsl     CpuUpdate
         lda     wSurvival
         bne     @be1e
         lda     wCpuLevel,y
