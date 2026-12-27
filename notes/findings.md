@@ -1,50 +1,132 @@
-# Gameplay findings
+# Findings
 
-From static reading of the code unless marked *checked*.
+From static reading of the code unless marked *checked*. P2 copies of per-player
+variables are usually at +2.
+
+Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
+[Shooting, popping and falling](#shooting-popping-and-falling) · [RNG](#rng) ·
+[Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
+[Survival mode](#survival-mode) · [Computer player](#computer-player) ·
+[RAM](#ram) · [ACE](#ace) · [Tools](#tools)
+
+## Board
+- P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
+- A position `pos` (0-14) counts half-ball widths within a row.
+  Address = board + `16*row + 2*(pos >> 1)`.
+- `pos & 1 == (row ^ $0856) & 1`. 0 is a row of 8, 1 a row of 7 (8th word unused).
+- Neighbors of (row, pos): (row, pos±2), (row-1, pos±1), (row+1, pos±1).
+  In memory, word `i` of an 8 row touches words `i-1` and `i` above and below;
+  in a 7 row, words `i` and `i+1`.
+- Ceiling drop: parity `$0856` flips, rows move down one, and the new top row is
+  `$ffff` (survival and two-player add balls instead).
+
+## Balls and specials
+| Cell value | Meaning | Level data nibble |
+|---|---|---|
+| 1-8 | black, red, yellow, green, purple, orange, blue, white | 1-8 |
+| 9 | fire | A |
+| 10 | thunder | C |
+| 11 | water | B |
+| 12 | Super Drunk; also the wild shot ball | D |
+| `$ffff` | solid ceiling | |
+
+Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is random.
+
+- **Fire** clears itself and nine cells: two beside it, four in the row above and
+  three two rows above. None below.
+- **Thunder** clears along its row. Bit 6 of `$08be` picks the side (aim left sends
+  it right). `$08be` follows the aim angle but is never 64.
+- **Water** recolors to the rarest color on the board (ties: lowest number).
+- **Wild shot** (value 9 or more): removes every ball matching its first neighbor,
+  or sets off that neighbor if it is special.
+- Effect scripts are at `$85:e7ab`-`$85:e86a`.
+
+## Shooting, popping and falling
+- No live collision. The landing cell comes from paths in bank `$81`, chosen by angle
+  and parity: the first occupied cell on the list decides where the ball stops.
+- Popping: a group of 3 or more of the same value.
+- Falling: copy the board to `$7f:d400`, flood from the ceiling row clearing every
+  occupied cell reached, then drop what is left, one ball per frame.
 
 ## RNG
-- `seed = 5*seed + 1`. One call per video frame in `VBlank_Update`, paused or not (*checked* by log).
-- `GlintUpdate` adds one call per board whenever it picks a new spot, never while paused
-  (*checked* by log). In one player the empty P2 board picks every frame.
+- `seed = 5*seed + 1` (16 bits, at `$0332`).
+- One call per video frame in `VBlank_Update` (`$85:843e`), paused or not
+  (*checked* by log).
+- `GlintUpdate` (`$80:fd05`) adds one call per board whenever it picks a new spot,
+  never while paused (*checked* by log). In one player the empty P2 board picks
+  every frame.
+- Glint RAM: spot `$09e0`, step timer `$09d8`, step `$09d4`; delays at `$80:fd63`.
 - Round start: random level cells, P1's two balls, then two unused P2 balls.
 
-## Balls
-- Cell values: 1-8 colors, 9 fire, 10 thunder, 11 water, 12 boss. `$ffff` is solid ceiling.
-- Water recolors to the rarest color on the board (ties: lowest number).
-- Fire clears itself and nine cells in its row and the two above. None below.
-- A shot ball >= 9 removes every ball matching its first neighbor. Survival mode gives one
-  after 48 removed balls of one color.
-- The shot's landing cell comes from precomputed paths in bank `$81`, per angle and parity.
-
-## Passwords
-- 25 bits XORed with the sixth character: checksum, total deaths (1-999), round (1-100).
-  No board data.
+## Levels and passwords
+- Level data is at `$81:8200` (file offset `$8200`), 35 bytes per entry: a color mask,
+  then one nibble per cell. Entry 0 is the scripted intro demo, entry 1 is Super
+  Drunk, and round N (1-99) is entry N+1. The last entry ends at `$8fce`, just before
+  the shot path tables.
+- A password is 25 bits XORed with the sixth character: checksum, total deaths
+  (1-999) and round (1-100). No board data.
 - The round number is the round played: 1 is round 1, 100 is the Super Drunk stage.
-- Level data is at `$81:8200` (file offset `$8200`), 35 bytes per entry. Entry 0 is the
-  scripted intro demo, entry 1 is Super Drunk, and round N (1-99) is entry N+1. The last
-  entry ends at `$8FCE`, just before the shot path tables.
-- Total deaths (`wPasswordValue`) goes up when a stage is lost (*checked*) and the game
-  stops it at 99. The decoder accepts up to 999.
-
-## Survival refill
-- At exactly 1 ball left, `SurvivalRefillCheck` starts `State15_SurvivalRefill`, which
-  writes 30 random balls into rows 0-3.
-- The last ball is overwritten but stays counted, so after the first refill `wBallCount`
-  is 1 higher than the board. Clearing the board then refills as intended.
-- Before the first refill, popping the last balls in one shot should reach 0, skip the
-  refill and start the normal stage clear. Not tested.
+- Total deaths (`$09f8`) goes up when a stage is lost (*checked*) and the game stops
+  it at 99. The decoder accepts up to 999.
+- Characters on the password screen are words at `$052a`-`$0534`.
 
 ## Stage end
-- Clear: `wBallCount` = 0, background wait (`BackgroundAnim`), then `wClearTimer`.
+- Clear (not survival): `wBallCount` = 0, background wait (`BackgroundAnim`), then
+  `wClearTimer`.
+- Loss: a ball below the limit sets `$0994`.
 - Background wait by style: 0 none; 1 up to ~127 frames (rounds 16-22, 93-99);
-  2 up to 30 frames (rounds 51-57, gears). The gears cycle is 40 frames, but any of the
-  10 frames of step 0 is accepted, which gives the roughly 30-frame rule. Not yet timed
-  in an emulator.
+  2 up to 30 frames (rounds 51-57, gears). The gears cycle is 40 frames, but any of
+  the 10 frames of step 0 is accepted, which gives the roughly 30-frame rule. Not yet
+  timed in an emulator.
+
+## Survival mode
+- Third menu option; `$0a48` is nonzero.
+- `wBallCount` is the number of balls + 1 (added at round start; *checked* in play).
+- A count of 1 therefore means an empty board: `SurvivalRefillCheck` starts
+  `State15_SurvivalRefill`, which writes 30 random balls into rows 0-3.
+- The count can't reach 0, so clearing the board does not start a stage clear.
+- New top rows are random from all 8 colors.
+- `$0a46` is the number of shots between drops; countdown in `$08d2`.
+- 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`).
+
+## Computer player
+Code in `src/system/cpu_player.asm`.
+- Tries angles 4-123, one per frame, then scores each reachable cell by the size of
+  the color group there. No falling balls, next ball or attack size.
+- In "danger" (a ball in row 6) it prefers the best score over the first popping
+  shot, and uses a shorter delay.
+- Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
+  of an aim error of -3 or +1.
+- Calls the RNG up to 4 times per shot.
+- A two-ball lookahead (planner states 6 and 7) appears unused.
+
+## RAM
+| Address | Use |
+|---|---|
+| `$0332` | RNG seed |
+| `$0822` | current player × 2 |
+| `$0852` | player state |
+| `$0856` | row parity |
+| `$0862`, `$086e` | current and next ball |
+| `$087a` | landing cell |
+| `$0892` | balls left to drop |
+| `$08a2` | ball count (+1 in survival) |
+| `$08ae` | color mask |
+| `$08ba` | aim angle |
+| `$097a` | balls per color (for water) |
+| `$0aaa` | boss flag, also excludes black |
+| `$0aac`, `$0aae`, `$0ab0` | boss health, shot count, hit count |
+
+NMI and IRQ jump through `$00a8` and `$00ac`; the handlers' entry points are not
+confirmed.
 
 ## ACE
-None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were not fully read.
+None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were not
+fully read.
 
-## Tools (`tools/tas`)
+## Tools
+In `tools/tas`.
+
 | Script | Use |
 |---|---|
 | `pb_paths.py` | export path tables from your ROM |
@@ -52,13 +134,3 @@ None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
 | `pb_password.py` | decode and encode passwords (not tried in the game) |
-
-## Computer player (`src/system/cpu_player.asm`)
-From static reading.
-- Tries angles 4-123, one per frame, then scores each reachable cell by the size of the
-  color group there. No falling balls, next ball or attack size.
-- "Danger" (a ball in row 6) always takes the best score and uses a shorter delay.
-- Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
-  of an aim error of -3 or +1.
-- Calls the RNG up to 4 times per shot.
-- A two-ball lookahead (planner states 6 and 7) appears unused.

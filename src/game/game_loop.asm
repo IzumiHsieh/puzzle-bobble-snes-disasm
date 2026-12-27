@@ -266,8 +266,8 @@ L_80B9E3:
         lda     wDemoMode
         ora     wSurvival
         beq     @babf
-        inc     wBallCount
-        inc     wBallCount+2
+        inc     wBallCount              ; demo and survival: count = balls + 1,
+        inc     wBallCount+2            ; so an empty board reads 1
 @babf:
         shorta
         jsl     L_809AC5
@@ -381,8 +381,8 @@ L_80B9E3:
 @bbba:
         bne     @bbd8
         ldy     wPlayer
-        lda     wBallCount,y            ; 0 balls starts the clear sequence,
-        beq     @bbc7                   ; with no survival exception here
+        lda     wBallCount,y            ; 0 starts the clear sequence. survival
+        beq     @bbc7                   ; never gets here: its count is balls + 1
         jmp     @bc5a
 @bbc7:
         lda     wClearWait
