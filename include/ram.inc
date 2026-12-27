@@ -78,5 +78,8 @@ wClearWait             = $0990                  ; 1 = waiting for background, $8
 wBackgroundStyle       = $08d6                  ; see BackgroundAnim
 
 ; bank $7f
+wBgAnimStep            = $7fd184                ; background animation position
+wBgAnimAccum           = $7fd186                ; style 1 only
+wBgAnimCount           = $7fd188                ; style 2: frame within step (low byte)
 wBoard                 = $7fd200                ; P1 board, P2 at +$100; 16 bytes per row
 wBoardVisited          = $7fd400                ; flood fill marks

@@ -14,6 +14,8 @@
 
 D_80C539:
         .incbin "assets/data/bank_80/80c539.bin", $0000, $0008
+; one word per block of rounds: background number + 1
+; blocks: rounds 1-8, then seven rounds each (9-15, 16-22, ... 93-99)
 D_80C541:
         .incbin "assets/data/bank_80/80c539.bin", $0008, $001e
 D_80C55F:
@@ -60,6 +62,8 @@ D_80C91F:
         .incbin "assets/data/bank_80/80c539.bin", $03e6, $0002
 D_80C921:
         .incbin "assets/data/bank_80/80c539.bin", $03e8, $005e
+; one word per background. bits 0-1 = wBackgroundStyle
+; style 1: rounds 16-22 and 93-99. style 2: rounds 51-57. others: 0
 D_80C97F:
         .incbin "assets/data/bank_80/80c539.bin", $0446
 
@@ -74,9 +78,9 @@ L_80C99F:
         plb
         longai
         lda     #$0000
-        sta     $7fd184
-        sta     $7fd186
-        sta     $7fd188
+        sta     wBgAnimStep
+        sta     wBgAnimAccum
+        sta     wBgAnimCount
         stz     wClearWait
         lda     wTwoBoards
         beq     @c9cb

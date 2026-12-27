@@ -324,7 +324,7 @@ L_808622:
 L_80862F:
         php
         longai
-        lda     $7fd184
+        lda     wBgAnimStep
         sta     $7fd104
         sta     $7fd107
         sta     $7fd141
