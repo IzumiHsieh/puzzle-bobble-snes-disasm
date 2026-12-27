@@ -12,25 +12,25 @@
 
 ; $85F64A-$85F654 (11 bytes)
 
-D_85F64A:
+CpuCharacterTbl:
         .incbin "assets/data/bank_85/85f64a.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F655 ]  $85F655
+; [ CpuInit ]  $85F655
 
-L_85F655:
+CpuInit:
         php
         phb
         phk
         plb
         longai
         ldy     wCpuLevel
-        lda     .loword(D_85F64A),y
+        lda     .loword(CpuCharacterTbl),y
         and     #$00ff
         sta     $08fe
         ldy     wCpuLevel+2
-        lda     .loword(D_85F64A),y
+        lda     .loword(CpuCharacterTbl),y
         and     #$00ff
         sta     $0900
         stz     $0ac0
@@ -54,9 +54,11 @@ L_85F655:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F6A3 ]  $85F6A3
+; [ CpuUpdate ]  $85F6A3
 
-L_85F6A3:
+; per frame. one planner step (TblF78A, index $0ac0 / 2), then drive the cannon.
+; static reading throughout this file
+CpuUpdate:
         phx
         phy
         php
@@ -73,7 +75,7 @@ L_85F6A3:
         bmi     @f6c0
         jsr     (.loword(TblF78A),x)
 @f6c0:
-        jsr     L_85F6C8
+        jsr     CpuDriveCannon
 @f6c3:
         plb
         plp
@@ -83,9 +85,10 @@ L_85F6A3:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F6C8 ]  $85F6C8
+; [ CpuDriveCannon ]  $85F6C8
 
-L_85F6C8:
+; clears the pad and presses buttons for the computer (TblF6E5, index $0ad6)
+CpuDriveCannon:
         lda     #$efff
         trb     wJoyPress
         trb     wJoyHeld
@@ -111,12 +114,13 @@ TblF6E5:
 
 ; [ TblF6E5_0 ]  $85F6F1
 
+; start: calm board, wait param 0 frames. danger: go to step 2
 TblF6E5_0:
 .a16
         lda     $0ac4
         bne     @f703
         lda     #$0000
-        jsr     L_85FB4E
+        jsr     CpuGetParam
         sta     $0adc
         inc     $0ad6
         rts
@@ -129,6 +133,7 @@ TblF6E5_0:
 
 ; [ TblF6E5_1 ]  $85F70A
 
+; count down the delay
 TblF6E5_1:
         dec     $0adc
         beq     @f712
@@ -141,24 +146,25 @@ TblF6E5_1:
 
 ; [ TblF6E5_2 ]  $85F715
 
+; calm: with chance param 3 / 16 wait param 1 more frames. danger: param 2
 TblF6E5_2:
         lda     $0ac4
         bne     @f736
         lda     #$0003
-        jsr     L_85FB6E
+        jsr     CpuRollChance
         bcc     @f729
         stz     $0adc
         inc     $0ad6
         rts
 @f729:
         lda     #$0001
-        jsr     L_85FB4E
+        jsr     CpuGetParam
         sta     $0adc
         inc     $0ad6
         rts
 @f736:
         lda     #$0002
-        jsr     L_85FB4E
+        jsr     CpuGetParam
         sta     $0adc
         inc     $0ad6
         rts
@@ -167,6 +173,7 @@ TblF6E5_2:
 
 ; [ TblF6E5_3 ]  $85F743
 
+; turn toward the target $0ad2 while waiting; continue when $0ad4 says ready
 TblF6E5_3:
         lda     $0adc
         dec     a
@@ -202,6 +209,7 @@ TblF6E5_3:
 
 ; [ TblF6E5_4 ]  $85F77D
 
+; press B (fire)
 TblF6E5_4:
         stz     $0ad4
         lda     #$8000
@@ -220,21 +228,24 @@ TblF78A:
 
 ; [ TblF78A_0 ]  $85F79E
 
+; plan 0: danger flag $0ac4 = any ball in row 6. clear the angle table $7ffc00
 TblF78A_0:
 .a16
-        jsr     L_85FAC4
+        jsr     CpuCheckDanger
         lda     #$ffff
         sta     $0ad4
         stz     $0ad6
         stz     $0ac6
         stz     $0ac8
-        jsr     L_85FA50
+        jsr     CpuClearAngles
         stz     $0ace
 
 ; ------------------------------------------------------------------------------
 
 ; [ TblF78A_1 ]  $85F7B6
 
+; plan 1: one angle per frame, 64,63,65,62... (4-123). keep the most central angle
+; for each landing cell; list the cells at $7fff00
 TblF78A_1:
         lda     #$0001
         sta     $0acc
@@ -246,7 +257,7 @@ TblF78A_1:
         eor     #$007f
 @f7c8:
         sta     $b0
-        jsr     L_85FAF8
+        jsr     CpuSimulateShot
         lda     $b2
         and     #$00fe
         tax
@@ -282,6 +293,7 @@ TblF78A_1:
 
 ; [ TblF78A_2 ]  $85F811
 
+; plan 2: reset best score, default angle 64
 TblF78A_2:
         lda     #$0040
         stz     $0ac6
@@ -296,6 +308,8 @@ TblF78A_2:
 
 ; [ TblF78A_3 ]  $85F827
 
+; plan 3: one reachable cell per frame: score the current ball there ($7ffe00).
+; falling balls and the next ball are ignored. $0acc = times the best improved
 TblF78A_3:
 .i16
         ldx     $0ac6
@@ -318,7 +332,7 @@ TblF78A_3:
         lda     wCurBall,y
         sta     $b2
         phx
-        jsr     L_85FBA0
+        jsr     CpuScoreCell
         plx
         sta     $7ffe00,x
         cmp     #$0002
@@ -342,6 +356,9 @@ TblF78A_3:
 
 ; [ TblF78A_4 ]  $85F87B
 
+; plan 4: choose. no match: highest cell. one improvement: keep it. several:
+; calm: chance param 5 / 16 first popping cell in priority order, else best score
+; danger: best score
 TblF78A_4:
         lda     $0ac4
         bne     @f8a6
@@ -352,15 +369,15 @@ TblF78A_4:
         bra     @f89f
 @f88a:
         lda     #$0005
-        jsr     L_85FB6E
+        jsr     CpuRollChance
         bcs     @f897
-        jsr     L_85F9D2
+        jsr     CpuAimFirstPop
         bra     @f89f
 @f897:
-        jsr     L_85F99E
+        jsr     CpuAimBest
         bra     @f89f
 @f89c:
-        jsr     L_85F983
+        jsr     CpuAimHighest
 @f89f:
         lda     #$0010
         sta     $0ac0
@@ -372,10 +389,10 @@ TblF78A_4:
         bne     @f8b0
         bra     @f8b8
 @f8b0:
-        jsr     L_85F99E
+        jsr     CpuAimBest
         bra     @f8b8
 @f8b5:
-        jsr     L_85F983
+        jsr     CpuAimHighest
 @f8b8:
         lda     #$0010
         sta     $0ac0
@@ -385,9 +402,10 @@ TblF78A_4:
 
 ; [ TblF78A_8 ]  $85F8BF
 
+; plan 8: with chance param 7 / 16 add -3 or +1 to the angle. clamp 4-124
 TblF78A_8:
         lda     #$0007
-        jsr     L_85FB6E
+        jsr     CpuRollChance
         lda     #$0000
         bcs     @f8d8
         jsl     RngNext
@@ -423,6 +441,8 @@ TblF78A_9:
 
 ; [ TblF78A_6 ]  $85F8FC
 
+; plans 6 and 7: score pairs (current ball, then next ball).
+; apparently UNUSED: nothing found that sets $0ac0 = $0c
 TblF78A_6:
         stz     $0ac6
         stz     $0ac8
@@ -457,7 +477,7 @@ TblF78A_7:
         cpx     $b8
         beq     @f958
         pei     ($b8)
-        jsr     L_85FB82
+        jsr     CpuScorePair
         plx
         cmp     $0acc
         beq     @f958
@@ -490,9 +510,9 @@ TblF78A_7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F983 ]  $85F983
+; [ CpuAimHighest ]  $85F983
 
-L_85F983:
+CpuAimHighest:
         ldx     #$0000
         lda     #$0040
         sta     $0aca
@@ -510,10 +530,10 @@ L_85F983:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F99E ]  $85F99E
+; [ CpuAimBest ]  $85F99E
 
-L_85F99E:
-        jsr     L_85FA34
+CpuAimBest:
+        jsr     CpuGetPriorityList
         lda     #$0040
         sta     $0aca
         stz     $b0
@@ -540,10 +560,10 @@ L_85F99E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F9D2 ]  $85F9D2
+; [ CpuAimFirstPop ]  $85F9D2
 
-L_85F9D2:
-        jsr     L_85FA34
+CpuAimFirstPop:
+        jsr     CpuGetPriorityList
         lda     #$0040
         sta     $0aca
 @f9db:
@@ -575,13 +595,13 @@ D_85FA02:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FA34 ]  $85FA34
+; [ CpuGetPriorityList ]  $85FA34
 
-L_85FA34:
+CpuGetPriorityList:
 .a16
-        lda     #.loword(D_85FC0C)
+        lda     #.loword(CpuPriorityRow8)
         sta     $c0
-        lda     #.loword(D_85FC60)
+        lda     #.loword(CpuPriorityRow7)
         sta     $c4
         phk
         phk
@@ -597,9 +617,9 @@ L_85FA34:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FA50 ]  $85FA50
+; [ CpuClearAngles ]  $85FA50
 
-L_85FA50:
+CpuClearAngles:
         php
         longai
         lda     #$0000
@@ -621,9 +641,9 @@ D_85FA63:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FAC4 ]  $85FAC4
+; [ CpuCheckDanger ]  $85FAC4
 
-L_85FAC4:
+CpuCheckDanger:
         php
         phb
         shorta
@@ -651,9 +671,9 @@ L_85FAC4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FAF8 ]  $85FAF8
+; [ CpuSimulateShot ]  $85FAF8
 
-L_85FAF8:
+CpuSimulateShot:
         php
         phb
         shorta
@@ -705,9 +725,10 @@ L_85FAF8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FB4E ]  $85FB4E
+; [ CpuGetParam ]  $85FB4E
 
-L_85FB4E:
+; a = parameter number. record = ($0b3a*10 + level - 1), 16 bytes, 8 words
+CpuGetParam:
         phx
         asl     a
         pha
@@ -726,16 +747,17 @@ L_85FB4E:
         adc     $01,s
         tax
         pla
-        lda     .loword(D_85FCB3),x
+        lda     .loword(CpuParamTbl),x
         plx
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FB6E ]  $85FB6E
+; [ CpuRollChance ]  $85FB6E
 
-L_85FB6E:
-        jsr     L_85FB4E
+; one RngNext; carry clear with chance param / 16
+CpuRollChance:
+        jsr     CpuGetParam
         pha
         jsl     RngNext
         lda     wRngSeed
@@ -748,9 +770,9 @@ L_85FB6E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FB82 ]  $85FB82
+; [ CpuScorePair ]  $85FB82
 
-L_85FB82:
+CpuScorePair:
         ldy     wPlayer
         tya
         lsr     a
@@ -760,7 +782,7 @@ L_85FB82:
         lda     $b6
         sta     f:wBoard,x
         phx
-        jsr     L_85FBA0
+        jsr     CpuScoreCell
         plx
         pha
         lda     #$0000
@@ -770,9 +792,10 @@ L_85FB82:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FBA0 ]  $85FBA0
+; [ CpuScoreCell ]  $85FBA0
 
-L_85FBA0:
+; connected group size with the ball placed there; 3 or more: size + 8
+CpuScoreCell:
         ldy     wPlayer
         tya
         lsr     a
@@ -802,9 +825,12 @@ L_85FBA0:
 
 D_85FBCB:
         .incbin "assets/data/bank_85/85fbcb.bin", $0000, $0041
-D_85FC0C:
+; cells to prefer, rows 9-10 first; $ff ends the list
+CpuPriorityRow8:
         .incbin "assets/data/bank_85/85fbcb.bin", $0041, $0054
-D_85FC60:
+CpuPriorityRow7:
         .incbin "assets/data/bank_85/85fbcb.bin", $0095, $0053
-D_85FCB3:
+; 3 options x 10 levels. words: 0 delay, 1 extra delay, 2 danger delay,
+; 3 extra delay chance, 5 first-pop chance, 7 aim error chance (4 and 6 are 0 in every record)
+CpuParamTbl:
         .incbin "assets/data/bank_85/85fbcb.bin", $00e8

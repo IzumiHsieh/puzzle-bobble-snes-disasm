@@ -74,8 +74,8 @@
 .global L_85F4CC
 .global L_85F587
 .global L_85F5BD
-.global L_85F655
-.global L_85F6A3
+.global CpuInit
+.global CpuUpdate
 .global L_85FE93
 
 ; defined in "demo"
