@@ -131,6 +131,7 @@ In `tools/tas`.
 |---|---|
 | `pb_paths.py` | export path tables from your ROM |
 | `pb_solver.py` | landing cell for every angle on a board |
+| `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
 | `pb_password.py` | decode and encode passwords (not tried in the game) |

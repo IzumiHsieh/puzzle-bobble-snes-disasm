@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Predict a Puzzle Bobble (SNES, J) 1P round start from an RNG seed.
 
-  python3 pb_round.py ROM ROUND SEED [--board out.txt]
+  python3 pb_round.py LEVELS.json ROUND SEED [--board out.txt]
 
+LEVELS.json is made from your ROM by pb_levels.py.
 SEED is the 16-bit value at $7E:0332 just BEFORE the level is loaded (0x... for hex).
 --board writes the layout in pb_solver.py's text format (parity 0).
 """
-import argparse
+import argparse, json
 
 COLORS = 'black red yellow green purple orange blue white'.split()
-SPECIAL = {0xA: 0x9, 0xB: 0xB, 0xC: 0xA, 0xD: 0xC}      # table $80:D866
+SPECIAL = {'F': 0x9, 'W': 0xB, 'T': 0xA, 'S': 0xC}       # board values of specials
 # 68 cells in load order: rows of 8 and 7 half-ball positions
 CELLS = [(r, h) for r in range(9) for h in range(r % 2, 15, 2)]
 
@@ -37,18 +38,17 @@ def reachable_mask(board):                                # $80:D689
             mask |= 1 << (8-v)
     return mask
 
-def predict(rom, rnd, seed):
-    entry = 1 if rnd == 100 else rnd + 1
-    data = rom[0x8200 + 35*entry : 0x8200 + 35*(entry+1)]
-    level_mask = data[0]
-    nibbles = [n for b in data[1:] for n in (b >> 4, b & 15)]
+def predict(levels, rnd, seed):
+    level = levels[str(rnd)]
+    level_mask = int(level['mask'], 16)
     board = {}
-    for cell, n in zip(CELLS, nibbles):
-        if n == 9:
+    for r, h in CELLS:                                    # the game's load order
+        ch = level['rows'][r][h:h+1]
+        if ch == '?':
             seed = rng(seed)
-            board[cell] = roll(seed, level_mask)
-        elif n:
-            board[cell] = SPECIAL.get(n, n)
+            board[(r, h)] = roll(seed, level_mask)
+        elif ch not in ('.', ''):
+            board[(r, h)] = SPECIAL.get(ch) or int(ch)
     mask = 0x7F if rnd == 100 else reachable_mask(board)
     balls = []
     for _ in range(2):
@@ -63,15 +63,14 @@ def text(board):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('rom')
+    ap.add_argument('levels')
     ap.add_argument('round', type=int, choices=range(1, 101), metavar='ROUND')
     ap.add_argument('seed', type=lambda s: int(s, 0))
     ap.add_argument('--board')
     a = ap.parse_args()
-    rom = open(a.rom, 'rb').read()
-    if len(rom) % 1024 == 512:
-        rom = rom[512:]
-    board, mask, balls, seed = predict(rom, a.round, a.seed & 0xFFFF)
+    with open(a.levels) as f:
+        levels = json.load(f)
+    board, mask, balls, seed = predict(levels, a.round, a.seed & 0xFFFF)
     print(text(board).rstrip())
     print(f'start mask: 0x{mask:02X}')
     print('current ball:', COLORS[balls[0]-1])
