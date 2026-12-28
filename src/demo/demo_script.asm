@@ -12,7 +12,7 @@
 
 ; $8CF0FE-$8CF20D (272 bytes)
 
-D_8CF0FE:
+TutorialScript:
         .incbin "assets/data/bank_8c/8cf0fe.bin", $0000, $005e
 D_8CF15C:
         .incbin "assets/data/bank_8c/8cf0fe.bin", $005e

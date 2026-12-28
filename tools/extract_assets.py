@@ -7,6 +7,7 @@ import os
 import sys
 
 from level_codec import to_json
+from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 from text_codec import font_sheet, text_file
@@ -126,6 +127,12 @@ def main():
 
     # levels to edit: the build reads this back
     write_new('assets/levels/levels.json', to_json(rom[0x8200:0x8200 + 35 * 101]).encode())
+
+    # credits to edit (the copyright lines are strings of the title screen)
+    shared = {a: rom[0x78000 + (a & 0x7fff):rom.index(0, 0x78000 + (a & 0x7fff))]
+              for a in (0x9dcc, 0x9de5)}
+    write_new('assets/credits/credits.txt',
+              credits_text(rom[0x7c10a:0x7c10a + 804], shared, rom[0x7bb65:0x7bb6d]))
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)

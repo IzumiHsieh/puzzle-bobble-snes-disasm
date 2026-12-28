@@ -79,7 +79,7 @@
 .global SoundData4
 .global L_8CF06A
 .global L_8CF0D4
-.global D_8CF0FE
+.global TutorialScript
 .global D_8CF15C
 .global L_8CF20E
 .global L_8CF29E
@@ -103,7 +103,7 @@
 .global ModeMenu
 .global L_8FAF97
 .global L_8FB164
-.global L_8FBDC4
+.global StoryEnding
 .global L_8FE770
 .global L_8FF281
 ; defined in "data"
@@ -128,7 +128,7 @@
 .global Gfx_82D645
 .global D_82DA2E
 .global Gfx_82DA4E
-.global D_82EE75
+.global TutorialMaps
 .global D_82F333
 .global D_82F335
 .global D_82F337
@@ -379,3 +379,5 @@
 .global OppPal09
 .global OppArt10
 .global OppPal10
+.global CreditsScript
+.global TheEndText

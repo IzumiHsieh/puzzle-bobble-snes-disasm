@@ -12,14 +12,14 @@
 
 ; $8FC4BA-$8FC4F9 (64 bytes)
 
-D_8FC4BA:
+EndingPanels:
         .incbin "assets/data/bank_8f/8fc4ba.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC4FA ]  $8FC4FA
+; [ DrawEndingPanel ]  $8FC4FA
 
-L_8FC4FA:
+DrawEndingPanel:
 .a16
 .i16
         lda     $b0
@@ -29,9 +29,9 @@ L_8FC4FA:
         asl     a
         sta     $04dc
         clc
-        adc     #.loword(D_8FC4BA)
+        adc     #.loword(EndingPanels)
         sta     $d0
-        lda     #^D_8FC4BA
+        lda     #^EndingPanels
         sta     $d2
         jsl     L_8F810E
         lda     #$0800
@@ -96,7 +96,7 @@ L_8FC580:
 L_8FC581:
         lda     $04d2
         bne     @c58c
-        jsr     L_8FC4FA
+        jsr     DrawEndingPanel
         jmp     @c5d8
 @c58c:
         lda     $04d2

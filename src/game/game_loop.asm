@@ -182,7 +182,7 @@ L_80B85A:
         bne     @b9e0
         jmp     @b85e
 @b9d8:
-        jsl     L_8FBDC4
+        jsl     StoryEnding
         jsl     L_8FF281
 @b9e0:
         plb

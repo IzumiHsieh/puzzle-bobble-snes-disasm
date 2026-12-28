@@ -58,9 +58,9 @@ L_8FBB6D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FBBC3 ]  $8FBBC3
+; [ VersusEnding ]  $8FBBC3
 
-L_8FBBC3:
+VersusEnding:
         jsl     L_8F8000
         lda     #$aaaa
         sta     $b0
@@ -212,7 +212,7 @@ L_8FBBC3:
         bcc     @bd48
         cmp     #$1716
         bcs     @bd48
-        jsr     L_8FC42E
+        jsr     ScrollCredits
 @bd48:
         lda     $04d2
         and     #$0003
@@ -248,12 +248,12 @@ L_8FBBC3:
         cmp     #$1716
         bne     @bdaf
         stz     $0366
-        lda     #.loword(D_8FBB65)
+        lda     #.loword(TheEndText)
         sta     $c0
         lda     #$05a8
         sta     $c4
         shorta
-        lda     #^D_8FBB65
+        lda     #^TheEndText
         sta     $c2
         longa
         jsl     L_8F8337
@@ -269,9 +269,9 @@ L_8FBBC3:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FBDC4 ]  $8FBDC4
+; [ StoryEnding ]  $8FBDC4
 
-L_8FBDC4:
+StoryEnding:
         jsl     L_8F8000
         lda     #$aaaa
         sta     $b0
@@ -502,7 +502,7 @@ L_8FBDC4:
         jmp     @c050
 @bff7:
         pha
-        jsr     L_8FC42E
+        jsr     ScrollCredits
         pla
         dec     a
         bne     @c00a
@@ -626,15 +626,17 @@ L_8FBDC4:
 ; ------------------------------------------------------------------------------
 
 ; $8FC10A-$8FC42D (804 bytes)
+; credits script, built from assets/credits/credits.txt. 8 bytes per entry:
+; position, string pointer, tile attribute, 8 pixel rows to the next entry
+; ($ffff ends it). The strings follow.
 
-D_8FC10A:
-        .incbin "assets/data/bank_8f/8fc10a.bin"
+        .include "build/credits/slot.inc"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC42E ]  $8FC42E
+; [ ScrollCredits ]  $8FC42E
 
-L_8FC42E:
+ScrollCredits:
         lda     $04da
         beq     @c439
         dec     $04da
@@ -673,23 +675,23 @@ L_8FC42E:
         bne     @c4ae
 @c475:
         ldx     $04d8
-        lda     f:D_8FC10A,x
+        lda     f:CreditsScript,x
         clc
         adc     $c4
         sta     $c4
         inx
         inx
-        lda     f:D_8FC10A,x
+        lda     f:CreditsScript,x
         sta     $c0
-        lda     #$008f
+        lda     #.bankbyte(CreditsScript)
         sta     $c2
         inx
         inx
-        lda     f:D_8FC10A,x
+        lda     f:CreditsScript,x
         sta     $09fa
         inx
         inx
-        lda     f:D_8FC10A,x
+        lda     f:CreditsScript,x
         sta     $04d6
         inx
         inx
