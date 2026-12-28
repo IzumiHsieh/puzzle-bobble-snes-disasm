@@ -8,7 +8,7 @@
 {"address": "82D37F", "packed": 32, "size": 32, "what": "palette", "type": "pal"},
 {"address": "82D39F", "packed": 32, "size": 32, "what": "palette", "type": "pal"},
 {"address": "82D3BF", "packed": 32, "size": 32, "what": "palette", "type": "pal"},
-{"address": "82D645", "packed": 1001, "size": 1536, "what": "launcher parts"},
+{"address": "82D645", "packed": 1001, "size": 1536, "what": "tutorial lever and button"},
 {"address": "82DA4E", "packed": 5159, "size": 5280, "what": "tutorial text (2-bit tiles)", "bpp": 2},
 {"address": "82F339", "packed": 2787, "size": 4096, "what": "characters"},
 {"address": "83EB9E", "packed": 32, "size": 32, "what": "palette", "type": "pal"},

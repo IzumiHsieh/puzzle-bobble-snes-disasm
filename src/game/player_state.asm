@@ -859,7 +859,7 @@ State12_NextBall:
         bra     @storeNext
 @rollNext:
         jsl     RollColor               ; ROLL the new next ball (no RngNext call here)
-        jsl     L_85EE5B
+        jsl     DemoBallOverride
 @storeNext:
         sta     wNextBall,y             ; -> $086E next ball
         lda     #$0010

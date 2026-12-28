@@ -58,11 +58,11 @@ InitRound:
         jsr     L_80A4AA
         jsl     RngNext                 ; RNG advance for FIRST ball
         jsl     RollColor               ; ROLL first ball
-        jsl     L_85EE5B
+        jsl     DemoBallOverride
         sta     wCurBall,y              ; -> $0862 current ball
         jsl     RngNext                 ; RNG advance for SECOND ball
         jsl     RollColor               ; ROLL second ball
-        jsl     L_85EE5B
+        jsl     DemoBallOverride
         sta     wNextBall,y             ; -> $086E next ball
         lda     #$7f00
         sta     wShotX,y

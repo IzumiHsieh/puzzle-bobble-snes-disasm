@@ -12,7 +12,8 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Graphics and palettes](#graphics-and-palettes) ·
 [Sprites](#sprites) ·
-[Text and fonts](#text-and-fonts) · [RAM](#ram) · [ACE](#ace) · [Tools](#tools)
+[Text and fonts](#text-and-fonts) ·
+[Demos and tutorial](#demos-and-tutorial) · [RAM](#ram) · [ACE](#ace) · [Tools](#tools)
 
 ## Board
 - P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
@@ -329,6 +330,77 @@ last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
   A map word's low 10 bits are the font tile + 1.
 - `TutorialSizes`, `TutorialDims`, `TutorialRows` (`$85:ec50`): bytes, width and
   height, and screen row of each message.
+
+The messages themselves are listed under [Demos and tutorial](#demos-and-tutorial).
+
+## Demos and tutorial
+Code in `src/system/tutorial.asm`, `src/system/demo_input.asm` and
+`src/demo/demo_script.asm`. The loop, the messages and the lists were *checked* in Snes9x.
+
+**Attract loop** (`L_808019`): title, tutorial, one demo, records, and again. The demo is
+the next of the four each time (`wAttractStep`). Start goes back to the title.
+
+| `wDemoMode` | Demo | Ends |
+|---|---|---|
+| 1 | tutorial, level entry 0 | when the player loses |
+| 2 | two players, fixed boards | after 1200 frames |
+| 3 | round 19 | after 900 frames |
+| 4 | round 17 | after 900 frames |
+| 5 | round 12 | after 900 frames |
+
+A demo is the normal game with these parts replaced:
+
+- **Joypad** (`DemoInputOverride`): a stream of (frames, buttons held). The last buttons
+  stay held at the end. Buttons always use the default assignment, not the player's.
+- **Held balls** (`DemoBallOverride`): a list of colors. The game still rolls, so the RNG
+  advances as usual.
+- **Two-player boards** (`InitDemoBoards`, `NextDemoCell`): 9 rows, one nibble per cell.
+- **Balls from below** (`ScriptedOverride`): 19 pairs of lane and color. Player 2 takes
+  all 19 and player 1 the first 7.
+- The round signs, their voices and the computer player are off. A shot is allowed before
+  the round starts. The aim guide is on in the tutorial only. The tutorial has no HUD and
+  its ceiling never drops.
+
+The lists are exactly as long as their demo needs, and only the tutorial's ball list has an
+end marker. A longer demo reads what follows. The two-player demo already does: player 2's
+last "next" ball is the first word of round 19's list.
+
+In the two-player demo `wBallCount` starts at 69 for both players, because empty cells are
+counted too. The boards have 37 and 25 balls.
+
+**Tutorial.** The backgrounds and sprites are moved 64 pixels to the left to make room for
+the window. It clears the board in 4 shots, then keeps firing without aiming until it loses.
+The picture is an arcade lever and button, not a joypad. Titled あそび方, "how to play":
+
+| No. | Text | Meaning |
+|---|---|---|
+| 1 | レバーで撃ち出す方向をきめて | Choose the direction with the lever |
+| 2 | ボタンで発射だ! | Fire with the button! |
+| 3 | 同じ色が3つ以上くっつくと消えるよ | 3 or more of a color together disappear |
+| 4 | (ちょっとうれしいかな) | (That feels kind of nice) |
+| 5 | 同時にたくさん消したり | Clear many at once |
+| 6 | まとめて落とすと高得点!! | or drop a bunch for a high score!! |
+| 7 | (もっとうれしいかも) | (That may feel even nicer) |
+| 8 | 全てのバブルを消したら | Clear all the bubbles |
+| 9 | ラウンドクリア!! | and the round is clear!! |
+| 10 | しかし!バブルがラインを超えちゃうと・・・ | But if the bubbles cross the line... |
+| 11 | (ががーん) | (Oh no) |
+| 12 | ゲーム オーバー! | Game over! |
+
+**Unused input recorder.** `wDemoRecord` (`$0a86`) is read by the demo code, but no code
+that sets it was found; it is 0 in normal play. It works in `wDemoMode` 2-5:
+
+| Value | Effect |
+|---|---|
+| 0 | play the stream in the ROM |
+| 1 | play the recording at `$0c00` (P1) and `$0d00` (P2) |
+| 2 | clear the buffers, let the joypads play, and record them there |
+
+The recording has the format of the ROM's streams, and those are `$100` bytes each, padded
+with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
+*Checked* in Snes9x on round 19: with 2 set in memory as the demo starts, input was
+recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
+The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
 
 ## Title screen
 

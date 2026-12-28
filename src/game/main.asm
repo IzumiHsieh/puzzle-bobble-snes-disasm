@@ -28,12 +28,14 @@ L_808004:
         sta     $03ba
         jsl     L_8F9A9C
 
+; attract loop: title, tutorial, one of four demos in turn, ranking, and again.
+; Start returns to the title. $b0 = 0 after the title if nobody pressed Start
 L_808019:
         jsl     L_8F9DF9
         lda     $b0
-        beq     @ifTmpB0Zero
-        jmp     @ifTmpB0NonZero
-@ifTmpB0Zero:
+        beq     @startTutorial
+        jmp     @playerStart
+@startTutorial:
         lda     #$0001
         sta     wDemoMode
         stz     wSurvival
@@ -49,33 +51,33 @@ L_808019:
         sta     wRound
         sta     wRound+2
         sta     wStage
-        lda     #$ffff
+        lda     #$ffff                  ; no time limit: it ends by losing
         sta     wDemoTimer
         jsl     L_80B85A
         lda     wStartHeld
-        beq     @ifStartHeldZero
-        jmp     @join5
-@ifStartHeldZero:
-        lda     $0a6c
+        beq     @pickDemo
+        jmp     @backToTitle
+@pickDemo:
+        lda     wAttractStep
         inc     a
-        sta     $0a6c
+        sta     wAttractStep
         dec     a
         and     #$0003
-        beq     @ifCountNoBits0003
+        beq     @toVersus
         dec     a
-        beq     @ifCountZero
+        beq     @toRound19
         dec     a
-        beq     @ifCountZero2
-        jmp     @ifCountNonZero
-@ifCountNoBits0003:
-        jmp     @join
-@ifCountZero:
-        jmp     @join2
-@ifCountZero2:
-        jmp     @join3
-@ifCountNonZero:
-        jmp     @join4
-@join:
+        beq     @toRound17
+        jmp     @toRound12
+@toVersus:
+        jmp     @demoVersus
+@toRound19:
+        jmp     @demoRound19
+@toRound17:
+        jmp     @demoRound17
+@toRound12:
+        jmp     @demoRound12
+@demoVersus:
         lda     #$0002
         sta     wDemoMode
         stz     wSurvival
@@ -92,16 +94,16 @@ L_808019:
         sta     wRound
         sta     wRound+2
         sta     wStage
-        lda     #$04b0
+        lda     #$04b0                  ; 1200 frames
         sta     wDemoTimer
         jsl     L_80B85A
         lda     wStartHeld
         lda     wStartHeld
-        beq     @ifStartHeldZero2
-        jmp     @join5
-@ifStartHeldZero2:
-        jmp     @ifStartHeldZero5
-@join2:
+        beq     @versusDone
+        jmp     @backToTitle
+@versusDone:
+        jmp     @showRanking
+@demoRound19:
         lda     #$0003
         sta     wDemoMode
         stz     wSurvival
@@ -121,11 +123,11 @@ L_808019:
         sta     wDemoTimer
         jsl     L_80B85A
         lda     wStartHeld
-        beq     @ifStartHeldZero3
-        jmp     @join5
-@ifStartHeldZero3:
-        jmp     @ifStartHeldZero5
-@join3:
+        beq     @round19Done
+        jmp     @backToTitle
+@round19Done:
+        jmp     @showRanking
+@demoRound17:
         lda     #$0004
         sta     wDemoMode
         stz     wSurvival
@@ -146,11 +148,11 @@ L_808019:
         jsl     L_80B85A
         lda     wStartHeld
         lda     wStartHeld
-        beq     @ifStartHeldZero4
-        jmp     @join5
-@ifStartHeldZero4:
-        jmp     @ifStartHeldZero5
-@join4:
+        beq     @round17Done
+        jmp     @backToTitle
+@round17Done:
+        jmp     @showRanking
+@demoRound12:
         lda     #$0005
         sta     wDemoMode
         stz     wSurvival
@@ -171,14 +173,14 @@ L_808019:
         jsl     L_80B85A
         lda     wStartHeld
         lda     wStartHeld
-        beq     @ifStartHeldZero5
-        jmp     @join5
-@ifStartHeldZero5:
+        beq     @showRanking
+        jmp     @backToTitle
+@showRanking:
         jsl     L_8FF281
         lda     $b0
-        bne     @join5
+        bne     @backToTitle
         jmp     L_808004
-@join5:
+@backToTitle:
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -187,7 +189,7 @@ L_808019:
         lda     #$ffff
         sta     $b0
         jmp     L_808019
-@ifTmpB0NonZero:
+@playerStart:
         stz     wDemoMode
         stz     $b4
         jsl     ModeMenu

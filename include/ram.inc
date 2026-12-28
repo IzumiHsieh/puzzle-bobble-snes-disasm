@@ -65,7 +65,8 @@ wSurvivalDropShots     = $0a46                  ; shots between drops
 wSurvival              = $0a48                  ; 0 = off
 wColorRemoved          = $0a4a                  ; 48 of one color gives a wild ball
 wWildBallPending       = $0a5e
-wDemoMode              = $0a6e                  ; 0 = normal play
+wDemoMode              = $0a6e                  ; 0 = normal play, 1 = tutorial, 2 = two players,
+                                                ; 3-5 = rounds 19, 17 and 12
 wBossFlag              = $0aaa                  ; also excludes the black ball
 wBossHP                = $0aac
 wBossShots             = $0aae
@@ -141,7 +142,7 @@ wAimGuide              = $09fc                  ; nonzero: draw the aim guide
 wMessageActive         = $09fe
 wEffectBusy            = $0a18
 wHandicap              = $0a42                  ; per player
-wDemoTimer             = $0a70
+wDemoTimer             = $0a70                  ; frames until the demo ends
 wStartHeld             = $0a72                  ; Start newly pressed on either pad
 wCpuPlanState          = $0ac0                  ; index into the planner's state table
 wCpuDanger             = $0ac4                  ; nonzero: a ball in row 6
@@ -162,3 +163,23 @@ wDropAnimTimer         = $7ff000                ; balls falling in from below (P
 wCpuAngleByCell        = $7ffc00
 wCpuScoreByCell        = $7ffe00
 wCpuCellList           = $7fff00
+
+; demos. per-player words have P2 at +2
+wDemoBoardPtr          = $0a62                  ; two-player demo: board data, read backwards
+wDemoBoardNibble       = $0a66                  ; 0 = low nibble next, 1 = high
+wDemoDropPtr           = $0a68                  ; two-player demo: balls sent from below
+wAttractStep           = $0a6c                  ; demos shown; low 2 bits pick the next one
+wTutorialMsgPos        = $0a74                  ; offset in TutorialScript
+wTutorialMsgTimer      = $0a76                  ; frames until the next message, 0 = done
+wTutorialPressTimer    = $0a78                  ; frames the button is still drawn pressed
+wDemoBallPtr           = $0a7a                  ; next color in the ball list
+wTutorialInputTimer    = $0a7e                  ; frames until the next input, 0 = done
+wTutorialInput         = $0a80                  ; buttons held
+wTutorialInputPrev     = $0a82
+wTutorialInputPos      = $0a84                  ; offset in TutorialInput
+wDemoRecord            = $0a86                  ; 1 = play a recording, 2 = record. never set
+wDemoInputTimer        = $0a88                  ; frames left (recording: frames so far)
+wDemoInput             = $0a8c                  ; buttons held
+wDemoInputPrev         = $0a90
+wDemoInputPtr          = $0a94                  ; next entry of the input stream
+wDemoRecordBuf         = $0c00                  ; recorded input, $100 bytes per player

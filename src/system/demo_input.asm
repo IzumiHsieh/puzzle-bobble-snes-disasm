@@ -3,16 +3,19 @@
 ; +----------------------------------------------------------------------------+
 ; | file: demo_input.asm                                                       |
 ; |                                                                            |
-; | description: demo playback input                                           |
+; | description: demo hooks for the ball color roll and the joypad             |
 ; +----------------------------------------------------------------------------+
 
 .segment "system_code"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EE5B ]  $85EE5B
+; [ DemoBallOverride ]  $85EE5B
+; called after every roll of a held ball. A = rolled color, Y = player * 2. in a
+; demo, returns the next color of its ball list instead. the roll still happens,
+; so the random numbers advance as usual
 
-L_85EE5B:
+DemoBallOverride:
         php
         phb
         phk
@@ -21,19 +24,22 @@ L_85EE5B:
         pha
         lda     wDemoMode
         dec     a
-        bpl     @ifCountPositive
+        bpl     @demo
         pla
         plb
         plp
         rtl
-@ifCountPositive:
-        jml     L_8CF2BC
+@demo:
+        jml     NextDemoBall
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EE70 ]  $85EE70
+; [ DemoInputOverride ]  $85EE70
+; called once per player per frame, after wJoyHeld and wJoyPress are set. in a
+; demo, replaces them. the tutorial's playback is here, the other demos continue
+; in PlayDemoInput
 
-L_85EE70:
+DemoInputOverride:
         php
         phb
         phk
@@ -42,36 +48,36 @@ L_85EE70:
         lda     wDemoMode
         beq     @return
         dec     a
-        bne     @ifCountNonZero
+        bne     @notTutorial
         phy
         phx
-        lda     $0a7e
-        beq     @join
+        lda     wTutorialInputTimer
+        beq     @apply
         dec     a
-        sta     $0a7e
-        bne     @join
-        ldx     $0a84
-        lda     f:D_8CF15C,x
-        bmi     @join
-        sta     $0a7e
+        sta     wTutorialInputTimer
+        bne     @apply
+        ldx     wTutorialInputPos
+        lda     f:TutorialInput,x       ; frames
+        bmi     @apply                  ; end: keep the last buttons
+        sta     wTutorialInputTimer
         inx
         inx
-        lda     f:D_8CF15C,x
+        lda     f:TutorialInput,x       ; buttons
         inx
         inx
-        stx     $0a84
-        sta     $0a80
-@join:
+        stx     wTutorialInputPos
+        sta     wTutorialInput
+@apply:
         plx
         lda     wJoyPress
-        and     #$1000
+        and     #$1000                  ; keep a real Start press
         sta     wJoyPress
-        ldy     $0a80
-        lda     $0a82
-        sty     $0a82
+        ldy     wTutorialInput
+        lda     wTutorialInputPrev
+        sty     wTutorialInputPrev
         sty     wJoyHeld
-        eor     #$ffff
-        and     $0a80
+        eor     #$ffff                  ; newly pressed = held now, not before
+        and     wTutorialInput
         ora     wJoyPress
         sta     wJoyPress
         ply
@@ -79,5 +85,5 @@ L_85EE70:
         plb
         plp
         rtl
-@ifCountNonZero:
-        jml     L_8CF20E
+@notTutorial:
+        jml     PlayDemoInput
