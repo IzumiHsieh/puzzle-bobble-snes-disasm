@@ -236,7 +236,7 @@ L_85E456:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         pla
         sta     $b6
         pla

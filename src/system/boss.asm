@@ -227,7 +227,7 @@ L_85F004:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$fdff
         sta     $0ab8
         inc     $0aa4

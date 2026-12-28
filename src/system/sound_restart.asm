@@ -10,9 +10,9 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85FE93 ]  $85FE93
+; [ ReloadSoundBank ]  $85FE93
 
-L_85FE93:
+ReloadSoundBank:
         php
         phb
         phk
@@ -34,7 +34,7 @@ L_85FE93:
         longai
         lda     #$00ff
         sta     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @fec2:
         jsl     L_8584A5
         lda     hAPUIO0
@@ -50,7 +50,7 @@ L_85FE93:
         pla
         and     #$0007
         tax
-        lda     .loword(D_85FF13),y
+        lda     .loword(SoundBankBRounds),y
         and     .loword(D_85FF0B),x
         and     #$00ff
         bne     @fef3
@@ -65,7 +65,7 @@ L_85FE93:
         lda     #^SoundData4
         sta     $c2
 @fefd:
-        jsl     L_858B10
+        jsl     UploadSoundData
         stz     $04f4
         jsl     L_85BA4A
 @ff08:
@@ -79,5 +79,5 @@ L_85FE93:
 
 D_85FF0B:
         .incbin "assets/data/bank_85/85ff0b.bin", $0000, $0008
-D_85FF13:
+SoundBankBRounds:
         .incbin "assets/data/bank_85/85ff0b.bin", $0008

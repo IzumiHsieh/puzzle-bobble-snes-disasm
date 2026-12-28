@@ -28,7 +28,7 @@
 .global Init
 .global L_8584A5
 .global RngNext
-.global L_85B8BB
+.global QueueSound
 .global L_85BAB7
 .global AddScore
 .global L_85BC3E
@@ -73,7 +73,7 @@
 .global L_85F5BD
 .global CpuInit
 .global CpuUpdate
-.global L_85FE93
+.global ReloadSoundBank
 ; defined in "demo"
 .global SoundData2
 .global SoundData4

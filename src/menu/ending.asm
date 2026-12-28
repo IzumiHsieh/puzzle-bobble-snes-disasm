@@ -201,7 +201,7 @@ VersusEnding:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$000f
         sta     wINIDISP
         lda     #$0001
@@ -560,19 +560,19 @@ StoryEnding:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$00f3
         sta     $b0
         lda     #$0001
         sta     $b4
         lda     #$00ff
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$0025
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @c090:
         lda     $04d4
         bne     @c0ad
@@ -584,7 +584,7 @@ StoryEnding:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @c0ad:
         lda     $04d4
         cmp     #$0001
@@ -598,13 +598,13 @@ StoryEnding:
         sta     $b4
         lda     #$00a0
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$0019
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @c0e0:
         lda     $04d4
         cmp     #$0001
@@ -618,7 +618,7 @@ StoryEnding:
         sta     $b4
         lda     #$0000
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
 @c103:
         jsl     L_8584A5
         jmp     @bfe3

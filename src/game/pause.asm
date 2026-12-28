@@ -32,7 +32,7 @@ L_80C182:
         lda     #$0002
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     wTwoBoards
         bne     @c1a2
         jsr     L_80C403
@@ -50,7 +50,7 @@ L_80C182:
         lda     #$0002
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     wTwoBoards
         bne     @c1cc
         ldx     #$0014

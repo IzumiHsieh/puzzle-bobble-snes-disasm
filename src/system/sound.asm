@@ -10,9 +10,9 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85B8BB ]  $85B8BB
+; [ QueueSound ]  $85B8BB
 
-L_85B8BB:
+QueueSound:
         phy
         phx
         php
@@ -45,9 +45,9 @@ L_85B8BB:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85B8ED ]  $85B8ED
+; [ UpdateSound ]  $85B8ED
 
-L_85B8ED:
+UpdateSound:
         php
         longai
         lda     $0830
@@ -60,7 +60,7 @@ L_85B8ED:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @b90b:
         shorta
         longi

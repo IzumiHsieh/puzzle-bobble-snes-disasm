@@ -57,7 +57,7 @@ L_80B85A:
         stz     $0900
 @b8be:
         jsl     CpuInit
-        jsl     L_85FE93
+        jsl     ReloadSoundBank
         jsr     L_80B9E3
         shorta
         lda     #$80
@@ -298,7 +298,7 @@ L_80B9E3:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @bb06:
         stz     $0b00
         stz     $0842
@@ -348,7 +348,7 @@ L_80B9E3:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         bra     @bbaa
 @bb7a:
         lda     wDemoMode
@@ -358,7 +358,7 @@ L_80B9E3:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @bb8f:
         lda     wSurvival
         beq     @bba0
@@ -421,7 +421,7 @@ L_80B9E3:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         bra     @bc5a
 @bc15:
         cmp     #$00b4

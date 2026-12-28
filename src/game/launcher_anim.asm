@@ -93,7 +93,7 @@ L_80EAE2:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         inx
         inx
         bra     @eb20

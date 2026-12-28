@@ -321,6 +321,66 @@ last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
 - The logo fades in from the hand-drawn intro of Bub and Bob, which has its own
   2-bit frames (`$89:aacd`, `$89:c0ad`).
 
+## Sound
+
+### Requests
+
+`QueueSound` (`$85:b8bb`) takes three values from `$b0`, `$b4` and `$b6` and puts
+them in an 8-entry queue (a request is dropped if the next entry is still in
+use). `UpdateSound` (`$85:b8ed`) sends one entry when the sound chip has
+acknowledged the last one: `$b0` to `$2140`, `$b4` to `$2142`, `$b6` to `$2143`,
+and a toggling bit to `$2141`. It also counts down a delayed effect
+(`$0830` frames, effect `$0832`).
+
+With `$b0` = 0, `$b4` is a slot and `$b6` a sequence number from 1 to 40
+(0 stops the slot):
+
+| Slot | Use in the game |
+|---|---|
+| 0 | music |
+| 2 | pause: `$94` pauses and plays sequence 20, `$14` resumes |
+| 9 | sound effects |
+
+With `$b0` of `$f0` or more it is a command to the driver:
+
+| `$b0` | Command (from the driver code) |
+|---|---|
+| `$ff` | reset to the boot loader, before loading another sample bank |
+| `$fe` | receive an upload |
+| `$fd`, `$fc` | set a flag from bit 0 (sent by the settings screens) |
+| `$fb`, `$fa` | write, read audio RAM |
+| `$f9`, `$f8` | write, read a DSP register |
+| `$f0`-`$f3` | fade slot 0-3: `$b4` is the duration, `$b6` the target |
+
+### Data
+
+`UploadSoundData` (`$85:8b10`) sends a stream of blocks (length, address, bytes),
+ended by a zero length and a start address.
+
+| Stream | ROM | Loaded | Contents |
+|---|---|---|---|
+| `SoundData1` | `$8b:8000` | at boot | driver, tables, sequences, first samples |
+| `SoundData2` | `$8c:8000` | at boot | samples |
+| `SoundData3` | `$8b:df58` | at boot | last samples, their instruments (bank A) |
+| `SoundData4` | `$8c:e4b0` | per round | replaces bank A (bank B) |
+
+`ReloadSoundBank` picks bank B in one-player rounds 3, 12, 16, 28, 33, 43, 49,
+57, 68, 73, 78, 87, 93 and 98 (bit table `SoundBankBRounds`).
+
+| Audio RAM | Contents |
+|---|---|
+| `$1000` | driver (also its entry point) |
+| `$2300`, `$cc00` | sequences |
+| `$3000` | DSP pitch of 84 semitones |
+| `$3200` | instruments: sample, ADSR1, ADSR2, GAIN, tune (16-bit, big-endian) |
+| `$3400` | 40 sequence pointers |
+| `$3c00` | sample directory (start, loop) |
+| `$4000`-`$cacf` | BRR samples |
+
+A note's pitch is `pitch[note] * tune / 256`, so a sample has no rate of its own.
+The WAV files use note 48. Which sequence number is which tune or effect is not
+identified yet.
+
 ## RAM
 | Address | Use |
 |---|---|

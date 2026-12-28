@@ -23,42 +23,42 @@ L_85BA4A:
         lda     #$7f
         sta     $b4
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$f0
         sta     $b0
         lda     #$01
         sta     $b4
         lda     #$ff
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$f1
         sta     $b0
         lda     #$01
         sta     $b4
         lda     #$ff
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$f2
         sta     $b0
         lda     #$01
         sta     $b4
         lda     #$ff
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$f3
         sta     $b0
         lda     #$01
         sta     $b4
         lda     #$ff
         sta     $b6
-        jsl     L_85B8BB
+        jsl     QueueSound
         stz     $b0
         stz     $b4
         stz     $b6
-        jsl     L_85B8BB
-        jsl     L_85B8BB
-        jsl     L_85B8BB
-        jsl     L_85B8BB
+        jsl     QueueSound
+        jsl     QueueSound
+        jsl     QueueSound
+        jsl     QueueSound
         plb
         plp
         rtl

@@ -192,7 +192,7 @@ L_8FEC4D:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         stz     $0370
         stz     $0372
         lda     $04da
@@ -332,7 +332,7 @@ L_8FEC89:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @edbd:
         lda     $04e2
         bne     @ee0c
@@ -364,7 +364,7 @@ L_8FEC89:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @ee0c:
         jmp     @ed4f
 
