@@ -30,33 +30,33 @@ DropBallFromBelow:
         longai
         ldy     wPlayer
         lda     $0896,y
-        beq     @a8d7
+        beq     @chooseLane
         phx
         tyx
         inc     wBallCount,x
         plx
         lda     wBallsToDrop,y
-        bra     @a909
-@a8d7:
+        bra     @findCell
+@chooseLane:
         lda     wRngSeed
         lsr     a
         lsr     a
         and     #$0007
-        beq     @a8e2
+        beq     @haveStart
         dec     a
-@a8e2:
+@haveStart:
         phx
         tax
-@a8e4:
+@laneLoop:
         lda     .loword(D_80A8B4),x
         and     $089a,y
-        beq     @a8f7
+        beq     @laneFound
         inx
         cpx     #$0007
-        bcc     @a8e4
+        bcc     @laneLoop
         ldx     #$0000
-        bra     @a8e4
-@a8f7:
+        bra     @laneLoop
+@laneFound:
         lda     .loword(D_80A8B4),x
         and     #$00ff
         ora     $089a,y
@@ -65,7 +65,7 @@ DropBallFromBelow:
         tyx
         inc     wBallCount,x
         plx
-@a909:
+@findCell:
         jsl     ScriptedOverride
         asl     a
         sta     $b0
@@ -75,40 +75,40 @@ DropBallFromBelow:
         ora     $b0
         sta     $b0
         lda     wRowParity,y
-        bne     @a921
+        bne     @oddParity
         ldy     #$0022
-        bra     @a924
-@a921:
+        bra     @search
+@oddParity:
         ldy     #$0046
-@a924:
+@search:
         lda     #$0012
         sta     $b2
-@a929:
+@pathLoop:
         lda     .loword(D_80A981),y
         clc
         adc     $b0
         tax
         lda     f:wBoard,x
-        bne     @a93e
+        bne     @pathEnd
         stx     $b4
         dey
         dey
         dec     $b2
-        bne     @a929
-@a93e:
+        bne     @pathLoop
+@pathEnd:
         lda     $b2
         cmp     #$0012
-        beq     @a97c
+        beq     @done
         ldy     wPlayer
-@a948:
+@rollLoop:
         jsl     RngNext
         and     #$0007
         inc     a
         ldx     wBossFlag
-        beq     @a95a
+        beq     @place
         cmp     #$0001
-        beq     @a948
-@a95a:
+        beq     @rollLoop
+@place:
         jsl     ScriptedOverride
         ldx     $b4
         sta     f:wBoard,x              ; write dropped ball: A=color, X=cell
@@ -118,12 +118,12 @@ DropBallFromBelow:
         sta     $b4
         jsl     L_80DD7D
         lda     $b6
-        bne     @a979
+        bne     @addFalling
         jsl     RedrawCell
-        bra     @a97c
-@a979:
+        bra     @done
+@addFalling:
         jsr     L_80A9EA
-@a97c:
+@done:
         plb
         plp
         plx
@@ -148,19 +148,19 @@ L_80A9C9:
         lda     #$0000
         iny
         dey
-        bne     @a9e0
-@a9d6:
+        bne     @player2
+@clearLoop:
         sta     $7ff000,x
         dex
         dex
-        bpl     @a9d6
+        bpl     @clearLoop
         plp
         rts
-@a9e0:
+@player2:
         sta     $7ff020,x
         dex
         dex
-        bpl     @a9e0
+        bpl     @player2
         plp
         rts
 
@@ -174,14 +174,14 @@ L_80A9EA:
         ldx     #$0012
         iny
         dey
-        bne     @aa18
-@a9f4:
+        bne     @freeSlotLoop2
+@freeSlotLoop:
         lda     $7ff000,x
-        beq     @a9fe
+        beq     @store
         dex
         dex
-        bne     @a9f4
-@a9fe:
+        bne     @freeSlotLoop
+@store:
         lda     $b6
         sta     $7ff000,x
         lda     $b4
@@ -192,13 +192,13 @@ L_80A9EA:
         sta     $7ff080,x
         plp
         rts
-@aa18:
+@freeSlotLoop2:
         lda     $7ff020,x
-        beq     @aa22
+        beq     @store2
         dex
         dex
-        bne     @aa18
-@aa22:
+        bne     @freeSlotLoop2
+@store2:
         lda     $b6
         sta     $7ff020,x
         lda     $b4
@@ -222,20 +222,20 @@ L_80AA3C:
         ldx     #$0012
         iny
         dey
-        bne     @aa95
-@aa4a:
+        bne     @slotLoop2
+@slotLoop:
         lda     $7ff000,x
-        beq     @aa8f
+        beq     @nextSlot
         pha
         ora     $b8
         sta     $b8
         pla
-        bmi     @aa5b
+        bmi     @arrived
         dec     a
-        bne     @aa8b
-@aa5b:
+        bne     @storeTimer
+@arrived:
         lda     $ba
-        bne     @aa8b
+        bne     @storeTimer
         dec     a
         sta     $ba
         lda     $7ff040,x
@@ -258,27 +258,27 @@ L_80AA3C:
         pla
         sta     $b8
         lda     #$0000
-@aa8b:
+@storeTimer:
         sta     $7ff000,x
-@aa8f:
+@nextSlot:
         dex
         dex
-        bpl     @aa4a
+        bpl     @slotLoop
         plp
         rts
-@aa95:
+@slotLoop2:
         lda     $7ff020,x
-        beq     @aada
+        beq     @nextSlot2
         pha
         ora     $b8
         sta     $b8
         pla
-        bmi     @aaa6
+        bmi     @arrived2
         dec     a
-        bne     @aad6
-@aaa6:
+        bne     @storeTimer2
+@arrived2:
         lda     $ba
-        bne     @aad6
+        bne     @storeTimer2
         dec     a
         sta     $ba
         lda     $7ff060,x
@@ -301,11 +301,11 @@ L_80AA3C:
         pla
         sta     $b8
         lda     #$0000
-@aad6:
+@storeTimer2:
         sta     $7ff020,x
-@aada:
+@nextSlot2:
         dex
         dex
-        bpl     @aa95
+        bpl     @slotLoop2
         plp
         rts

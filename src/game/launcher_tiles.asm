@@ -25,18 +25,18 @@ L_80CEC0:
         lda     wPlayer
         tay
         and     wTwoBoards
-        beq     @cedb
+        beq     @ifPlayerNoMaskTwoBoards
         lda     $08b6,y
         eor     #$007e
-        bra     @cede
-@cedb:
+        bra     @join
+@ifPlayerNoMaskTwoBoards:
         lda     $08b6,y
-@cede:
+@join:
         and     #$007e
         sec
-@cee2:
+@wait:
         sbc     #$0030
-        bcs     @cee2
+        bcs     @wait
         adc     #$0030
         pha
         lsr     a
@@ -52,16 +52,16 @@ L_80CEC0:
         asl     a
         tay
         lda     wTwoBoards
-        beq     @cf0f
+        beq     @ifTwoBoardsZero
         lda     wPlayer
-        beq     @cf0a
-        jmp     @cfa2
-@cf0a:
+        beq     @ifPlayerZero
+        jmp     @ifPlayerNonZero
+@ifPlayerZero:
         ldx     #$00c8
-        bra     @cf12
-@cf0f:
+        bra     @join2
+@ifTwoBoardsZero:
         ldx     #$00d8
-@cf12:
+@join2:
         clc
         lda     .loword(D_839002),y
         adc     #$0c03
@@ -108,7 +108,7 @@ L_80CEC0:
         plb
         plp
         rtl
-@cfa2:
+@ifPlayerNonZero:
         ldx     #$00e8
         clc
         lda     .loword(D_839002),y

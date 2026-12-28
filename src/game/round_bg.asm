@@ -201,40 +201,40 @@ L_80C99F:
         sta     wBgAnimCount
         stz     wClearWait
         lda     wTwoBoards
-        beq     @c9cb
+        beq     @ifTwoBoardsZero
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @c9c7
+        beq     @skipIfCpuLevelZero
         lda     #$0001
-@c9c7:
+@skipIfCpuLevelZero:
         inc     a
-        jmp     @c9f5
-@c9cb:
+        jmp     @join
+@ifTwoBoardsZero:
         lda     wSurvival
-        beq     @c9d6
+        beq     @ifSurvivalZero
         lda     #$000f
-        jmp     @c9f5
-@c9d6:
+        jmp     @join
+@ifSurvivalZero:
         ldy     wPlayer
         lda     wRound,y
         ldy     #$0000
         dec     a
         sec
         sbc     #$0008
-        bcc     @c9ee
+        bcc     @skipIfCountCarryClear
         iny
-@c9e7:
+@loop:
         iny
         sbc     #$0007
-        bcs     @c9e7
+        bcs     @loop
         dey
-@c9ee:
+@skipIfCountCarryClear:
         tya
         asl     a
         tay
         lda     .loword(D_80C541),y
         dec     a
-@c9f5:
+@join:
         sta     $b0
         lda     wTwoBoards
         lsr     a
@@ -332,9 +332,9 @@ L_80CAB6:
         phb
         longa
         lda     wTwoBoards
-        beq     @cac2
-        jmp     @cb52
-@cac2:
+        beq     @ifTwoBoardsZero
+        jmp     @ifTwoBoardsNonZero
+@ifTwoBoardsZero:
         shorta
         lda     #$80
         sta     hVMAIN
@@ -403,7 +403,7 @@ L_80CAB6:
         plb
         plp
         rts
-@cb52:
+@ifTwoBoardsNonZero:
         shorta
         lda     #$80
         sta     hVMAIN
@@ -497,13 +497,13 @@ L_80CAB6:
 
 L_80CC0B:
         sta     hVMADDL
-@cc0e:
+@countLoop:
         lda     a:$0000,x
         sta     hVMDATAL
         inx
         inx
         dey
-        bne     @cc0e
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -665,7 +665,7 @@ L_80CCC5:
 
 L_80CD17:
         sta     $b0
-@cd19:
+@countLoop:
         lda     a:$0000,x
         sta     wPalBuf,y
         inx
@@ -673,7 +673,7 @@ L_80CD17:
         iny
         iny
         dec     $b0
-        bne     @cd19
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -687,9 +687,9 @@ L_80CD28:
         phb
         longa
         lda     wTwoBoards
-        beq     @cd34
-        jmp     @cda8
-@cd34:
+        beq     @ifTwoBoardsZero
+        jmp     @ifTwoBoardsNonZero
+@ifTwoBoardsZero:
         shorta
         lda     #$80
         sta     hVMAIN
@@ -744,7 +744,7 @@ L_80CD28:
         plb
         plp
         rts
-@cda8:
+@ifTwoBoardsNonZero:
         shorta
         lda     #$80
         sta     hVMAIN
@@ -806,10 +806,10 @@ L_80CD28:
 
 L_80CE1C:
         lda     a:$0000,y
-        beq     @ce24
+        beq     @skipIfVar0000Zero
         clc
         adc     $b0
-@ce24:
+@skipIfVar0000Zero:
         sta     $7fb800,x
         inx
         inx
@@ -834,11 +834,11 @@ L_80CE46:
 .a16
         jsr     L_80CE92
         clc
-@ce4a:
+@countLoop:
         lda     a:$0000,y
-        beq     @ce51
+        beq     @skipIfVar0000Zero
         adc     $b0
-@ce51:
+@skipIfVar0000Zero:
         sta     $7fb012,x
         eor     $08d8
         sta     $7fb02c,x
@@ -848,7 +848,7 @@ L_80CE46:
         iny
         iny
         dec     $b2
-        bne     @ce4a
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -858,11 +858,11 @@ L_80CE46:
 L_80CE68:
         jsr     L_80CE92
         clc
-@ce6c:
+@countLoop:
         lda     a:$0000,y
-        beq     @ce73
+        beq     @skipIfVar0000Zero
         adc     $b0
-@ce73:
+@skipIfVar0000Zero:
         sta     $7fb002,x
         sta     $7fb022,x
         eor     $08d8
@@ -874,7 +874,7 @@ L_80CE68:
         iny
         iny
         dec     $b2
-        bne     @ce6c
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -885,12 +885,12 @@ L_80CE92:
         phx
         pei     ($b2)
         lda     #$0000
-@ce98:
+@countLoop:
         sta     $7fb000,x
         inx
         inx
         dec     $b2
-        bne     @ce98
+        bne     @countLoop
         pla
         lsr     a
         lsr     a
@@ -907,15 +907,15 @@ L_80CE92:
 
 L_80CEAC:
         sta     hVMADDL
-@ceaf:
+@countLoop:
         lda     a:$0000,x
-        beq     @ceb7
+        beq     @skipIfVar0000Zero
         clc
         adc     $b0
-@ceb7:
+@skipIfVar0000Zero:
         sta     hVMDATAL
         inx
         inx
         dey
-        bne     @ceaf
+        bne     @countLoop
         rts

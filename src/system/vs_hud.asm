@@ -19,9 +19,9 @@ L_85F43A:
         plb
         longai
         lda     wTwoBoards
-        beq     @f448
+        beq     @return
         jsr     L_85F44B
-@f448:
+@return:
         plb
         plp
         rtl
@@ -34,16 +34,16 @@ L_85F44B:
         lda     $0964
         inc     a
         cmp     #$0005
-        bcc     @f466
+        bcc     @skipIfCountBelow5
         lda     $0968
         inc     a
         cmp     #$0006
-        bcc     @f460
+        bcc     @skipIfCountBelow6
         lda     #$0000
-@f460:
+@skipIfCountBelow6:
         sta     $0968
         lda     #$0000
-@f466:
+@skipIfCountBelow5:
         sta     $0964
         ldx     #$0004
         ldy     $095c
@@ -74,18 +74,18 @@ L_85F47E:
         asl     a
         sta     $b0
         cpy     #$0005
-        bcc     @f4a1
+        bcc     @loop
         ldy     #$0005
-@f4a1:
+@loop:
         dey
-        bmi     @f4cb
+        bmi     @return
         lda     $b0
         clc
         adc     #$0004
         cmp     #$0018
-        bcc     @f4b2
+        bcc     @skipIfTmpB0Below24
         lda     #$0000
-@f4b2:
+@skipIfTmpB0Below24:
         sta     $b0
         phy
         tay
@@ -98,8 +98,8 @@ L_85F47E:
         inx
         inx
         ply
-        bra     @f4a1
-@f4cb:
+        bra     @loop
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -118,7 +118,7 @@ L_85F4CC:
         sta     $b0
         ldx     #$000e
         clc
-@f4df:
+@countLoop:
         lda     .loword(D_85F5F2),x
         adc     #$0cec
         sta     $7fb8d8,x
@@ -130,7 +130,7 @@ L_85F4CC:
         sta     $7fb958,x
         dex
         dex
-        bpl     @f4df
+        bpl     @countLoop
         jsr     L_85F507
         plb
         plp
@@ -147,12 +147,12 @@ L_85F507:
         plb
         longai
         ldx     #$03fe
-@f512:
+@countLoop:
         lda     $f400,x
         sta     $f800,x
         dex
         dex
-        bpl     @f512
+        bpl     @countLoop
         ldy     #$0012
         lda     $b0
         and     #$f000
@@ -221,7 +221,7 @@ L_85F55F:
         plx
         lda     #$0010
         sta     $be
-@f578:
+@countLoop:
         lda     $f400,x
         sta     $f800,y
         inx
@@ -229,7 +229,7 @@ L_85F55F:
         iny
         iny
         dec     $be
-        bne     @f578
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------

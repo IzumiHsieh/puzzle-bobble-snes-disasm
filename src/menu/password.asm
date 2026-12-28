@@ -243,19 +243,19 @@ DecodePassword:
         stz     wPasswordValue
         lda     $c0
         cmp     $c4
-        bne     @90d9
+        bne     @done
         lda     $bc
-        beq     @90d9
+        beq     @done
         cmp     #$0065
-        bcs     @90d9
+        bcs     @done
         sta     $b2
         lda     $be
-        beq     @90d9
+        beq     @done
         cmp     #$03e8
-        bcs     @90d9
+        bcs     @done
         sta     wPasswordValue
         dec     $b0
-@90d9:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------

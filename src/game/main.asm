@@ -31,9 +31,9 @@ L_808004:
 L_808019:
         jsl     L_8F9DF9
         lda     $b0
-        beq     @8024
-        jmp     @81b6
-@8024:
+        beq     @ifTmpB0Zero
+        jmp     @ifTmpB0NonZero
+@ifTmpB0Zero:
         lda     #$0001
         sta     wDemoMode
         stz     wSurvival
@@ -53,29 +53,29 @@ L_808019:
         sta     $0a70
         jsl     L_80B85A
         lda     $0a72
-        beq     @8063
-        jmp     @81a1
-@8063:
+        beq     @ifVar0a72Zero
+        jmp     @join5
+@ifVar0a72Zero:
         lda     $0a6c
         inc     a
         sta     $0a6c
         dec     a
         and     #$0003
-        beq     @8079
+        beq     @ifCountNoBits0003
         dec     a
-        beq     @807c
+        beq     @ifCountZero
         dec     a
-        beq     @807f
-        jmp     @8082
-@8079:
-        jmp     @8085
-@807c:
-        jmp     @80cd
-@807f:
-        jmp     @810f
-@8082:
-        jmp     @8154
-@8085:
+        beq     @ifCountZero2
+        jmp     @ifCountNonZero
+@ifCountNoBits0003:
+        jmp     @join
+@ifCountZero:
+        jmp     @join2
+@ifCountZero2:
+        jmp     @join3
+@ifCountNonZero:
+        jmp     @join4
+@join:
         lda     #$0002
         sta     wDemoMode
         stz     wSurvival
@@ -97,11 +97,11 @@ L_808019:
         jsl     L_80B85A
         lda     $0a72
         lda     $0a72
-        beq     @80ca
-        jmp     @81a1
-@80ca:
-        jmp     @8196
-@80cd:
+        beq     @ifVar0a72Zero2
+        jmp     @join5
+@ifVar0a72Zero2:
+        jmp     @ifVar0a72Zero5
+@join2:
         lda     #$0003
         sta     wDemoMode
         stz     wSurvival
@@ -121,11 +121,11 @@ L_808019:
         sta     $0a70
         jsl     L_80B85A
         lda     $0a72
-        beq     @810c
-        jmp     @81a1
-@810c:
-        jmp     @8196
-@810f:
+        beq     @ifVar0a72Zero3
+        jmp     @join5
+@ifVar0a72Zero3:
+        jmp     @ifVar0a72Zero5
+@join3:
         lda     #$0004
         sta     wDemoMode
         stz     wSurvival
@@ -146,11 +146,11 @@ L_808019:
         jsl     L_80B85A
         lda     $0a72
         lda     $0a72
-        beq     @8151
-        jmp     @81a1
-@8151:
-        jmp     @8196
-@8154:
+        beq     @ifVar0a72Zero4
+        jmp     @join5
+@ifVar0a72Zero4:
+        jmp     @ifVar0a72Zero5
+@join4:
         lda     #$0005
         sta     wDemoMode
         stz     wSurvival
@@ -171,14 +171,14 @@ L_808019:
         jsl     L_80B85A
         lda     $0a72
         lda     $0a72
-        beq     @8196
-        jmp     @81a1
-@8196:
+        beq     @ifVar0a72Zero5
+        jmp     @join5
+@ifVar0a72Zero5:
         jsl     L_8FF281
         lda     $b0
-        bne     @81a1
+        bne     @join5
         jmp     L_808004
-@81a1:
+@join5:
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -187,7 +187,7 @@ L_808019:
         lda     #$ffff
         sta     $b0
         jmp     L_808019
-@81b6:
+@ifTmpB0NonZero:
         stz     wDemoMode
         stz     $b4
         jsl     ModeMenu
@@ -195,9 +195,9 @@ L_808019:
         sta     wSurvivalDropShots
         stz     wSurvival
         lda     $b4
-        bne     @81cd
+        bne     @skipIfTmpB4NonZero
         inc     a
-@81cd:
+@skipIfTmpB4NonZero:
         sta     wRound
         sta     wRound+2
         sta     $0992
@@ -224,16 +224,16 @@ L_808019:
 
 ModeDispatch:
         lda     $b0
-        bne     @822a
+        bne     @ifTmpB0NonZero
         lda     $b2
-        bne     @8214
+        bne     @ifTmpB2NonZero
         stz     $0372
         stz     $0826
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
         jmp     L_808004
-@8214:
+@ifTmpB2NonZero:
         lda     #$0002
         stz     $0372
         stz     $0826
@@ -241,9 +241,9 @@ ModeDispatch:
         stz     wTwoBoards
         jsl     L_80B85A
         jmp     L_808004
-@822a:
+@ifTmpB0NonZero:
         dec     $b0
-        bne     @8255
+        bne     @ifTmpB0NonZero2
         stz     $b4
         stz     $b6
         jsl     L_8FE770
@@ -257,21 +257,21 @@ ModeDispatch:
         stz     $0962
         jsl     L_80B85A
         jmp     L_808004
-@8255:
+@ifTmpB0NonZero2:
         dec     $b0
-        bne     @828f
+        bne     @ifTmpB0NonZero3
         lda     #$0005                  ; menu choice 2: SURVIVAL mode ($0A46=$0A48=5)
         sta     wSurvivalDropShots
         sta     wSurvival
         lda     $b2
-        bne     @8279
+        bne     @ifTmpB2NonZero2
         stz     $0372
         stz     $0826
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
         jmp     L_808004
-@8279:
+@ifTmpB2NonZero2:
         lda     #$0002
         stz     $0372
         stz     $0826
@@ -279,5 +279,5 @@ ModeDispatch:
         stz     wTwoBoards
         jsl     L_80B85A
         jmp     L_808004
-@828f:
+@ifTmpB0NonZero3:
         jmp     L_808019

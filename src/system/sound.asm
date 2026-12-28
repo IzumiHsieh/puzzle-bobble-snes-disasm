@@ -23,7 +23,7 @@ QueueSound:
         longi
         ldx     wSndQueueIn
         lda     wSndQueueUsed,x
-        bne     @b8e8
+        bne     @return
         lda     $b0
         sta     wSndQueueB0,x
         lda     $b4
@@ -36,7 +36,7 @@ QueueSound:
         txa
         and     #$07
         sta     wSndQueueIn
-@b8e8:
+@return:
         plb
         plp
         plx
@@ -51,25 +51,25 @@ UpdateSound:
         php
         longai
         lda     $0830
-        beq     @b90b
+        beq     @send
         dec     a
         sta     $0830
-        bne     @b90b
+        bne     @send
         lda     $0832
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@b90b:
+@send:
         shorta
         longi
         ldx     wSndQueueOut
         lda     wSndQueueUsed,x
-        beq     @b945
+        beq     @done
         lda     $04f4
         cmp     hAPUIO1
-        bne     @b945
+        bne     @done
         eor     #$01
         pha
         lda     wSndQueueB0,x
@@ -86,7 +86,7 @@ UpdateSound:
         pla
         sta     $04f4
         sta     hAPUIO1
-@b945:
+@done:
         plp
         rtl
 

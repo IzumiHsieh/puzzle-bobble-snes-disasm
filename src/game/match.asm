@@ -96,14 +96,14 @@ CountMatchGroup:
 
 L_80D4B9:
         lda     $05,s
-        bmi     @d539
+        bmi     @done
         cmp     #$000f
-        bcs     @d539
+        bcs     @done
         lda     $03,s
         cmp     $dc                     ; row check: from ceiling row $DC ...
-        bmi     @d539
+        bmi     @done
         cmp     #$000e                  ; ... to row 13
-        bcs     @d539
+        bcs     @done
         asl     a                       ; row*16
         asl     a
         asl     a
@@ -114,9 +114,9 @@ L_80D4B9:
         tax
         lda     .loword(wBoard),x
         cmp     $b2                     ; same value as the group?
-        bne     @d539
+        bne     @done
         lda     .loword(wBoardVisited),x ; already visited?
-        bne     @d539
+        bne     @done
         inc     a
         sta     .loword(wBoardVisited),x
         inc     $b4
@@ -174,5 +174,5 @@ L_80D4B9:
         jsr     L_80D4B9
         pla
         pla
-@d539:
+@done:
         rts

@@ -24,40 +24,40 @@ UploadSoundData:
         longai
         ldy     #$0000
         lda     #$bbaa
-@8b19:
+@wait:
         cmp     hAPUIO0
-        bne     @8b19
+        bne     @wait
         shorta
         lda     #$cc
-        bra     @8b4a
-@8b24:
+        bra     @join2
+@loop:
         lda     [$c0],y
         iny
         xba
         lda     #$00
-        bra     @8b37
-@8b2c:
+        bra     @join
+@countLoop:
         xba
         lda     [$c0],y
         iny
         xba
-@8b31:
+@wait2:
         cmp     hAPUIO0
-        bne     @8b31
+        bne     @wait2
         inc     a
-@8b37:
+@join:
         longa
         sta     hAPUIO0
         shorta
         dex
-        bne     @8b2c
-@8b41:
+        bne     @countLoop
+@wait3:
         cmp     hAPUIO0
-        bne     @8b41
-@8b46:
+        bne     @wait3
+@wait4:
         adc     #$03
-        beq     @8b46
-@8b4a:
+        beq     @wait4
+@join2:
         pha
         longa
         lda     [$c0],y
@@ -76,10 +76,10 @@ UploadSoundData:
         adc     #$7f
         pla
         sta     hAPUIO0
-@8b6a:
+@wait5:
         cmp     hAPUIO0
-        bne     @8b6a
-        bvs     @8b24
+        bne     @wait5
+        bvs     @loop
         plp
         rtl
 

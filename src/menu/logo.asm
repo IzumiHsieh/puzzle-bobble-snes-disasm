@@ -84,44 +84,44 @@ L_8F9A9C:
         jsl     L_8584A5
         lda     #$000f
         sta     wINIDISP
-        bra     @9b89
-@9b5b:
+        bra     @join
+@loop:
         jsl     L_8584A5
         inc     $04d2
         lda     $04d2
         cmp     #$0032
-        bmi     @9b89
+        bmi     @join
         stz     $b0
         lda     wJoy1
         and     #$9080
-        bne     @9b7c
+        bne     @skipIfJoy1HasBits9080
         lda     wJoy2
         and     #$9080
-        beq     @9b89
-@9b7c:
+        beq     @join
+@skipIfJoy1HasBits9080:
         dec     $b0
-@9b7e:
+@skipIfVar051aZero:
         lda     #$0080
         sta     wINIDISP
         jsl     L_8584A5
         rtl
-@9b89:
+@join:
         lda     $051a
-        beq     @9b7e
+        beq     @skipIfVar051aZero
         dec     a
-        bne     @9b94
-        jmp     @9c3f
-@9b94:
+        bne     @ifCountNonZero
+        jmp     @ifCountZero4
+@ifCountNonZero:
         dec     a
-        bne     @9b9a
-        jmp     @9c2e
-@9b9a:
+        bne     @ifCountNonZero2
+        jmp     @ifCountZero3
+@ifCountNonZero2:
         dec     a
-        beq     @9bf7
+        beq     @ifCountZero2
         dec     a
-        beq     @9bd9
+        beq     @ifCountZero
         dec     $051c
-        bpl     @9bd6
+        bpl     @skipIfVar051cPositive
         dec     $051a
         lda     #$0009
         sta     $b0
@@ -141,26 +141,26 @@ L_8F9A9C:
         lda     #$7fff
         sta     $b4
         jsl     L_8F81F7
-@9bd6:
-        jmp     @9c5b
-@9bd9:
+@skipIfVar051cPositive:
+        jmp     @ifVar053cNonZero
+@ifCountZero:
         lda     $09a2
         clc
         adc     #$0004
         sta     $09a2
         sta     $09a8
         cmp     #$0100
-        bcc     @9bf4
+        bcc     @skipIfVar09a2Belowx100
         dec     $051a
         lda     #$0020
         sta     $051c
-@9bf4:
-        jmp     @9c5b
-@9bf7:
+@skipIfVar09a2Belowx100:
+        jmp     @ifVar053cNonZero
+@ifCountZero2:
         dec     $051c
         lda     $051c
         and     #$0001
-        bne     @9c2b
+        bne     @join2
         lda     #$0012
         sta     $b0
         lda     #$0007
@@ -173,21 +173,21 @@ L_8F9A9C:
         longa
         jsl     L_8F835A
         lda     $051c
-        bne     @9c2b
+        bne     @join2
         dec     $051a
         lda     #$0060
         sta     $051c
-@9c2b:
-        jmp     @9c5b
-@9c2e:
+@join2:
+        jmp     @ifVar053cNonZero
+@ifCountZero3:
         dec     $051c
-        bne     @9c3c
+        bne     @skipIfVar051cNonZero
         dec     $051a
         lda     #$0020
         sta     $053c
-@9c3c:
-        jmp     @9c5b
-@9c3f:
+@skipIfVar051cNonZero:
+        jmp     @ifVar053cNonZero
+@ifCountZero4:
 .i16
         ldx     #$0000
         lda     #$0000
@@ -196,11 +196,11 @@ L_8F9A9C:
         sta     $b2
         jsl     L_8F8410
         dec     $053c
-        bne     @9c5b
+        bne     @ifVar053cNonZero
         dec     $051a
-        jmp     @9c5b
-@9c5b:
-        jmp     @9b5b
+        jmp     @ifVar053cNonZero
+@ifVar053cNonZero:
+        jmp     @loop
 
 ; ------------------------------------------------------------------------------
 

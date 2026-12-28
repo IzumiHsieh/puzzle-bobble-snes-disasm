@@ -28,42 +28,42 @@ Init:
         plb
         longa
         ldy     #$000e
-@801b:
+@countLoop:
         lda     .loword(WarmBootSig),y
         cmp     wWarmBootSig,y
-        bne     @803c
+        bne     @ifWarmBootSigIsNotWarmBootSig
         dey
         dey
-        bpl     @801b
+        bpl     @countLoop
         dex
-@8028:
+@loop:
         stz     $00,x
         dex
         dex
         cpx     #$0b6a
-        bpl     @8028
+        bpl     @loop
         ldx     #$0b02
-@8034:
+@countLoop2:
         stz     $00,x
         dex
         dex
-        bpl     @8034
-        bra     @8050
-@803c:
+        bpl     @countLoop2
+        bra     @skipIfCountNegative
+@ifWarmBootSigIsNotWarmBootSig:
         dex
-@803d:
+@countLoop3:
         stz     $00,x
         dex
         dex
-        bpl     @803d
+        bpl     @countLoop3
         ldy     #$000e
-@8046:
+@countLoop4:
         lda     .loword(WarmBootSig),y
         sta     wWarmBootSig,y
         dey
         dey
-        bpl     @8046
-@8050:
+        bpl     @countLoop4
+@skipIfCountNegative:
         jsl     L_8FAF97
         lda     #$4040
         sta     a:$00ac
@@ -71,18 +71,18 @@ Init:
         sta     a:$00a8
         ldx     #$2000
         lda     #$0000
-@8066:
+@loop2:
         sta     $7e0000,x
         inx
         inx
-        bne     @8066
+        bne     @loop2
         ldx     #$0000
         lda     #$0000
-@8074:
+@loop3:
         sta     $7f0000,x
         inx
         inx
-        bne     @8074
+        bne     @loop3
         lda     #$0080
         sta     hINIDISP
         jsr     L_8587F1
@@ -96,18 +96,18 @@ Init:
         longa
         ldx     #$8000
         stz     hVMADDL
-@80a0:
+@countLoop5:
         stz     hVMDATAL
         dex
-        bne     @80a0
+        bne     @countLoop5
         shorta
         ldx     #$0100
         stz     hCGADD
-@80ae:
+@countLoop6:
         stz     hCGDATA
         stz     hCGDATA
         dex
-        bne     @80ae
+        bne     @countLoop6
         longa
         lda     #$e000
         sta     $010e
@@ -126,7 +126,7 @@ Init:
         ldx     wOamBuf
         stz     hOAMADDL
         shorta
-@80ea:
+@countLoop7:
         lda     $00,x
         sta     hOAMDATA
         inx
@@ -134,7 +134,7 @@ Init:
         sta     hOAMDATA
         inx
         dey
-        bne     @80ea
+        bne     @countLoop7
         longa
         stz     wPalBuf
         ldx     #$061a
@@ -248,7 +248,7 @@ L_8581F9:
         sta     $03b6
         longa
         lda     $03ba
-        beq     @8243
+        beq     @skipIfVar03baZero
         lda     $03c0
         sta     hDASL1
         lda     $03bc
@@ -260,15 +260,15 @@ L_8581F9:
         stz     hDMAP1
         lda     #$02
         tsb     $03b6
-@8243:
+@skipIfVar03baZero:
         shorta
         longi
-@8247:
+@wait:
         lda     hRDNMI
-        bmi     @8247
-@824c:
+        bmi     @wait
+@wait2:
         lda     hRDNMI
-        bpl     @824c
+        bpl     @wait2
         lda     hRDNMI
         lda     #$80
         sta     hINIDISP
@@ -283,7 +283,7 @@ L_8581F9:
         sta     hMDMAEN
         longa
         lda     $0374
-        beq     @82b0
+        beq     @skipIfVar0374Zero
         stz     $0374
         shorta
         lda     $037a
@@ -304,13 +304,13 @@ L_8581F9:
         shorta
         lda     #$01
         sta     hMDMAEN
-@82b0:
+@skipIfVar0374Zero:
         shorta
         lda     #$80
         sta     hVMAIN
         longa
         lda     $0370
-        beq     @82e6
+        beq     @skipIfVar0370Zero
         lda     #$5800
         sta     hVMADDL
         lda     #$0800
@@ -326,10 +326,10 @@ L_8581F9:
         sta     hDMAP0
         lda     #$01
         sta     hMDMAEN
-@82e6:
+@skipIfVar0370Zero:
         longa
         lda     $0372
-        beq     @8315
+        beq     @skipIfVar0372Zero
         lda     #$5c00
         sta     hVMADDL
         lda     #$0800
@@ -345,12 +345,12 @@ L_8581F9:
         sta     hDMAP0
         lda     #$01
         sta     hMDMAEN
-@8315:
+@skipIfVar0372Zero:
         longa
         lda     $036e
-        beq     @836c
+        beq     @skipIfVar036eZero
         dec     a
-        bne     @833a
+        bne     @ifCountNonZero
         lda     #$5c80
         sta     hVMADDL
         lda     #$04c0
@@ -360,8 +360,8 @@ L_8581F9:
         shorta
         lda     #$7f
         sta     hA1B0
-        bra     @8359
-@833a:
+        bra     @join
+@ifCountNonZero:
         longa
         sta     $036e
         lda     $09b0
@@ -373,7 +373,7 @@ L_8581F9:
         shorta
         lda     $09b6
         sta     hA1B0
-@8359:
+@join:
         lda     #$18
         sta     hBBAD0
         lda     #$01
@@ -381,7 +381,7 @@ L_8581F9:
         lda     #$01
         sta     hMDMAEN
         jsl     L_80862F
-@836c:
+@skipIfVar036eZero:
         shorta
         lda     $03b8
         sta     hHDMAEN

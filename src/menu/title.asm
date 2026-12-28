@@ -195,9 +195,9 @@ L_8F9DF9:
         sta     $c4
         jsl     L_8F8206
         lda     $04d2
-        beq     @9fba
-        jmp     @a1b9
-@9fba:
+        beq     @ifVar04d2Zero
+        jmp     @join4
+@ifVar04d2Zero:
         lda     #$ba60
         sta     wOamBuf
         lda     #$3000
@@ -228,37 +228,37 @@ L_8F9DF9:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        bra     @a02c
-@a015:
+        bra     @ifJoy2PressNoBits9080
+@loop:
         jsl     L_8584A5
         lda     wJoy1Press
         and     #$9080
-        bne     @a029
+        bne     @skipIfJoy1PressHasBits9080
         lda     wJoy2Press
         and     #$9080
-        beq     @a02c
-@a029:
-        jmp     @a1b9
-@a02c:
+        beq     @ifJoy2PressNoBits9080
+@skipIfJoy1PressHasBits9080:
+        jmp     @join4
+@ifJoy2PressNoBits9080:
         inc     $04dc
         lda     $04dc
         cmp     #$0174
-        bmi     @a03a
-        jmp     @a1b9
-@a03a:
+        bmi     @ifVar04dcUnderx174
+        jmp     @join4
+@ifVar04dcUnderx174:
         lda     $04d2
-        beq     @a042
-        jmp     @a133
-@a042:
+        beq     @ifVar04d2Zero2
+        jmp     @join
+@ifVar04d2Zero2:
         ldx     $04d4
         lda     f:D_8F9C5E,x
         eor     #$ffff
-        beq     @a051
-        jmp     @a0cd
-@a051:
+        beq     @ifTbl8F9C5EZero
+        jmp     @ifTbl8F9C5ENonZero
+@ifTbl8F9C5EZero:
         lda     $04f0
         and     #$0001
-        bne     @a086
+        bne     @skipIfVar04f0HasBits0001
         lda     #$5870
         sta     wOamBuf
         lda     #$300a
@@ -274,7 +274,7 @@ L_8F9DF9:
         lda     $04f0
         ora     #$0001
         sta     $04f0
-@a086:
+@skipIfVar04f0HasBits0001:
         lda     #$0014
         sta     $b0
         lda     #$0014
@@ -293,18 +293,18 @@ L_8F9DF9:
         sta     $04d2
         lda     $04f0
         and     #$8000
-        beq     @a0bd
+        beq     @skipIfVar04f0NoBits8000
         lda     $c0
         clc
         adc     #$0320
         sta     $c0
-@a0bd:
+@skipIfVar04f0NoBits8000:
         jsl     L_8F830B
         lda     $04f0
         eor     #$8000
         sta     $04f0
-        jmp     @a133
-@a0cd:
+        jmp     @join
+@ifTbl8F9C5ENonZero:
         lda     f:D_8F9C5E,x
         and     #$000f
         sta     $04d2
@@ -330,7 +330,7 @@ L_8F9DF9:
         inc     $04d4
         lda     $04d4
         cmp     #$0026
-        bne     @a133
+        bne     @join
         lda     #$0014
         sta     $b0
         lda     #$0000
@@ -344,14 +344,14 @@ L_8F9DF9:
         jsl     L_8F81E4
         lda     #$3008
         sta     wOamBuf+2
-@a133:
+@join:
         dec     $04d2
         lda     $04d6
-        bne     @a163
+        bne     @join2
         ldx     $04d8
         lda     f:D_8F9CAC,x
         eor     #$ffff
-        beq     @a163
+        beq     @join2
         lda     f:D_8F9CAC,x
         sta     $04d6
         shorta
@@ -362,11 +362,11 @@ L_8F9DF9:
         longa
         inc     $04d8
         inc     $04d8
-@a163:
+@join2:
         dec     $04d6
         lda     $04dc
         cmp     #$014c
-        bmi     @a1b6
+        bmi     @join3
         lda     #$0040
         sta     $b0
         lda     #$0010
@@ -391,13 +391,13 @@ L_8F9DF9:
         longa
         lda     $04dc
         cmp     #$015c
-        bne     @a1b6
+        bne     @join3
         lda     #$0405
         sta     hTM
         sta     $04da
-@a1b6:
-        jmp     @a015
-@a1b9:
+@join3:
+        jmp     @loop
+@join4:
         lda     #$e000
         sta     wOamBuf
         lda     #$e000
@@ -471,28 +471,28 @@ L_8F9DF9:
         sta     hTM
         lda     #$000f
         sta     wINIDISP
-        bra     @a2df
-@a27d:
+        bra     @ifJoy2PressNoBits90802
+@loop2:
         jsl     L_8584A5
         lda     $04de
         cmp     #$023a
-        bne     @a296
+        bne     @skipIfVar04deIsNotx23A
         lda     #$0000
         sta     $b6
         stz     $b4
         stz     $b0
         jsl     QueueSound
-@a296:
+@skipIfVar04deIsNotx23A:
         stz     $051a
         stz     $051c
         lda     wJoy1Press
         and     #$9080
-        bne     @a2af
+        bne     @skipIfJoy1PressHasBits90802
         lda     wJoy2Press
         and     #$9080
-        beq     @a2df
+        beq     @ifJoy2PressNoBits90802
         dec     $051c
-@a2af:
+@skipIfJoy1PressHasBits90802:
         lda     #$000c
         sta     $b6
         lda     #$0009
@@ -502,31 +502,31 @@ L_8F9DF9:
         dec     $051a
         lda     #$0020
         sta     $04d2
-@a2c8:
+@countLoop:
         jsl     L_8584A5
         dec     $04d2
-        bne     @a2c8
-@a2d1:
+        bne     @countLoop
+@skipIfVar04deZero:
         stz     $0370
         lda     $051a
         sta     $b0
         lda     $051c
         sta     $b2
         rtl
-@a2df:
+@ifJoy2PressNoBits90802:
 .i16
         dec     $04de
-        beq     @a2d1
+        beq     @skipIfVar04deZero
         lda     $04d6
-        bne     @a329
+        bne     @skipIfVar04d6NonZero
         ldy     #$0000
-@a2ec:
+@loop3:
         ldx     $04d8
         lda     f:D_8F9CBC,x
-        bne     @a2fa
+        bne     @ifTbl8F9CBCNonZero
         stz     $04d8
-        bra     @a2ec
-@a2fa:
+        bra     @loop3
+@ifTbl8F9CBCNonZero:
         sta     $04d6
         lda     f:D_8F9CBE,x
         sta     $c0
@@ -545,18 +545,18 @@ L_8F9DF9:
         clc
         adc     #$0008
         sta     $04d8
-@a329:
+@skipIfVar04d6NonZero:
         dec     $04d6
         lda     $04da
-        bne     @a374
+        bne     @skipIfVar04daNonZero
         ldy     #$0000
-@a334:
+@loop4:
         ldx     $04dc
         lda     f:D_8F9CD6,x
-        bne     @a342
+        bne     @ifTbl8F9CD6NonZero
         stz     $04dc
-        bra     @a334
-@a342:
+        bra     @loop4
+@ifTbl8F9CD6NonZero:
         sta     $04da
         lda     f:D_8F9CD8,x
         sta     $c0
@@ -576,14 +576,14 @@ L_8F9DF9:
         clc
         adc     #$0008
         sta     $04dc
-@a374:
+@skipIfVar04daNonZero:
         dec     $04da
         lda     $04d4
         and     #$00ff
-        bne     @a3c1
+        bne     @skipIfVar04d4HasBits00FF
         lda     $04d4
         and     #$8000
-        bne     @a3a5
+        bne     @ifVar04d4HasBits8000
         lda     #.loword(TitlePrompt)
         sta     $c0
         lda     #TitlePromptPos
@@ -595,8 +595,8 @@ L_8F9DF9:
         jsl     L_8F8337
         lda     #$801e
         sta     $04d4
-        bra     @a3c1
-@a3a5:
+        bra     @skipIfVar04d4HasBits00FF
+@ifVar04d4HasBits8000:
         lda     #.loword(TitleBlank)
         sta     $c0
         lda     #TitlePromptPos
@@ -608,11 +608,11 @@ L_8F9DF9:
         jsl     L_8F8337
         lda     #$001e
         sta     $04d4
-@a3c1:
+@skipIfVar04d4HasBits00FF:
         dec     $04d4
         lda     $04d2
         and     #$000f
-        bne     @a409
+        bne     @skipIfVar04d2HasBits000F
         lda     #$0020
         sta     $b0
         lda     #$0020
@@ -629,21 +629,21 @@ L_8F9DF9:
         sta     $c4
         lda     $04d2
         and     #$0010
-        bne     @a403
+        bne     @skipIfVar04d2HasBits0010
         lda     #$0020
         sta     $04d2
         lda     $c0
         clc
         adc     #$0800
         sta     $c0
-@a403:
+@skipIfVar04d2HasBits0010:
         stz     $b6
         jsl     L_8F82A7
-@a409:
+@skipIfVar04d2HasBits000F:
         dec     $04d2
         inc     $036a
         dec     $0364
-        jmp     @a27d
+        jmp     @loop2
 
 ; ------------------------------------------------------------------------------
 

@@ -71,40 +71,40 @@ CharacterAnimScripts:
         longai
         ldy     wPlayer
         lda     $08fe,y
-        beq     @e2ad
+        beq     @ifVar08feZero
         plb
         plp
         jml     L_85BFA4
-@e2ad:
+@ifVar08feZero:
         lda     $0924,y
         dec     a
-        bne     @e2f3
+        bne     @skipIfVar0924IsNot1
         lda     $091c,y
-@e2b6:
+@loop:
         tax
         lda     a:$0000,x
-        bpl     @e2e2
+        bpl     @ifVar0000Positive
         lda     $0906
-        beq     @e2d0
+        beq     @ifVar0906Zero
         lda     a:$0000,x
         inc     a
-        beq     @e2cb
+        beq     @skipIfCountZero
         dec     a
         sta     $0908,y
-@e2cb:
+@skipIfCountZero:
         lda     $0908,y
-        bra     @e2b6
-@e2d0:
+        bra     @loop
+@ifVar0906Zero:
         lda     $0920,y
-        bne     @e2da
+        bne     @ifVar0920NonZero
         lda     #.loword(D_80E8E7)
-        bra     @e2dd
-@e2da:
+        bra     @join
+@ifVar0920NonZero:
         lda     #.loword(D_80E911)
-@e2dd:
+@join:
         sta     $091c,y
-        bra     @e2b6
-@e2e2:
+        bra     @loop
+@ifVar0000Positive:
         sta     $0928,y
         sta     $0910,y
         txa
@@ -112,32 +112,32 @@ CharacterAnimScripts:
         adc     #$0004
         sta     $091c,y
         lda     a:$0002,x
-@e2f3:
+@skipIfVar0924IsNot1:
         sta     $0924,y
         lda     $0934,y
         dec     a
-        bne     @e325
+        bne     @skipIfVar0934IsNot1
         lda     $092c,y
-@e2ff:
+@loop2:
         tax
         lda     a:$0000,x
-        bpl     @e317
+        bpl     @ifVar0000Positive2
         lda     $0906
-        beq     @e30f
+        beq     @ifVar0906Zero2
         lda     $090c,y
-        bra     @e2ff
-@e30f:
+        bra     @loop2
+@ifVar0906Zero2:
         lda     #.loword(D_80E935)
         sta     $092c,y
-        bra     @e2ff
-@e317:
+        bra     @loop2
+@ifVar0000Positive2:
         sta     $0938,y
         txa
         clc
         adc     #$0004
         sta     $092c,y
         lda     a:$0002,x
-@e325:
+@skipIfVar0934IsNot1:
         sta     $0934,y
         plb
         plp
@@ -164,56 +164,56 @@ CharacterDraw:
         longai
         ldy     wPlayer
         lda     $08fe,y
-        beq     @e34b
+        beq     @ifVar08feZero
         plb
         plp
         jml     OppDraw
-@e34b:
+@ifVar08feZero:
         lda     #$a834
         sta     $b0
         lda     .loword(D_80E333),y
         sta     $b2
         lda     $0930,y
-        beq     @e363
+        beq     @ifVar0930Zero
         lda     $08fa,y
         clc
         adc     #$0005
-        bra     @e367
-@e363:
+        bra     @join
+@ifVar0930Zero:
         lda     $0938,y
         dec     a
-@e367:
+@join:
         sta     $ba
         stz     $bc
         cmp     #$000f
-        bcc     @e3a1
+        bcc     @join3
         ldx     $0914,y
-        beq     @e381
+        beq     @ifVar0914Zero
         lda     $0918,y
         inc     a
         cmp     #$000c
-        bne     @e38b
+        bne     @join2
         inx
-        bra     @e38b
-@e381:
+        bra     @join2
+@ifVar0914Zero:
         lda     $0918,y
         dec     a
         cmp     #$fff4
-        bne     @e38b
+        bne     @join2
         dex
-@e38b:
+@join2:
         sta     $0918,y
         clc
         adc     $b0
         sta     $b0
         txa
         sta     $0914,y
-        beq     @e3a1
+        beq     @join3
         lda     $ba
         clc
         adc     #$0004
         sta     $ba
-@e3a1:
+@join3:
         jsr     BuildCharSprites
         lda     #$a808
         sta     $b0
@@ -227,7 +227,7 @@ CharacterDraw:
         inc     $bc
         jsr     BuildCharSprites
         lda     $0906
-        beq     @e3eb
+        beq     @return
         lda     #$a808
         sta     $b0
         ldy     wPlayer
@@ -238,14 +238,14 @@ CharacterDraw:
         stz     $ba
         lda     $0928,y
         cmp     #$0014
-        bcs     @e3e8
+        bcs     @join4
         sbc     #$000f
-        bcc     @e3e8
+        bcc     @join4
         inc     a
         sta     $ba
-@e3e8:
+@join4:
         jsr     BuildCharSprites
-@e3eb:
+@return:
         plb
         plp
         rtl
@@ -258,13 +258,13 @@ CharacterDraw:
 BuildCharSprites:
         lda     wTwoBoards
         and     wPlayer
-        bne     @e401
+        bne     @ifTwoBoardsHasMaskPlayer
         stz     $b4
         lda     #$ffff
         sta     $b6
         sta     $b8
-        bra     @e422
-@e401:
+        bra     @join
+@ifTwoBoardsHasMaskPlayer:
         lda     #$4000
         eor     $b2
         sta     $b2
@@ -279,7 +279,7 @@ BuildCharSprites:
         clc
         sbc     #$00ce
         sta     $b0
-@e422:
+@join:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -289,9 +289,9 @@ BuildCharSprites:
         sta     $b0
         lda     $bc
         inc     a
-        bne     @e439
-        jmp     @e4bd
-@e439:
+        bne     @ifCountNonZero
+        jmp     @ifCountZero
+@ifCountNonZero:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -319,51 +319,51 @@ BuildCharSprites:
         asl     a
         tay
         lda     .loword(CharFrameSprites),x
-        bmi     @e46c
+        bmi     @skipIfCharFrameSpritesNegative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@e46c:
+@skipIfCharFrameSpritesNegative:
         sta     wOamBuf,y
         lda     .loword(D_80E529),x
         eor     $b2
         sta     wOamBuf+2,y
         lda     .loword(D_80E52B),x
-        bmi     @e483
+        bmi     @skipIfTbl80E52BNegative
         eor     $b4
         sbc     $b8
         clc
         adc     $b0
-@e483:
+@skipIfTbl80E52BNegative:
         sta     wOamBuf+4,y
         lda     .loword(D_80E52D),x
         eor     $b2
         sta     wOamBuf+6,y
         lda     .loword(D_80E52F),x
-        bmi     @e49a
+        bmi     @skipIfTbl80E52FNegative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@e49a:
+@skipIfTbl80E52FNegative:
         sta     wOamBuf+8,y
         lda     .loword(D_80E531),x
         eor     $b2
         sta     wOamBuf+$0a,y
         lda     .loword(D_80E533),x
-        bmi     @e4b1
+        bmi     @skipIfTbl80E533Negative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@e4b1:
+@skipIfTbl80E533Negative:
         sta     wOamBuf+$0c,y
         lda     .loword(D_80E535),x
         eor     $b2
         sta     wOamBuf+$0e,y
         rts
-@e4bd:
+@ifCountZero:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -389,35 +389,35 @@ BuildCharSprites:
         sta     wOamBuf+$18,y
         sta     wOamBuf+$1c,y
         lda     $ba
-        beq     @e526
+        beq     @return
         dec     a
         asl     a
         asl     a
         asl     a
         tax
         lda     .loword(CharExtraSprites),x
-        bmi     @e504
+        bmi     @skipIfCharExtraSpritesNegative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@e504:
+@skipIfCharExtraSpritesNegative:
         sta     wOamBuf+$10,y
         lda     .loword(D_80E8C9),x
         eor     $b2
         sta     wOamBuf+$12,y
         lda     .loword(D_80E8CB),x
-        bmi     @e51b
+        bmi     @skipIfTbl80E8CBNegative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@e51b:
+@skipIfTbl80E8CBNegative:
         sta     wOamBuf+$14,y
         lda     .loword(D_80E8CD),x
         eor     $b2
         sta     wOamBuf+$16,y
-@e526:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -483,10 +483,10 @@ StartResultAnim:
         lda     #$ffff
         sta     $0906
         lda     $08fe,y
-        beq     @ea09
+        beq     @ifVar08feZero
         jsl     OppStartResultAnim
-        bra     @ea3a
-@ea09:
+        bra     @return
+@ifVar08feZero:
         txa
         asl     a
         asl     a
@@ -506,7 +506,7 @@ StartResultAnim:
         sta     $0924,y
         sta     $0928,y
         sta     $0910,y
-@ea3a:
+@return:
         plb
         plp
         rtl
@@ -526,10 +526,10 @@ L_80EA3D:
         ldy     wPlayer
         tax
         lda     $08fe,y
-        beq     @ea54
+        beq     @ifVar08feZero
         jsl     L_85C096
-        bra     @ea70
-@ea54:
+        bra     @return
+@ifVar08feZero:
         txa
         asl     a
         asl     a
@@ -542,7 +542,7 @@ L_80EA3D:
         sta     $0924,y
         sta     $0928,y
         sta     $0910,y
-@ea70:
+@return:
         plb
         plp
         ply
@@ -562,18 +562,18 @@ L_80EA75:
         longai
         ldy     wPlayer
         lda     $08fe,y
-        beq     @ea8a
+        beq     @ifVar08feZero
         jsl     L_85C0BE
-        bra     @ea9d
-@ea8a:
+        bra     @return
+@ifVar08feZero:
         lda     $b0
         sta     $0930,y
-        beq     @ea9d
+        beq     @return
         lda     #.loword(D_80E935)
         sta     $092c,y
         lda     #$0001
         sta     $0934,y
-@ea9d:
+@return:
         plb
         plp
         ply

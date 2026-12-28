@@ -14,9 +14,9 @@
 
 L_80C177:
         lda     wTwoBoards
-        bne     @c17f
+        bne     @ifTwoBoardsNonZero
         jmp     L_80C403
-@c17f:
+@ifTwoBoardsNonZero:
         jmp     L_80C419
 
 ; ------------------------------------------------------------------------------
@@ -26,7 +26,7 @@ L_80C177:
 L_80C182:
 .a16
 .i16
-        beq     @c1b1
+        beq     @ifZero
         lda     #$0094
         sta     $b6
         lda     #$0002
@@ -34,17 +34,17 @@ L_80C182:
         stz     $b0
         jsl     QueueSound
         lda     wTwoBoards
-        bne     @c1a2
+        bne     @ifTwoBoardsNonZero
         jsr     L_80C403
         ldx     #$0014
         jmp     L_80C1D8
-@c1a2:
+@ifTwoBoardsNonZero:
         jsr     L_80C419
         ldx     #$0004
         jsr     L_80C1D8
         ldx     #$0024
         jmp     L_80C1D8
-@c1b1:
+@ifZero:
         lda     #$0014
         sta     $b6
         lda     #$0002
@@ -52,10 +52,10 @@ L_80C182:
         stz     $b0
         jsl     QueueSound
         lda     wTwoBoards
-        bne     @c1cc
+        bne     @ifTwoBoardsNonZero2
         ldx     #$0014
         jmp     L_80C313
-@c1cc:
+@ifTwoBoardsNonZero2:
         ldx     #$0004
         jsr     L_80C313
         ldx     #$0024
@@ -69,7 +69,7 @@ L_80C1D8:
         ldy     #$000c
         phy
         phx
-@c1dd:
+@loop:
         lda     $7fb100,x
         sta     $7e3100,x
         lda     $7fb140,x
@@ -121,13 +121,13 @@ L_80C1D8:
         inx
         inx
         dey
-        beq     @c2a5
-        jmp     @c1dd
-@c2a5:
+        beq     @ifCountZero
+        jmp     @loop
+@ifCountZero:
         plx
         ply
         lda     #$0000
-@c2aa:
+@loop2:
         sta     $7fb100,x
         sta     $7fb140,x
         sta     $7fb180,x
@@ -155,9 +155,9 @@ L_80C1D8:
         inx
         inx
         dey
-        beq     @c312
-        jmp     @c2aa
-@c312:
+        beq     @return
+        jmp     @loop2
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -166,7 +166,7 @@ L_80C1D8:
 
 L_80C313:
         ldy     #$000c
-@c316:
+@loop:
         lda     $7e3100,x
         sta     $7fb100,x
         lda     $7e3140,x
@@ -218,9 +218,9 @@ L_80C313:
         inx
         inx
         dey
-        beq     @c3de
-        jmp     @c316
-@c3de:
+        beq     @return
+        jmp     @loop
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -278,27 +278,27 @@ L_80C419:
 
 L_80C435:
         lda     a:$0000,x
-        beq     @c454
+        beq     @return
         ldy     a:$0002,x
         phx
         tyx
         tay
         lda     #$e000
-@c443:
+@countLoop:
         sta     wOamBuf,x
         inx
         inx
         inx
         inx
         dey
-        bne     @c443
+        bne     @countLoop
         plx
         inx
         inx
         inx
         inx
         bra     L_80C435
-@c454:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -321,11 +321,11 @@ L_80C455:
         and     wPlayer
         tay
         lda     $08fe,y
-        beq     @c483
+        beq     @skipIfVar08feZero
         tya
         eor     #$0002
         tay
-@c483:
+@skipIfVar08feZero:
         lda     $0902,y
         ora     #$014e
         sta     wOamBuf+2,x

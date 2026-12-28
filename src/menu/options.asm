@@ -18,9 +18,9 @@ L_8FA781:
         sec
         sbc     $0538
         cmp     #$0004
-        bcs     @a78e
+        bcs     @skipIfAAtLeast4
         dec     a
-@a78e:
+@skipIfAAtLeast4:
         sta     $0b38
         lda     $053a
         sta     $0b3a
@@ -43,27 +43,27 @@ L_8FA781:
 
 L_8FA7B3:
         dec     $04e4
-        bne     @a7dc
+        bne     @skipIfVar04e4NonZero
         inc     $04e6
         inc     $04e6
         inc     $04e6
         inc     $04e6
-@a7c4:
+@loop:
         ldx     $04e6
         lda     f:D_8F8671,x
-        bne     @a7d2
+        bne     @ifTbl8F8671NonZero
         stz     $04e6
-        bra     @a7c4
-@a7d2:
+        bra     @loop
+@ifTbl8F8671NonZero:
 .i16
         sta     $04e2
         lda     f:D_8F8673,x
         sta     $04e4
-@a7dc:
+@skipIfVar04e4NonZero:
         lda     $052a
-        bne     @a827
+        bne     @ifVar052aNonZero
         ldx     #$0000
-@a7e4:
+@loop2:
         lda     #$e000
         sta     wOamBuf+$10,x
         lda     #$0000
@@ -73,7 +73,7 @@ L_8FA7B3:
         inx
         inx
         cpx     #$0010
-        bne     @a7e4
+        bne     @loop2
         lda     #$0000
         sta     $b0
         lda     $04d8
@@ -94,24 +94,24 @@ L_8FA7B3:
         sta     $c2
         jsl     L_8F84B8
         rts
-@a827:
+@ifVar052aNonZero:
         dec     $04ec
-        bne     @a850
+        bne     @skipIfVar04ecNonZero
         inc     $04ee
         inc     $04ee
         inc     $04ee
         inc     $04ee
-@a838:
+@loop3:
         ldx     $04ee
         lda     f:D_8F86AB,x
-        bne     @a846
+        bne     @ifTbl8F86ABNonZero
         stz     $04ee
-        bra     @a838
-@a846:
+        bra     @loop3
+@ifTbl8F86ABNonZero:
         sta     $04de
         lda     f:D_8F86AD,x
         sta     $04ec
-@a850:
+@skipIfVar04ecNonZero:
         lda     #$0020
         sta     $b0
         lda     #$0010
@@ -149,7 +149,7 @@ L_8FA892:
         asl     a
         tay
         lda     $0536
-        beq     @a8bc
+        beq     @return
         sta     $c4
         lda     #$008f
         sta     $c6
@@ -162,7 +162,7 @@ L_8FA892:
         lda     #$2010
         sta     $b4
         jsr     L_8F9780
-@a8bc:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -171,11 +171,11 @@ L_8FA892:
 
 L_8FA8BD:
         lda     $052a
-        bne     @a8f7
+        bne     @ifVar052aNonZero
         lda     #$0006
         ldx     #$0000
         pha
-@a8c9:
+@loop:
         lda     $052a
         inc     a
         inc     a
@@ -188,10 +188,10 @@ L_8FA8BD:
         sta     $b2
         phx
         cpx     #$0006
-        bne     @a8e2
+        bne     @skipIfXIsNot6
         inx
         inx
-@a8e2:
+@skipIfXIsNot6:
         lda     $0538,x
         sta     $b6
         jsr     L_8F969E
@@ -202,14 +202,14 @@ L_8FA8BD:
         inx
         inx
         cpx     #$0006
-        bne     @a8c9
+        bne     @loop
         pla
         rts
-@a8f7:
+@ifVar052aNonZero:
         lda     #$0003
         ldx     #$0000
         pha
-@a8fe:
+@loop2:
         lda     $052a
         inc     a
         inc     a
@@ -219,12 +219,12 @@ L_8FA8BD:
         lsr     a
         lsr     a
         cmp     $04d8
-        bne     @a913
+        bne     @ifXIsNotVar04d8
         lda     #$2400
-        bra     @a916
-@a913:
+        bra     @join
+@ifXIsNotVar04d8:
         lda     #$2000
-@a916:
+@join:
         sta     $b4
         pla
         pha
@@ -232,13 +232,13 @@ L_8FA8BD:
         phx
         txa
         and     #$0002
-        beq     @a92c
+        beq     @skipIfXNoBits0002
         txa
         lsr     a
         and     #$fffe
         tax
         lda     $0b20,x
-@a92c:
+@skipIfXNoBits0002:
         sta     $b6
         plx
         phx
@@ -255,12 +255,12 @@ L_8FA8BD:
         asl     a
         sta     $b0
         cpx     $b0
-        bne     @a8fe
+        bne     @loop2
         pla
         lda     #$0010
         ldx     #$0000
         pha
-@a94f:
+@loop3:
         lda     $052a
         inc     a
         inc     a
@@ -270,12 +270,12 @@ L_8FA8BD:
         lsr     a
         lsr     a
         cmp     $04f0
-        bne     @a964
+        bne     @ifXIsNotVar04f0
         lda     #$2400
-        bra     @a967
-@a964:
+        bra     @join2
+@ifXIsNotVar04f0:
         lda     #$2000
-@a967:
+@join2:
         sta     $b4
         pla
         pha
@@ -283,13 +283,13 @@ L_8FA8BD:
         phx
         txa
         and     #$0002
-        beq     @a97d
+        beq     @skipIfXNoBits00022
         txa
         lsr     a
         and     #$fffe
         tax
         lda     $0b2c,x
-@a97d:
+@skipIfXNoBits00022:
         sta     $b6
         plx
         phx
@@ -306,7 +306,7 @@ L_8FA8BD:
         asl     a
         sta     $b0
         cpx     $b0
-        bne     @a94f
+        bne     @loop3
         pla
         rts
 
@@ -320,27 +320,27 @@ L_8FA99A:
         lda     wJoy1Press
         and     #$9f80
         sta     $04e0
-        beq     @a9b9
+        beq     @skipIfJoy1PressNoBits9F80
         lda     #$0078
         sta     $04e4
         stz     $04e6
         lda     #.loword(D_8F8A47)
         sta     $04e2
-@a9b9:
+@skipIfJoy1PressNoBits9F80:
         lda     wJoy2Press
         and     #$9f80
         sta     $04dc
-        beq     @a9d3
+        beq     @skipIfJoy2PressNoBits9F80
         lda     #$0078
         sta     $04ec
         stz     $04ee
         lda     #.loword(D_8F8915)
         sta     $04de
-@a9d3:
+@skipIfJoy2PressNoBits9F80:
         lda     $052a
-        beq     @a9db
-        jmp     @aac1
-@a9db:
+        beq     @ifVar052aZero
+        jmp     @ifVar052aNonZero
+@ifVar052aZero:
         lda     $04e0
         and     $04d2
         sta     $04e0
@@ -349,12 +349,12 @@ L_8FA99A:
         sta     $04dc
         ora     $04e0
         sta     $04e0
-        bne     @a9f8
-        jmp     @aac0
-@a9f8:
+        bne     @ifVar04dcNonZero
+        jmp     @return
+@ifVar04dcNonZero:
         lda     $04e0
         and     #$0800
-        beq     @aa1c
+        beq     @join
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -362,14 +362,14 @@ L_8FA99A:
         stz     $b0
         jsl     QueueSound
         dec     $04d8
-        bpl     @aa1c
+        bpl     @join
         lda     $0530
         dec     a
         sta     $04d8
-@aa1c:
+@join:
         lda     $04e0
         and     #$0400
-        beq     @aa42
+        beq     @join2
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -379,24 +379,24 @@ L_8FA99A:
         inc     $04d8
         lda     $04d8
         cmp     $0530
-        bne     @aa42
+        bne     @join2
         stz     $04d8
-@aa42:
+@join2:
         lda     $04d8
         cmp     #$0003
-        bcs     @aaa2
+        bcs     @join3
         lda     $04e0
         and     #$0200
-        beq     @aa75
+        beq     @skipIfVar04e0NoBits0200
         lda     $04d8
         asl     a
         tax
         lda     $0538,x
         dec     a
-        bpl     @aa62
+        bpl     @skipIfCountPositive
         lda     f:D_8FA72B,x
         dec     a
-@aa62:
+@skipIfCountPositive:
         sta     $0538,x
         lda     #$000b
         sta     $b6
@@ -404,19 +404,19 @@ L_8FA99A:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@aa75:
+@skipIfVar04e0NoBits0200:
         lda     $04e0
         and     #$8180
-        beq     @aaa2
+        beq     @join3
         lda     $04d8
         asl     a
         tax
         lda     $0538,x
         inc     a
         cmp     f:D_8FA72B,x
-        bcc     @aa8f
+        bcc     @skipIfCountBelowTbl8FA72B
         lda     #$0000
-@aa8f:
+@skipIfCountBelowTbl8FA72B:
         sta     $0538,x
         lda     #$000b
         sta     $b6
@@ -424,29 +424,29 @@ L_8FA99A:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@aaa2:
+@join3:
         lda     $04e0
         and     #$9080
-        beq     @aac0
+        beq     @return
         stz     $b4
         lda     $04d8
         cmp     #$0004
-        beq     @aac0
+        beq     @return
         inc     $b4
         cmp     #$0003
-        beq     @aac0
+        beq     @return
         inc     $b4
         jsr     L_8FA781
-@aac0:
+@return:
         rts
-@aac1:
+@ifVar052aNonZero:
         lda     $04e0
-        bne     @aac9
-        jmp     @ab89
-@aac9:
+        bne     @ifVar04e0NonZero
+        jmp     @join7
+@ifVar04e0NonZero:
         lda     $04e0
         and     #$0800
-        beq     @aaed
+        beq     @join4
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -454,14 +454,14 @@ L_8FA99A:
         stz     $b0
         jsl     QueueSound
         dec     $04d8
-        bpl     @aaed
+        bpl     @join4
         lda     $0530
         dec     a
         sta     $04d8
-@aaed:
+@join4:
         lda     $04e0
         and     #$0400
-        beq     @ab13
+        beq     @join5
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -471,15 +471,15 @@ L_8FA99A:
         inc     $04d8
         lda     $04d8
         cmp     $0530
-        bne     @ab13
+        bne     @join5
         stz     $04d8
-@ab13:
+@join5:
         lda     $04d8
         cmp     #$0006
-        beq     @ab73
+        beq     @join6
         lda     $04e0
         and     #$0200
-        beq     @ab46
+        beq     @skipIfVar04e0NoBits02002
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -491,15 +491,15 @@ L_8FA99A:
         tax
         lda     $0b20,x
         dec     a
-        bpl     @ab43
+        bpl     @skipIfCountPositive2
         lda     f:D_8FA735,x
         dec     a
-@ab43:
+@skipIfCountPositive2:
         sta     $0b20,x
-@ab46:
+@skipIfVar04e0NoBits02002:
         lda     $04e0
         and     #$8180
-        beq     @ab73
+        beq     @join6
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -512,28 +512,28 @@ L_8FA99A:
         lda     $0b20,x
         inc     a
         cmp     f:D_8FA735,x
-        bcc     @ab70
+        bcc     @skipIfCountBelowTbl8FA735
         lda     #$0000
-@ab70:
+@skipIfCountBelowTbl8FA735:
         sta     $0b20,x
-@ab73:
+@join6:
         lda     $04e0
         and     #$9080
-        beq     @ab89
+        beq     @join7
         stz     $b4
         lda     $04d8
         cmp     #$0006
-        beq     @ab89
+        beq     @join7
         inc     $b4
         inc     $b4
-@ab89:
+@join7:
         lda     $04dc
-        bne     @ab91
-        jmp     @ac51
-@ab91:
+        bne     @ifVar04dcNonZero2
+        jmp     @return2
+@ifVar04dcNonZero2:
         lda     $04dc
         and     #$0800
-        beq     @abb5
+        beq     @join8
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -541,14 +541,14 @@ L_8FA99A:
         stz     $b0
         jsl     QueueSound
         dec     $04f0
-        bpl     @abb5
+        bpl     @join8
         lda     $0532
         dec     a
         sta     $04f0
-@abb5:
+@join8:
         lda     $04dc
         and     #$0400
-        beq     @abdb
+        beq     @join9
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -558,15 +558,15 @@ L_8FA99A:
         inc     $04f0
         lda     $04f0
         cmp     $0532
-        bne     @abdb
+        bne     @join9
         stz     $04f0
-@abdb:
+@join9:
         lda     $04f0
         cmp     #$0006
-        beq     @ac3b
+        beq     @join10
         lda     $04dc
         and     #$0200
-        beq     @ac0e
+        beq     @skipIfVar04dcNoBits0200
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -578,15 +578,15 @@ L_8FA99A:
         tax
         lda     $0b2c,x
         dec     a
-        bpl     @ac0b
+        bpl     @skipIfCountPositive3
         lda     f:D_8FA735,x
         dec     a
-@ac0b:
+@skipIfCountPositive3:
         sta     $0b2c,x
-@ac0e:
+@skipIfVar04dcNoBits0200:
         lda     $04dc
         and     #$8180
-        beq     @ac3b
+        beq     @join10
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -599,19 +599,19 @@ L_8FA99A:
         lda     $0b2c,x
         inc     a
         cmp     f:D_8FA735,x
-        bcc     @ac38
+        bcc     @skipIfCountBelowTbl8FA7352
         lda     #$0000
-@ac38:
+@skipIfCountBelowTbl8FA7352:
         sta     $0b2c,x
-@ac3b:
+@join10:
         lda     $04dc
         and     #$9080
-        beq     @ac51
+        beq     @return2
         stz     $b4
         lda     $04f0
         cmp     #$0006
-        beq     @ac51
+        beq     @return2
         inc     $b4
         inc     $b4
-@ac51:
+@return2:
         rts

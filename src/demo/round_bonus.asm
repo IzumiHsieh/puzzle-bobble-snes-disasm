@@ -25,22 +25,22 @@ L_8CF06A:
         sta     $098a
         lda     $0b38
         cmp     #$0005
-        bne     @f08a
+        bne     @ifVar0b38IsNot5
         lda     #$0002
-        bra     @f0a1
-@f08a:
+        bra     @join
+@ifVar0b38IsNot5:
         cmp     #$0004
-        bne     @f094
+        bne     @ifAIsNot4
         lda     #$0001
-        bra     @f0a1
-@f094:
+        bra     @join
+@ifAIsNot4:
         cmp     #$0002
-        bne     @f09e
+        bne     @ifAIsNot2
         lda     #$0000
-        bra     @f0a1
-@f09e:
+        bra     @join
+@ifAIsNot2:
         lda     #$0003
-@f0a1:
+@join:
         ldx     wPasswordValue
         beq     L_8CF0A9
         lda     #$0003
@@ -93,9 +93,9 @@ L_8CF0D4:
         pha
         inc     a
         cmp     #$0002
-        bcc     @f0f4
+        bcc     @skipIfCountBelow2
         lda     #$0002
-@f0f4:
+@skipIfCountBelow2:
         sta     $0a60
         pla
         eor     #$0003

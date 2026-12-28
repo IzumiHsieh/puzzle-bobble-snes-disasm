@@ -39,16 +39,16 @@ ModeMenu:
         stz     $04d2
         stz     $04d4
         lda     $b2
-        beq     @a493
+        beq     @ifTmpB2Zero
         dec     $04d4
         lda     #$3230
         sta     $04e8
-        bra     @a49c
-@a493:
+        bra     @join
+@ifTmpB2Zero:
         dec     $04d2
         lda     #$3030
         sta     $04e8
-@a49c:
+@join:
         lda     $b4
         sta     $051a
         lda     #$0000
@@ -93,7 +93,7 @@ ModeMenu:
         jsl     L_8F81E4
         jsr     L_8F97B2
         stz     $0b58
-@a509:
+@skipIfTmpB0Zero:
         stz     $04d6
         stz     $04d8
         lda     #.loword(D_8F8A47)
@@ -119,7 +119,7 @@ ModeMenu:
         sta     $0524
         jsl     L_8F811F
         lda     #$ffff
-@a557:
+@loop:
         inc     a
         pha
         lda     $051a
@@ -133,24 +133,24 @@ ModeMenu:
         jsr     L_8F969E
         pla
         cmp     $051c
-        bne     @a557
+        bne     @loop
         jsr     L_8FA459
         stz     wPasswordValue
         lda     #$000f
         sta     wINIDISP
-        jmp     @a635
-@a581:
+        jmp     @ifJoy2PressNoBits9080
+@loop2:
         jsl     L_8584A5
         lda     wJoy1Press
         and     $04d2
         and     #$9080
-        bne     @a59e
+        bne     @join2
         lda     wJoy2Press
         and     $04d4
         and     #$9080
-        bne     @a59e
-        jmp     @a635
-@a59e:
+        bne     @join2
+        jmp     @ifJoy2PressNoBits9080
+@join2:
 .i16
         lda     #$000c
         sta     $b6
@@ -159,45 +159,45 @@ ModeMenu:
         stz     $b0
         jsl     QueueSound
         ldx     #$001e
-@a5b1:
+@countLoop:
         jsl     L_8584A5
         dex
-        bne     @a5b1
+        bne     @countLoop
         lda     $04d8
         cmp     #$0002
-        bne     @a5ce
+        bne     @ifVar04d8IsNot2
         sta     $b0
         lda     $04d4
         sta     $b2
         stz     $0370
         stz     $0372
         rtl
-@a5ce:
+@ifVar04d8IsNot2:
         cmp     #$0003
-        bne     @a5db
+        bne     @ifAIsNot3
         stz     $b4
         jsr     L_8FAD60
-        jmp     @a509
-@a5db:
+        jmp     @skipIfTmpB0Zero
+@ifAIsNot3:
         sta     $b4
         lda     $04d4
         sta     $b2
         lda     $051a
-        bne     @a5f0
+        bne     @ifVar051aNonZero
         lda     $b4
         inc     a
         sta     $051a
-        jmp     @a509
-@a5f0:
+        jmp     @skipIfTmpB0Zero
+@ifVar051aNonZero:
         dec     a
-        bne     @a602
+        bne     @join3
         lda     $b4
-        beq     @a602
+        beq     @join3
         jsl     PasswordScreen
         lda     $b0
-        bne     @a602
-        jmp     @a509
-@a602:
+        bne     @join3
+        jmp     @skipIfTmpB0Zero
+@join3:
         stz     wCpuLevel
         stz     wCpuLevel+2
         lda     #$0003
@@ -207,20 +207,20 @@ ModeMenu:
         dec     a
         sta     $b0
         cmp     #$0001
-        bne     @a62e
+        bne     @join4
         lda     $b4
-        bne     @a62e
+        bne     @join4
         lda     $04d2
         inc     a
         sta     wCpuLevel
         lda     $04d4
         inc     a
         sta     wCpuLevel+2
-@a62e:
+@join4:
         stz     $0370
         stz     $0372
         rtl
-@a635:
+@ifJoy2PressNoBits9080:
         lda     wJoy1Press
         and     $04d2
         and     #$2c00
@@ -231,9 +231,9 @@ ModeMenu:
         ora     $04e0
         sta     $04e0
         lda     $04e0
-        bne     @a658
-        jmp     @a6a0
-@a658:
+        bne     @ifVar04e0NonZero
+        jmp     @ifVar04e0Zero
+@ifVar04e0NonZero:
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -242,45 +242,45 @@ ModeMenu:
         jsl     QueueSound
         lda     $04e0
         and     #$0800
-        beq     @a67e
+        beq     @ifVar04e0NoBits0800
         dec     $04d8
-        bpl     @a68c
+        bpl     @join5
         lda     $0520
         dec     a
         sta     $04d8
-        bra     @a68c
-@a67e:
+        bra     @join5
+@ifVar04e0NoBits0800:
         inc     $04d8
         lda     $04d8
         cmp     $0520
-        bne     @a68c
+        bne     @join5
         stz     $04d8
-@a68c:
+@join5:
         jsr     L_8FA459
         lda     #$0078
         sta     $04e4
         stz     $04e6
         lda     #.loword(D_8F8A47)
         sta     $04e2
-        bra     @a6c9
-@a6a0:
+        bra     @skipIfVar04e4NonZero
+@ifVar04e0Zero:
         dec     $04e4
-        bne     @a6c9
+        bne     @skipIfVar04e4NonZero
         inc     $04e6
         inc     $04e6
         inc     $04e6
         inc     $04e6
-@a6b1:
+@loop3:
         ldx     $04e6
         lda     f:D_8F8671,x
-        bne     @a6bf
+        bne     @ifTbl8F8671NonZero
         stz     $04e6
-        bra     @a6b1
-@a6bf:
+        bra     @loop3
+@ifTbl8F8671NonZero:
         sta     $04e2
         lda     f:D_8F8673,x
         sta     $04e4
-@a6c9:
+@skipIfVar04e4NonZero:
         lda     $0522
         sta     $b0
         lda     $04d8
@@ -300,7 +300,7 @@ ModeMenu:
         lda     #$008f
         sta     $c2
         jsl     L_8F84B8
-        jmp     @a581
+        jmp     @loop2
 
 ; ------------------------------------------------------------------------------
 

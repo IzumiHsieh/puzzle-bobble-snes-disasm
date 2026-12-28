@@ -17,7 +17,7 @@ L_80AAE0:
         beq     ReloadDropCountdown
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @aafd
+        beq     @twoHumans
         dec     a
         asl     a
         phx
@@ -27,7 +27,7 @@ L_80AAE0:
         adc     $08b2,y
         sta     wDropCountdown,y
         rts
-@aafd:
+@twoHumans:
         lda     $0a42,y
         dec     a
         asl     a
@@ -46,13 +46,13 @@ L_80AAE0:
 
 ReloadDropCountdown:
         lda     wSurvival
-        bne     @ab20
+        bne     @survival
         lda     $08b2,y
         clc
         adc     $0b38
         sta     wDropCountdown,y
         rts
-@ab20:
+@survival:
         lda     $08b2,y
         clc
         adc     wSurvivalDropShots      ; survival: shots between drops
@@ -69,20 +69,20 @@ L_80AB2B:
         eor     #$0002
         ora     wCpuLevel
         ora     wCpuLevel+2
-        beq     @ab44
+        beq     @twoHumans
         lda     $08ea,y
         sec
         sbc     #$0006
         sta     $08ea,y
         rts
-@ab44:
+@twoHumans:
         lda     wDemoMode
-        beq     @ab4e
+        beq     @notDemo
         lda     #$0003
-        bra     @ab51
-@ab4e:
+        bra     @haveIndex
+@notDemo:
         lda     $0a42,y
-@ab51:
+@haveIndex:
         dec     a
         asl     a
         phx
@@ -100,17 +100,17 @@ L_80AB2B:
 
 L_80AB62:
         lda     wTwoBoards
-        beq     @ab8d
+        beq     @versus
         lda     wCpuLevel
         ora     wCpuLevel+2
-        bne     @ab8d
+        bne     @versus
         lda     wDemoMode
-        beq     @ab79
+        beq     @notDemo
         lda     #$0003
-        bra     @ab7c
-@ab79:
+        bra     @haveIndex
+@notDemo:
         lda     $0a42,y
-@ab7c:
+@haveIndex:
         dec     a
         asl     a
         phx
@@ -121,7 +121,7 @@ L_80AB62:
         sta     $08ea,y
         plx
         rts
-@ab8d:
+@versus:
         lda     $08ea,y
         inc     a
         inc     a

@@ -16,12 +16,12 @@ L_80840B:
         php
         longai
         lda     wTwoBoards
-        bne     @8418
+        bne     @ifTwoBoardsNonZero
         jsr     L_808425
-        bra     @841b
-@8418:
+        bra     @return
+@ifTwoBoardsNonZero:
         jsr     L_808446
-@841b:
+@return:
         plp
         rtl
 
@@ -90,7 +90,7 @@ L_808465:
         tax
         lda     $b0
         ldy     #$000c
-@8472:
+@countLoop:
         stx     hVMADDL
         sta     hVMDATAL
         inc     a
@@ -142,13 +142,13 @@ L_808465:
         inc     a
         inx
         dey
-        bne     @8472
+        bne     @countLoop
         pla
         asl     a
         tax
         lda     $b0
         ldy     #$000c
-@84e1:
+@countLoop2:
         sta     $7fb000,x
         inc     a
         sta     $7fb040,x
@@ -200,7 +200,7 @@ L_808465:
         inx
         inx
         dey
-        bne     @84e1
+        bne     @countLoop2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -226,12 +226,12 @@ L_808563:
         stz     $08ac
         lda     #$a0ff
         ldx     #$003e
-@857e:
+@countLoop:
         sta     $7fd0c0,x
         sta     $7fd1c0,x
         dex
         dex
-        bpl     @857e
+        bpl     @countLoop
         plp
         rts
 
@@ -259,7 +259,7 @@ L_808590:
         ldx     #$0000
         stx     hVMADDL
         ldx     #$0800
-@85a6:
+@countLoop:
         stz     hVMDATAL
         stz     hVMDATAL
         stz     hVMDATAL
@@ -293,7 +293,7 @@ L_808590:
         stz     hVMDATAL
         stz     hVMDATAL
         dex
-        bne     @85a6
+        bne     @countLoop
         lda     #$0000
         sta     $7f0000
         ldx     #$0000
@@ -391,22 +391,22 @@ L_80862F:
 
 L_8086E6:
         lda     $081a
-        bne     @86ed
+        bne     @ifVar081aNonZero
         plp
         rtl
-@86ed:
+@ifVar081aNonZero:
         lda     $081a
         and     #$01
-        beq     @86fa
+        beq     @skipIfVar081aNoBits01
         ldx     #$0000
         jsr     L_80870C
-@86fa:
+@skipIfVar081aNoBits01:
         lda     $081a
         and     #$02
-        beq     @8707
+        beq     @skipIfVar081aNoBits02
         ldx     #$0012
         jsr     L_80870C
-@8707:
+@skipIfVar081aNoBits02:
         stz     $081a
         plp
         rtl
@@ -463,13 +463,13 @@ RedrawCell:
         sta     $b2
         ldy     #$0001
         lda     $b6
-        beq     @876d
+        beq     @skipIfTmpB6Zero
         lda     $b0
         clc
         adc     #$0060
         sta     $b0
         iny
-@876d:
+@skipIfTmpB6Zero:
         tya
         tsb     $081a
         jsr     L_808779
@@ -483,9 +483,9 @@ RedrawCell:
 
 L_808779:
         ldx     $b6
-        beq     @8780
+        beq     @skipIfTmpB6Zero
         ldx     #$0012
-@8780:
+@skipIfTmpB6Zero:
         lda     #$0000
         sta     $bc
         lda     $b0
@@ -527,12 +527,12 @@ L_8087B9:
         phx
         lda     $b8
         cmp     #$00c0
-        bcc     @87cc
+        bcc     @join
         sbc     #$0060
         cmp     #$00c0
-        bcc     @87cc
+        bcc     @join
         sbc     #$0060
-@87cc:
+@join:
         and     #$00f8
         lsr     a
         xba
@@ -541,15 +541,15 @@ L_8087B9:
         adc     $01,s
         sta     $01,s
         lda     $ba
-        bpl     @87e1
+        bpl     @ifTmpBAPositive
         clc
         adc     #$00c0
-        bra     @87e9
-@87e1:
+        bra     @skipIfABelow192
+@ifTmpBAPositive:
         cmp     #$00c0
-        bcc     @87e9
+        bcc     @skipIfABelow192
         sbc     #$00c0
-@87e9:
+@skipIfABelow192:
         and     #$00f8
         asl     a
         asl     a
@@ -563,9 +563,9 @@ L_8087B9:
         adc     #$1000
         sta     $c4
         lda     $b6
-        beq     @8806
+        beq     @skipIfTmpB6Zero
         lda     #$0240
-@8806:
+@skipIfTmpB6Zero:
         clc
         adc     #$c800
         adc     $bc
@@ -600,22 +600,22 @@ L_80882C:
         plb
         longai
         lda     $b4
-        bmi     @884c
+        bmi     @ifTmpB4Negative
         pha
         lda     #$0088
         sta     f:$000820
         lda     #$a8b9
         sta     f:$00081e
         pla
-        bra     @885c
-@884c:
+        bra     @join
+@ifTmpB4Negative:
         pha
         lda     #$007e
         sta     f:$000820
         lda     #$8000
         sta     f:$00081e
         pla
-@885c:
+@join:
         and     #$00ff
         xba
         asl     a
@@ -644,9 +644,9 @@ L_80882C:
         lda     f:$000820
         sta     $ce
         ldy     $b6
-        beq     @8895
+        beq     @skipIfTmpB6Zero
         ldy     #$0012
-@8895:
+@skipIfTmpB6Zero:
         lda     $b2
         and     #$0006
         tax

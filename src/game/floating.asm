@@ -109,14 +109,14 @@ FindFloating:
 
 FloodAttached:
         lda     $05,s
-        bmi     @d64f
+        bmi     @done
         cmp     #$000f                  ; pos must be 0..14
-        bcs     @d64f
+        bcs     @done
         lda     $03,s
         cmp     $dc
-        bmi     @d64f
+        bmi     @done
         cmp     #$000e                  ; row must be < 14
-        bcs     @d64f
+        bcs     @done
         asl     a
         asl     a
         asl     a
@@ -126,9 +126,9 @@ FloodAttached:
         and     #$01fe
         tax
         lda     .loword(wBoard),x
-        beq     @d64f                   ; empty: stop
+        beq     @done                   ; empty: stop
         lda     .loword(wBoardVisited),x
-        beq     @d64f                   ; already cleared (visited): stop
+        beq     @done                   ; already cleared (visited): stop
         lda     #$0000
         sta     .loword(wBoardVisited),x ; attached: clear mark
         lda     $05,s
@@ -185,7 +185,7 @@ FloodAttached:
         jsr     FloodAttached           ; down-right
         pla
         pla
-@d64f:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------

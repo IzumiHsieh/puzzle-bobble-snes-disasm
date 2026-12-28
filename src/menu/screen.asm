@@ -108,17 +108,17 @@ L_8F80A6:
         ldy     #$0400
         lda     #$0000
         tax
-@80d8:
+@countLoop:
         sta     $7e2000,x
         sta     $7fb000,x
         inx
         inx
         dey
-        bne     @80d8
+        bne     @countLoop
         ldy     #$0080
         ldx     #$0000
         lda     #$e000
-@80ee:
+@countLoop2:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -126,16 +126,16 @@ L_8F80A6:
         inx
         inx
         dey
-        bne     @80ee
+        bne     @countLoop2
         ldy     #$0010
         ldx     #$0000
         lda     $b0
-@8103:
+@countLoop3:
         sta     wOamHiBuf,x
         inx
         inx
         dey
-        bne     @8103
+        bne     @countLoop3
         rtl
 
 ; ------------------------------------------------------------------------------

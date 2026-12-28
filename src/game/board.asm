@@ -22,11 +22,11 @@ L_809CEC:
         longai
         lda     #$0000
         ldx     #$01fe
-@9cfc:
+@clearLoop:
         sta     .loword(wBoard),x
         dex
         dex
-        bpl     @9cfc
+        bpl     @clearLoop
         plb
         plp
         rtl
@@ -55,7 +55,7 @@ CeilingDrop:
         xba
         tax
         ldy     #$0008
-@9d2b:
+@columnLoop:
         lda     .loword(wBoard+$c0),x   ; shift rows 0..12 down to 1..13, one word column per pass
         sta     .loword(wBoard+$d0),x
         lda     .loword(wBoard+$b0),x
@@ -83,19 +83,19 @@ CeilingDrop:
         lda     .loword(wBoard),x
         sta     .loword(wBoard+$10),x
         lda     f:wSurvival             ; survival (and 2P): empty top row
-        bne     @9d8a
+        bne     @emptyTopRow
         lda     f:wTwoBoards
-        bne     @9d8a
+        bne     @emptyTopRow
         lda     #$ffff                  ; normal level: solid ceiling
-        bra     @9d8d
-@9d8a:
+        bra     @storeTopCell
+@emptyTopRow:
         lda     #$0000
-@9d8d:
+@storeTopCell:
         sta     .loword(wBoard),x       ; write new top row
         inx
         inx
         dey
-        bne     @9d2b
+        bne     @columnLoop
         plb
         plp
         rtl
@@ -123,27 +123,27 @@ PredictShot:
         asl     a
         tax
         lda     wRowParity,y
-        bne     @9dbc
+        bne     @oddParity
         lda     .loword(ShotPathTblRow8),x
-        bra     @9dbf
-@9dbc:
+        bra     @haveTable
+@oddParity:
         lda     .loword(ShotPathTblRow7),x
-@9dbf:
+@haveTable:
         tay
-@9dc0:
+@pathLoop:
         lda     a:$0000,y
         and     #$00ff
         cmp     #$00ff
-        beq     @9dd9
+        beq     @pathEnd
         ora     $b0
         tax
         lda     f:wBoard,x
-        bne     @9dd9
+        bne     @pathEnd
         iny
         iny
         iny
-        bra     @9dc0
-@9dd9:
+        bra     @pathLoop
+@pathEnd:
         tyx
         ldy     wPlayer
         lda     a:$0001,x

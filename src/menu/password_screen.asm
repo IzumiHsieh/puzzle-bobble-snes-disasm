@@ -29,25 +29,25 @@ L_8FB5EE:
 .a16
 .i16
         ldx     #$0000
-@b5f1:
+@loop:
         lda     $052a,x
         sta     $b0
         lda     $04d8
         cmp     #$0022
-        beq     @b611
+        beq     @join
         txa
         lsr     a
         cmp     $04ec
-        bne     @b611
+        bne     @join
         lda     $04ea
         and     #$0001
-        bne     @b611
+        bne     @join
         stz     $b4
-        bra     @b616
-@b611:
+        bra     @join2
+@join:
         lda     #$2000
         sta     $b4
-@b616:
+@join2:
         txa
         asl     a
         clc
@@ -59,7 +59,7 @@ L_8FB5EE:
         inx
         inx
         cpx     #$000c
-        bne     @b5f1
+        bne     @loop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -86,35 +86,35 @@ L_8FB62B:
         sta     $c0
         stz     $b0
         lda     $04f0
-        beq     @b663
+        beq     @join
         cmp     #$0003
-        bcs     @b663
+        bcs     @join
         stz     $b4
-        bra     @b668
-@b663:
+        bra     @join2
+@join:
         lda     #$2010
         sta     $b4
-@b668:
+@join2:
         jsr     L_8F9780
         lda     #$0005
         sta     $b0
         stz     $b2
         lda     $04f0
-        beq     @b680
+        beq     @join3
         cmp     #$0003
-        bcs     @b680
+        bcs     @join3
         stz     $b4
-        bra     @b685
-@b680:
+        bra     @join4
+@join3:
         lda     #$2000
         sta     $b4
-@b685:
+@join4:
         stz     $b6
         lda     $04f0
-        beq     @b691
+        beq     @skipIfVar04f0Zero
         lda     $04ee
         sta     $b6
-@b691:
+@skipIfVar04f0Zero:
         jsr     L_8F969E
         rts
 
@@ -150,7 +150,7 @@ PasswordScreen:
         sta     $0540
         jsl     L_8F811F
         lda     #$ffff
-@b6e4:
+@loop:
         inc     a
         pha
         lda     #$0005
@@ -164,21 +164,21 @@ PasswordScreen:
         jsr     L_8F969E
         pla
         cmp     #$0006
-        bne     @b6e4
+        bne     @loop
         jsr     L_8FB62B
         stz     wPasswordValue
         lda     #$000f
         sta     wINIDISP
-        bra     @b711
-@b70d:
+        bra     @join
+@loop2:
         jsl     L_8584A5
-@b711:
+@join:
         lda     $04d6
-        bne     @b71f
+        bne     @skipIfVar04d6NonZero
         lda     #$001e
         sta     $04d6
         inc     $04ea
-@b71f:
+@skipIfVar04d6NonZero:
         dec     $04d6
         lda     wJoy1Press
         and     $04d2
@@ -189,12 +189,12 @@ PasswordScreen:
         and     #$d0c0
         sta     $04e0
         lda     $04f0
-        beq     @b742
+        beq     @skipIfVar04f0Zero
         stz     $04e0
-@b742:
+@skipIfVar04f0Zero:
         lda     $04e0
         and     #$8080
-        beq     @b7ac
+        beq     @join2
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -203,30 +203,30 @@ PasswordScreen:
         jsl     QueueSound
         lda     $04d8
         cmp     #$0020
-        bne     @b772
+        bne     @ifVar04d8IsNot32
         inc     $04ec
         lda     $04ec
         cmp     #$0006
-        bne     @b7ac
+        bne     @join2
         dec     $04ec
-        bra     @b7ac
-@b772:
+        bra     @join2
+@ifVar04d8IsNot32:
         cmp     #$0021
-        bne     @b781
+        bne     @ifAIsNot33
         dec     $04ec
-        bpl     @b7ac
+        bpl     @join2
         inc     $04ec
-        bra     @b7ac
-@b781:
+        bra     @join2
+@ifAIsNot33:
         cmp     #$0022
-        bne     @b789
-        jmp     @b815
-@b789:
+        bne     @ifAIsNot34
+        jmp     @join3
+@ifAIsNot34:
         stz     $b0
         cmp     #$0023
-        bne     @b793
-        jmp     @b8fc
-@b793:
+        bne     @ifAIsNot35
+        jmp     @skipIfAIs35
+@ifAIsNot35:
         lda     $04ec
         asl     a
         tax
@@ -235,12 +235,12 @@ PasswordScreen:
         inc     $04ec
         lda     $04ec
         cmp     #$0006
-        bne     @b7ac
+        bne     @join2
         dec     $04ec
-@b7ac:
+@join2:
         lda     $04e0
         and     #$4040
-        beq     @b7e2
+        beq     @skipIfVar04e0NoBits4040
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -248,32 +248,32 @@ PasswordScreen:
         stz     $b0
         jsl     QueueSound
         lda     $04ec
-        beq     @b7cd
+        beq     @skipIfVar04ecZero
         dec     a
         dec     $04ec
-@b7cd:
+@skipIfVar04ecZero:
         asl     a
         tax
-@b7cf:
+@loop3:
         lda     $052c,x
         sta     $052a,x
         inx
         inx
         cpx     #$000a
-        bcc     @b7cf
+        bcc     @loop3
         lda     #$0020
         sta     $0534
-@b7e2:
+@skipIfVar04e0NoBits4040:
         lda     $04e0
         and     #$1000
-        bne     @b7ed
-        jmp     @b93e
-@b7ed:
+        bne     @ifVar04e0HasBits1000
+        jmp     @join4
+@ifVar04e0HasBits1000:
         lda     $04d8
         cmp     #$0022
-        bcs     @b7f8
-        jmp     @b93e
-@b7f8:
+        bcs     @ifVar04d8AtLeast34
+        jmp     @join4
+@ifVar04d8AtLeast34:
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -282,10 +282,10 @@ PasswordScreen:
         jsl     QueueSound
         lda     $04d8
         cmp     #$0022
-        beq     @b815
+        beq     @join3
         stz     $b0
-        jmp     @b8fc
-@b815:
+        jmp     @skipIfAIs35
+@join3:
         lda     $052a
         eor     $0536
         sta     $b0
@@ -308,7 +308,7 @@ PasswordScreen:
         lda     $0534
         eor     $0540
         ora     $b0
-        beq     @b889
+        beq     @skipIfVar0534Zero
         stz     $04ee
         lda     $052a
         sta     $0536
@@ -330,8 +330,8 @@ PasswordScreen:
         sta     $ba
         jsr     DecodePassword          ; decode the entry
         lda     $b0
-        bne     @b8f7
-@b889:
+        bne     @ifTmpB0NonZero
+@skipIfVar0534Zero:
         lda     #$0086
         sta     $c0
         stz     $b0
@@ -348,9 +348,9 @@ PasswordScreen:
         inc     $04ee
         lda     $04ee
         cmp     #$0004
-        bne     @b8b9
+        bne     @skipIfVar04eeIsNot4
         dec     $04ee
-@b8b9:
+@skipIfVar04eeIsNot4:
         lda     #$0003
         sta     $b6
         lda     #$0009
@@ -369,16 +369,16 @@ PasswordScreen:
         sta     $04f0
         lda     $04ee
         cmp     #$0003
-        beq     @b8f4
+        beq     @skipIfVar04eeIs3
         lda     #$0001
         sta     $04e4
         stz     $04e6
-@b8f4:
-        jmp     @b93e
-@b8f7:
+@skipIfVar04eeIs3:
+        jmp     @join4
+@ifTmpB0NonZero:
         lda     $b2
         sta     $052a
-@b8fc:
+@skipIfAIs35:
         lda     $b0
         sta     $04d2
         lda     #$000c
@@ -388,10 +388,10 @@ PasswordScreen:
         stz     $b0
         jsl     QueueSound
         ldx     #$001e
-@b914:
+@countLoop:
         jsl     L_8584A5
         dex
-        bne     @b914
+        bne     @countLoop
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -406,12 +406,12 @@ PasswordScreen:
         lda     $052a
         sta     $b4
         rtl
-@b93e:
+@join4:
         lda     $04f0
-        beq     @b949
+        beq     @ifVar04f0Zero
         stz     $04e0
-        jmp     @ba67
-@b949:
+        jmp     @ifVar04e0Zero
+@ifVar04f0Zero:
         lda     wJoy1
         and     $04d2
         sta     $04e0
@@ -421,27 +421,27 @@ PasswordScreen:
         and     #$0f00
         sta     $04e0
         lda     $04e0
-        bne     @b969
-        jmp     @ba67
-@b969:
+        bne     @ifVar04e0NonZero
+        jmp     @ifVar04e0Zero
+@ifVar04e0NonZero:
         dec     $04de
         lda     $04dc
-        bne     @b97c
+        bne     @ifVar04dcNonZero
         dec     $04dc
         lda     #$0018
         sta     $04de
-        bra     @b98a
-@b97c:
+        bra     @join5
+@ifVar04dcNonZero:
         lda     $04de
-        beq     @b984
-        jmp     @babc
-@b984:
+        beq     @ifVar04deZero
+        jmp     @join11
+@ifVar04deZero:
         lda     #$0008
         sta     $04de
-@b98a:
+@join5:
         lda     $04e0
         and     #$0800
-        beq     @b9b0
+        beq     @skipIfVar04e0NoBits0800
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -453,10 +453,10 @@ PasswordScreen:
         lda     f:D_8FB5A6,x
         and     #$00ff
         sta     $04d8
-@b9b0:
+@skipIfVar04e0NoBits0800:
         lda     $04e0
         and     #$0400
-        beq     @b9d6
+        beq     @skipIfVar04e0NoBits0400
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -468,13 +468,13 @@ PasswordScreen:
         lda     f:D_8FB5CA,x
         and     #$00ff
         sta     $04d8
-@b9d6:
+@skipIfVar04e0NoBits0400:
         lda     $04e0
         and     #$0200
-        beq     @ba16
+        beq     @skipIfVar04e0NoBits0200
         lda     $04d8
         cmp     #$0023
-        beq     @ba56
+        beq     @join6
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -491,16 +491,16 @@ PasswordScreen:
         ora     $04d8
         sta     $04d8
         cmp     #$0027
-        bne     @ba56
+        bne     @join6
         lda     #$0022
         sta     $04d8
-@ba16:
+@skipIfVar04e0NoBits0200:
         lda     $04e0
         and     #$0100
-        beq     @ba56
+        beq     @join6
         lda     $04d8
         cmp     #$0023
-        beq     @ba56
+        beq     @join6
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -517,54 +517,54 @@ PasswordScreen:
         ora     $04d8
         sta     $04d8
         cmp     #$0023
-        bne     @ba56
+        bne     @join6
         lda     #$0020
         sta     $04d8
-@ba56:
+@join6:
         lda     #$0078
         sta     $04e4
         stz     $04e6
         lda     #.loword(D_8F8A47)
         sta     $04e2
-        bra     @babc
-@ba67:
+        bra     @join11
+@ifVar04e0Zero:
         stz     $04dc
         stz     $04de
         dec     $04e4
-        bne     @babc
+        bne     @join11
         inc     $04e6
         inc     $04e6
         inc     $04e6
         inc     $04e6
-@ba7e:
+@loop4:
         ldx     $04e6
         lda     $04ee
         cmp     #$0003
-        beq     @ba94
+        beq     @join7
         lda     $04f0
-        beq     @ba94
+        beq     @join7
         lda     f:D_8F869B,x
-        bra     @ba98
-@ba94:
+        bra     @join8
+@join7:
         lda     f:D_8F8671,x
-@ba98:
-        bne     @ba9f
+@join8:
+        bne     @ifTbl8F8671NonZero
         stz     $04e6
-        bra     @ba7e
-@ba9f:
+        bra     @loop4
+@ifTbl8F8671NonZero:
         sta     $04e2
         lda     $04ee
         cmp     #$0003
-        beq     @bab5
+        beq     @join9
         lda     $04f0
-        beq     @bab5
+        beq     @join9
         lda     f:D_8F869D,x
-        bra     @bab9
-@bab5:
+        bra     @join10
+@join9:
         lda     f:D_8F8673,x
-@bab9:
+@join10:
         sta     $04e4
-@babc:
+@join11:
         lda     #$fff8
         sta     $b0
         lda     #$0000
@@ -580,16 +580,16 @@ PasswordScreen:
         jsr     L_8FB62B
         jsr     L_8FB5EE
         lda     $04f0
-        beq     @bafa
+        beq     @join12
         dec     $04f0
         lda     $04f0
         cmp     #$0001
-        bne     @bafa
+        bne     @join12
         lda     #$0001
         sta     $04e4
         stz     $04e6
-@bafa:
-        jmp     @b70d
+@join12:
+        jmp     @loop2
 
 ; ------------------------------------------------------------------------------
 

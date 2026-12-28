@@ -21,12 +21,12 @@ L_85EE5B:
         pha
         lda     wDemoMode
         dec     a
-        bpl     @ee6c
+        bpl     @ifCountPositive
         pla
         plb
         plp
         rtl
-@ee6c:
+@ifCountPositive:
         jml     L_8CF2BC
 
 ; ------------------------------------------------------------------------------
@@ -40,19 +40,19 @@ L_85EE70:
         plb
         longai
         lda     wDemoMode
-        beq     @eec8
+        beq     @return
         dec     a
-        bne     @eecb
+        bne     @ifCountNonZero
         phy
         phx
         lda     $0a7e
-        beq     @eea5
+        beq     @join
         dec     a
         sta     $0a7e
-        bne     @eea5
+        bne     @join
         ldx     $0a84
         lda     f:D_8CF15C,x
-        bmi     @eea5
+        bmi     @join
         sta     $0a7e
         inx
         inx
@@ -61,7 +61,7 @@ L_85EE70:
         inx
         stx     $0a84
         sta     $0a80
-@eea5:
+@join:
         plx
         lda     wJoyPress
         and     #$1000
@@ -75,9 +75,9 @@ L_85EE70:
         ora     wJoyPress
         sta     wJoyPress
         ply
-@eec8:
+@return:
         plb
         plp
         rtl
-@eecb:
+@ifCountNonZero:
         jml     L_8CF20E

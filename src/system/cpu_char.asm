@@ -26,15 +26,15 @@ LoadOppArt:
         sta     $0904
         ldx     #$0000
         lda     $08fe,x
-        bne     @bf0d
+        bne     @ifVar08feNonZero
         inx
         inx
         lda     $08fe,x
-        bne     @bf0d
+        bne     @ifVar08feNonZero
         plb
         plp
         rtl
-@bf0d:
+@ifVar08feNonZero:
         sta     $b0
         txa
         eor     #$0002
@@ -62,14 +62,14 @@ LoadOppArt:
         adc     #$001e
         tax
         ldy     #$001e
-@bf41:
+@countLoop:
         lda     [$c4],y
         sta     wPalBuf+$1a0,x
         dex
         dex
         dey
         dey
-        bpl     @bf41
+        bpl     @countLoop
         lda     #$007e
         sta     $c6
         lda     #$8000
@@ -106,7 +106,7 @@ L_85BF87:
         plb
         longai
         lda     $08fe,y
-        beq     @bfa1
+        beq     @return
         dec     a
         asl     a
         asl     a
@@ -116,7 +116,7 @@ L_85BF87:
         sta     $b0
         lda     .loword(D_85DDCC),x
         sta     $b2
-@bfa1:
+@return:
         plb
         plp
         rtl
@@ -146,26 +146,26 @@ L_85BFA4:
         sta     $b2
         lda     $0924,y
         dec     a
-        bne     @c024
+        bne     @skipIfVar0924IsNot1
         lda     $091c,y
-@bfcd:
+@loop:
         tax
         lda     a:$0000,x
-        bpl     @c00e
+        bpl     @ifVar0000Positive
         lda     $0906
-        beq     @bfe7
+        beq     @ifVar0906Zero
         lda     a:$0000,x
         inc     a
-        beq     @bfe2
+        beq     @skipIfCountZero
         dec     a
         sta     $0908,y
-@bfe2:
+@skipIfCountZero:
         lda     $0908,y
-        bra     @bfcd
-@bfe7:
+        bra     @loop
+@ifVar0906Zero:
         lda     a:$0000,x
         inc     a
-        beq     @bffe
+        beq     @ifCountZero
         eor     #$ffff
         clc
         adc     #$0005
@@ -173,55 +173,55 @@ L_85BFA4:
         inx
         inx
         lda     a:$0000,x
-        bra     @c016
-@bffe:
+        bra     @join2
+@ifCountZero:
         lda     $0920,y
-        bne     @c007
+        bne     @ifVar0920NonZero
         lda     $b0
-        bra     @c009
-@c007:
+        bra     @join
+@ifVar0920NonZero:
         lda     $b2
-@c009:
+@join:
         sta     $091c,y
-        bra     @bfcd
-@c00e:
+        bra     @loop
+@ifVar0000Positive:
         pha
         lda     #$0000
         sta     $0910,y
         pla
-@c016:
+@join2:
         sta     $0928,y
         txa
         clc
         adc     #$0004
         sta     $091c,y
         lda     a:$0002,x
-@c024:
+@skipIfVar0924IsNot1:
         sta     $0924,y
         lda     $0934,y
         dec     a
-        bne     @c055
+        bne     @skipIfVar0934IsNot1
         lda     $092c,y
-@c030:
+@loop2:
         tax
         lda     a:$0000,x
-        bpl     @c047
+        bpl     @ifVar0000Positive2
         lda     $0906
-        beq     @c040
+        beq     @ifVar0906Zero2
         lda     $090c,y
-        bra     @c030
-@c040:
+        bra     @loop2
+@ifVar0906Zero2:
         lda     $b4
         sta     $092c,y
-        bra     @c030
-@c047:
+        bra     @loop2
+@ifVar0000Positive2:
         sta     $0938,y
         txa
         clc
         adc     #$0004
         sta     $092c,y
         lda     a:$0002,x
-@c055:
+@skipIfVar0934IsNot1:
         sta     $0934,y
         plb
         plp
@@ -299,7 +299,7 @@ L_85C0BE:
         plb
         lda     $b0
         sta     $0930,y
-        beq     @c0db
+        beq     @return
         lda     $08fe,y
         dec     a
         asl     a
@@ -310,7 +310,7 @@ L_85C0BE:
         sta     $092c,y
         lda     #$0001
         sta     $0934,y
-@c0db:
+@return:
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -338,12 +338,12 @@ OppDraw:
         lda     .loword(D_85DDA6),x
         sta     $c4
         lda     $0930,y
-        beq     @c107
+        beq     @ifVar0930Zero
         lda     $08fa,y
-        bra     @c10a
-@c107:
+        bra     @join
+@ifVar0930Zero:
         lda     $0938,y
-@c10a:
+@join:
         sta     $ba
         stz     $bc
         jsr     BuildOppSprites
@@ -359,7 +359,7 @@ OppDraw:
         inc     $bc
         jsr     BuildOppSprites
         lda     $0906
-        beq     @c16f
+        beq     @return
         lda     #$a808
         sta     $b0
         ldy     wPlayer
@@ -370,25 +370,25 @@ OppDraw:
         stz     $ba
         lda     $08fe,y
         cmp     #$0002
-        bne     @c152
+        bne     @ifVar08feIsNot2
         lda     #.loword(D_85C7E2)
-        bra     @c15a
-@c152:
+        bra     @join2
+@ifVar08feIsNot2:
         cmp     #$0008
-        bne     @c16c
+        bne     @join3
         lda     #.loword(D_85C7E2)
-@c15a:
+@join2:
         sta     $c0
         lda     $0928,y
         cmp     #$000f
-        bcs     @c16c
+        bcs     @join3
         sbc     #$000b
-        bcc     @c16c
+        bcc     @join3
         inc     a
         sta     $ba
-@c16c:
+@join3:
         jsr     BuildOppSprites
-@c16f:
+@return:
         plb
         plp
         rtl
@@ -402,13 +402,13 @@ OppDraw:
 BuildOppSprites:
         lda     wTwoBoards
         and     wPlayer
-        bne     @c185
+        bne     @ifTwoBoardsHasMaskPlayer
         stz     $b4
         lda     #$ffff
         sta     $b6
         sta     $b8
-        bra     @c1a6
-@c185:
+        bra     @join
+@ifTwoBoardsHasMaskPlayer:
         lda     #$4000
         eor     $b2
         sta     $b2
@@ -423,7 +423,7 @@ BuildOppSprites:
         clc
         sbc     #$00ce
         sta     $b0
-@c1a6:
+@join:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -433,9 +433,9 @@ BuildOppSprites:
         sta     $b0
         lda     $bc
         inc     a
-        bne     @c1bd
-        jmp     @c244
-@c1bd:
+        bne     @ifCountNonZero
+        jmp     @ifCountZero
+@ifCountNonZero:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -465,51 +465,51 @@ BuildOppSprites:
         asl     a
         tay
         lda     a:$0000,x
-        bmi     @c1f3
+        bmi     @skipIfVar0000Negative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@c1f3:
+@skipIfVar0000Negative:
         sta     wOamBuf,y
         lda     a:$0002,x
         eor     $b2
         sta     wOamBuf+2,y
         lda     a:$0004,x
-        bmi     @c20a
+        bmi     @skipIfVar0004Negative
         eor     $b4
         sbc     $b8
         clc
         adc     $b0
-@c20a:
+@skipIfVar0004Negative:
         sta     wOamBuf+4,y
         lda     a:$0006,x
         eor     $b2
         sta     wOamBuf+6,y
         lda     a:$0008,x
-        bmi     @c221
+        bmi     @skipIfVar0008Negative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@c221:
+@skipIfVar0008Negative:
         sta     wOamBuf+8,y
         lda     a:$000a,x
         eor     $b2
         sta     wOamBuf+$0a,y
         lda     a:$000c,x
-        bmi     @c238
+        bmi     @skipIfVar000cNegative
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@c238:
+@skipIfVar000cNegative:
         sta     wOamBuf+$0c,y
         lda     a:$000e,x
         eor     $b2
         sta     wOamBuf+$0e,y
         rts
-@c244:
+@ifCountZero:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -535,7 +535,7 @@ BuildOppSprites:
         sta     wOamBuf+$18,y
         sta     wOamBuf+$1c,y
         lda     $ba
-        beq     @c2af
+        beq     @return
         dec     a
         asl     a
         asl     a
@@ -543,28 +543,28 @@ BuildOppSprites:
         adc     $c0
         tax
         lda     a:$0000,x
-        bmi     @c28d
+        bmi     @skipIfVar0000Negative2
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@c28d:
+@skipIfVar0000Negative2:
         sta     wOamBuf+$10,y
         lda     a:$0002,x
         eor     $b2
         sta     wOamBuf+$12,y
         lda     a:$0004,x
-        bmi     @c2a4
+        bmi     @skipIfVar0004Negative2
         eor     $b4
         sbc     $b6
         clc
         adc     $b0
-@c2a4:
+@skipIfVar0004Negative2:
         sta     wOamBuf+$14,y
         lda     a:$0006,x
         eor     $b2
         sta     wOamBuf+$16,y
-@c2af:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------

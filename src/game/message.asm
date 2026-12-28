@@ -51,15 +51,15 @@ L_80EE70:
         plb
         longa
         ldy     #$07fe
-@eea2:
+@countLoop:
         lda     $e000,y
-        beq     @eeaa
+        beq     @skipIfVare000Zero
         adc     #$00bb
-@eeaa:
+@skipIfVare000Zero:
         sta     $e000,y
         dey
         dey
-        bpl     @eea2
+        bpl     @countLoop
         plb
         plp
         plx
@@ -77,7 +77,7 @@ L_80EEB6:
         plb
         longai
         lda     wDemoMode
-        bne     @eedb
+        bne     @return
         stz     $09fe
         stz     $098a
         lda     #$0002
@@ -88,7 +88,7 @@ L_80EEB6:
         clc
         adc     #$e000
         sta     $09b4
-@eedb:
+@return:
         plb
         plp
         rtl
@@ -104,36 +104,36 @@ L_80EEDE:
         plb
         longai
         lda     wDemoMode
-        bne     @ef37
+        bne     @return
         lda     #$ffff
         sta     $09fe
         sta     $098a
         lda     wSurvival
-        beq     @eefa
-        jmp     @ef3a
-@eefa:
+        beq     @ifSurvivalZero
+        jmp     @ifSurvivalNonZero
+@ifSurvivalZero:
         lda     $b0
         sta     $ba
         stz     $bc
         ldy     wTwoBoards
-        beq     @ef0d
+        beq     @join
         dec     a
         cmp     $0b3c
-        bne     @ef0d
+        bne     @join
         inc     $bc
-@ef0d:
+@join:
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @ef17
+        beq     @skipIfCpuLevelZero
         stz     $bc
-@ef17:
+@skipIfCpuLevelZero:
         stz     $be
         lda     wTwoBoards
-        bne     @ef26
+        bne     @ifTwoBoardsNonZero
         ldy     #$0254
         jsr     L_80EF47
-        bra     @ef37
-@ef26:
+        bra     @return
+@ifTwoBoardsNonZero:
         pei     ($ba)
         ldy     #$0244
         jsr     L_80EF47
@@ -141,16 +141,16 @@ L_80EEDE:
         sta     $ba
         ldy     #$0264
         jsr     L_80EF47
-@ef37:
+@return:
         plb
         plp
         rtl
-@ef3a:
+@ifSurvivalNonZero:
         stz     $be
         ldy     #$0254
         lda     #$000b
         jsr     L_80F0AC
-        bra     @ef37
+        bra     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -162,7 +162,7 @@ L_80EF47:
         jsr     L_80F0AC
         ply
         lda     $bc
-        bne     @ef8c
+        bne     @return
         pea     $0000
         lda     $ba
         pha
@@ -172,15 +172,15 @@ L_80EF47:
         plx
         ldx     #$0004
         cmp     #$1000
-        bcs     @ef75
+        bcs     @join
         dex
         cmp     #$0100
-        bcs     @ef75
+        bcs     @join
         dex
         cmp     #$0010
-        bcs     @ef75
+        bcs     @join
         dex
-@ef75:
+@join:
         txa
         eor     #$ffff
         inc     a
@@ -196,7 +196,7 @@ L_80EF47:
         pla
         lda     $ba
         jsr     L_80F138
-@ef8c:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -229,7 +229,7 @@ L_80EFA4:
         plb
         longai
         lda     wDemoMode
-        bne     @efc3
+        bne     @return
         lda     #$ffff
         sta     $09fe
         sta     $098a
@@ -237,7 +237,7 @@ L_80EFA4:
         ldy     #$02c8
         lda     #$0002
         jsr     L_80F0AC
-@efc3:
+@return:
         plb
         plp
         rtl
@@ -260,9 +260,9 @@ L_80EFE8:
         plb
         longai
         lda     wDemoMode
-        beq     @eff6
-        jmp     @f0a5
-@eff6:
+        beq     @ifDemoModeZero
+        jmp     @return
+@ifDemoModeZero:
         lda     #$ffff
         sta     $09fe
         sta     $098a
@@ -271,12 +271,12 @@ L_80EFE8:
         pha
         ldx     #$0001
         cmp     #$000a
-        bcc     @f013
+        bcc     @join
         inx
         cmp     #$0064
-        bcc     @f013
+        bcc     @join
         inx
-@f013:
+@join:
         phx
         txa
         inc     a
@@ -313,7 +313,7 @@ L_80EFE8:
         pla
         ldx     #$0008
         lda     $b2
-        beq     @f078
+        beq     @ifTmpB2Zero
         ldy     $b0
         phy
         pha
@@ -328,15 +328,15 @@ L_80EFE8:
         ldy     #$0354
         pla
         jsr     L_80F138
-        bra     @f0a5
-@f078:
+        bra     @return
+@ifTmpB2Zero:
         lda     #$0000
         ldy     $b0
         phy
         cpy     #$1000
-        bcc     @f084
+        bcc     @skipIfYBelowx1000
         inc     a
-@f084:
+@skipIfYBelowx1000:
         pha
         eor     #$ffff
         clc
@@ -356,7 +356,7 @@ L_80EFE8:
         tay
         pla
         jsr     L_80F138
-@f0a5:
+@return:
         plb
         plp
         rtl
@@ -406,7 +406,7 @@ L_80F0AC:
         plb
         longa
         lda     $be
-        bne     @f113
+        bne     @countLoop2
         inc     a
         sta     $be
         tya
@@ -422,20 +422,20 @@ L_80F0AC:
         sta     f:$0009b2
         lsr     a
         tax
-@f106:
+@countLoop:
         lda     $e000,y
         sta     $e800,y
         iny
         iny
         dex
-        bne     @f106
+        bne     @countLoop
         ply
         plx
-@f113:
+@countLoop2:
         lda     $b0
         sta     $b4
         phy
-@f118:
+@countLoop3:
         lda     f:D_828F2F,x
         inx
         inx
@@ -444,14 +444,14 @@ L_80F0AC:
         iny
         iny
         dec     $b4
-        bne     @f118
+        bne     @countLoop3
         ply
         tya
         clc
         adc     #$0040
         tay
         dec     $b2
-        bne     @f113
+        bne     @countLoop2
         plb
         plp
         rts
@@ -475,7 +475,7 @@ L_80F138:
         tay
         pla
         lda     $01,s
-@f149:
+@countLoop:
         and     #$000f
         phy
         phx
@@ -493,7 +493,7 @@ L_80F138:
         dey
         dey
         dex
-        bne     @f149
+        bne     @countLoop
         pla
         plb
         plp

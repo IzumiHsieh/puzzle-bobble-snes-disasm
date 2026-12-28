@@ -58,36 +58,36 @@ L_80EAE2:
         ldy     wPlayer
         lda     $0940,y
         dec     a
-        bne     @eb0e
+        bne     @skipIfVar0940IsNot1
         lda     $093c,y
-@eaf2:
+@loop:
         tax
         lda     a:$0000,x
-        bpl     @eb00
+        bpl     @ifVar0000Positive
         lda     #.loword(D_80ED66)
         sta     $093c,y
-        bra     @eaf2
-@eb00:
+        bra     @loop
+@ifVar0000Positive:
         sta     $0944,y
         txa
         clc
         adc     #$0004
         sta     $093c,y
         lda     a:$0002,x
-@eb0e:
+@skipIfVar0940IsNot1:
         sta     $0940,y
         lda     wPlayerState,y
-        bne     @eb79
+        bne     @return
         lda     $094c,y
         dec     a
-        bpl     @eb76
+        bpl     @skipIfCountPositive
         lda     $0948,y
-@eb1f:
+@loop2:
         tax
-@eb20:
+@loop3:
         lda     a:$0000,x
         cmp     #$fffe
-        bne     @eb3c
+        bne     @ifVar0000IsNotxFFFE
         lda     #$0012
         sta     $b6
         lda     #$0009
@@ -96,39 +96,39 @@ L_80EAE2:
         jsl     QueueSound
         inx
         inx
-        bra     @eb20
-@eb3c:
+        bra     @loop3
+@ifVar0000IsNotxFFFE:
         cmp     #$fffd
-        bne     @eb4b
+        bne     @ifAIsNotxFFFD
         lda     #$0001
         sta     $08f6,y
         inx
         inx
-        bra     @eb20
-@eb4b:
+        bra     @loop3
+@ifAIsNotxFFFD:
         cmp     #$fffc
-        bne     @eb5b
+        bne     @ifAIsNotxFFFC
         lda     #$0001
         jsl     L_80EA3D
         inx
         inx
-        bra     @eb20
-@eb5b:
+        bra     @loop3
+@ifAIsNotxFFFC:
         cmp     #$0000
-        bpl     @eb68
+        bpl     @ifANotUnder0
         lda     #.loword(D_80ED7E)
         sta     $0948,y
-        bra     @eb1f
-@eb68:
+        bra     @loop2
+@ifANotUnder0:
         sta     $0950,y
         txa
         clc
         adc     #$0004
         sta     $0948,y
         jsr     L_80EDF6
-@eb76:
+@skipIfCountPositive:
         sta     $094c,y
-@eb79:
+@return:
         plb
         plp
         rtl
@@ -164,12 +164,12 @@ L_80EB84:
         lda     $0944,y
         dec     a
         and     #$0002
-        bne     @ebac
+        bne     @ifCountHasBits0002
         lda     #$aaaa
-        bra     @ebaf
-@ebac:
+        bra     @join
+@ifCountHasBits0002:
         lda     #$aaa2
-@ebaf:
+@join:
         sta     wOamHiBuf,x
         stz     $c8
         lda     #$a018
@@ -195,16 +195,16 @@ L_80EB84:
         ldy     wPlayer
         tya
         and     wTwoBoards
-        beq     @ebf7
+        beq     @join2
         lda     $0944,y
         dec     a
         and     #$0002
-        beq     @ebf7
+        beq     @join2
         lda     wOamBuf+4,x
         clc
         adc     #$0008
         sta     wOamBuf+4,x
-@ebf7:
+@join2:
         lda     #$ffff
         sta     $c8
         lda     #$9bf8
@@ -246,14 +246,14 @@ L_80EB84:
 L_80EC3F:
         lda     wTwoBoards
         and     wPlayer
-        bne     @ec50
+        bne     @ifTwoBoardsHasMaskPlayer
         stz     $b4
         lda     #$ffff
         sta     $b8
-        bra     @ec79
-@ec50:
+        bra     @join2
+@ifTwoBoardsHasMaskPlayer:
         lda     $c8
-        bne     @ec67
+        bne     @ifTmpC8NonZero
         lda     #$4000
         eor     $b2
         sta     $b2
@@ -261,18 +261,18 @@ L_80EC3F:
         sta     $b4
         lda     #$00de
         sta     $b8
-        bra     @ec6e
-@ec67:
+        bra     @join
+@ifTmpC8NonZero:
         stz     $b4
         lda     #$ffff
         sta     $b8
-@ec6e:
+@join:
         lda     $b0
         eor     #$00ff
         clc
         sbc     #$00ce
         sta     $b0
-@ec79:
+@join2:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -289,14 +289,14 @@ L_80EC3F:
         adc     $be
         sta     $bc
         ldy     #$0000
-@ec98:
+@countLoop:
         lda     ($ba),y
-        bmi     @eca3
+        bmi     @skipIfTmpBANegative
         eor     $b4
         sbc     $b8
         clc
         adc     $b0
-@eca3:
+@skipIfTmpBANegative:
         sta     wOamBuf,x
         iny
         iny
@@ -310,7 +310,7 @@ L_80EC3F:
         inx
         inx
         dec     $be
-        bne     @ec98
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -381,15 +381,15 @@ L_80EDD8:
 L_80EDF6:
         lda     a:$0002,x
         cmp     #$012c
-        bne     @ee21
+        bne     @return
         lda     wTwoBoards
         eor     #$0002
         ora     wCpuLevel
         ora     wCpuLevel+2
-        beq     @ee11
+        beq     @ifTwoBoardsZero
         lda     a:$0002,x
-        bra     @ee21
-@ee11:
+        bra     @return
+@ifTwoBoardsZero:
         lda     $0a42,y
         dec     a
         asl     a
@@ -399,5 +399,5 @@ L_80EDF6:
         plx
         clc
         adc     a:$0002,x
-@ee21:
+@return:
         rts

@@ -29,14 +29,14 @@ L_80D870:
         longai
         ldy     #$0025
         jsl     L_8CF2DF
-@d87b:
+@cellLoop:
         jsr     L_80D88A
         dey
-        bmi     @d887
+        bmi     @done
         jsr     L_80D88A
         dey
-        bpl     @d87b
-@d887:
+        bpl     @cellLoop
+@done:
         plb
         plp
         rtl
@@ -47,9 +47,9 @@ L_80D870:
 
 L_80D88A:
         lda     wTwoBoards
-        bne     @d892
-        jmp     @d900
-@d892:
+        bne     @twoBoards
+        jmp     @oneBoard
+@twoBoards:
         jsl     RollColorFixedMask
         sta     $b4
         sta     $b6
@@ -102,7 +102,7 @@ L_80D88A:
         plb
         ply
         rts
-@d900:
+@oneBoard:
         jsl     RollColorFixedMask
         sta     $b4
         ldx     wPlayer

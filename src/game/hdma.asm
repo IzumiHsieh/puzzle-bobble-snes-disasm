@@ -27,14 +27,14 @@ L_809AC9:
         php
         longai
         ldx     #$003e
-@9acf:
+@countLoop:
         lda     f:D_809BAB,x
         sta     $7fd100,x
         lda     f:D_809BB8,x
         sta     $7fd140,x
         dex
         dex
-        bpl     @9acf
+        bpl     @countLoop
         lda     #.loword(D_809B62)
         sta     hA1TL2
         lda     #.loword(D_809B6B)

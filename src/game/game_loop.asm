@@ -16,24 +16,24 @@ L_80B85A:
         php
         phb
         longai
-@b85e:
+@newGame:
         jsl     L_8CF29E
         stz     $0a72
         stz     $09ae
         lda     #$0001
         sta     $09fc
         lda     wDemoMode
-        beq     @b878
+        beq     @notDemo
         dec     a
-        beq     @b883
-        bra     @b880
-@b878:
+        beq     @initScores
+        bra     @noAimGuide
+@notDemo:
         lda     $0992
         cmp     #$0033
-        bcc     @b883
-@b880:
+        bcc     @initScores
+@noAimGuide:
         stz     $09fc
-@b883:
+@initScores:
         ldy     wPlayer
         lda     #$0000
         sta     wScoreLo,y
@@ -41,7 +41,7 @@ L_80B85A:
         stz     $0972
         stz     $095c
         stz     $095e
-@b898:
+@startRound:
         stz     $0838
         stz     $083a
         stz     $0840
@@ -50,12 +50,12 @@ L_80B85A:
         sta     $09fe
         sta     $0a02
         lda     wSurvival
-        beq     @b8be
+        beq     @loadRound
         stz     wCpuLevel
         stz     wCpuLevel+2
         stz     $08fe
         stz     $0900
-@b8be:
+@loadRound:
         jsl     CpuInit
         jsl     ReloadSoundBank
         jsr     L_80B9E3
@@ -68,34 +68,34 @@ L_80B85A:
         sta     $03ba
         jsl     L_8584A5
         lda     wDemoMode
-        bne     @b8e8
+        bne     @checkExit
         jsl     L_85BAB7
-@b8e8:
+@checkExit:
         lda     $0838
         bit     #$a000
-        beq     @b912
+        beq     @normalEnd
         lda     wDemoMode
-        beq     @b8f8
-        jmp     @b9e0
-@b8f8:
+        beq     @nextStage
+        jmp     @return
+@nextStage:
         lda     $0992
         inc     a
         cmp     #$0065
-        bcc     @b904
-        jmp     @b9d8
-@b904:
+        bcc     @storeStage
+        jmp     @ending
+@storeStage:
         sta     wRound
         sta     wRound+2
         sta     $0992
         stz     $09fc
-        bra     @b898
-@b912:
+        bra     @startRound
+@normalEnd:
         lda     wDemoMode
-        beq     @b91a
-        jmp     @b9e0
-@b91a:
+        beq     @notDemoEnd
+        jmp     @return
+@notDemoEnd:
         lda     wTwoBoards
-        beq     @b96d
+        beq     @afterMatch
         lda     $0992
         inc     a
         sta     wRound
@@ -103,46 +103,46 @@ L_80B85A:
         sta     $0992
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @b939
+        beq     @versusCpu
         lda     #$0002
-        bra     @b93e
-@b939:
+        bra     @checkWins
+@versusCpu:
         lda     $0b3c
         lsr     a
         inc     a
-@b93e:
+@checkWins:
         cmp     $095c
-        beq     @b961
+        beq     @restartSeries
         cmp     $095e
-        beq     @b961
+        beq     @restartSeries
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @b955
+        beq     @twoHumans
         lda     #$0003
-        bra     @b959
-@b955:
+        bra     @checkStage
+@twoHumans:
         lda     $0b3c
         inc     a
-@b959:
+@checkStage:
         cmp     $0992
-        bcc     @b961
-        jmp     @b898
-@b961:
+        bcc     @restartSeries
+        jmp     @startRound
+@restartSeries:
         lda     #$0001
         sta     wRound
         sta     wRound+2
         sta     $0992
-@b96d:
+@afterMatch:
         lda     wRoundResult
         sta     $b0
         lda     wTwoBoards
         sta     $b2
         lda     wTwoBoards
-        beq     @b99f
+        beq     @onePlayerResult
         lda     wCpuLevel
-        beq     @b984
+        beq     @haveCpuFlag
         lda     #$ffff
-@b984:
+@haveCpuFlag:
         sta     $b2
         lda     wRoundResult
         and     #$0001
@@ -152,39 +152,39 @@ L_80B85A:
         sta     $b6
         jsl     L_8FE770
         lda     $b0
-        bne     @b9e0
-        jmp     @b85e
-@b99f:
+        bne     @return
+        jmp     @newGame
+@onePlayerResult:
         inc     wPasswordValue
         lda     wPasswordValue
         cmp     #$0064
-        bne     @b9ad
+        bne     @setMode
         dec     wPasswordValue
-@b9ad:
+@setMode:
         stz     $b0
         lda     wSurvival
-        beq     @b9b9
+        beq     @notSurvival
         lda     #$0002
         sta     $b0
-@b9b9:
+@notSurvival:
         lda     wTwoBoards
-        beq     @b9c3
+        beq     @setPlayer
         lda     #$0001
         sta     $b0
-@b9c3:
+@setPlayer:
         lda     wPlayer
-        beq     @b9cb
+        beq     @showResult
         lda     #$ffff
-@b9cb:
+@showResult:
         sta     $b2
         jsl     L_8FB164
         lda     $b0
-        bne     @b9e0
-        jmp     @b85e
-@b9d8:
+        bne     @return
+        jmp     @newGame
+@ending:
         jsl     StoryEnding
         jsl     L_8FF281
-@b9e0:
+@return:
         plb
         plp
         rtl
@@ -244,31 +244,31 @@ L_80B9E3:
         stz     wBossFlag
         jsl     L_809CEC
         ldy     wTwoBoards
-        bne     @ba99
+        bne     @randomBoard
         ldy     wPlayer
         lda     wRound,y
         sta     $b0
         cmp     #$0064
-        bne     @ba93
+        bne     @loadLevel
         lda     #$ffff
         sta     wBossFlag
-@ba93:
+@loadLevel:
         jsl     LoadLevel
-        bra     @baa5
-@ba99:
+        bra     @initRound
+@randomBoard:
         jsl     L_80D86E
         jsl     L_85F4CC
         jsl     L_85F587
-@baa5:
+@initRound:
         jsl     InitRoundBothPlayers
         jsl     L_85E954
         jsl     L_85EECF
         lda     wDemoMode
         ora     wSurvival
-        beq     @babf
+        beq     @fadeIn
         inc     wBallCount              ; demo and survival: count = balls + 1,
         inc     wBallCount+2            ; so an empty board reads 1
-@babf:
+@fadeIn:
         shorta
         jsl     L_809AC5
         lda     #$01
@@ -279,27 +279,27 @@ L_80B9E3:
         sta     wINIDISP
         longai
         lda     wBossFlag
-        beq     @bae2
+        beq     @notBoss
         ldy     #$0004
-        bra     @baf9
-@bae2:
+        bra     @playMusic
+@notBoss:
         lda     wSurvival
-        beq     @baec
+        beq     @notSurvival
         ldy     #$0006
-        bra     @baf9
-@baec:
+        bra     @playMusic
+@notSurvival:
         ldy     wTwoBoards
-        beq     @baf9
+        beq     @playMusic
         lda     wCpuLevel
         ora     wCpuLevel+2
-        bne     @bb06
-@baf9:
+        bne     @enterRound
+@playMusic:
         lda     .loword(D_80C539),y
         sta     $b6
         stz     $b4
         stz     $b0
         jsl     QueueSound
-@bb06:
+@enterRound:
         stz     $0b00
         stz     $0842
         stz     $0844
@@ -308,95 +308,95 @@ L_80B9E3:
         stz     wClearTimer
         stz     wClearWait
         stz     wRoundResult
-        jmp     @bd4b
-@bb21:
+        jmp     @frameLoop
+@updateGame:
         longai
         lda     $0aec
-        beq     @bb3d
+        beq     @startCountdown
         inc     a
         cmp     #$003c
-        bne     @bb3a
+        bne     @storeTimer
         lda     wSurvival
-        beq     @bb37
+        beq     @clearTimer
         jsl     L_80EEB6
-@bb37:
+@clearTimer:
         lda     #$0000
-@bb3a:
+@storeTimer:
         sta     $0aec
-@bb3d:
+@startCountdown:
         lda     $098c
-        beq     @bbaa
+        beq     @afterStart
         dec     a
         sta     $098c
-        beq     @bb7a
+        beq     @go
         cmp     #$0078
-        bne     @bbaa
+        bne     @afterStart
         ldy     wTwoBoards
-        beq     @bb57
+        beq     @oneBoard
         lda     $0992
-        bra     @bb5d
-@bb57:
+        bra     @showRoundSign
+@oneBoard:
         ldy     wPlayer
         lda     wRound,y
-@bb5d:
+@showRoundSign:
         sta     $b0
         jsl     L_80EEDE
         lda     wDemoMode
-        bne     @bbaa
+        bne     @afterStart
         lda     #$000f
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
         jsl     QueueSound
-        bra     @bbaa
-@bb7a:
+        bra     @afterStart
+@go:
         lda     wDemoMode
-        bne     @bb8f
+        bne     @goSign
         lda     #$0010
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@bb8f:
+@goSign:
         lda     wSurvival
-        beq     @bba0
+        beq     @notSurvival2
         jsl     L_80EF8D
         lda     #$0001
         sta     $0aec
-        bra     @bbaa
-@bba0:
+        bra     @afterStart
+@notSurvival2:
         jsl     L_80EEB6
         lda     #$0028
         sta     $0aec
-@bbaa:
+@afterStart:
         ldy     wTwoBoards
-        beq     @bbb2
-        jmp     @bc5a
-@bbb2:
+        beq     @checkClear
+        jmp     @clock
+@checkClear:
         lda     wClearTimer
-        bpl     @bbba
-        jmp     @bc5a
-@bbba:
-        bne     @bbd8
+        bpl     @checkClearStarted
+        jmp     @clock
+@checkClearStarted:
+        bne     @countClear
         ldy     wPlayer
         lda     wBallCount,y            ; 0 starts the clear sequence. survival
-        beq     @bbc7                   ; never gets here: its count is balls + 1
-        jmp     @bc5a
-@bbc7:
+        beq     @checkEmpty                   ; never gets here: its count is balls + 1
+        jmp     @clock
+@checkEmpty:
         lda     wClearWait
-        bmi     @bbd5
+        bmi     @startClear
         lda     #$0001
         sta     wClearWait
-        jmp     @bc5a
-@bbd5:
+        jmp     @clock
+@startClear:
         lda     #$0000
-@bbd8:
+@countClear:
         inc     a
         sta     wClearTimer
         cmp     #$0003
-        bne     @bbf0
+        bne     @checkFrame4
         stz     $036e
         pha
         phx
@@ -405,93 +405,93 @@ L_80B9E3:
         ply
         plx
         pla
-        bra     @bbfd
-@bbf0:
+        bra     @checkJingle
+@checkFrame4:
         cmp     #$0004
-        bne     @bbfd
+        bne     @checkJingle
         pha
         lda     #$0001
         sta     $036e
         pla
-@bbfd:
+@checkJingle:
         cmp     #$003c
-        bne     @bc15
+        bne     @checkFrame180
         jsl     L_80EFA4
         lda     #$0021
         sta     $b6
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        bra     @bc5a
-@bc15:
+        bra     @clock
+@checkFrame180:
         cmp     #$00b4
-        bne     @bc25
+        bne     @checkEndTime
         lda     $0844
         sta     $b0
         jsl     L_80EFE8
-        bra     @bc5a
-@bc25:
+        bra     @clock
+@checkEndTime:
         pha
         lda     wBossFlag
-        beq     @bc4e
+        beq     @notBoss2
         pla
         cmp     #$012c
-        bne     @bc37
+        bne     @checkFrame420
         jsl     L_8CF06A
-        bra     @bc5a
-@bc37:
+        bra     @clock
+@checkFrame420:
         cmp     #$01a4
-        bne     @bc41
+        bne     @checkFrame490
         inc     $0a98
-        bra     @bc5a
-@bc41:
+        bra     @clock
+@checkFrame490:
         cmp     #$01ea
-        bne     @bc5a
+        bne     @clock
         lda     #$8000
         sta     wClearTimer
-        bra     @bc5a
-@bc4e:
+        bra     @clock
+@notBoss2:
         pla
         cmp     #$012c
-        bne     @bc5a
+        bne     @clock
         lda     #$8000
         sta     wClearTimer
-@bc5a:
+@clock:
         lda     $098c
-        bne     @bc82
+        bne     @addAttack1
         lda     wClearWait
-        bne     @bc82
+        bne     @addAttack1
         lda     $0842
         inc     a
         cmp     #$003c
-        bne     @bc7f
+        bne     @storeFrames
         lda     $0844
         inc     a
         cmp     #$03e7
-        bcc     @bc79
+        bcc     @storeSeconds
         lda     #$03e7
-@bc79:
+@storeSeconds:
         sta     $0844
         lda     #$0000
-@bc7f:
+@storeFrames:
         sta     $0842
-@bc82:
+@addAttack1:
         clc
         lda     $08e6
-        bne     @bc94
+        bne     @addAttack2
         lda     $08ea
         stz     $08ea
         adc     $08ee
         sta     $08ee
-@bc94:
+@addAttack2:
         clc
         lda     $08e8
-        bne     @bca6
+        bne     @updateEffects
         lda     $08ec
         stz     $08ec
         adc     $08f0
         sta     $08f0
-@bca6:
+@updateEffects:
         jsl     BackgroundAnim
         jsl     L_80DDE7
         jsl     L_80E0E8
@@ -506,122 +506,122 @@ L_80B9E3:
         jsl     L_85EAC8
         jsl     L_85EF7A
         ldy     wTwoBoards
-        bne     @bd12
+        bne     @checkLost
         ldy     wPlayer
         lda     wSurvival               ; survival: a clear only ends the stage
-        beq     @bcec                   ; once the player state is also 0
+        beq     @checkCleared                   ; once the player state is also 0
         lda     wPlayerState,y
-        bne     @bd17
-@bcec:
+        bne     @readDemoInput
+@checkCleared:
         lda     wClearTimer
-        bpl     @bd12
+        bpl     @checkLost
         lda     #$8000
         sta     $0838
         rts
-@bcf8:
+@roundLost:
         jsl     LoseSequence
         lda     $0a40
-        beq     @bd0b
+        beq     @exitLost
         lda     #$2000
         sta     $0838
         sta     $0a72
         rts
-@bd0b:
+@exitLost:
         lda     #$4000
         sta     $0838
         rts
-@bd12:
+@checkLost:
         lda     wRoundResult
-        bne     @bcf8
-@bd17:
+        bne     @roundLost
+@readDemoInput:
         lda     wTwoBoards
-        bne     @bd29
+        bne     @haveJoy
         lda     wPlayer
-        bne     @bd26
+        bne     @useJoy1
         lda     wJoy2
-        bra     @bd29
-@bd26:
+        bra     @haveJoy
+@useJoy1:
         lda     wJoy1
-@bd29:
+@haveJoy:
         lda     wDemoMode
-        beq     @bd3f
+        beq     @endFrame
         lda     $0a72
-        bne     @bd38
+        bne     @endDemo
         dec     $0a70
-        bne     @bd3f
-@bd38:
+        bne     @endFrame
+@endDemo:
         lda     #$2000
         sta     $0838
         rts
-@bd3f:
+@endFrame:
         jsl     SpriteSlotFinish
-@bd43:
+@nextFrame:
         jsl     L_85F43A
         jsl     L_8584A5
-@bd4b:
+@frameLoop:
         jsl     SpriteSlotReset
         stz     $083c
         stz     $083e
         lda     wTwoBoards
-        beq     @bd6b
+        beq     @singleBoard
         stz     wPlayer
         jsr     L_80BDE5
         lda     #$0002
         sta     wPlayer
         jsr     L_80BDE5
-        bra     @bd77
-@bd6b:
+        bra     @checkStarting
+@singleBoard:
         jsr     L_80BDE5
         lda     $09fc
-        beq     @bd77
+        beq     @checkStarting
         jsl     DrawAimGuide
-@bd77:
+@checkStarting:
         stz     $083a
         lda     $09fe
-        beq     @bd82
-        jmp     @bb21
-@bd82:
+        beq     @running
+        jmp     @updateGame
+@running:
         lda     $083c
-        beq     @bdc4
+        beq     @checkPaused
         eor     $0840
         sta     $0840
         jsr     L_80C182
         lda     $0840
-        bne     @bdc0
+        bne     @pauseChoice
         jsl     L_8CFBDA
         dec     a
-        beq     @bdb5
+        beq     @toggleGuide
         dec     a
-        bne     @bdc4
+        bne     @checkPaused
         lda     wSurvival
-        beq     @bdc4
+        beq     @checkPaused
         lda     $0b00
         eor     #$0001
         sta     $0b00
         ldx     wPlayer
         sta     wCpuLevel,x
-        bra     @bdc4
-@bdb5:
+        bra     @checkPaused
+@toggleGuide:
         lda     $09fc
         eor     #$0001
         sta     $09fc
-        bra     @bdc4
-@bdc0:
+        bra     @checkPaused
+@pauseChoice:
         jsl     L_8CFB95
-@bdc4:
+@checkPaused:
         lda     $0840
-        bne     @bdcc
-        jmp     @bb21
-@bdcc:
+        bne     @paused
+        jmp     @updateGame
+@paused:
         lda     #$ffff
         sta     $083a
         jsl     SpriteSlotFinish
         jsr     L_80C177
         lda     $083c
-        bne     @bde2
+        bne     @skipIfVar083cNonZero
         jsl     L_8CFBB9
-@bde2:
-        jmp     @bd43
+@skipIfVar083cNonZero:
+        jmp     @nextFrame
 
 ; ------------------------------------------------------------------------------
 
@@ -630,28 +630,28 @@ L_80B9E3:
 L_80BDE5:
         jsr     L_80C4A6
         ldy     wPlayer
-        bne     @bdfb
-@bded:
+        bne     @player2
+@useJoy1:
         lda     wJoy1
         sta     wJoyHeld
         lda     wJoy1Press
         sta     wJoyPress
-        bra     @be0c
-@bdfb:
+        bra     @haveInput
+@player2:
         lda     $0826
-        bne     @bded
+        bne     @useJoy1
         lda     wJoy2
         sta     wJoyHeld
         lda     wJoy2Press
         sta     wJoyPress
-@be0c:
+@haveInput:
         jsl     L_85EE70
         jsl     CpuUpdate
         lda     wSurvival
-        bne     @be1e
+        bne     @readPauseButtons
         lda     wCpuLevel,y
-        bne     @be35
-@be1e:
+        bne     @checkDemoStart
+@readPauseButtons:
         lda     wJoyPress
         pha
         and     #$1000
@@ -661,15 +661,15 @@ L_80BDE5:
         and     #$2000
         ora     $083e
         sta     $083e
-@be35:
+@checkDemoStart:
         lda     wJoy1Press
         ora     wJoy2Press
         and     #$1000
         sta     $0a72
         lda     $083a
-        beq     @be47
+        beq     @notPaused
         rts
-@be47:
+@notPaused:
         stz     $b0
         stz     $b4
         ; --- steering. $b0 / $b4 collect -1 or +1 per input; only the sign of
@@ -678,44 +678,44 @@ L_80BDE5:
         sta     $b2
         lda     wJoyPress
         bit     wBtnStepLeft
-        beq     @be5a
+        beq     @stepRight
         dec     $b0
-@be5a:
+@stepRight:
         bit     wBtnStepRight
-        beq     @be61
+        beq     @heldLeft
         inc     $b0
-@be61:
+@heldLeft:
         lda     wJoyHeld
         bit     wBtnLeft
-        beq     @be6b
+        beq     @heldRight
         dec     $b4
-@be6b:
+@heldRight:
         bit     wBtnRight
-        beq     @be72
+        beq     @heldCenter
         inc     $b4
-@be72:
+@heldCenter:
         bit     wBtnCenter
-        beq     @be86
+        beq     @heldOutward
         ldx     $b2
         cpx     #$0040
-        beq     @be86
-        bcc     @be84
+        beq     @heldOutward
+        bcc     @centerUp
         dec     $b4
-        bra     @be86
-@be84:
+        bra     @heldOutward
+@centerUp:
         inc     $b4
-@be86:
+@heldOutward:
         bit     wBtnOutward
-        beq     @be9a
+        beq     @applyTurnSpeed
         ldx     $b2
         cpx     #$0040
-        beq     @be9a
-        bcc     @be98
+        beq     @applyTurnSpeed
+        bcc     @outwardDown
         inc     $b4
-        bra     @be9a
-@be98:
+        bra     @applyTurnSpeed
+@outwardDown:
         dec     $b4
-@be9a:
+@applyTurnSpeed:
         lda     $b0
         sta     $b6
         clc
@@ -723,94 +723,94 @@ L_80BDE5:
         adc     wTurnAccum,y
         sta     wTurnAccum,y
         cmp     #$0100
-        bcc     @beba
+        bcc     @checkFire
         sbc     #$0100
         sta     wTurnAccum,y
         clc
         lda     $b4
         adc     $b0
         sta     $b0
-@beba:
+@checkFire:
         lda     wJoyPress
         bit     wBtnFire                ; fire: request a shot (state 0 -> 1)
-        beq     @becd
+        beq     @checkCleared
         pha
         lda     wPlayerState,y
-        bne     @becc
+        bne     @fireDone
         inc     a
         sta     wPlayerState,y
-@becc:
+@fireDone:
         pla
-@becd:
+@checkCleared:
         lda     wClearTimer
-        beq     @bed8
+        beq     @moveAngle
         stz     $b0
         stz     $b4
         stz     $b6
-@bed8:
+@moveAngle:
         lda     wAimAngle,y
         pha
         ldx     $b0
-        beq     @bee6
-        bmi     @bee5
+        beq     @clampAngle
+        bmi     @stepDown
         inc     a
-        bra     @bee6
-@bee5:
+        bra     @clampAngle
+@stepDown:
         dec     a
-@bee6:
+@clampAngle:
         cmp     #$0004                  ; clamp to 4..124, whatever it held
-        beq     @befa
-        bcs     @bef2
+        beq     @atLimit
+        bcs     @checkMax
         lda     #$0004
-        bra     @befa
-@bef2:
+        bra     @atLimit
+@checkMax:
         cmp     #$007c
-        bcc     @bf00
+        bcc     @storeAngle
         lda     #$007c
-@befa:
+@atLimit:
         stz     $b0
         stz     $b4
         stz     $b6
-@bf00:
+@storeAngle:
         sta     wAimAngle,y
         cmp     #$0040
-        beq     @bf0b
+        beq     @animateWheel
         sta     wAim,y
-@bf0b:
+@animateWheel:
         lda     $b4
         clc
         adc     $b6
-        beq     @bf34
-        bmi     @bf19
+        beq     @checkHeld
+        bmi     @turnBack
         lda     #$0001
-        bra     @bf1c
-@bf19:
+        bra     @addFrame
+@turnBack:
         lda     #$ffff
-@bf1c:
+@addFrame:
         clc
         adc     $08b6,y
-        bpl     @bf28
+        bpl     @wrapFrameLoop
         clc
         adc     #$0030
-        bra     @bf31
-@bf28:
+        bra     @storeFrame
+@wrapFrameLoop:
         sec
         sbc     #$0030
-        bcs     @bf28
+        bcs     @wrapFrameLoop
         adc     #$0030
-@bf31:
+@storeFrame:
         sta     $08b6,y
-@bf34:
+@checkHeld:
         pla
         lda     wBtnLeft
         ora     wBtnRight
         ora     wBtnCenter
         ora     wBtnOutward
         and     wJoyHeld
-        beq     @bf4a
+        beq     @runState
         lda     $b0
         ora     $b4
-@bf4a:
+@runState:
         sta     $b0
         jsl     L_80EA75
         jsl     L_80ABDD
@@ -819,15 +819,15 @@ L_80BDE5:
         jsl     PlayerStateDispatch
         jsl     L_809EA2
         lda     $098c
-        bne     @bf6e
+        bne     @noWarning
         lda     wClearWait
-        beq     @bf74
-@bf6e:
+        beq     @warning
+@noWarning:
         jsl     L_80EDD8
-        bra     @bf78
-@bf74:
+        bra     @draw
+@warning:
         jsl     L_80D243
-@bf78:
+@draw:
         jsl     L_8083C1
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
@@ -835,16 +835,16 @@ L_80BDE5:
         jsl     L_80EB84
         jsr     CheckBoardLost
         ldy     wTwoBoards
-        beq     @bf95
+        beq     @drawHud
         rts
-@bf95:
+@drawHud:
         lda     wDemoMode
         dec     a
-        bne     @bf9e
-        jmp     @c021
-@bf9e:
+        bne     @hud
+        jmp     @done
+@hud:
         lda     wSurvival
-        beq     @bfd7
+        beq     @score
         lda     #$1c15
         sta     $b2
         stz     $b4
@@ -864,7 +864,7 @@ L_80BDE5:
         lda     $0972
         sta     $b0
         jsl     L_80D2AD
-@bfd7:
+@score:
         ldy     wPlayer
         lda     #$1c0b
         sta     $b2
@@ -877,17 +877,17 @@ L_80BDE5:
         asl     a
         tax
         tya
-        bne     @bff3
+        bne     @player2Pos
         lda     #$0567
-        bra     @bff6
-@bff3:
+        bra     @havePos
+@player2Pos:
         lda     #$089a
-@bff6:
+@havePos:
         phy
         ldy     $0b00
-        beq     @bfff
+        beq     @drawScore
         lda     #$0179
-@bfff:
+@drawScore:
         ply
         stz     $b4
         stz     $b6
@@ -902,7 +902,7 @@ L_80BDE5:
         jsl     L_80D340
         lda     wScoreLo,y
         jsl     L_80D340
-@c021:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------

@@ -35,19 +35,19 @@ L_8FB039:
 .i16
         ldx     #$0000
         lda     #$0010
-@b03f:
+@loop:
         sta     $7fb000,x
         inx
         inx
         cpx     #$0800
-        bne     @b03f
+        bne     @loop
         lda     $051a
-        beq     @b052
-        jmp     @b0e1
-@b052:
+        beq     @ifVar051aZero
+        jmp     @ifVar051aNonZero
+@ifVar051aZero:
         lda     $04dc
         cmp     #$0002
-        beq     @b083
+        beq     @ifVar04dcIs2
         stz     $b6
         lda     #$0012
         sta     $b0
@@ -64,8 +64,8 @@ L_8FB039:
         lda     #$018e
         sta     $c4
         jsl     L_8F82A7
-        bra     @b097
-@b083:
+        bra     @join
+@ifVar04dcIs2:
         lda     #$0009
         sta     $b0
         lda     #$0003
@@ -74,7 +74,7 @@ L_8FB039:
         sta     $b4
         stz     $b6
         jsr     L_8F969E
-@b097:
+@join:
         lda     $04da
         asl     a
         tax
@@ -105,7 +105,7 @@ L_8FB039:
         sta     $c2
         jsl     L_8F84B8
         rts
-@b0e1:
+@ifVar051aNonZero:
         stz     $b6
         lda     #$0012
         sta     $b0
@@ -136,7 +136,7 @@ L_8FB039:
 
 L_8FB127:
         ldx     #$0020
-@b12a:
+@countLoop:
         phx
         lda     #$0000
         sta     $b0
@@ -146,12 +146,12 @@ L_8FB127:
         plx
         jsl     L_8584A5
         dex
-        bne     @b12a
+        bne     @countLoop
         stz     $0370
         stz     $0372
         lda     $04da
         sta     $b0
-        beq     @b163
+        beq     @return
         lda     #$0024
         sta     $b6
         stz     $b4
@@ -160,7 +160,7 @@ L_8FB127:
         jsl     L_8FF281
         stz     $b0
         inc     $b0
-@b163:
+@return:
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -439,10 +439,10 @@ L_8FB164:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        bra     @b409
-@b405:
+        bra     @join
+@loop:
         jsl     L_8584A5
-@b409:
+@join:
         jsr     L_8FB039
         lda     wJoy1Press
         and     $04d2
@@ -452,9 +452,9 @@ L_8FB164:
         ora     $04e8
         sta     $04e8
         and     #$2c00
-        beq     @b44e
+        beq     @join2
         lda     $051a
-        bne     @b44e
+        bne     @join2
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -468,21 +468,21 @@ L_8FB164:
         lda     #$0078
         sta     $04de
         stz     $04e0
-@b44e:
+@join2:
         lda     $04e8
         and     #$9080
-        bne     @b46e
+        bne     @join4
         lda     $051a
-        beq     @b46b
+        beq     @join3
         lda     $04dc
-        beq     @b46b
+        beq     @join3
         inc     $04f0
         lda     $04f0
         cmp     #$0258
-        beq     @b46e
-@b46b:
-        jmp     @b537
-@b46e:
+        beq     @join4
+@join3:
+        jmp     @join5
+@join4:
         lda     #$000c
         sta     $b6
         lda     #$0009
@@ -495,18 +495,18 @@ L_8FB164:
         stz     $b0
         jsl     QueueSound
         ldx     #$001e
-@b48e:
+@countLoop:
         jsl     L_8584A5
         dex
-        bne     @b48e
+        bne     @countLoop
         lda     $051a
-        bne     @b4a2
+        bne     @skipIfVar051aNonZero
         lda     $04da
         sta     $051a
-        bne     @b4a5
-@b4a2:
+        bne     @ifVar04daNonZero
+@skipIfVar051aNonZero:
         jmp     L_8FB127
-@b4a5:
+@ifVar04daNonZero:
         lda     #$0022
         sta     $b6
         stz     $b4
@@ -514,7 +514,7 @@ L_8FB164:
         jsl     QueueSound
         jsl     L_8F811F
         lda     $04dc
-        bne     @b511
+        bne     @skipIfVar04dcNonZero
         lda     #$0009
         sta     $b0
         lda     #$0002
@@ -537,7 +537,7 @@ L_8FB164:
         lda     $ba
         sta     $0538
         ldx     #$0000
-@b4f3:
+@loop2:
         lda     $052e,x
         sta     $b0
         lda     #$2000
@@ -553,22 +553,22 @@ L_8FB164:
         inx
         inx
         cpx     #$000c
-        bne     @b4f3
-@b511:
+        bne     @loop2
+@skipIfVar04dcNonZero:
         dec     $04de
-        bne     @b537
+        bne     @join5
         inc     $04e0
         inc     $04e0
         inc     $04e0
         inc     $04e0
-@b522:
+@loop3:
         ldx     $04e0
         lda     f:D_8F8671,x
-        bne     @b530
+        bne     @ifTbl8F8671NonZero
         stz     $04e0
-        bra     @b522
-@b530:
+        bra     @loop3
+@ifTbl8F8671NonZero:
         lda     f:D_8F8673,x
         sta     $04de
-@b537:
-        jmp     @b405
+@join5:
+        jmp     @loop

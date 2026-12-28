@@ -19,16 +19,16 @@ L_8CF98A:
         plb
         longai
         lda     $0aa0
-        beq     @f99f
+        beq     @ifVar0aa0Zero
         dec     a
-        beq     @f99a
-        bra     @f9a2
-@f99a:
+        beq     @ifCountZero
+        bra     @return
+@ifCountZero:
         jsr     L_8CFA0D
-        bra     @f9a2
-@f99f:
+        bra     @return
+@ifVar0aa0Zero:
         jsr     L_8CF9A5
-@f9a2:
+@return:
         plb
         plp
         rtl
@@ -39,13 +39,13 @@ L_8CF98A:
 
 L_8CF9A5:
         lda     $0a9a
-        bpl     @f9b9
+        bpl     @ifVar0a9aPositive
         inc     $0aa0
         lda     #$00de
         sta     $0a9a
         jsl     FindFloating
-        bra     @f9ea
-@f9b9:
+        bra     @return
+@ifVar0a9aPositive:
         asl     a
         tax
         lda     wPlayer
@@ -53,7 +53,7 @@ L_8CF9A5:
         lsr     a
         xba
         ora     .loword(D_8CF9EB),x
-        bmi     @f9e7
+        bmi     @skipIfPlayerNegative
         tax
         lda     #$0000
         sta     f:wBoard,x
@@ -66,9 +66,9 @@ L_8CF9A5:
         jsl     RedrawCell
         lda     $0a9a
         inc     a
-@f9e7:
+@skipIfPlayerNegative:
         sta     $0a9a
-@f9ea:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -89,9 +89,9 @@ L_8CFA0D:
         xba
         ora     $0a9a
         tax
-@fa16:
+@join:
         lda     f:wBoardVisited,x
-        beq     @fa45
+        beq     @ifBoardVisitedZero
         phx
         pha
         lda     #$0000
@@ -106,19 +106,19 @@ L_8CFA0D:
         plx
         txa
         and     #$00fe
-        beq     @fa4f
+        beq     @ifXNoBits00FE
         dec     a
         dec     a
         sta     $0a9a
         rts
-@fa45:
+@ifBoardVisitedZero:
         txa
         and     #$00fe
-        beq     @fa4f
+        beq     @ifXNoBits00FE
         dex
         dex
-        bra     @fa16
-@fa4f:
+        bra     @join
+@ifXNoBits00FE:
         inc     $0aa0
         rts
 
@@ -132,32 +132,32 @@ L_8CFA53:
         plb
         lda     $0a98
         cmp     #$0021
-        bcc     @fa65
+        bcc     @ifVar0a98Below33
         cmp     #$0041
-        bcc     @fa77
+        bcc     @ifABelow65
         plb
         rtl
-@fa65:
+@ifVar0a98Below33:
 .i16
         ldx     #$01fe
-@fa68:
+@countLoop:
         lda     wPalBuf,x
         jsr     L_8CFA8C
         sta     wPalBuf,x
         dex
         dex
-        bpl     @fa68
-        bra     @fa87
-@fa77:
+        bpl     @countLoop
+        bra     @skipIfCountNegative
+@ifABelow65:
         ldx     #$01fe
         lda     wPalBuf,x
         jsr     L_8CFAC6
-@fa80:
+@countLoop2:
         sta     wPalBuf,x
         dex
         dex
-        bpl     @fa80
-@fa87:
+        bpl     @countLoop2
+@skipIfCountNegative:
         inc     $0a98
         plb
         rtl
@@ -173,27 +173,27 @@ L_8CFA8C:
         clc
         adc     #$0400
         cmp     #$7c00
-        bcc     @fa9d
+        bcc     @skipIfABelowx7C00
         lda     #$7c00
-@fa9d:
+@skipIfABelowx7C00:
         sta     $b0
         pla
         and     #$03e0
         clc
         adc     #$0020
         cmp     #$03e0
-        bcc     @faaf
+        bcc     @skipIfABelowx3E0
         lda     #$03e0
-@faaf:
+@skipIfABelowx3E0:
         tsb     $b0
         pla
         and     #$001f
         clc
         adc     #$0001
         cmp     #$001f
-        bcc     @fac1
+        bcc     @skipIfABelow31
         lda     #$001f
-@fac1:
+@skipIfABelow31:
         tsb     $b0
         lda     $b0
         rts
@@ -208,24 +208,24 @@ L_8CFAC6:
         and     #$7c00
         sec
         sbc     #$0400
-        bcs     @fad4
+        bcs     @skipIfACarrySet
         lda     #$0000
-@fad4:
+@skipIfACarrySet:
         sta     $b0
         pla
         and     #$03e0
         sec
         sbc     #$0020
-        bcs     @fae3
+        bcs     @skipIfACarrySet2
         lda     #$0000
-@fae3:
+@skipIfACarrySet2:
         tsb     $b0
         pla
         and     #$001f
         dec     a
-        bpl     @faed
+        bpl     @skipIfCountPositive
         inc     a
-@faed:
+@skipIfCountPositive:
         ora     $b0
         rts
 

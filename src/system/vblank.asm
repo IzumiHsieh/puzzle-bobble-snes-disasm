@@ -15,7 +15,7 @@
 
 VBlank_Update:
         lda     $09ae
-        beq     @841d
+        beq     @skipIfVar09aeZero
         lda     $09a2
         sta     hM7A
         lda     $09a3
@@ -40,7 +40,7 @@ VBlank_Update:
         sta     hM7Y
         lda     $09ad
         sta     hM7Y
-@841d:
+@skipIfVar09aeZero:
         lda     wMOSAIC
         sta     hMOSAIC
         lda     wCGADSUB
@@ -50,8 +50,8 @@ VBlank_Update:
         lda     wINIDISP
         sta     hINIDISP
         lda     $03b4
-@8438:
-        bne     @8438
+@wait:
+        bne     @wait
         jsl     L_858924
         jsl     RngNext                 ; RNG: once per video frame, paused or not
         jsr     ReadPads
@@ -89,7 +89,7 @@ ReadPads:
 
 CallHook038C:
         lda     wVBlankHook
-        beq     @8486
+        beq     @return
         jml     [wVBlankHook]
-@8486:
+@return:
         rtl

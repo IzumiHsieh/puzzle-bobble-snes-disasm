@@ -59,19 +59,19 @@ L_80FBED:
         xba
         pha
         lda     wTwoBoards
-        beq     @fc0a
+        beq     @ifTwoBoardsZero
         dey
-        bpl     @fc04
+        bpl     @ifCountPositive
         iny
         lda     #$0010
-        bra     @fc0d
-@fc04:
+        bra     @join
+@ifCountPositive:
         iny
         lda     #$0090
-        bra     @fc0d
-@fc0a:
+        bra     @join
+@ifTwoBoardsZero:
         lda     #$0050
-@fc0d:
+@join:
         clc
         adc     $b0
         ora     $01,s
@@ -116,7 +116,7 @@ L_80FC30:
         lda     $09cc,y
         tax
         lda     f:wBoard,x
-        beq     @fc59
+        beq     @return
         lda     $09cc,y
         sta     $09c8,y
         lda     $09c4,y
@@ -126,7 +126,7 @@ L_80FC30:
         dec     a
         dec     a
         sta     $09b8,y
-@fc59:
+@return:
         plb
         plp
         ply
@@ -200,20 +200,20 @@ L_80FCC0:
         lda     $09c8,y
         tax
         lda     f:wBoard,x
-        beq     @fcdf
+        beq     @join
         lda     $09bc,y
-        beq     @fce2
+        beq     @return
         dec     a
-        bne     @fcdf
+        bne     @join
         lda     $09b8,y
         inc     a
         sta     $09b8,y
         asl     a
         tax
         lda     .loword(D_80FD39),x
-@fcdf:
+@join:
         sta     $09bc,y
-@fce2:
+@return:
         ply
         rts
 
@@ -232,27 +232,27 @@ GlintUpdate:
         lda     wGlintCell,y            ; glint spot (cell offset)
         tax
         lda     f:wBoard,x              ; spot empty? pick a new one
-        beq     @fd05
+        beq     @join
         lda     wGlintTimer,y           ; frames left in this step
-        beq     @fd05
+        beq     @join
         dec     a
-        bne     @fd34
+        bne     @join2
         lda     wGlintStep,y            ; animation step
         inc     a
-@fcfb:
+@loop:
         sta     wGlintStep,y
         asl     a
         tax
         lda     .loword(GlintFrameTbl),x
-        bne     @fd34
-@fd05:
+        bne     @join2
+@join:
         jsl     RngNext                 ; RNG: new glint spot
         and     #$007f                  ; (rng & $7F)*2 mod $A0, + $10: a word in rows 1..10
         asl     a
         cmp     #$00a0
-        bcc     @fd15
+        bcc     @skipIfRngNextResultBelow160
         sbc     #$00a0
-@fd15:
+@skipIfRngNextResultBelow160:
         clc
         adc     #$0010
         sta     $b0
@@ -266,8 +266,8 @@ GlintUpdate:
         jsr     L_80FBED
         sta     $09dc,y
         lda     #$0000
-        bra     @fcfb
-@fd34:
+        bra     @loop
+@join2:
         sta     wGlintTimer,y
         ply
         rts
@@ -307,7 +307,7 @@ L_80FD71:
         lda     .loword(D_80FBA8),y
         sta     $c4
         lda     $098a
-        bne     @fda6
+        bne     @ifVar098aNonZero
         ldy     #$0000
         jsr     L_80FDBF
         ldy     #$0002
@@ -316,13 +316,13 @@ L_80FD71:
         jsr     L_80FDEC
         ldy     #$0002
         jsr     L_80FDEC
-        bra     @fdb2
-@fda6:
+        bra     @join
+@ifVar098aNonZero:
         jsr     L_80FE32
         jsr     L_80FE32
         jsr     L_80FE32
         jsr     L_80FE32
-@fdb2:
+@join:
         shorta
         ldy     $c4
         lda     $be
@@ -366,10 +366,10 @@ L_80FDBF:
 
 L_80FDEC:
         lda     wTwoBoards
-        bne     @fdf6
+        bne     @skipIfTwoBoardsNonZero
         cpy     wPlayer
         bne     L_80FE32
-@fdf6:
+@skipIfTwoBoardsNonZero:
         lda     $09d0
         bne     L_80FE32
         lda     $08a6,y

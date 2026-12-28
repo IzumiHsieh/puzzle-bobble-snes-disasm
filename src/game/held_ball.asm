@@ -36,40 +36,40 @@ L_809EA2:
         sta     $be
         lda     $086a,y
         cmp     #$c800
-        bne     @9ecd
+        bne     @join
         lda     $0866,y
         cmp     #$6100
-        bcs     @9ecd
+        bcs     @join
         adc     #$00c0
         sta     $0866,y
         lda     #$1000
         sta     $bc
-@9ecd:
+@join:
         lda     $0910,y
         cmp     #$0005
-        bne     @9ee3
+        bne     @ifVar0910IsNot5
         lda     #$6b00
         sta     $0866,y
         lda     #$c100
         sta     $086a,y
-        bra     @9f08
-@9ee3:
+        bra     @skipIfAIsNot6
+@ifVar0910IsNot5:
         cmp     #$0006
-        bne     @9f08
+        bne     @skipIfAIsNot6
         lda     $0924,y
         dec     a
-        beq     @9efc
+        beq     @ifVar0924Is1
         lda     #$7500
         sta     $0866,y
         lda     #$bb00
         sta     $086a,y
-        bra     @9f08
-@9efc:
+        bra     @skipIfAIsNot6
+@ifVar0924Is1:
         lda     #$7f00
         sta     $0866,y
         lda     #$b400
         sta     $086a,y
-@9f08:
+@skipIfAIsNot6:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
@@ -167,7 +167,7 @@ L_809F90:
         sta     wOamBuf,x
         lda     $b6
         cmp     #$000c
-        beq     @9fb9
+        beq     @ifTmpB6Is12
         dec     a
         asl     a
         phx
@@ -177,7 +177,7 @@ L_809F90:
         plx
         sta     wOamBuf+2,x
         rts
-@9fb9:
+@ifTmpB6Is12:
         dec     a
         asl     a
         phx

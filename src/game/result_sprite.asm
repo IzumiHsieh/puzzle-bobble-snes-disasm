@@ -20,25 +20,25 @@ L_80F6D9:
         longai
         lda     wRoundResult
         cmp     #$0003
-        beq     @f704
+        beq     @ifRoundResultIs3
         cmp     #$0001
-        beq     @f6f8
+        beq     @ifAIs1
         lda     #.loword(D_80F865)
         sta     $c0
         lda     #.loword(D_80F819)
         sta     $c4
-        bra     @f70b
-@f6f8:
+        bra     @join
+@ifAIs1:
         lda     #.loword(D_80F819)
         sta     $c0
         lda     #.loword(D_80F865)
         sta     $c4
-        bra     @f70b
-@f704:
+        bra     @join
+@ifRoundResultIs3:
         lda     #.loword(D_80F8C1)
         sta     $c0
         sta     $c4
-@f70b:
+@join:
         lda     $09f0
         sta     $d0
         and     #$00ff
@@ -86,7 +86,7 @@ L_80F742:
         sta     $b4
         stz     $bc
         lda     #$000a
-@f764:
+@loop:
         sta     $b8
         dec     a
         asl     a
@@ -104,27 +104,27 @@ L_80F742:
         sta     $c8
         stz     $be
         lda     #$0004
-@f781:
+@loop2:
         sta     $ba
         lda     $b4
-        bpl     @f796
-@f787:
+        bpl     @loop3
+@countLoop:
         ldy     wSprOffset
         lda     #$e000
         sta     wOamBuf,y
         jsl     SpriteSlotSmallFar
-        bra     @f7f9
-@f796:
+        bra     @join
+@loop3:
         lda     ($c0)
-        bpl     @f7b9
+        bpl     @ifTmpC0Positive
         inc     $c0
         inc     $c0
         lda     $bc
         eor     #$0080
         sta     $bc
-        bne     @f796
+        bne     @loop3
         dec     $b4
-        bmi     @f787
+        bmi     @countLoop
         pla
         sta     $d0
         pla
@@ -133,8 +133,8 @@ L_80F742:
         sta     $b0
         pla
         sta     $c0
-        bra     @f796
-@f7b9:
+        bra     @loop3
+@ifTmpC0Positive:
         inc     $c0
         inc     $c0
         ldy     wSprOffset
@@ -148,11 +148,11 @@ L_80F742:
         rol     a
         eor     $d1
         lsr     a
-        bcc     @f7d7
+        bcc     @skipIfSprOffsetCarryClear
         lda     $bc
         ora     #$40
         sta     $bc
-@f7d7:
+@skipIfSprOffsetCarryClear:
         pla
         clc
         adc     $b1
@@ -169,7 +169,7 @@ L_80F742:
         eor     #$0080
         xba
         jsl     SpriteSlotCustomFar
-@f7f9:
+@join:
         lda     $be
         lsr     a
         lsr     a
@@ -180,14 +180,14 @@ L_80F742:
         sta     $bc
         lda     $ba
         dec     a
-        beq     @f810
-        jmp     @f781
-@f810:
+        beq     @ifTmpBAIs1
+        jmp     @loop2
+@ifTmpBAIs1:
         lda     $b8
         dec     a
-        beq     @f818
-        jmp     @f764
-@f818:
+        beq     @return
+        jmp     @loop
+@return:
         rts
 
 ; ------------------------------------------------------------------------------

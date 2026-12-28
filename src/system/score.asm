@@ -74,37 +74,37 @@ L_85BAB7:
         plb
         longai
         lda     wSurvival
-        bne     @bad5
+        bne     @ifSurvivalNonZero
         lda     wTwoBoards
-        beq     @bb1d
+        beq     @ifTwoBoardsZero
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @bad2
-        jmp     @bb99
-@bad2:
-        jmp     @bb55
-@bad5:
+        beq     @ifCpuLevelZero
+        jmp     @ifCpuLevelNonZero
+@ifCpuLevelZero:
+        jmp     @join3
+@ifSurvivalNonZero:
         ldy     wPlayer
         lda     $0972
         cmp     $0b52
-        beq     @bae5
-        bcs     @bb02
-        jmp     @bbda
-@bae5:
+        beq     @ifVar0972IsVar0b52
+        bcs     @join
+        jmp     @return
+@ifVar0972IsVar0b52:
         ldy     wPlayer
         lda     wScoreHi,y
         cmp     $0b56
-        beq     @baf5
-        bcs     @bb02
-        jmp     @bbda
-@baf5:
+        beq     @ifScoreHiIsVar0b56
+        bcs     @join
+        jmp     @return
+@ifScoreHiIsVar0b56:
         lda     wScoreLo,y
         cmp     $0b54
-        beq     @baff
-        bcs     @bb02
-@baff:
-        jmp     @bbda
-@bb02:
+        beq     @skipIfScoreLoIsVar0b54
+        bcs     @join
+@skipIfScoreLoIsVar0b54:
+        jmp     @return
+@join:
         lda     wScoreLo,y
         sta     $0b54
         lda     wScoreHi,y
@@ -113,22 +113,22 @@ L_85BAB7:
         sta     $0b52
         lda     #$0008
         tsb     $0b58
-        jmp     @bbda
-@bb1d:
+        jmp     @return
+@ifTwoBoardsZero:
         ldy     wPlayer
         lda     wScoreHi,y
         cmp     $0b44
-        beq     @bb2d
-        bcs     @bb3a
-        jmp     @bbda
-@bb2d:
+        beq     @ifScoreHiIsVar0b44
+        bcs     @join2
+        jmp     @return
+@ifScoreHiIsVar0b44:
         lda     wScoreLo,y
         cmp     $0b42
-        beq     @bb37
-        bcs     @bb3a
-@bb37:
-        jmp     @bbda
-@bb3a:
+        beq     @skipIfScoreLoIsVar0b42
+        bcs     @join2
+@skipIfScoreLoIsVar0b42:
+        jmp     @return
+@join2:
         lda     wScoreLo,y
         sta     $0b42
         lda     wScoreHi,y
@@ -137,8 +137,8 @@ L_85BAB7:
         sta     $0b40
         lda     #$0001
         tsb     $0b58
-        jmp     @bbda
-@bb55:
+        jmp     @return
+@join3:
         lda     $0b4c
         sta     $b6
         lda     $0b4e
@@ -165,8 +165,8 @@ L_85BAB7:
         sta     $0b4e
         lda     $ba
         sta     $0b50
-        jmp     @bbda
-@bb99:
+        jmp     @return
+@ifCpuLevelNonZero:
         lda     $0b46
         sta     $b6
         lda     $0b48
@@ -174,9 +174,9 @@ L_85BAB7:
         lda     $0b4a
         sta     $ba
         lda     wCpuLevel
-        beq     @bbb0
+        beq     @skipIfCpuLevelZero
         lda     #$0002
-@bbb0:
+@skipIfCpuLevelZero:
         tay
         lda     $0960,y
         sta     $b0
@@ -195,7 +195,7 @@ L_85BAB7:
         sta     $0b48
         lda     $ba
         sta     $0b4a
-@bbda:
+@return:
         plb
         plp
         rtl
@@ -208,8 +208,8 @@ L_85BBDD:
         pha
         lda     $b0
         cmp     $b6
-        bcc     @bc09
-        bne     @bbf8
+        bcc     @return
+        bne     @join
         clc
         lda     $b8
         adc     $ba
@@ -218,9 +218,9 @@ L_85BBDD:
         lda     $b2
         adc     $b4
         cmp     $bc
-        bcc     @bbf8
-        bra     @bc09
-@bbf8:
+        bcc     @join
+        bra     @return
+@join:
         lda     $b0
         sta     $b6
         lda     $b2
@@ -229,7 +229,7 @@ L_85BBDD:
         sta     $ba
         lda     $01,s
         tsb     $0b58
-@bc09:
+@return:
         pla
         rts
 
@@ -246,7 +246,7 @@ AddScore:
         plb
         longai
         ldy     wTwoBoards
-        bne     @bc3a
+        bne     @return
         ldy     wPlayer
         sed
         clc
@@ -256,12 +256,12 @@ AddScore:
         lda     $0a,s
         adc     wScoreHi,y
         sta     wScoreHi,y
-        bcc     @bc3a
+        bcc     @return
         lda     #$9990
         sta     wScoreLo,y
         lda     #$9999
         sta     wScoreHi,y
-@bc3a:
+@return:
         plb
         plp
         ply
@@ -282,7 +282,7 @@ L_85BC3E:
         pha
         pha
         ldy     #$0070
-@bc4d:
+@loop:
         sec
         lda     $0c,s
         sbc     .loword(D_85BC9C),y
@@ -290,7 +290,7 @@ L_85BC3E:
         lda     $0e,s
         sbc     .loword(D_85BC9E),y
         sta     $0e,s
-        bcc     @bc6f
+        bcc     @ifTmp0ECarryClear
         clc
         lda     $01,s
         adc     .loword(D_85BC98),y
@@ -298,8 +298,8 @@ L_85BC3E:
         lda     $03,s
         adc     .loword(D_85BC9A),y
         sta     $03,s
-        bra     @bc4d
-@bc6f:
+        bra     @loop
+@ifTmp0ECarryClear:
         lda     $0c,s
         adc     .loword(D_85BC9C),y
         sta     $0c,s
@@ -310,7 +310,7 @@ L_85BC3E:
         sec
         sbc     #$0008
         tay
-        bpl     @bc4d
+        bpl     @loop
         clc
         lda     $01,s
         adc     $0c,s
@@ -351,10 +351,10 @@ L_85BD10:
         plb
         longai
         ldy     wTwoBoards
-        bne     @bd49
+        bne     @return
         ldy     wPlayer
         cmp     #$000a
-        bcs     @bd4e
+        bcs     @loop
         asl     a
         tax
         sed
@@ -365,21 +365,21 @@ L_85BD10:
         lda     #$0000
         adc     wScoreHi,y
         sta     wScoreHi,y
-        bcc     @bd49
+        bcc     @return
         lda     #$9990
         sta     wScoreLo,y
         lda     #$9999
         sta     wScoreHi,y
-@bd49:
+@return:
         plb
         plp
         ply
         plx
         rtl
-@bd4e:
+@loop:
         sec
         sbc     #$000a
-        bcc     @bd7b
+        bcc     @ifACarryClear
         pha
         sed
         clc
@@ -390,19 +390,19 @@ L_85BD10:
         adc     wScoreHi,y
         sta     wScoreHi,y
         cld
-        bcc     @bd78
+        bcc     @skipIfACarryClear
         lda     #$9990
         sta     wScoreLo,y
         lda     #$9999
         sta     wScoreHi,y
-@bd78:
+@skipIfACarryClear:
         pla
-        bra     @bd4e
-@bd7b:
+        bra     @loop
+@ifACarryClear:
         adc     #$000a
-@bd7e:
+@loop2:
         dec     a
-        bmi     @bd49
+        bmi     @return
         pha
         sed
         clc
@@ -413,14 +413,14 @@ L_85BD10:
         adc     wScoreHi,y
         sta     wScoreHi,y
         cld
-        bcc     @bda5
+        bcc     @skipIfACarryClear2
         lda     #$9990
         sta     wScoreLo,y
         lda     #$9999
         sta     wScoreHi,y
-@bda5:
+@skipIfACarryClear2:
         pla
-        bra     @bd7e
+        bra     @loop2
 
 ; ------------------------------------------------------------------------------
 
@@ -442,12 +442,12 @@ L_85BDBC:
         plb
         longai
         ldy     wTwoBoards
-        bne     @bdf9
+        bne     @return
         ldy     wPlayer
         cmp     #$0011
-        bcc     @bdd4
+        bcc     @skipIfPlayerBelow17
         lda     #$0011
-@bdd4:
+@skipIfPlayerBelow17:
         asl     a
         asl     a
         tax
@@ -459,12 +459,12 @@ L_85BDBC:
         lda     .loword(FallScoreTbl),x
         adc     wScoreHi,y
         sta     wScoreHi,y
-        bcc     @bdf9
+        bcc     @return
         lda     #$9990
         sta     wScoreLo,y
         lda     #$9999
         sta     wScoreHi,y
-@bdf9:
+@return:
         plb
         plp
         ply
@@ -494,18 +494,18 @@ L_85BE46:
         ldy     #$0000
         sec
         sbc     #$0001
-        bcc     @be65
-@be56:
+        bcc     @skipIfACarryClear
+@loop:
         sec
         sbc     #$000a
-        bcc     @be65
+        bcc     @skipIfACarryClear
         iny
         iny
         iny
         iny
         cpy     #$0030
-        bne     @be56
-@be65:
+        bne     @loop
+@skipIfACarryClear:
         lda     .loword(D_85BE73),y
         sta     $b2
         lda     .loword(D_85BE75),y

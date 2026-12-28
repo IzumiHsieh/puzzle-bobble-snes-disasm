@@ -18,9 +18,9 @@ L_8FE38E:
         eor     #$ffff
         and     wCpuLevel
         sta     $be
-        beq     @e39d
+        beq     @skipIfVar04d2NoMaskCpuLevel
         inc     $be
-@e39d:
+@skipIfVar04d2NoMaskCpuLevel:
         lda     $04d4
         eor     #$ffff
         and     wCpuLevel+2
@@ -63,20 +63,20 @@ L_8FE3DF:
         lda     wCpuLevel
         ora     wCpuLevel+2
         cmp     #$000b
-        beq     @e455
+        beq     @return
         lda     $04de
         and     $04d2
         sta     $b0
         lda     $04e2
         and     $04d4
         ora     $b0
-        beq     @e404
+        beq     @skipIfVar04e2Zero
         lda     $04e6
         cmp     #$0002
-        bcs     @e455
-@e404:
+        bcs     @return
+@skipIfVar04e2Zero:
         lda     $051a
-        bne     @e455
+        bne     @return
         clc
         adc     #$0006
         sta     $b0
@@ -84,14 +84,14 @@ L_8FE3DF:
         lda     $be
         sta     $b6
         lda     $04e6
-        beq     @e424
+        beq     @join
         cmp     #$0004
-        beq     @e424
+        beq     @join
         lda     #$0000
-        bra     @e427
-@e424:
+        bra     @join2
+@join:
         lda     #$2000
-@e427:
+@join2:
         sta     $b4
         jsr     L_8F969E
         lda     $051a
@@ -103,17 +103,17 @@ L_8FE3DF:
         lda     $bc
         sta     $b6
         lda     $04e6
-        beq     @e44d
+        beq     @join3
         cmp     #$0004
-        beq     @e44d
+        beq     @join3
         lda     #$0000
-        bra     @e450
-@e44d:
+        bra     @join4
+@join3:
         lda     #$2000
-@e450:
+@join4:
         sta     $b4
         jsr     L_8F969E
-@e455:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -142,9 +142,9 @@ L_8FE456:
         jsl     L_8F8626
         lda     $b2
         cmp     #$0032
-        bcc     @e494
+        bcc     @skipIfTmpB2Below50
         inc     $b0
-@e494:
+@skipIfTmpB2Below50:
         jsl     L_8F856F
         lda     $b2
         sta     $04ea
@@ -157,9 +157,9 @@ L_8FE456:
         jsl     L_8F8626
         lda     $b2
         cmp     #$0032
-        bcc     @e4b9
+        bcc     @skipIfTmpB2Below502
         inc     $b0
-@e4b9:
+@skipIfTmpB2Below502:
         jsl     L_8F856F
         lda     $b2
         sta     $04ec
@@ -265,15 +265,15 @@ L_8FE456:
 L_8FE5B1:
 .i16
         lda     $051a
-        beq     @e5e2
+        beq     @return
         ldx     #$0000
         lda     #$0010
-@e5bc:
+@loop:
         sta     $7fb000,x
         inx
         inx
         cpx     #$0800
-        bne     @e5bc
+        bne     @loop
         lda     $04da
         asl     a
         tax
@@ -285,7 +285,7 @@ L_8FE5B1:
         sta     $b4
         jsr     L_8F9780
         jsr     L_8FE38E
-@e5e2:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -294,34 +294,34 @@ L_8FE5B1:
 
 L_8FE5E3:
         lda     $04e6
-        beq     @e61b
+        beq     @return
         cmp     #$0002
-        beq     @e61c
+        beq     @ifAIs2
         cmp     #$0004
-        beq     @e61b
+        beq     @return
         cmp     #$0001
-        beq     @e5ff
+        beq     @ifAIs1
         inc     $0362
         inc     $0362
-        bra     @e605
-@e5ff:
+        bra     @join
+@ifAIs1:
         dec     $0362
         dec     $0362
-@e605:
+@join:
         lda     $0362
         and     #$01ff
-        beq     @e612
+        beq     @skipIfVar0362NoBits01FF
         cmp     #$0121
-        bcs     @e61b
-@e612:
+        bcs     @return
+@skipIfVar0362NoBits01FF:
         inc     $04e6
         lda     #$001e
         sta     $04d8
-@e61b:
+@return:
         rts
-@e61c:
+@ifAIs2:
         dec     $04d8
-        bne     @e65d
+        bne     @return2
         stz     $04e0
         stz     $04e4
         lda     $04de
@@ -330,7 +330,7 @@ L_8FE5E3:
         lda     $04e2
         and     $04d4
         ora     $b0
-        bne     @e65e
+        bne     @join2
         lda     $04d2
         inc     a
         clc
@@ -343,12 +343,12 @@ L_8FE5E3:
         sta     wCpuLevel+2
         ora     wCpuLevel
         cmp     #$000b
-        beq     @e65e
+        beq     @join2
         jsr     L_8FE38E
         inc     $04e6
-@e65d:
+@return2:
         rts
-@e65e:
+@join2:
         lda     #$0004
         sta     $04e6
         lda     #$0020
@@ -360,11 +360,11 @@ L_8FE66B:
         ora     wCpuLevel+2
         ora     $04de
         ora     $04e2
-        bne     @e67c
-        jmp     @e70c
-@e67c:
+        bne     @ifCpuLevelNonZero
+        jmp     @join2
+@ifCpuLevelNonZero:
         ldx     #$0020
-@e67f:
+@countLoop:
         phx
         lda     #$0000
         sta     $b0
@@ -374,16 +374,16 @@ L_8FE66B:
         plx
         jsl     L_8584A5
         dex
-        bne     @e67f
+        bne     @countLoop
         lda     wCpuLevel
         ora     wCpuLevel+2
-        bne     @e6ab
+        bne     @skipIfCpuLevelNonZero
         lda     #$0000
         sta     $b6
         stz     $b4
         stz     $b0
         jsl     QueueSound
-@e6ab:
+@skipIfCpuLevelNonZero:
         stz     $0370
         stz     $0372
         lda     $04de
@@ -392,12 +392,12 @@ L_8FE66B:
         lda     $04e2
         and     $04d4
         ora     $b0
-        bne     @e6e6
+        bne     @join
         lda     $051a
-        bne     @e6e6
+        bne     @join
         lda     $04e6
         cmp     #$0003
-        bcs     @e6e6
+        bcs     @join
         lda     $04d2
         inc     a
         clc
@@ -408,14 +408,14 @@ L_8FE66B:
         clc
         adc     wCpuLevel+2
         sta     wCpuLevel+2
-@e6e6:
+@join:
         lda     wCpuLevel
         ora     wCpuLevel+2
         sta     $b0
         cmp     #$000b
-        beq     @e71d
+        beq     @ifCpuLevelIs11
         lda     $051a
-        bne     @e70c
+        bne     @join2
         lda     $04d2
         and     $04de
         sta     $b0
@@ -423,42 +423,42 @@ L_8FE66B:
         and     $04e2
         ora     $b0
         sta     $b0
-        bra     @e71d
-@e70c:
+        bra     @ifCpuLevelIs11
+@join2:
         lda     $04da
         sta     $b0
-        bne     @e75a
+        bne     @skipIfVar04daNonZero
         jsr     L_8FEC89
         stz     wINIDISP
         stz     $b0
-        bra     @e76f
-@e71d:
+        bra     @return
+@ifCpuLevelIs11:
         lda     $b0
-        beq     @e76f
+        beq     @return
         lda     $04de
         and     $04d2
         sta     $b0
         lda     $04e2
         and     $04d4
         ora     $b0
-        beq     @e756
+        beq     @ifVar04e2Zero
         lda     #$0001
         sta     $b0
         lda     $04d4
         sta     $b2
         jsl     L_8FB164
         lda     $b0
-        bne     @e76f
+        bne     @return
         lda     $04d4
         sta     $b2
         stz     $b4
         stz     $b6
         jsl     L_8FE770
         stz     $b0
-        bra     @e76f
-@e756:
+        bra     @return
+@ifVar04e2Zero:
         jsl     VersusEnding
-@e75a:
+@skipIfVar04daNonZero:
         lda     #$0024
         sta     $b6
         stz     $b4
@@ -467,7 +467,7 @@ L_8FE66B:
         jsl     L_8FF281
         stz     $b0
         dec     $b0
-@e76f:
+@return:
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -480,17 +480,17 @@ L_8FE770:
         sta     $04d4
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @e784
+        beq     @skipIfCpuLevelZero
         lda     #$ffff
-@e784:
+@skipIfCpuLevelZero:
         inc     a
         sta     $051a
-        bne     @e795
+        bne     @skipIfCountNonZero
         lda     $b2
         sta     $04d4
         eor     #$ffff
         sta     $04d2
-@e795:
+@skipIfCountNonZero:
         lda     $b4
         sta     $04de
         sta     $04e0
@@ -498,26 +498,26 @@ L_8FE770:
         sta     $04e2
         sta     $04e4
         lda     $051a
-        bne     @e7bd
+        bne     @join
         lda     $b4
         eor     $b6
-        bne     @e7bd
+        bne     @join
         lda     $04d4
-        beq     @e7ba
+        beq     @ifVar04d4Zero
         stz     $04e0
-        bra     @e7bd
-@e7ba:
+        bra     @join
+@ifVar04d4Zero:
         stz     $04e4
-@e7bd:
+@join:
         stz     $04e6
         lda     $b4
         ora     $b6
-        bne     @e7d2
+        bne     @skipIfTmpB4NonZero
         inc     $04e6
         inc     $04e6
         inc     $04e6
         inc     $04e6
-@e7d2:
+@skipIfTmpB4NonZero:
         jsr     L_8F9904
         shorta
         lda     #$52
@@ -598,28 +598,28 @@ L_8FE770:
         lda     #$2404
         sta     wOamBuf+$2a
         lda     $051a
-        bne     @e8ad
+        bne     @ifVar051aNonZero
         lda     #$7070
         sta     wOamBuf+$20
         lda     #$7080
         sta     wOamBuf+$24
         lda     #$7090
         sta     wOamBuf+$28
-        bra     @e8bf
-@e8ad:
+        bra     @join2
+@ifVar051aNonZero:
         lda     #$5070
         sta     wOamBuf+$20
         lda     #$5080
         sta     wOamBuf+$24
         lda     #$5090
         sta     wOamBuf+$28
-@e8bf:
+@join2:
         stz     $04f0
         lda     #$0008
         sta     $04ec
         lda     #$0008
         sta     $04ee
-@e8ce:
+@countLoop:
         lda     #$0004
         sta     $b0
         sta     $b2
@@ -638,7 +638,7 @@ L_8FE770:
         adc     #$0008
         sta     $04f0
         dec     $04ec
-        bne     @e8ce
+        bne     @countLoop
         lda     $04f0
         clc
         adc     #$00c0
@@ -646,7 +646,7 @@ L_8FE770:
         lda     #$0008
         sta     $04ec
         dec     $04ee
-        bne     @e8ce
+        bne     @countLoop
         shorta
         lda     #$80
         sta     hVMAIN
@@ -655,14 +655,14 @@ L_8FE770:
         sta     hVMADDL
         ldx     #$0000
         ldy     #$0000
-@e928:
+@loop:
         lda     #$0010
         sta     hVMDATAL
         inx
         iny
         iny
         cpx     #$0400
-        bne     @e928
+        bne     @loop
         lda     #$0020
         sta     $b0
         lda     #$001c
@@ -682,25 +682,25 @@ L_8FE770:
         jsl     L_8F8206
         lda     $04de
         ora     $04e2
-        bne     @e975
+        bne     @skipIfVar04deNonZero
         lda     #$0026
         sta     $b6
         stz     $b4
         stz     $b0
         jsl     QueueSound
-@e975:
+@skipIfVar04deNonZero:
         stz     $04d6
         stz     $04da
         lda     $051a
-        beq     @e9cd
+        beq     @skipIfVar051aZero
         jsr     L_8F97B2
         lda     $04de
         ora     $04e2
-        bne     @e98e
+        bne     @ifVar04deNonZero
         jmp     L_8FE66B
-@e98e:
+@ifVar04deNonZero:
         ldx     #$0000
-@e991:
+@loop2:
         lda     #$0007
         sta     $b0
         txa
@@ -713,7 +713,7 @@ L_8FE770:
         plx
         inx
         cpx     #$0006
-        bne     @e991
+        bne     @loop2
         stz     $04e0
         stz     $04e4
         lda     $04de
@@ -721,38 +721,38 @@ L_8FE770:
         lda     $04e2
         sta     $04e4
         cmp     $04de
-        beq     @e9c4
-        bra     @e9ca
-@e9c4:
+        beq     @ifVar04e2IsVar04de
+        bra     @skipIfVar04e2IsNotVar04de
+@ifVar04e2IsVar04de:
         stz     $04e0
         stz     $04e4
-@e9ca:
+@skipIfVar04e2IsNotVar04de:
         jsr     L_8FE456
-@e9cd:
+@skipIfVar051aZero:
         jsl     L_8584A5
         jsr     L_8FE38E
         lda     #$000f
         sta     wINIDISP
-        jmp     @ea63
-@e9dd:
+        jmp     @skipIfJoy2PressNoBits9080
+@loop3:
         jsl     L_8584A5
         lda     wJoy1Press
         and     $04d2
         and     #$9080
-        bne     @e9f7
+        bne     @skipIfJoy1PressHasBits9080
         lda     wJoy2Press
         and     $04d4
         and     #$9080
-        beq     @ea63
-@e9f7:
+        beq     @skipIfJoy2PressNoBits9080
+@skipIfJoy1PressHasBits9080:
         lda     $051a
-        bne     @ea04
+        bne     @loop4
         lda     $04e6
         cmp     #$0003
-        bcc     @ea07
-@ea04:
+        bcc     @ifVar04e6Below3
+@loop4:
         jmp     L_8FE66B
-@ea07:
+@ifVar04e6Below3:
         lda     #$000c
         sta     $b6
         lda     #$0009
@@ -760,10 +760,10 @@ L_8FE770:
         stz     $b0
         jsl     QueueSound
         ldx     #$001e
-@ea1a:
+@countLoop2:
         jsl     L_8584A5
         dex
-        bne     @ea1a
+        bne     @countLoop2
         stz     $04e0
         stz     $04e4
         lda     $04de
@@ -772,7 +772,7 @@ L_8FE770:
         lda     $04e2
         and     $04d4
         ora     $b0
-        bne     @ea04
+        bne     @loop4
         lda     #$0003
         sta     $04e6
         stz     $04d6
@@ -788,31 +788,31 @@ L_8FE770:
         sta     wCpuLevel+2
         ora     wCpuLevel
         cmp     #$000b
-        beq     @ea04
+        beq     @loop4
         jsr     L_8FE38E
-@ea63:
+@skipIfJoy2PressNoBits9080:
         lda     $04e6
         cmp     #$0001
-        beq     @ea91
+        beq     @join3
         cmp     #$0003
-        beq     @ea91
+        beq     @join3
         lda     $051a
-        bne     @ea91
+        bne     @join3
         inc     $04d6
         lda     $04d6
         cmp     #$005a
-        bne     @ea91
+        bne     @join3
         stz     $04d6
         inc     $04e6
         lda     $04e6
         cmp     #$0005
-        bne     @ea91
+        bne     @join3
         jmp     L_8FE66B
-@ea91:
+@join3:
         lda     $051a
-        bne     @ea99
-        jmp     @ead0
-@ea99:
+        bne     @ifVar051aNonZero2
+        jmp     @join4
+@ifVar051aNonZero2:
         lda     wJoy1Press
         and     $04d2
         sta     $04e8
@@ -821,9 +821,9 @@ L_8FE770:
         ora     $04e8
         and     #$0300
         sta     $04e8
-        bne     @eab6
-        jmp     @ead0
-@eab6:
+        bne     @ifJoy2PressHasBits0300
+        jmp     @join4
+@ifJoy2PressHasBits0300:
         lda     #$000b
         sta     $b6
         lda     #$0009
@@ -834,11 +834,11 @@ L_8FE770:
         inc     a
         and     #$0001
         sta     $04da
-@ead0:
+@join4:
         jsr     L_8FE5B1
         jsr     L_8FE5E3
         jsr     L_8FE3DF
-        jmp     @e9dd
+        jmp     @loop3
 
 ; ------------------------------------------------------------------------------
 

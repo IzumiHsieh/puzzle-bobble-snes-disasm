@@ -68,15 +68,15 @@ CpuUpdate:
         longai
         ldy     wPlayer
         lda     wDemoMode
-        bne     @f6c3
+        bne     @return
         lda     wCpuLevel,y
-        beq     @f6c3
+        beq     @return
         ldx     $0ac0
-        bmi     @f6c0
+        bmi     @skipIfVar0ac0Negative
         jsr     (.loword(TblF78A),x)
-@f6c0:
+@skipIfVar0ac0Negative:
         jsr     CpuDriveCannon
-@f6c3:
+@return:
         plb
         plp
         ply
@@ -95,12 +95,12 @@ CpuDriveCannon:
         lda     $098c
         ora     wClearWait
         ora     $0aec
-        bne     @f6e4
+        bne     @return
         lda     $0ad6
         asl     a
         tax
         jsr     (.loword(TblF6E5),x)
-@f6e4:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -118,13 +118,13 @@ TblF6E5:
 TblF6E5_0:
 .a16
         lda     $0ac4
-        bne     @f703
+        bne     @ifVar0ac4NonZero
         lda     #$0000
         jsr     CpuGetParam
         sta     $0adc
         inc     $0ad6
         rts
-@f703:
+@ifVar0ac4NonZero:
         inc     $0ad6
         inc     $0ad6
         rts
@@ -136,10 +136,10 @@ TblF6E5_0:
 ; count down the delay
 TblF6E5_1:
         dec     $0adc
-        beq     @f712
-        bmi     @f712
+        beq     @join
+        bmi     @join
         rts
-@f712:
+@join:
         inc     $0ad6
 
 ; ------------------------------------------------------------------------------
@@ -149,20 +149,20 @@ TblF6E5_1:
 ; calm: with chance param 3 / 16 wait param 1 more frames. danger: param 2
 TblF6E5_2:
         lda     $0ac4
-        bne     @f736
+        bne     @ifVar0ac4NonZero
         lda     #$0003
         jsr     CpuRollChance
-        bcc     @f729
+        bcc     @ifCpuRollChanceCarryClear
         stz     $0adc
         inc     $0ad6
         rts
-@f729:
+@ifCpuRollChanceCarryClear:
         lda     #$0001
         jsr     CpuGetParam
         sta     $0adc
         inc     $0ad6
         rts
-@f736:
+@ifVar0ac4NonZero:
         lda     #$0002
         jsr     CpuGetParam
         sta     $0adc
@@ -177,32 +177,32 @@ TblF6E5_2:
 TblF6E5_3:
         lda     $0adc
         dec     a
-        bpl     @f74c
+        bpl     @skipIfCountPositive
         lda     #$0000
-@f74c:
+@skipIfCountPositive:
         sta     $0adc
         lda     $0ad2
         sec
         ldy     wPlayer
         sbc     wAimAngle,y
-        bne     @f762
+        bne     @ifPlayerNonZero
         lda     $0adc
-        beq     @f773
-        bra     @f772
-@f762:
-        bpl     @f76c
+        beq     @ifVar0adcZero
+        bra     @return
+@ifPlayerNonZero:
+        bpl     @ifAPositive
         lda     #$0200
         tsb     wJoyHeld
-        bra     @f772
-@f76c:
+        bra     @return
+@ifAPositive:
         lda     #$0100
         tsb     wJoyHeld
-@f772:
+@return:
         rts
-@f773:
+@ifVar0adcZero:
         lda     $0ad4
-        bmi     @f772
-        beq     @f772
+        bmi     @return
+        beq     @return
         inc     $0ad6
 
 ; ------------------------------------------------------------------------------
@@ -249,20 +249,20 @@ TblF78A_0:
 TblF78A_1:
         lda     #$0001
         sta     $0acc
-@f7bc:
+@countLoop:
         lda     $0ac6
         lsr     a
         ora     #$0040
-        bcc     @f7c8
+        bcc     @skipIfVar0ac6CarryClear
         eor     #$007f
-@f7c8:
+@skipIfVar0ac6CarryClear:
         sta     $b0
         jsr     CpuSimulateShot
         lda     $b2
         and     #$00fe
         tax
         lda     $7ffc00,x
-        bne     @f7f2
+        bne     @skipIfVar7ffc00NonZero
         lda     $b0
         sta     $7ffc00,x
         sta     $0aca
@@ -273,18 +273,18 @@ TblF78A_1:
         inx
         inx
         stx     $0ace
-@f7f2:
+@skipIfVar7ffc00NonZero:
         lda     $0ac6
         inc     a
         cmp     #$0078
-        bcs     @f80a
+        bcs     @ifCountAtLeast120
         sta     $0ac6
         dec     $0acc
-        bne     @f7bc
+        bne     @countLoop
         lda     #$0002
         sta     $0ac0
         rts
-@f80a:
+@ifCountAtLeast120:
         lda     #$0004
         sta     $0ac0
         rts
@@ -313,19 +313,19 @@ TblF78A_2:
 TblF78A_3:
 .i16
         ldx     $0ac6
-@f82a:
+@loop:
         cpx     #$0100
-        beq     @f839
+        beq     @ifXIsx100
         lda     $7ffc00,x
-        bne     @f840
+        bne     @ifVar7ffc00NonZero
         inx
         inx
-        bra     @f82a
-@f839:
+        bra     @loop
+@ifXIsx100:
         lda     #$0008
         sta     $0ac0
         rts
-@f840:
+@ifVar7ffc00NonZero:
         stx     $0ac6
         stx     $b0
         ldy     wPlayer
@@ -336,15 +336,15 @@ TblF78A_3:
         plx
         sta     $7ffe00,x
         cmp     #$0002
-        bcc     @f86f
+        bcc     @join
         cmp     $0ac8
-        bcc     @f86f
-        beq     @f86f
+        bcc     @join
+        beq     @join
         sta     $0ac8
         lda     $7ffc00,x
         sta     $0aca
         inc     $0acc
-@f86f:
+@join:
         inx
         inx
         stx     $0ac6
@@ -361,39 +361,39 @@ TblF78A_3:
 ; danger: best score
 TblF78A_4:
         lda     $0ac4
-        bne     @f8a6
+        bne     @ifVar0ac4NonZero
         lda     $0acc
-        beq     @f89c
+        beq     @ifVar0accZero
         dec     a
-        bne     @f88a
-        bra     @f89f
-@f88a:
+        bne     @ifCountNonZero
+        bra     @skipIfCountZero
+@ifCountNonZero:
         lda     #$0005
         jsr     CpuRollChance
-        bcs     @f897
+        bcs     @ifCpuRollChanceCarrySet
         jsr     CpuAimFirstPop
-        bra     @f89f
-@f897:
+        bra     @skipIfCountZero
+@ifCpuRollChanceCarrySet:
         jsr     CpuAimBest
-        bra     @f89f
-@f89c:
+        bra     @skipIfCountZero
+@ifVar0accZero:
         jsr     CpuAimHighest
-@f89f:
+@skipIfCountZero:
         lda     #$0010
         sta     $0ac0
         rts
-@f8a6:
+@ifVar0ac4NonZero:
         lda     $0acc
-        beq     @f8b5
+        beq     @ifVar0accZero2
         dec     a
-        bne     @f8b0
-        bra     @f8b8
-@f8b0:
+        bne     @ifCountNonZero2
+        bra     @skipIfCountZero2
+@ifCountNonZero2:
         jsr     CpuAimBest
-        bra     @f8b8
-@f8b5:
+        bra     @skipIfCountZero2
+@ifVar0accZero2:
         jsr     CpuAimHighest
-@f8b8:
+@skipIfCountZero2:
         lda     #$0010
         sta     $0ac0
         rts
@@ -407,23 +407,23 @@ TblF78A_8:
         lda     #$0007
         jsr     CpuRollChance
         lda     #$0000
-        bcs     @f8d8
+        bcs     @skipIfValueCarrySet
         jsl     RngNext
         lda     wRngSeed
         and     #$0004
         clc
         sbc     #$0002
-@f8d8:
+@skipIfValueCarrySet:
         clc
         adc     $0aca
         cmp     #$0004
-        bcs     @f8e4
+        bcs     @skipIfRngSeedAtLeast4
         lda     #$0004
-@f8e4:
+@skipIfRngSeedAtLeast4:
         cmp     #$007c
-        bcc     @f8ec
+        bcc     @skipIfABelow124
         lda     #$007c
-@f8ec:
+@skipIfABelow124:
         sta     $0ad2
         lda     #$0001
         sta     $0ad4
@@ -459,9 +459,9 @@ TblF78A_7:
         tax
         lda     $7ffe00,x
         cmp     #$0003
-        bcs     @f958
+        bcs     @join
         lda     $7ffc00,x
-        beq     @f958
+        beq     @join
         stx     $b4
         lda     wCurBall,y
         sta     $b6
@@ -470,40 +470,40 @@ TblF78A_7:
         lda     $7fff00,x
         tax
         lda     $7ffc00,x
-        beq     @f958
+        beq     @join
         stx     $b0
         lda     wNextBall,y
         sta     $b2
         cpx     $b8
-        beq     @f958
+        beq     @join
         pei     ($b8)
         jsr     CpuScorePair
         plx
         cmp     $0acc
-        beq     @f958
-        bcc     @f958
+        beq     @join
+        bcc     @join
         sta     $0acc
         lda     $7ffc00,x
         sta     $0aca
-@f958:
+@join:
         ldx     $0ac6
         inx
         inx
         stx     $0ac6
         cpx     $0ace
-        bne     @f975
+        bne     @skipIfXIsNotVar0ace
         stz     $0ac6
         ldx     $0ac8
         inx
         inx
         stx     $0ac8
         cpx     $0ace
-        beq     @f97c
-@f975:
+        beq     @ifXIsVar0ace
+@skipIfXIsNotVar0ace:
         lda     #$000e
         sta     $0ac0
         rts
-@f97c:
+@ifXIsVar0ace:
         lda     #$0010
         sta     $0ac0
         rts
@@ -516,16 +516,16 @@ CpuAimHighest:
         ldx     #$0000
         lda     #$0040
         sta     $0aca
-@f98c:
+@skipIfXBelow176:
         lda     $7ffc00,x
-        beq     @f996
+        beq     @ifVar7ffc00Zero
         sta     $0aca
         rts
-@f996:
+@ifVar7ffc00Zero:
         inx
         inx
         cpx     #$00b0
-        bcc     @f98c
+        bcc     @skipIfXBelow176
         rts
 
 ; ------------------------------------------------------------------------------
@@ -537,25 +537,25 @@ CpuAimBest:
         lda     #$0040
         sta     $0aca
         stz     $b0
-@f9a9:
+@loop:
         lda     [$c0]
         and     #$00ff
         cmp     #$00ff
-        beq     @f9d1
+        beq     @return
         tax
         lda     $7ffc00,x
-        beq     @f9cd
+        beq     @join
         lda     $7ffe00,x
         cmp     $b0
-        beq     @f9cd
-        bcc     @f9cd
+        beq     @join
+        bcc     @join
         sta     $b0
         lda     $7ffc00,x
         sta     $0aca
-@f9cd:
+@join:
         inc     $c0
-        bra     @f9a9
-@f9d1:
+        bra     @loop
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -566,24 +566,24 @@ CpuAimFirstPop:
         jsr     CpuGetPriorityList
         lda     #$0040
         sta     $0aca
-@f9db:
+@join:
         lda     [$c0]
         and     #$00ff
         cmp     #$00ff
-        beq     @fa01
+        beq     @return
         tax
         lda     $7ffc00,x
-        beq     @f9fd
+        beq     @join2
         lda     $7ffe00,x
         cmp     #$0003
-        bcc     @f9fd
+        bcc     @join2
         lda     $7ffc00,x
         sta     $0aca
         rts
-@f9fd:
+@join2:
         inc     $c0
-        bra     @f9db
-@fa01:
+        bra     @join
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -609,10 +609,10 @@ CpuGetPriorityList:
         sta     $c2
         ldy     wPlayer
         lda     wRowParity,y
-        beq     @fa4f
+        beq     @return
         lda     $c4
         sta     $c0
-@fa4f:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -624,11 +624,11 @@ CpuClearAngles:
         longai
         lda     #$0000
         ldx     #$00fe
-@fa59:
+@countLoop:
         sta     $7ffc00,x
         dex
         dex
-        bpl     @fa59
+        bpl     @countLoop
         plp
         rts
 
@@ -691,25 +691,25 @@ CpuSimulateShot:
         asl     a
         tax
         lda     wRowParity,y
-        bne     @fb1b
+        bne     @ifRowParityNonZero
         ldy     .loword(ShotPathTblRow8),x
-        bra     @fb1e
-@fb1b:
+        bra     @loop
+@ifRowParityNonZero:
         ldy     .loword(ShotPathTblRow7),x
-@fb1e:
+@loop:
         lda     a:$0000,y
         and     #$00ff
         cmp     #$00ff
-        beq     @fb37
+        beq     @join
         ora     $b2
         tax
         lda     f:wBoard,x
-        bne     @fb37
+        bne     @join
         iny
         iny
         iny
-        bra     @fb1e
-@fb37:
+        bra     @loop
+@join:
         lda     a:$0001,y
         and     #$00ff
         asl     a
@@ -812,9 +812,9 @@ CpuScoreCell:
         sta     f:wBoard,x
         lda     $b4
         cmp     #$0003
-        bcs     @fbc6
+        bcs     @ifTmpB4AtLeast3
         rts
-@fbc6:
+@ifTmpB4AtLeast3:
         clc
         adc     #$0008
         rts

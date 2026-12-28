@@ -18,32 +18,32 @@ CheckBoardLost:
         longai
         ldy     wPlayer
         lda     $084e,y
-        bne     @c08a
+        bne     @notLost
         lda     wTwoBoards
-        beq     @c075
+        beq     @scanRows
         lda     wBallCount,y
-        bne     @c075
+        bne     @scanRows
         tya
         lsr     a
         inc     a
         eor     #$0003
         ora     wRoundResult
         sta     wRoundResult
-@c075:
+@scanRows:
         ldx     #$000e
         lda     #$0000
         cpy     #$0000
-        bne     @c097
-@c080:
+        bne     @rightBoardLoop
+@leftBoardLoop:
         ora     f:wBoard+$b0,x
-        bne     @c08c
+        bne     @lost
         dex
         dex
-        bpl     @c080
-@c08a:
+        bpl     @leftBoardLoop
+@notLost:
         plp
         rts
-@c08c:
+@lost:
         tya
         lsr     a
         inc     a
@@ -51,11 +51,11 @@ CheckBoardLost:
         sta     wRoundResult
         plp
         rts
-@c097:
+@rightBoardLoop:
         ora     f:wBoard+$1b0,x
-        bne     @c08c
+        bne     @lost
         dex
         dex
-        bpl     @c097
+        bpl     @rightBoardLoop
         plp
         rts

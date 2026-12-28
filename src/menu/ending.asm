@@ -16,7 +16,7 @@ L_8FBB6D:
 .a16
 .i16
         ldx     #$0020
-@bb70:
+@countLoop:
         phx
         lda     #$0000
         sta     $b0
@@ -24,13 +24,13 @@ L_8FBB6D:
         sta     $b2
         jsl     L_8F8410
         ldx     #$0000
-@bb82:
+@loop:
         lda     $0449,x
         sec
         sbc     #$0400
-        bpl     @bb8e
+        bpl     @skipIfVar0449Positive
         lda     #$0000
-@bb8e:
+@skipIfVar0449Positive:
         sta     $0449,x
         inx
         inx
@@ -38,12 +38,12 @@ L_8FBB6D:
         inx
         inx
         cpx     #$005f
-        bne     @bb82
+        bne     @loop
         plx
         jsl     L_8584A5
         jsl     L_8584A5
         dex
-        bne     @bb70
+        bne     @countLoop
         shorta
         stz     hW12SEL
         stz     hW34SEL
@@ -159,13 +159,13 @@ VersusEnding:
         lda     #$00dc
         sta     $04da
         ldx     #$0000
-@bcbf:
+@loop:
         lda     f:D_8FBAFD,x
         sta     $0446,x
         inx
         inx
         cpx     #$0060
-        bcc     @bcbf
+        bcc     @loop
         shorta
         lda     #$33
         sta     hW12SEL
@@ -206,32 +206,32 @@ VersusEnding:
         sta     wINIDISP
         lda     #$0001
         sta     $0372
-@bd38:
+@loop2:
         lda     $04d2
         cmp     #$0348
-        bcc     @bd48
+        bcc     @join
         cmp     #$1716
-        bcs     @bd48
+        bcs     @join
         jsr     ScrollCredits
-@bd48:
+@join:
         lda     $04d2
         and     #$0003
-        bne     @bd53
+        bne     @skipIfVar04d2HasBits0003
         dec     $0364
-@bd53:
+@skipIfVar04d2HasBits0003:
         lda     $04d2
         cmp     #$133c
-        bcc     @bd6b
+        bcc     @join2
         lda     $0362
-        beq     @bd6b
+        beq     @join2
         lda     $04d2
         and     #$0007
-        bne     @bd6b
+        bne     @join2
         inc     $0362
-@bd6b:
+@join2:
         lda     $04d2
         cmp     #$16f8
-        bne     @bd8e
+        bne     @skipIfVar04d2IsNotx16F8
         lda     #$0010
         sta     $b0
         lda     #$0040
@@ -243,10 +243,10 @@ VersusEnding:
         sta     $c2
         longa
         jsl     L_8F81E4
-@bd8e:
+@skipIfVar04d2IsNotx16F8:
         lda     $04d2
         cmp     #$1716
-        bne     @bdaf
+        bne     @skipIfVar04d2IsNotx1716
         stz     $0366
         lda     #.loword(TheEndText)
         sta     $c0
@@ -257,15 +257,15 @@ VersusEnding:
         sta     $c2
         longa
         jsl     L_8F8337
-@bdaf:
+@skipIfVar04d2IsNotx1716:
         lda     $04d2
         cmp     #$1842
-        bne     @bdba
+        bne     @ifVar04d2IsNotx1842
         jmp     L_8FBB6D
-@bdba:
+@ifVar04d2IsNotx1842:
         jsl     L_8584A5
         inc     $04d2
-        jmp     @bd38
+        jmp     @loop2
 
 ; ------------------------------------------------------------------------------
 
@@ -490,71 +490,71 @@ StoryEnding:
         sta     wINIDISP
         lda     #$0001
         sta     $0372
-@bfe3:
+@join:
         lda     $04d4
-        bne     @bfee
+        bne     @ifVar04d4NonZero
         jsr     L_8FD7E3
-        jmp     @c050
-@bfee:
+        jmp     @join2
+@ifVar04d4NonZero:
         dec     a
-        bne     @bff7
+        bne     @ifCountNonZero
         jsr     L_8FD3D7
-        jmp     @c050
-@bff7:
+        jmp     @join2
+@ifCountNonZero:
         pha
         jsr     ScrollCredits
         pla
         dec     a
-        bne     @c00a
+        bne     @ifCountNonZero2
         lda     #$0000
         sta     $b0
         jsr     L_8FC581
-        jmp     @c050
-@c00a:
+        jmp     @join2
+@ifCountNonZero2:
         dec     a
-        bne     @c013
+        bne     @ifCountNonZero3
         jsr     L_8FCCD0
-        jmp     @c050
-@c013:
+        jmp     @join2
+@ifCountNonZero3:
         dec     a
-        bne     @c021
+        bne     @ifCountNonZero4
         lda     #$0001
         sta     $b0
         jsr     L_8FC581
-        jmp     @c050
-@c021:
+        jmp     @join2
+@ifCountNonZero4:
         dec     a
-        bne     @c02f
+        bne     @ifCountNonZero5
         lda     #$0002
         sta     $b0
         jsr     L_8FC581
-        jmp     @c050
-@c02f:
+        jmp     @join2
+@ifCountNonZero5:
         dec     a
-        bne     @c038
+        bne     @ifCountNonZero6
         jsr     L_8FDF0C
-        jmp     @c050
-@c038:
+        jmp     @join2
+@ifCountNonZero6:
         dec     a
-        bne     @c046
+        bne     @ifCountNonZero7
         lda     #$0003
         sta     $b0
         jsr     L_8FC581
-        jmp     @c050
-@c046:
+        jmp     @join2
+@ifCountNonZero7:
         dec     a
-        bne     @c04f
+        bne     @return
         jsr     L_8FE2AA
-        jmp     @c050
-@c04f:
+        jmp     @join2
+@return:
         rtl
-@c050:
+@join2:
         lda     $04d4
         cmp     #$0001
-        bne     @c090
+        bne     @join3
         lda     $04d2
         cmp     #$04b0
-        bne     @c090
+        bne     @join3
         lda     #$0000
         sta     $b6
         lda     #$0009
@@ -573,25 +573,25 @@ StoryEnding:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-@c090:
+@join3:
         lda     $04d4
-        bne     @c0ad
+        bne     @join4
         lda     $04d2
         cmp     #$01c7
-        bne     @c0ad
+        bne     @join4
         lda     #$000a
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@c0ad:
+@join4:
         lda     $04d4
         cmp     #$0001
-        bne     @c0e0
+        bne     @join5
         lda     $04d2
         cmp     #$0186
-        bne     @c0e0
+        bne     @join5
         lda     #$00f3
         sta     $b0
         lda     #$0001
@@ -605,13 +605,13 @@ StoryEnding:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@c0e0:
+@join5:
         lda     $04d4
         cmp     #$0001
-        bne     @c103
+        bne     @join6
         lda     $04d2
         cmp     #$0438
-        bne     @c103
+        bne     @join6
         lda     #$00f3
         sta     $b0
         lda     #$003c
@@ -619,9 +619,9 @@ StoryEnding:
         lda     #$0000
         sta     $b6
         jsl     QueueSound
-@c103:
+@join6:
         jsl     L_8584A5
-        jmp     @bfe3
+        jmp     @join
 
 ; ------------------------------------------------------------------------------
 
@@ -638,10 +638,10 @@ StoryEnding:
 
 ScrollCredits:
         lda     $04da
-        beq     @c439
+        beq     @ifVar04daZero
         dec     $04da
-        jmp     @c4b9
-@c439:
+        jmp     @return
+@ifVar04daZero:
 .a16
 .i16
         lda     wFrameCounter
@@ -650,7 +650,7 @@ ScrollCredits:
         lda     $0366
         and     #$0007
         ora     $b0
-        bne     @c4ae
+        bne     @join
         lda     $0366
         asl     a
         asl     a
@@ -662,18 +662,18 @@ ScrollCredits:
         tax
         ldy     #$001f
         lda     #$0000
-@c461:
+@countLoop:
         sta     $7e2000,x
         inx
         inx
         dey
-        bne     @c461
+        bne     @countLoop
         lda     $04d6
         inc     a
-        beq     @c4ae
+        beq     @join
         dec     $04d6
-        bne     @c4ae
-@c475:
+        bne     @join
+@loop:
         ldx     $04d8
         lda     f:CreditsScript,x
         clc
@@ -698,11 +698,11 @@ ScrollCredits:
         stx     $04d8
         jsl     L_8F8337
         lda     $04d6
-        beq     @c475
-@c4ae:
+        beq     @loop
+@join:
         lda     wFrameCounter
         and     #$0003
-        bne     @c4b9
+        bne     @return
         inc     $0366
-@c4b9:
+@return:
         rts

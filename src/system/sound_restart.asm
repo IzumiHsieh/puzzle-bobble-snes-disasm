@@ -22,24 +22,24 @@ ReloadSoundBank:
         ora     wDemoMode
         ora     wBossFlag
         ora     wSurvival
-        beq     @feaa
-        jmp     @ff08
-@feaa:
+        beq     @loop
+        jmp     @return
+@loop:
         shortai
         lda     hAPUIO3
-        beq     @feb7
+        beq     @ifApuio3Zero
         jsl     L_8584A5
-        bra     @feaa
-@feb7:
+        bra     @loop
+@ifApuio3Zero:
         longai
         lda     #$00ff
         sta     $b0
         jsl     QueueSound
-@fec2:
+@loop2:
         jsl     L_8584A5
         lda     hAPUIO0
         cmp     #$bbaa
-        bne     @fec2
+        bne     @loop2
         lda     $0992
         dec     a
         pha
@@ -53,22 +53,22 @@ ReloadSoundBank:
         lda     .loword(SoundBankBRounds),y
         and     .loword(D_85FF0B),x
         and     #$00ff
-        bne     @fef3
+        bne     @ifSoundBankBRoundsHasBits00FF
         lda     #.loword(SoundData3)
         sta     $c0
         lda     #^SoundData3
         sta     $c2
-        bra     @fefd
-@fef3:
+        bra     @join
+@ifSoundBankBRoundsHasBits00FF:
         lda     #.loword(SoundData4)
         sta     $c0
         lda     #^SoundData4
         sta     $c2
-@fefd:
+@join:
         jsl     UploadSoundData
         stz     $04f4
         jsl     L_85BA4A
-@ff08:
+@return:
         plb
         plp
         rtl
