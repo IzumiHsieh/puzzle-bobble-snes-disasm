@@ -12,6 +12,9 @@
 
 ; $809E82-$809EA1 (32 bytes)
 
+; sprite tile and palette of the loaded and next ball, by value. value 12 (wild shot)
+; also adds $082c, which steps 0, 2, 4 every 8 frames (SpriteSlotFinish)
+HeldBallTiles:
 D_809E82:
         .incbin "assets/data/bank_80/809e82.bin", $0000, $0018
 D_809E9A:

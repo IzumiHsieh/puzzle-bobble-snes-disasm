@@ -303,17 +303,23 @@ BOSS_PALETTES = 0x88F739
 
 
 def bubbles_png(rom):
-    """Top row: cell values 1 to 12, left to right (12 is the wild shot). Bottom
-    row: value 12 as it looks around Super Drunk, in the order above."""
+    """Top row: board images of cell values 1 to 11. Middle row: value 12, the
+    bubbles around Super Drunk, in the order above. Bottom row: the three frames of
+    the wild shot, a sprite that is also value 12 while loaded and in flight."""
     colors = _screen_colors(rom, 0)
-    rows = _canvas(12 * 20, 40)
-    for value in range(1, 13):
+    rows = _canvas(11 * 20, 60)
+    for value in range(1, 12):
         _draw_ball(rows, rom, value, (value - 1) * 20 + 2, 2, colors)
     for n, block in enumerate(BOSS_BUBBLE_COLORS):
         boss = list(colors)
         boss[64:80] = _palette(rom, BOSS_PALETTES + block)
         _draw_ball(rows, rom, 12, n * 20 + 2, 22, boss)
-    return _png(12 * 20, 40, rows)
+    # HeldBallTiles gives value 12 tile $166, sprite palette 2. $082c adds 0, 2 or 4
+    common = _stream(rom, 0x82A634)
+    for n in range(3):
+        _draw(rows, common, 0x166 + 2 * n, n * 20 + 2, 42,
+              _palette(rom, OBJ_PALETTES[2]), size=16)
+    return _png(11 * 20, 60, rows)
 
 
 def _draw_arrow(rows, rom, angle, colors, dx=0, dy=0):
