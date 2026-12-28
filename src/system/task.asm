@@ -3,16 +3,16 @@
 ; +----------------------------------------------------------------------------+
 ; | file: task.asm                                                             |
 ; |                                                                            |
-; | description: cooperative task switcher (L_8584A5 = wait one frame)         |
+; | description: cooperative task switcher (WaitFrame = wait one frame)         |
 ; +----------------------------------------------------------------------------+
 
 .segment "system_code"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_858487 ]  $858487
+; [ RunTasks ]  $858487
 
-L_858487:
+RunTasks:
         longai
         phb
         tsc
@@ -36,9 +36,11 @@ L_858491:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8584A5 ]  $8584A5
+; [ WaitFrame ]  $8584A5
 
-L_8584A5:
+; Cooperative: only one task is ever started (the game). No interrupts exist, so
+; nothing runs "in between" except what a task calls before it waits.
+WaitFrame:
         php
         longai
         phy
@@ -64,9 +66,9 @@ L_8584B7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8584C8 ]  $8584C8
+; [ StartTask ]  $8584C8
 
-L_8584C8:
+StartTask:
         php
         longai
         and     #$000f

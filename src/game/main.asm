@@ -207,7 +207,7 @@ L_808019:
         pha
         lda     #$0080
         sta     wINIDISP
-        jsl     L_8584A5
+        jsl     WaitFrame
         jsl     L_8F8000
         lda     #$0000
         sta     $b0

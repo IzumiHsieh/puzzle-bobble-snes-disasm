@@ -220,7 +220,7 @@ L_8F9DF9:
         stz     $04d8
         stz     $04dc
         stz     $04f0
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     #$000f
         sta     wINIDISP
         lda     #$0023
@@ -230,7 +230,7 @@ L_8F9DF9:
         jsl     QueueSound
         bra     @ifJoy2PressNoBits9080
 @loop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     wJoy1Press
         and     #$9080
         bne     @skipIfJoy1PressHasBits9080
@@ -445,7 +445,7 @@ L_8F9DF9:
         stz     $04dc
         lda     #$0258
         sta     $04de
-        jsl     L_8584A5
+        jsl     WaitFrame
         inc     $0370
         lda     #.loword(TitleCopyright1)
         sta     $c0
@@ -473,7 +473,7 @@ L_8F9DF9:
         sta     wINIDISP
         bra     @ifJoy2PressNoBits90802
 @loop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     $04de
         cmp     #$023a
         bne     @skipIfVar04deIsNotx23A
@@ -503,7 +503,7 @@ L_8F9DF9:
         lda     #$0020
         sta     $04d2
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dec     $04d2
         bne     @countLoop
 @skipIfVar04deZero:

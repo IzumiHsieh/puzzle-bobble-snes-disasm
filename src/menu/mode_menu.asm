@@ -140,7 +140,7 @@ ModeMenu:
         sta     wINIDISP
         jmp     @ifJoy2PressNoBits9080
 @loop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     wJoy1Press
         and     $04d2
         and     #$9080
@@ -160,7 +160,7 @@ ModeMenu:
         jsl     QueueSound
         ldx     #$001e
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     $04d8

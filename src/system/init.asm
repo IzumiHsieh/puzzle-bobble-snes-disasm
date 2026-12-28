@@ -205,7 +205,7 @@ Init:
         php
         longai
         lda     #$0001
-        jsl     L_8584C8
+        jsl     StartTask
         shorta
         lda     #$80
         sta     $01,x
@@ -231,7 +231,7 @@ Init:
         lda     #$8000
         sta     $035c
 
-L_8581F9:
+FrameEnd:
         longai
         stz     $03b6
         longa

@@ -57,8 +57,8 @@ VBlank_Update:
         jsr     ReadPads
         longai
         jsl     UpdateSound
-        jsr     L_858487
-        jmp     L_8581F9
+        jsr     RunTasks
+        jmp     FrameEnd
 
 ; ------------------------------------------------------------------------------
 

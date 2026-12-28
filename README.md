@@ -165,6 +165,8 @@ libgme: `ffmpeg -i "35 title.spc" -t 60 title.mp3`). The build does not read
 them back yet. The format is in
 [notes/findings.md](notes/findings.md).
 
+What is still to be done: [notes/roadmap.md](notes/roadmap.md).
+
 ## Conventions
 
 - `L_80C182` and `D_80C539` are unnamed code and data. The number is the

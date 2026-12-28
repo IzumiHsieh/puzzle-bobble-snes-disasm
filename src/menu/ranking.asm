@@ -465,7 +465,7 @@ L_8FF24B:
         sta     $b2
         jsl     L_8F8410
         plx
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         stz     $0b58
@@ -499,12 +499,12 @@ L_8FF281:
         stz     $04e0
         stz     $04e8
         jsr     L_8FF0F8
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     #$000f
         sta     wINIDISP
         bra     @ifJoy1PressNoBits9080
 @loop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     wJoy1Press
         ora     wJoy2Press
         and     #$9080

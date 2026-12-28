@@ -126,7 +126,7 @@ L_8FAD32:
         jsl     QueueSound
         ldx     #$001e
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     #$0000
@@ -143,8 +143,8 @@ L_8FAD32:
 ; [ L_8FAD60 ]  $8FAD60
 
 L_8FAD60:
-        jsl     L_8584A5
-        jsl     L_8584A5
+        jsl     WaitFrame
+        jsl     WaitFrame
         lda     #$0005
         sec
         sbc     wDropSetting
@@ -225,7 +225,7 @@ L_8FAD60:
         sta     wINIDISP
         bra     @join
 @loop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
 @join:
         jsr     L_8FA7B3
         jsr     L_8FA892
@@ -246,7 +246,7 @@ L_8FAD60:
         jsl     QueueSound
         ldx     #$001e
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         jsr     L_8FAD60

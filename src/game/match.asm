@@ -22,9 +22,9 @@ L_80D44A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D450 ]  $80D450
+; [ ClearVisited ]  $80D450
 
-L_80D450:
+ClearVisited:
         lda     #$0000
         sta     f:wBoardVisited,x
         txa
@@ -42,6 +42,8 @@ L_80D450:
 ; [ CountMatchGroup ]  $80D466
 ; flood fill of same value; count in $B4; 3+ pops
 
+; Resets S to the player's private stack and clears wBoardVisited, both shared
+; with a suspended MaskScan.
 CountMatchGroup:
         php
         phb
@@ -75,13 +77,13 @@ CountMatchGroup:
         xba
         sta     $b0
         tax
-        jsl     L_80D450
+        jsl     ClearVisited
         stz     $b4
         lda     $bc
         pha
         lda     $be
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $b8
@@ -92,9 +94,9 @@ CountMatchGroup:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D4B9 ]  $80D4B9
+; [ MatchVisit ]  $80D4B9
 
-L_80D4B9:
+MatchVisit:
         lda     $05,s
         bmi     @done
         cmp     #$000f
@@ -126,7 +128,7 @@ L_80D4B9:
         pha
         lda     $05,s
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $05,s                   ; neighbor: right (pos+2)
@@ -135,7 +137,7 @@ L_80D4B9:
         pha
         lda     $05,s
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $05,s                   ; neighbor: up-left
@@ -144,7 +146,7 @@ L_80D4B9:
         lda     $05,s
         dec     a
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $05,s                   ; neighbor: down-left
@@ -153,7 +155,7 @@ L_80D4B9:
         lda     $05,s
         dec     a
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $05,s                   ; neighbor: up-right
@@ -162,7 +164,7 @@ L_80D4B9:
         lda     $05,s
         inc     a
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
         lda     $05,s                   ; neighbor: down-right
@@ -171,7 +173,7 @@ L_80D4B9:
         lda     $05,s
         inc     a
         pha
-        jsr     L_80D4B9
+        jsr     MatchVisit
         pla
         pla
 @done:

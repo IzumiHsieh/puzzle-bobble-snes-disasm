@@ -372,7 +372,7 @@ L_8FE66B:
         sta     $b2
         jsl     L_8F8410
         plx
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     wCpuLevel
@@ -729,13 +729,13 @@ L_8FE770:
 @skipIfVar04e2IsNotVar04de:
         jsr     L_8FE456
 @skipIfVar051aZero:
-        jsl     L_8584A5
+        jsl     WaitFrame
         jsr     L_8FE38E
         lda     #$000f
         sta     wINIDISP
         jmp     @skipIfJoy2PressNoBits9080
 @loop3:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     wJoy1Press
         and     $04d2
         and     #$9080
@@ -761,7 +761,7 @@ L_8FE770:
         jsl     QueueSound
         ldx     #$001e
 @countLoop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop2
         stz     $04e0

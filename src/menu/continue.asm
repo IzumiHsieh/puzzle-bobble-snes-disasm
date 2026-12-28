@@ -144,7 +144,7 @@ L_8FB127:
         sta     $b2
         jsl     L_8F8410
         plx
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         stz     $0370
@@ -441,7 +441,7 @@ L_8FB164:
         jsl     QueueSound
         bra     @join
 @loop:
-        jsl     L_8584A5
+        jsl     WaitFrame
 @join:
         jsr     L_8FB039
         lda     wJoy1Press
@@ -496,7 +496,7 @@ L_8FB164:
         jsl     QueueSound
         ldx     #$001e
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     $051a

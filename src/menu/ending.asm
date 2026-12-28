@@ -40,8 +40,8 @@ L_8FBB6D:
         cpx     #$005f
         bne     @loop
         plx
-        jsl     L_8584A5
-        jsl     L_8584A5
+        jsl     WaitFrame
+        jsl     WaitFrame
         dex
         bne     @countLoop
         shorta
@@ -196,7 +196,7 @@ VersusEnding:
         sta     hA1TL7
         lda     #$00c0
         sta     $03b8
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     #$0025
         sta     $b6
         stz     $b4
@@ -263,7 +263,7 @@ VersusEnding:
         bne     @ifVar04d2IsNotx1842
         jmp     L_8FBB6D
 @ifVar04d2IsNotx1842:
-        jsl     L_8584A5
+        jsl     WaitFrame
         inc     $04d2
         jmp     @loop2
 
@@ -485,7 +485,7 @@ StoryEnding:
         sta     $04da
         lda     #$0080
         sta     wINIDISP
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     #$000f
         sta     wINIDISP
         lda     #$0001
@@ -620,7 +620,7 @@ StoryEnding:
         sta     $b6
         jsl     QueueSound
 @join6:
-        jsl     L_8584A5
+        jsl     WaitFrame
         jmp     @join
 
 ; ------------------------------------------------------------------------------

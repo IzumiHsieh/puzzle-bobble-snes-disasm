@@ -28,7 +28,7 @@ ReloadSoundBank:
         shortai
         lda     hAPUIO3
         beq     @ifApuio3Zero
-        jsl     L_8584A5
+        jsl     WaitFrame
         bra     @loop
 @ifApuio3Zero:
         longai
@@ -36,7 +36,7 @@ ReloadSoundBank:
         sta     $b0
         jsl     QueueSound
 @loop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     hAPUIO0
         cmp     #$bbaa
         bne     @loop2

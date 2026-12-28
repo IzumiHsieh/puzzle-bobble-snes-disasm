@@ -26,7 +26,7 @@
 .global L_80F0A8
 ; defined in "system"
 .global Init
-.global L_8584A5
+.global WaitFrame
 .global RngNext
 .global QueueSound
 .global L_85BAB7
