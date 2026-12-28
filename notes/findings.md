@@ -12,7 +12,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Graphics and palettes](#graphics-and-palettes) ·
 [Sprites](#sprites) ·
-[RAM](#ram) · [ACE](#ace) · [Tools](#tools)
+[Text and fonts](#text-and-fonts) · [RAM](#ram) · [ACE](#ace) · [Tools](#tools)
 
 ## Board
 - P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
@@ -244,6 +244,32 @@ positions: both coordinates are masked to 8-pixel steps below 256, so writes sta
 `$7f:0000-c1ff` (the canvas itself ends at `$8fff`) and the copy buffer at `$7f:c800-cc7f`.
 The board (`$7f:d200`) and the code in RAM (`$7f:e800`) are out of reach.
 
+## Text and fonts
+`make rip` draws these into `assets/gfx/text`.
+
+- **Menus have no character codes for sentences.** Each message is a stored tilemap
+  rectangle (`TextMaps`), listed in `MessageGroupTbl` and drawn by `DrawMessage`.
+- **Menu font**: 2-bit tiles, `$89:d886`. The tutorial has its own set at `$82:da4e`.
+- **Single characters** (password entry) go through `GlyphTbl` and `DrawGlyph`;
+  numbers through `DigitGlyphTbl` and `DrawNumber`.
+- **English text** (title screen, "THE END") is ASCII, drawn by `DrawAsciiString`.
+- In-game HUD lettering is separate tile art, not this font.
+
+Password characters (code = row x 8 + column, as on the entry screen):
+
+| Code | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| `$00` | あ a | い i | う u | え e | お o | か ka | き ki | く ku |
+| `$08` | け ke | こ ko | さ sa | し shi | す su | せ se | そ so | た ta |
+| `$10` | ち chi | つ tsu | て te | と to | な na | に ni | ぬ nu | ね ne |
+| `$18` | の no | は ha | ひ hi | ふ fu | へ he | ほ ho | ま ma | み mi |
+
+Other values in the entry: `$20` blank circle. The cursor (`$04d8`) also has `$21` back,
+`$22` done and `$23` cancel.
+
+*Checked* in Snes9x: 44 passwords made by `pb_password.py` loaded the right round and
+total deaths.
+
 ## RAM
 | Address | Use |
 |---|---|
@@ -279,4 +305,4 @@ In `tools/tas`.
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
 | `pb_drop.py` | balls dropped from below (Super Drunk checked in Snes9x, two players not) |
-| `pb_password.py` | decode and encode passwords (not tried in the game) |
+| `pb_password.py` | decode and encode passwords, in kana or romaji (checked in Snes9x) |

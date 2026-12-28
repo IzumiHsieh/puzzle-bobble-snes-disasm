@@ -338,6 +338,8 @@ L_8F82A7:
 
 ; [ L_8F830B ]  $8F830B
 
+; copies $b0 x $b2 tilemap words from [$c0] to the buffer at $7e:2000
+CopyTileRect:
 L_8F830B:
         ldx     $c4
         ldy     #$0000
@@ -369,6 +371,8 @@ L_8F830B:
 
 ; [ L_8F8337 ]  $8F8337
 
+; zero-terminated ASCII at [$c0]; tile = $180 + character
+DrawAsciiString:
 L_8F8337:
         ldx     $c4
         ldy     #$0000
