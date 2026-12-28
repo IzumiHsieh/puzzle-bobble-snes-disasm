@@ -32,7 +32,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 | 9 | fire | A |
 | 10 | thunder | C |
 | 11 | water | B |
-| 12 | Super Drunk; also the wild shot ball | D |
+| 12 | Super Drunk bubbles; the wild shot has this value too, but its own sprite | D |
 | `$ffff` | solid ceiling | |
 
 Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is random.
@@ -225,9 +225,12 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
   the picture. Each cell value 1-12 has 1536 bytes: four 24x16 images, shifted right by
   0, 2, 4 and 6 pixels. `BallMask` is shared by all of them. Values above 12 have no
   image, so they would draw unrelated data.
-- **Super Drunk bubbles** are cell value 12 with the same image as the wild shot. Only
+- **Super Drunk bubbles** are cell value 12. Only
   colors 64-79 change (`ObjPalBoss`, `UpdateBossBubbleColors`). *Checked* in Snes9x: a hit
   flashes for 5 frames, then shows the color for the new health: 9-12, 5-8, 1-4 or 0.
+- **Wild shot**: also value 12, but drawn as a sprite (`HeldBallTiles`, tiles `$166`,
+  `$168` and `$16a`, sprite palette 2), changing every 8 frames. It never uses the board
+  image of value 12. *Checked* in Snes9x.
 - **Box**: the top bar and floor are 4-bit tiles (`BgHudTilesTbl`) placed by `BoxMapTbl`.
   The side pillars are 256-color tiles (`BgTiles1000Tbl`) placed by `PillarMapTbl`, mirrored
   for the right side. Each background has its own.
