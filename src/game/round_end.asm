@@ -507,7 +507,7 @@ L_80F521:
         jsl     L_80E10F
         jsl     L_80F5E9
         jsl     L_85E638
-        jsl     L_85EAD3
+        jsl     UpdateTutorialRoundEnd
         jsl     L_85EF7A
         jsl     SpriteSlotFinish
         jsr     L_80F4C0

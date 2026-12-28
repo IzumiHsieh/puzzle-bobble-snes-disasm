@@ -28,7 +28,7 @@ L_80D870:
         plb
         longai
         ldy     #$0025
-        jsl     L_8CF2DF
+        jsl     InitDemoBoards
 @cellLoop:
         jsr     L_80D88A
         dey
@@ -53,7 +53,7 @@ L_80D88A:
         jsl     RollColorFixedMask
         sta     $b4
         sta     $b6
-        jsl     L_8CF30D
+        jsl     NextDemoCell
         inc     wBallCount
         inc     wBallCount+2
         tya

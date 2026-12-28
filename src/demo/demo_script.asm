@@ -12,56 +12,66 @@
 
 ; $8CF0FE-$8CF20D (272 bytes)
 
+; tutorial messages: message number (0 = none), frames. a negative number ends
+; the script and leaves the last message up
 TutorialScript:
         .incbin "assets/data/bank_8c/8cf0fe.bin", $0000, $005e
-D_8CF15C:
+; tutorial input: frames, buttons held (joypad bits). ends like TutorialScript
+TutorialInput:
         .incbin "assets/data/bank_8c/8cf0fe.bin", $005e
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF20E ]  $8CF20E
+; [ PlayDemoInput ]  $8CF20E
+; wDemoMode 2-5: replaces the current player's joypad with a stream of
+; (frames, buttons held) words. $ffff ends the stream; the last buttons stay
+; held. a real Start press is kept, so it still ends the demo.
+; tail of DemoInputOverride, which pushed P and DB
+;
+; if wDemoRecord is 2 it does the opposite, and writes the joypad to the stream
+; in the same format. nothing in the game sets wDemoRecord
 
-L_8CF20E:
+PlayDemoInput:
         longai
         phk
         plb
         phx
         phy
-        lda     $0a86
+        lda     wDemoRecord
         dec     a
-        dec     a
-        beq     @ifVar0a86Is2
+        dec     a                       ; 2 = record, anything else plays
+        beq     @record
         ldx     wPlayer
-        lda     $0a88,x
-        bmi     @join
-        beq     @skipIfVar0a88Zero
-        dec     $0a88,x
-        bne     @join
-@skipIfVar0a88Zero:
-        ldy     $0a94,x
+        lda     wDemoInputTimer,x       ; frames left in this entry
+        bmi     @apply
+        beq     @nextEntry
+        dec     wDemoInputTimer,x
+        bne     @apply
+@nextEntry:
+        ldy     wDemoInputPtr,x
         lda     a:$0000,y
-        bmi     @join
-        sta     $0a88,x
+        bmi     @apply                  ; end of stream: keep the last buttons
+        sta     wDemoInputTimer,x
         iny
         iny
         lda     a:$0000,y
         iny
         iny
-        sta     $0a8c,x
+        sta     wDemoInput,x
         tya
-        sta     $0a94,x
-@join:
+        sta     wDemoInputPtr,x
+@apply:
         lda     wJoyPress
         and     #$1000
         sta     wJoyPress
-        lda     $0a90,x
+        lda     wDemoInputPrev,x
         pha
-        lda     $0a8c,x
-        sta     $0a90,x
+        lda     wDemoInput,x
+        sta     wDemoInputPrev,x
         sta     wJoyHeld
         pla
-        eor     #$ffff
-        and     $0a8c,x
+        eor     #$ffff                  ; newly pressed = held now, not before
+        and     wDemoInput,x
         ora     wJoyPress
         sta     wJoyPress
         ply
@@ -69,27 +79,29 @@ L_8CF20E:
         plb
         plp
         rtl
-@ifVar0a86Is2:
+; writes an entry whenever the buttons change. the last one is not written until
+; then, and the size of the buffer ($100 bytes per player) is not checked
+@record:
         ldx     wPlayer
-        lda     $0a90,x
+        lda     wDemoInputPrev,x
         cmp     wJoyHeld
-        beq     @skipIfVar0a90IsJoyHeld
-        ldy     $0a94,x
+        beq     @countFrame
+        ldy     wDemoInputPtr,x
         sta     a:$0002,y
-        lda     $0a88,x
+        lda     wDemoInputTimer,x
         sta     a:$0000,y
         iny
         iny
         iny
         iny
         tya
-        sta     $0a94,x
+        sta     wDemoInputPtr,x
         lda     wJoyHeld
-        sta     $0a90,x
+        sta     wDemoInputPrev,x
         lda     #$0000
-        sta     $0a88,x
-@skipIfVar0a90IsJoyHeld:
-        inc     $0a88,x
+        sta     wDemoInputTimer,x
+@countFrame:
+        inc     wDemoInputTimer,x
         ply
         plx
         plb
@@ -98,9 +110,10 @@ L_8CF20E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF29E ]  $8CF29E
+; [ InitDemoBalls ]  $8CF29E
+; points both players at the ball list of this demo
 
-L_8CF29E:
+InitDemoBalls:
         php
         phb
         phk
@@ -112,10 +125,10 @@ L_8CF29E:
         asl     a
         asl     a
         tay
-        lda     .loword(D_8CF90C),y
-        sta     $0a7a
-        lda     .loword(D_8CF90E),y
-        sta     $0a7c
+        lda     .loword(DemoBallPtrs),y
+        sta     wDemoBallPtr
+        lda     .loword(DemoBallPtrs+2),y
+        sta     wDemoBallPtr+2
 @return:
         plb
         plp
@@ -123,29 +136,32 @@ L_8CF29E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF2BC ]  $8CF2BC
+; [ NextDemoBall ]  $8CF2BC
+; tail of DemoBallOverride, which pushed P, DB and A (the rolled color).
+; Y = player * 2. returns the next color of the ball list in A. at a negative
+; word it returns the color before it again
 
-L_8CF2BC:
+NextDemoBall:
         phk
         plb
-        pla
+        pla                             ; drop the rolled color
         phy
-        lda     $0a7a,y
+        lda     wDemoBallPtr,y
         tay
         lda     a:$0000,y
-        bpl     @skipIfVar0000Positive
+        bpl     @haveBall
         dey
         dey
         lda     a:$0000,y
-@skipIfVar0000Positive:
+@haveBall:
         iny
         iny
         pha
         phx
-        lda     $05,s
+        lda     $05,s                   ; the player (Y) again
         tax
         tya
-        sta     $0a7a,x
+        sta     wDemoBallPtr,x
         plx
         pla
         ply
@@ -155,9 +171,12 @@ L_8CF2BC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF2DF ]  $8CF2DF
+; [ InitDemoBoards ]  $8CF2DF
+; two-player demo: start of the two fixed boards and of the list of balls sent
+; from below. also returns Y = $43, the last of 68 cells (9 rows) for
+; FillRandomRows, instead of its usual $25 (5 rows)
 
-L_8CF2DF:
+InitDemoBoards:
         pha
         php
         phb
@@ -166,15 +185,15 @@ L_8CF2DF:
         longai
         lda     wDemoMode
         beq     @return
-        lda     #.loword(D_8CF8A0)
-        sta     $0a62
-        lda     #.loword(D_8CF8E6)
-        sta     $0a68
-        lda     #.loword(D_8CF8C3)
-        sta     $0a64
-        lda     #.loword(D_8CF8E6)
-        sta     $0a6a
-        stz     $0a66
+        lda     #.loword(DemoBoardP1)
+        sta     wDemoBoardPtr
+        lda     #.loword(DemoDropList)
+        sta     wDemoDropPtr
+        lda     #.loword(DemoBoardP2)
+        sta     wDemoBoardPtr+2
+        lda     #.loword(DemoDropList)
+        sta     wDemoDropPtr+2
+        stz     wDemoBoardNibble
         ldy     #$0043
 @return:
         plb
@@ -184,9 +203,13 @@ L_8CF2DF:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF30D ]  $8CF30D
+; [ NextDemoCell ]  $8CF30D
+; two-player demo: replaces the rolled colors $b4 (P1) and $b6 (P2) with the
+; next cell of each fixed board. boards are read from the last cell to the
+; first: low nibble, high nibble, then the byte before. 0 leaves the cell empty,
+; but the caller still counts it in wBallCount
 
-L_8CF30D:
+NextDemoCell:
         pha
         php
         phb
@@ -195,23 +218,23 @@ L_8CF30D:
         longai
         lda     wDemoMode
         beq     @return
-        lda     $0a66
-        bne     @ifVar0a66NonZero
+        lda     wDemoBoardNibble
+        bne     @highNibble
         phy
-        ldy     $0a62
+        ldy     wDemoBoardPtr
         lda     a:$0022,y
         and     #$000f
         sta     $b4
-        ldy     $0a64
+        ldy     wDemoBoardPtr+2
         lda     a:$0022,y
         and     #$000f
         sta     $b6
-        inc     $0a66
+        inc     wDemoBoardNibble
         ply
         bra     @return
-@ifVar0a66NonZero:
+@highNibble:
         phy
-        ldy     $0a62
+        ldy     wDemoBoardPtr
         lda     a:$0022,y
         and     #$00f0
         lsr     a
@@ -220,8 +243,8 @@ L_8CF30D:
         lsr     a
         sta     $b4
         dey
-        sty     $0a62
-        ldy     $0a64
+        sty     wDemoBoardPtr
+        ldy     wDemoBoardPtr+2
         lda     a:$0022,y
         and     #$00f0
         lsr     a
@@ -230,8 +253,8 @@ L_8CF30D:
         lsr     a
         sta     $b6
         dey
-        sty     $0a64
-        dec     $0a66
+        sty     wDemoBoardPtr+2
+        dec     wDemoBoardNibble
         ply
 @return:
         plb
@@ -242,7 +265,9 @@ L_8CF30D:
 ; ------------------------------------------------------------------------------
 
 ; [ ScriptedOverride ]  $8CF36A
-; if $0A6E!=0, replace A with value from stream $0A68
+; in a demo, replaces A with the next byte of the player's list of balls sent
+; from below (wDemoDropPtr). Y = player * 2. DropBallFromBelow calls it twice
+; per ball: lane, then color
 
 ScriptedOverride:
         php
@@ -252,22 +277,22 @@ ScriptedOverride:
         longai
         pha
         lda     wDemoMode
-        beq     @return
+        beq     @notDemo
         pla
         phx
-        ldx     $0a68,y
+        ldx     wDemoDropPtr,y
         lda     a:$0000,x
         and     #$000f
         inx
         pha
         txa
-        sta     $0a68,y
+        sta     wDemoDropPtr,y
         pla
         plx
         plb
         plp
         rtl
-@return:
+@notDemo:
         pla
         plb
         plp
@@ -277,17 +302,52 @@ ScriptedOverride:
 
 ; $8CF390-$8CF989 (1530 bytes)
 
-D_8CF390:
-        .incbin "assets/data/bank_8c/8cf390.bin", $0000, $0002
-D_8CF392:
-        .incbin "assets/data/bank_8c/8cf390.bin", $0002, $050e
-D_8CF8A0:
+; input streams for wDemoMode 2-5: P1, P2. one-player demos list the same twice
+DemoInputPtrs:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0000, $0010
+
+; (frames, buttons held). each fills a $100 byte buffer padded with $ffff, just
+; like the recording buffers at $0c00 and $0d00 (see PlayDemoInput)
+DemoInputVersusP1:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0010, $0100
+DemoInputVersusP2:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0110, $0100
+DemoInputRound19:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0210, $0100
+DemoInputRound17:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0310, $0100
+DemoInputRound12:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0410, $0100
+
+; boards of the two-player demo. byte 0 is not used, then one nibble per cell
+; from the top left, high nibble first, in rows of 8 and 7. 0 = empty
+DemoBoardP1:
         .incbin "assets/data/bank_8c/8cf390.bin", $0510, $0023
-D_8CF8C3:
+DemoBoardP2:
         .incbin "assets/data/bank_8c/8cf390.bin", $0533, $0023
-D_8CF8E6:
+
+; balls sent from below in the two-player demo: 19 pairs of lane (0-6), color.
+; both players start at the first. there is no end marker
+DemoDropList:
         .incbin "assets/data/bank_8c/8cf390.bin", $0556, $0026
-D_8CF90C:
-        .incbin "assets/data/bank_8c/8cf390.bin", $057c, $0002
-D_8CF90E:
-        .incbin "assets/data/bank_8c/8cf390.bin", $057e
+
+; ball lists for wDemoMode 1-5: P1, P2
+DemoBallPtrs:
+        .incbin "assets/data/bank_8c/8cf390.bin", $057c, $0014
+
+; colors, one word each: first ball, first next ball, then one per shot. only
+; the tutorial's list has an end marker ($ffff)
+DemoBallsTutorial:
+        .incbin "assets/data/bank_8c/8cf390.bin", $0590, $002a
+DemoBallsVersusP1:
+        .incbin "assets/data/bank_8c/8cf390.bin", $05ba, $000e
+; 7 words, but the demo takes 8: the last "next" ball is the first word of
+; DemoBallsRound19
+DemoBallsVersusP2:
+        .incbin "assets/data/bank_8c/8cf390.bin", $05c8, $000e
+DemoBallsRound19:
+        .incbin "assets/data/bank_8c/8cf390.bin", $05d6, $000c
+DemoBallsRound17:
+        .incbin "assets/data/bank_8c/8cf390.bin", $05e2, $000c
+DemoBallsRound12:
+        .incbin "assets/data/bank_8c/8cf390.bin", $05ee

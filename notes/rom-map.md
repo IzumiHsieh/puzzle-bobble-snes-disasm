@@ -59,15 +59,15 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$85DF95` | `src/system/sprite_alt.asm` | sprite routines used when $0A02 is set |
 | `$85E2EF` | `src/system/special_effect.asm` | fire / water / thunder ball effects |
 | `$85E8B5` | `src/system/wild_ball.asm` | removed ball counters and wild ball |
-| `$85E954` | `src/system/tutorial.asm` | how-to-play demo text and joypad display |
-| `$85EE5B` | `src/system/demo_input.asm` | demo playback input |
+| `$85E954` | `src/system/tutorial.asm` | how-to-play demo: text window, lever and button |
+| `$85EE5B` | `src/system/demo_input.asm` | demo hooks for the ball color roll and the joypad |
 | `$85EECF` | `src/system/boss.asm` | boss graphics, animation and health palette |
 | `$85F43A` | `src/system/vs_hud.asm` | 2P win counters |
 | `$85F64A` | `src/system/cpu_player.asm` | VS CPU player logic |
 | `$85FE93` | `src/system/sound_restart.asm` | reloads the sound data between modes |
 | `$8C8000` | `src/demo/demo_data.asm` | raw data ahead of the bank $8C code |
 | `$8CF06A` | `src/demo/round_bonus.asm` | boss / survival bonus messages |
-| `$8CF0FE` | `src/demo/demo_script.asm` | demo scripts: input playback and ball sequences |
+| `$8CF0FE` | `src/demo/demo_script.asm` | demo scripts: messages, input, balls, two-player boards |
 | `$8CF98A` | `src/demo/boss_clear.asm` | boss defeat: board clear and palette fade |
 | `$8CFB95` | `src/demo/pause_code.asm` | button codes entered while paused |
 | `$8F8000` | `src/menu/screen.asm` | screen setup and clear |

@@ -17,7 +17,7 @@ L_80B85A:
         phb
         longai
 @newGame:
-        jsl     L_8CF29E
+        jsl     InitDemoBalls
         stz     wStartHeld
         stz     $09ae
         lda     #$0001
@@ -261,13 +261,14 @@ L_80B9E3:
         jsl     L_85F587
 @initRound:
         jsl     InitRoundBothPlayers
-        jsl     L_85E954
+        jsl     InitDemoRound
         jsl     L_85EECF
         lda     wDemoMode
         ora     wSurvival
         beq     @fadeIn
         inc     wBallCount              ; demo and survival: count = balls + 1,
-        inc     wBallCount+2            ; so an empty board reads 1
+        inc     wBallCount+2            ; so an empty board reads 1 (not in the
+                                        ; two-player demo, see NextDemoCell)
 @fadeIn:
         shorta
         jsl     L_809AC5
@@ -503,7 +504,7 @@ L_80B9E3:
         jsl     L_80F5E9
         jsl     L_80D3E5
         jsl     L_85E638
-        jsl     L_85EAC8
+        jsl     UpdateTutorial
         jsl     L_85EF7A
         ldy     wTwoBoards
         bne     @checkLost
@@ -645,7 +646,7 @@ L_80BDE5:
         lda     wJoy2Press
         sta     wJoyPress
 @haveInput:
-        jsl     L_85EE70
+        jsl     DemoInputOverride
         jsl     CpuUpdate
         lda     wSurvival
         bne     @readPauseButtons

@@ -56,11 +56,12 @@ ObjPalBub:
 ObjPal7:
         .incbin "assets/gfx/82D3BF.pal"
         .incbin "assets/data/bank_82/828000.bin", $53df, $0266
-; compressed graphics: launcher parts
-; 1001 bytes, 1536 unpacked. preview: assets/gfx/82D645.png
+; compressed graphics: lever and button of the tutorial
+; 1001 bytes, 1536 unpacked ($480 are loaded). preview: assets/gfx/82D645.png
 Gfx_82D645:
         .incbin "assets/gfx/82D645.lz"
-D_82DA2E:
+; palette of the lever and button
+TutorialObjPal:
         .incbin "assets/data/bank_82/828000.bin", $5a2e, $0020
 ; compressed graphics: line-art characters (bit depth unconfirmed)
 ; tutorial text, 2-bit tiles. 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
@@ -68,12 +69,9 @@ Gfx_82DA4E:
         .incbin "assets/gfx/82DA4E.lz"
 TutorialMaps:
         .incbin "assets/data/bank_82/828000.bin", $6e75, $04be
-D_82F333:
-        .incbin "assets/data/bank_82/828000.bin", $7333, $0002
-D_82F335:
-        .incbin "assets/data/bank_82/828000.bin", $7335, $0002
-D_82F337:
-        .incbin "assets/data/bank_82/828000.bin", $7337, $0002
+; colors 1-3 of the tutorial text
+TutorialTextPal:
+        .incbin "assets/data/bank_82/828000.bin", $7333, $0006
 ; compressed graphics: characters
 ; 2787 bytes, 4096 unpacked. preview: assets/gfx/82F339.png
 Gfx_82F339:

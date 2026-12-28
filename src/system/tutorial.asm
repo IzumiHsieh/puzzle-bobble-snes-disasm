@@ -3,46 +3,50 @@
 ; +----------------------------------------------------------------------------+
 ; | file: tutorial.asm                                                         |
 ; |                                                                            |
-; | description: how-to-play demo text and joypad display                      |
+; | description: how-to-play demo: text window, lever and button               |
 ; +----------------------------------------------------------------------------+
 
 .segment "system_code"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E954 ]  $85E954
+; [ InitDemoRound ]  $85E954
+; called at the start of every round, does nothing outside demos.
+; tutorial: scrolls the board 64 pixels to the left, loads the text font and the
+; lever and button sprites, draws the empty window on BG3.
+; all demos: resets input playback
 
-L_85E954:
+InitDemoRound:
         php
         phb
         phk
         plb
         longai
         lda     wDemoMode
-        beq     @ifDemoModeZero
+        beq     @notDemo
         dec     a
-        beq     @ifCountZero
-        jmp     @skipIfCountNonZero
-@ifDemoModeZero:
+        beq     @tutorial
+        jmp     @initInput
+@notDemo:
         jmp     @return
-@ifCountZero:
-        lda     #$0040
+@tutorial:
+        lda     #$0040                  ; BG1-BG3 horizontal scroll
         sta     $0368
         sta     $036a
         sta     $036c
-        lda     f:D_82F333
+        lda     f:TutorialTextPal       ; BG3 palette 7, colors 1-3
         sta     wPalBuf+$3a
-        lda     f:D_82F335
+        lda     f:TutorialTextPal+2
         sta     wPalBuf+$3c
-        lda     f:D_82F337
+        lda     f:TutorialTextPal+4
         sta     wPalBuf+$3e
         ldx     #$001e
-@countLoop:
-        lda     f:D_82DA2E,x
+@palLoop:
+        lda     f:TutorialObjPal,x      ; sprite palette 6
         sta     wPalBuf+$1c0,x
         dex
         dex
-        bne     @countLoop
+        bne     @palLoop
         lda     #$0082
         sta     $c2
         lda     #$007e
@@ -52,7 +56,7 @@ L_85E954:
         lda     #$8000
         sta     $c4
         jsl     DecompressGfx
-        lda     #$7800
+        lda     #$7800                  ; sprite tiles $180-$1a3
         sta     hVMADDL
         lda     #$0480
         sta     hDASL0
@@ -78,7 +82,7 @@ L_85E954:
         lda     #$8000
         sta     $c4
         jsl     DecompressGfx
-        lda     #$1400
+        lda     #$1400                  ; BG3 tiles from $280
         sta     hVMADDL
         lda     #$14a0
         sta     hDASL0
@@ -96,8 +100,8 @@ L_85E954:
         sta     hMDMAEN
         longai
         lda     #$0000
-        jsr     DrawTutorialMessage
-        lda     #$5800
+        jsr     DrawTutorialMessage     ; empty window
+        lda     #$5800                  ; BG3 tilemap
         sta     hVMADDL
         lda     #$0800
         sta     hDASL0
@@ -112,58 +116,63 @@ L_85E954:
         sta     hDMAP0
         sta     hMDMAEN
         longai
-        lda     #$003c
-        sta     $0a76
-        stz     $0a74
-        stz     $0a78
-        sta     $0a7e
-        stz     $0a80
-        stz     $0a82
-        stz     $0a84
-@skipIfCountNonZero:
-        lda     $0a86
-        beq     @ifVar0a86Zero
+        lda     #$003c                  ; text and input both start after 60 frames
+        sta     wTutorialMsgTimer
+        stz     wTutorialMsgPos
+        stz     wTutorialPressTimer
+        sta     wTutorialInputTimer
+        stz     wTutorialInput
+        stz     wTutorialInputPrev
+        stz     wTutorialInputPos
+; wDemoRecord picks the input stream: 0 = the one in the ROM, 1 = play the
+; recording at $0c00 (P1) and $0d00 (P2), 2 or more = clear it, to record a new
+; one. nothing in the game sets it, so it is always 0
+@initInput:
+        lda     wDemoRecord
+        beq     @playRom
         dec     a
-        beq     @ifCountZero2
-        lda     #$0c00
-        sta     $0a94
-        lda     #$0d00
-        sta     $0a96
-        bra     @join
-@ifCountZero2:
-        lda     #$0c00
-        sta     $0a94
-        lda     #$0d00
-        sta     $0a96
-        bra     @join2
-@ifVar0a86Zero:
+        beq     @playRecording
+        lda     #.loword(wDemoRecordBuf)
+        sta     wDemoInputPtr
+        lda     #.loword(wDemoRecordBuf+$0100)
+        sta     wDemoInputPtr+2
+        bra     @clearBuffers
+@playRecording:
+        lda     #.loword(wDemoRecordBuf)
+        sta     wDemoInputPtr
+        lda     #.loword(wDemoRecordBuf+$0100)
+        sta     wDemoInputPtr+2
+        bra     @resetInput
+; in the tutorial the index is -4 and this loads two words of bank $8d. it does
+; not matter, since the tutorial does not use these pointers
+@playRom:
         lda     wDemoMode
         dec     a
         dec     a
         asl     a
         asl     a
         tax
-        lda     f:D_8CF390,x
-        sta     $0a94
-        lda     f:D_8CF392,x
-        sta     $0a96
-        bra     @join2
-@join:
+        lda     f:DemoInputPtrs,x
+        sta     wDemoInputPtr
+        lda     f:DemoInputPtrs+2,x
+        sta     wDemoInputPtr+2
+        bra     @resetInput
+@clearBuffers:
         ldx     #$00fe
         lda     #$ffff
-@countLoop2:
-        sta     $0c00,x
-        sta     $0d00,x
+@clearLoop:
+        sta     wDemoRecordBuf,x
+        sta     wDemoRecordBuf+$0100,x
         dex
         dex
-        bpl     @countLoop2
-@join2:
-        stz     $0a88
-        stz     $0a8c
-        stz     $0a90
-        stz     $0a8a
-        stz     $0a8e
-        stz     $0a92
+        bpl     @clearLoop
+@resetInput:
+        stz     wDemoInputTimer
+        stz     wDemoInput
+        stz     wDemoInputPrev
+        stz     wDemoInputTimer+2
+        stz     wDemoInput+2
+        stz     wDemoInputPrev+2
 @return:
         plb
         plp
@@ -171,9 +180,11 @@ L_85E954:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EAC8 ]  $85EAC8
+; [ UpdateTutorial ]  $85EAC8
+; tutorial, per frame: shift all sprites, draw the lever and button, and go to
+; the next message when it is time
 
-L_85EAC8:
+UpdateTutorial:
         phx
         php
         phb
@@ -181,13 +192,15 @@ L_85EAC8:
         plb
         longai
         stz     $be
-        bra     L_85EADF
+        bra     UpdateTutorialMain
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EAD3 ]  $85EAD3
+; [ UpdateTutorialRoundEnd ]  $85EAD3
+; the same for the frames of the losing sequence. shifts only the sprites in
+; TutorialShiftSlots
 
-L_85EAD3:
+UpdateTutorialRoundEnd:
         phx
         php
         phb
@@ -197,31 +210,31 @@ L_85EAD3:
         lda     #$ffff
         sta     $be
 
-L_85EADF:
+UpdateTutorialMain:
         lda     wDemoMode
         dec     a
         bne     @return
-        jsr     L_85EB6D
-        jsr     L_85ED31
-        lda     $0a76
+        jsr     ShiftTutorialSprites
+        jsr     DrawTutorialControls
+        lda     wTutorialMsgTimer
         beq     @return
         dec     a
-        sta     $0a76
+        sta     wTutorialMsgTimer
         bne     @return
-        ldx     $0a74
-        lda     f:TutorialScript,x
-        bmi     @return
+        ldx     wTutorialMsgPos
+        lda     f:TutorialScript,x      ; message
+        bmi     @return                 ; end: the last one stays
         pha
         inx
         inx
-        lda     f:TutorialScript,x
+        lda     f:TutorialScript,x      ; frames
         inx
         inx
-        stx     $0a74
-        sta     $0a76
+        stx     wTutorialMsgPos
+        sta     wTutorialMsgTimer
         pla
         jsr     DrawTutorialMessage
-        lda     #$5900
+        lda     #$5900                  ; upload only rows 8-13, in the next vblank
         sta     f:$0009b0
         lda     #$007f
         sta     f:$0009b6
@@ -240,22 +253,29 @@ L_85EADF:
 
 ; $85EB35-$85EB6C (56 bytes)
 
-D_85EB35:
-        .incbin "assets/data/bank_85/85eb35.bin", $0000, $0034
-D_85EB69:
+; sprites to shift during the losing sequence: count, offset in wOamBuf. a
+; negative word ends the list
+TutorialShiftSlots:
+        .incbin "assets/data/bank_85/85eb35.bin", $0000, $001e
+; for two boards. not used: the tutorial has one
+TutorialShiftSlots2P:
+        .incbin "assets/data/bank_85/85eb35.bin", $001e, $0016
+TutorialShiftPtrs:
         .incbin "assets/data/bank_85/85eb35.bin", $0034
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EB6D ]  $85EB6D
+; [ ShiftTutorialSprites ]  $85EB6D
+; moves sprites 64 pixels to the left, like the backgrounds. $be = 0: all 128,
+; else the ones listed in TutorialShiftPtrs
 
-L_85EB6D:
+ShiftTutorialSprites:
         lda     $be
-        beq     @ifTmpBEZero
+        beq     @allSprites
         ldy     wTwoBoards
-        lda     .loword(D_85EB69),y
+        lda     .loword(TutorialShiftPtrs),y
         sta     $c0
-@loop:
+@rangeLoop:
         lda     ($c0)
         bmi     @return
         inc     $c0
@@ -265,11 +285,11 @@ L_85EB6D:
         inc     $c0
         inc     $c0
         tax
-        jsr     L_85EB95
-        bra     @loop
+        jsr     ShiftSpriteRange
+        bra     @rangeLoop
 @return:
         rts
-@ifTmpBEZero:
+@allSprites:
 .a16
 .i16
         ldx     #$0000
@@ -277,26 +297,30 @@ L_85EB6D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EB95 ]  $85EB95
+; [ ShiftSpriteRange ]  $85EB95
+; X = offset in wOamBuf, Y = number of sprites. skips sprites at y >= $e0.
+; subtracts from x and y as one word, so x < 64 also moves the sprite up a line
 
-L_85EB95:
+ShiftSpriteRange:
         lda     wOamBuf,x
         cmp     #$e000
-        bcs     @skipIfOamBufAtLeastxE000
-        sbc     #$003f
+        bcs     @hidden
+        sbc     #$003f                  ; carry is clear: subtracts $40
         sta     wOamBuf,x
-@skipIfOamBufAtLeastxE000:
+@hidden:
         inx
         inx
         inx
         inx
         dey
-        bne     L_85EB95
+        bne     ShiftSpriteRange
         rts
 
 ; ------------------------------------------------------------------------------
 
 ; [ DrawTutorialMessage ]  $85EBAB
+; A = message (1-12, 0 = none). draws the window, the title (message 13) and the
+; message to the BG3 tilemap buffer at $7f:e000
 
 DrawTutorialMessage:
         pha
@@ -308,13 +332,13 @@ DrawTutorialMessage:
         sta     $be
         lda     #$0014
         sta     $bc
-        jsr     L_85ECA0
+        jsr     DrawTutorialWindow
         lda     #$001b
         sta     $b0
         lda     #$0005
         sta     $b2
-        lda     #$000d
-        jsr     L_85EBE6
+        lda     #$000d                  ; title: "how to play"
+        jsr     DrawTutorialMap
         lda     #$0018
         sta     $b0
         lda     $01,s
@@ -324,14 +348,16 @@ DrawTutorialMessage:
         lda     .loword(TutorialRows),y
         sta     $b2
         pla
-        bne     L_85EBE6
+        bne     DrawTutorialMap
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EBE6 ]  $85EBE6
+; [ DrawTutorialMap ]  $85EBE6
+; A = message (1-13), $b0 = column, $b2 = row. its map follows those of the
+; messages before it, so their sizes are added up. columns wrap at 32
 
-L_85EBE6:
+DrawTutorialMap:
         dec     a
         asl     a
         tay
@@ -342,14 +368,14 @@ L_85EBE6:
         and     #$00ff
         sta     $bc
         lda     #$0000
-@loop:
+@offsetLoop:
         dey
         dey
-        bmi     @ifCountNegative
+        bmi     @haveOffset
         clc
         adc     .loword(TutorialSizes),y
-        bra     @loop
-@ifCountNegative:
+        bra     @offsetLoop
+@haveOffset:
         clc
         adc     #.loword(TutorialMaps)
         sta     $c0
@@ -362,12 +388,12 @@ L_85EBE6:
         lsr     a
         sta     $b2
         asl     $b0
-@countLoop:
+@rowLoop:
         lda     $b0
         sta     $b4
         lda     $be
         sta     $ba
-@countLoop2:
+@columnLoop:
         lda     $b2
         ora     $b4
         tax
@@ -383,46 +409,52 @@ L_85EBE6:
         and     #$003e
         sta     $b4
         dec     $ba
-        bne     @countLoop2
+        bne     @columnLoop
         lda     $b2
         clc
         adc     #$0040
         sta     $b2
         dec     $bc
-        bne     @countLoop
+        bne     @rowLoop
         rts
 
 ; ------------------------------------------------------------------------------
 
 ; $85EC50-$85EC9F (80 bytes)
 
+; messages 1-13 and the window tiles. bytes of each map
 TutorialSizes:
         .incbin "assets/data/bank_85/85ec50.bin", $0000, $001c
+; width, height in tiles, one byte each
 TutorialDims:
         .incbin "assets/data/bank_85/85ec50.bin", $001c, $0001
 TutorialDimsH:
         .incbin "assets/data/bank_85/85ec50.bin", $001d, $001b
+; row of messages 1-12, centered around row 11
 TutorialRows:
         .incbin "assets/data/bank_85/85ec50.bin", $0038
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85ECA0 ]  $85ECA0
+; [ DrawTutorialWindow ]  $85ECA0
+; $b0 = column, $b2 = row, $be = width, $bc = height. uses the four map words
+; after message 13: corner, top edge, left edge, inside. the right and bottom
+; sides are the same tiles, flipped
 
-L_85ECA0:
+DrawTutorialWindow:
 .a16
 .i16
         stz     $b6
         ldy     #$001a
         lda     #$0000
-@loop:
+@offsetLoop:
         dey
         dey
-        bmi     @ifCountNegative
+        bmi     @haveOffset
         clc
         adc     .loword(TutorialSizes),y
-        bra     @loop
-@ifCountNegative:
+        bra     @offsetLoop
+@haveOffset:
         clc
         adc     #.loword(TutorialMaps)
         sta     $c0
@@ -434,44 +466,44 @@ L_85ECA0:
         lsr     a
         sta     $b2
         asl     $b0
-@countLoop:
+@rowLoop:
         lda     $b0
         sta     $b4
         lda     $be
         sta     $ba
-@countLoop2:
+@columnLoop:
         lda     $b2
         ora     $b4
         tax
         stz     $b8
-        ldy     #$0006
+        ldy     #$0006                  ; inside
         sec
         lda     $b4
         sbc     $b0
-        bne     @ifTmpB4NonZero
+        bne     @notLeft
         dey
         dey
-        bra     @skipIfTmpBAIsNot1
-@ifTmpB4NonZero:
+        bra     @checkRow
+@notLeft:
         lda     $ba
         dec     a
-        bne     @skipIfTmpBAIsNot1
+        bne     @checkRow
         dey
         dey
         lda     #$4000
         sta     $b8
-@skipIfTmpBAIsNot1:
+@checkRow:
         lda     $b6
-        bne     @ifTmpB6NonZero
+        bne     @notTop
         dey
         dey
         dey
         dey
-        bra     @skipIfTmpBCIsNot1
-@ifTmpB6NonZero:
+        bra     @draw
+@notTop:
         lda     $bc
         dec     a
-        bne     @skipIfTmpBCIsNot1
+        bne     @draw
         dey
         dey
         dey
@@ -479,7 +511,7 @@ L_85ECA0:
         lda     #$8000
         ora     $b8
         sta     $b8
-@skipIfTmpBCIsNot1:
+@draw:
         lda     [$c0],y
         ora     $b8
         clc
@@ -491,60 +523,63 @@ L_85ECA0:
         and     #$003e
         sta     $b4
         dec     $ba
-        bne     @countLoop2
+        bne     @columnLoop
         lda     $b2
         clc
         adc     #$0040
         sta     $b2
         inc     $b6
         dec     $bc
-        bne     @countLoop
+        bne     @rowLoop
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85ED31 ]  $85ED31
+; [ DrawTutorialControls ]  $85ED31
+; draws the arcade lever and button from the scripted input. the button is shown
+; pressed for 6 frames after each A or B press, however long it is held
 
-L_85ED31:
-        lda     $0a78
-        beq     @skipIfVar0a78Zero
+DrawTutorialControls:
+        lda     wTutorialPressTimer
+        beq     @checkPress
         dec     a
-        sta     $0a78
-@skipIfVar0a78Zero:
+        sta     wTutorialPressTimer
+@checkPress:
         lda     wJoyPress
         bit     #$8080
-        beq     @skipIfVar8080NoBits8080
+        beq     @drawButton
         lda     #$0006
-        sta     $0a78
-@skipIfVar8080NoBits8080:
-        ldx     #.loword(D_85EDA3)
-        lda     $0a78
-        beq     @skipIfVar0a78Zero2
-        ldx     #.loword(D_85EDB7)
-@skipIfVar0a78Zero2:
-        lda     #$8dc0
+        sta     wTutorialPressTimer
+@drawButton:
+        ldx     #.loword(TutorialButtonUp)
+        lda     wTutorialPressTimer
+        beq     @haveButton
+        ldx     #.loword(TutorialButtonDown)
+@haveButton:
+        lda     #$8dc0                  ; y, x
         sta     $b0
-        jsr     L_85ED7A
+        jsr     DrawTutorialSprites
         lda     #$8088
         sta     $b0
         lda     wJoyHeld
         bit     #$0200
-        bne     @ifVar0200HasBits0200
+        bne     @left
         bit     #$0100
-        bne     @ifVar0100HasBits0100
-        ldx     #.loword(D_85EDD7)
-        bra     L_85ED7A
-@ifVar0200HasBits0200:
-        ldx     #.loword(D_85EE03)
-        bra     L_85ED7A
-@ifVar0100HasBits0100:
-        ldx     #.loword(D_85EE2F)
+        bne     @right
+        ldx     #.loword(TutorialLeverCenter)
+        bra     DrawTutorialSprites
+@left:
+        ldx     #.loword(TutorialLeverLeft)
+        bra     DrawTutorialSprites
+@right:
+        ldx     #.loword(TutorialLeverRight)
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85ED7A ]  $85ED7A
+; [ DrawTutorialSprites ]  $85ED7A
+; X = sprite list, $b0 = position (y in the high byte, x in the low byte)
 
-L_85ED7A:
+DrawTutorialSprites:
         lda     a:$0000,x
         bmi     @return
         clc
@@ -562,7 +597,7 @@ L_85ED7A:
         clc
         adc     #$0006
         tax
-        bra     L_85ED7A
+        bra     DrawTutorialSprites
 @return:
         rts
 
@@ -570,13 +605,15 @@ L_85ED7A:
 
 ; $85EDA3-$85EE5A (184 bytes)
 
-D_85EDA3:
+; sprite lists, three words each: position (y, x), tile and flips (added to
+; $3d80), high table bits ($8000 = large). a negative word ends the list
+TutorialButtonUp:
         .incbin "assets/data/bank_85/85eda3.bin", $0000, $0014
-D_85EDB7:
+TutorialButtonDown:
         .incbin "assets/data/bank_85/85eda3.bin", $0014, $0020
-D_85EDD7:
+TutorialLeverCenter:
         .incbin "assets/data/bank_85/85eda3.bin", $0034, $002c
-D_85EE03:
+TutorialLeverLeft:
         .incbin "assets/data/bank_85/85eda3.bin", $0060, $002c
-D_85EE2F:
+TutorialLeverRight:
         .incbin "assets/data/bank_85/85eda3.bin", $008c

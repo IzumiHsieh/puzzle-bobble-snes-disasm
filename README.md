@@ -91,7 +91,8 @@ other files in ROM order, so the order matters.
 `make rip` also writes `assets/levels/levels.json`, and `make` builds the levels
 from it. Unedited, it gives the original ROM. Levels `"1"` to `"100"` are the
 1-player rounds (`"100"` is Super Drunk) and `"demo"` is the intro, whose moves
-are scripted for its own layout. Two-player and survival boards are random and
+are scripted for its own layout. Rounds 12, 17 and 19 are also played by scripted
+demos, which will look wrong if you change those levels. Two-player and survival boards are random and
 are not stored.
 
 ```json
