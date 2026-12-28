@@ -42,3 +42,5 @@ D_8EC4A9:
         .incbin "assets/data/bank_8e/8e8000.bin", $44a9, $0020
 D_8EC4C9:
         .incbin "assets/data/bank_8e/8e8000.bin", $44c9
+; unused space, holds the menu font if an edit makes it outgrow bank $89
+        .include "build/text/font_overflow.inc"

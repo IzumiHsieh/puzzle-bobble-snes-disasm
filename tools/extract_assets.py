@@ -8,6 +8,7 @@ import sys
 
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
+from text_codec import font_sheet, text_file
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 
@@ -25,6 +26,14 @@ def write_new(path, data):
     with open(path, 'wb') as f:
         f.write(data)
     return True
+
+
+def read_stream(rom, address):
+    """The bytes of a compressed stream listed in gfx_list.json."""
+    item = next(i for i in load_json('gfx_list.json') if i['address'] == address)
+    bank = int(address, 16) >> 16
+    offset = (bank & 0x7f) * 0x8000 + (int(address, 16) & 0x7fff)
+    return rom[offset:offset + item['packed']]
 
 
 def check_code(rom, code):
@@ -109,6 +118,10 @@ def main():
 
     for name, png in text_pngs(rom):
         write_new('assets/gfx/text/%s.png' % name, png)
+
+    # menu text and font to edit: the build reads these back
+    write_new('assets/text/menu_font.png', font_sheet(decompress(read_stream(rom, '89D886'))))
+    write_new('assets/text/menu_text.txt', text_file(rom[0x4e8c1:0x4e8c1 + 0x151e]))
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)
