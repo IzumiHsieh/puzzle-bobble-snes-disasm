@@ -296,13 +296,24 @@ def _draw_ball(rows, rom, value, x, y, colors):
                           colors[pixels[py][px]])
 
 
+# blocks of ObjPalBoss that the game uses for cell value 12 on the Super Drunk
+# stage: health 9-12, 5-8, 1-4, 0, and the flash after a hit
+BOSS_BUBBLE_COLORS = (0x180, 0x1a0, 0x1c0, 0x1e0, 0x100)
+BOSS_PALETTES = 0x88F739
+
+
 def bubbles_png(rom):
-    """Cell values 1 to 12, left to right."""
+    """Top row: cell values 1 to 12, left to right (12 is the wild shot). Bottom
+    row: value 12 as it looks around Super Drunk, in the order above."""
     colors = _screen_colors(rom, 0)
-    rows = _canvas(12 * 20, 20)
+    rows = _canvas(12 * 20, 40)
     for value in range(1, 13):
         _draw_ball(rows, rom, value, (value - 1) * 20 + 2, 2, colors)
-    return _png(12 * 20, 20, rows)
+    for n, block in enumerate(BOSS_BUBBLE_COLORS):
+        boss = list(colors)
+        boss[64:80] = _palette(rom, BOSS_PALETTES + block)
+        _draw_ball(rows, rom, 12, n * 20 + 2, 22, boss)
+    return _png(12 * 20, 40, rows)
 
 
 def _draw_arrow(rows, rom, angle, colors, dx=0, dy=0):

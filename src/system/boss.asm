@@ -308,6 +308,8 @@ L_85F075:
 
 ; [ L_85F0D1 ]  $85F0D1
 
+; returns the ObjPalBoss offset (last word of a block) for wBossHP
+BossBubbleColorOfs:
 L_85F0D1:
         lda     wBossHP
         ldx     #$019e
@@ -327,6 +329,8 @@ L_85F0D1:
 
 ; [ L_85F0F0 ]  $85F0F0
 
+; $0ab4 negative: show the flash for that many frames, then the health colors
+UpdateBossBubbleColors:
 L_85F0F0:
         lda     $0ab4
         beq     @f128
