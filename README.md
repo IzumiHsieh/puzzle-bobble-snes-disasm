@@ -159,8 +159,10 @@ covered. The credits keep their own copy of the copyright lines.
 ## Sound
 
 `make rip` also writes the sound samples to `assets/sound/samples` (WAV) and the
-40 music and effect sequences to `assets/sound/sequences` (text). The build does
-not read them back yet. The format is in
+40 music and effect sequences to `assets/sound/sequences` (text) and
+`assets/sound/spc` (to play in any SPC player, or convert with an ffmpeg that has
+libgme: `ffmpeg -i "35 title.spc" -t 60 title.mp3`). The build does not read
+them back yet. The format is in
 [notes/findings.md](notes/findings.md).
 
 ## Conventions

@@ -24,6 +24,18 @@ COMMANDS = {
 }
 
 
+# from the game's requests (see notes/findings.md); the others are unnamed
+NAMES = {
+    3: "shot", 5: "flight", 6: "pop", 9: "ceiling shake", 10: "ceiling drop",
+    11: "menu", 12: "menu", 15: "ready", 16: "go", 17: "lose", 20: "pause",
+    21: "fire", 22: "thunder", 23: "water", 25: "ending loop",
+    26: "super drunk effect", 32: "music 1P", 33: "stage clear",
+    34: "continue screen", 35: "title", 36: "versus menu", 37: "ending",
+    38: "music 2P", 39: "music super drunk", 40: "music survival",
+}
+MUSIC = range(32, 41)           # played on slot 0, the effects on slot 9
+
+
 def word(aram, a):
     return struct.unpack_from("<H", aram, a)[0]
 

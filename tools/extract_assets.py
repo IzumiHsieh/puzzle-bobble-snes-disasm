@@ -7,8 +7,9 @@ import os
 import sys
 
 from level_codec import to_json
-from seq import to_text as sequence_text
+from seq import MUSIC, NAMES, to_text as sequence_text
 from sound import boot_ram, samples as sound_samples, wav
+from spc_export import spc_file
 from title_codec import logo_png, text_file as title_text
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
@@ -153,6 +154,9 @@ def main():
     aram = boot_ram(streams)
     for n in range(1, 41):
         write_new('assets/sound/sequences/%02d.txt' % n, sequence_text(aram, n).encode())
+        name = NAMES.get(n, 'sequence %d' % n)
+        write_new('assets/sound/spc/%02d %s.spc' % (n, name),
+                  spc_file(aram, 0 if n in MUSIC else 9, n, name, 120 if n in MUSIC or n == 25 else 4))
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)

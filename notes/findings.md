@@ -401,6 +401,9 @@ From the places that request them. Effects use slot 9 and music uses slot 0.
 | 3 | shooting (`State01_Aim`) |
 | 5 | in flight (`State02_Flight`) |
 | 6 | popping a group, and water |
+| 9 | ceiling shaking before it comes down (`warning.asm`) |
+| 10 | ceiling coming down |
+| 15, 16 | voice: "Ready" (round sign), "Go" (just before the first shot) |
 | 11, 12 | menus |
 | 17 | losing |
 | 20 | pause |
