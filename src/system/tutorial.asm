@@ -549,7 +549,7 @@ L_85ED7A:
         bmi     @eda2
         clc
         adc     $b0
-        ldy     $0a06
+        ldy     wSprOffset
         sta     wOamBuf,y
         lda     a:$0002,x
         clc
@@ -557,7 +557,7 @@ L_85ED7A:
         sta     wOamBuf+2,y
         lda     a:$0004,x
         phx
-        jsl     L_85DF02
+        jsl     SpriteSlotCustomFar
         pla
         clc
         adc     #$0006

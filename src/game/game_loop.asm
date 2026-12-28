@@ -554,12 +554,12 @@ L_80B9E3:
         sta     $0838
         rts
 @bd3f:
-        jsl     L_85DE6C
+        jsl     SpriteSlotFinish
 @bd43:
         jsl     L_85F43A
         jsl     L_8584A5
 @bd4b:
-        jsl     L_85DEE3
+        jsl     SpriteSlotReset
         stz     $083c
         stz     $083e
         lda     wTwoBoards
@@ -574,7 +574,7 @@ L_80B9E3:
         jsr     L_80BDE5
         lda     $09fc
         beq     @bd77
-        jsl     L_809BC5
+        jsl     DrawAimGuide
 @bd77:
         stz     $083a
         lda     $09fe
@@ -615,7 +615,7 @@ L_80B9E3:
 @bdcc:
         lda     #$ffff
         sta     $083a
-        jsl     L_85DE6C
+        jsl     SpriteSlotFinish
         jsr     L_80C177
         lda     $083c
         bne     @bde2

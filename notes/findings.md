@@ -7,6 +7,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Shooting, popping and falling](#shooting-popping-and-falling) · [RNG](#rng) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
+[Sprites](#sprites) ·
 [RAM](#ram) · [ACE](#ace) · [Tools](#tools)
 
 ## Board
@@ -100,6 +101,32 @@ Code in `src/system/cpu_player.asm`.
 - Calls the RNG up to 4 times per shot.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
 
+## Sprites
+From static reading.
+- Shadow sprite memory: `wOamBuf` `$0112`-`$0311` (128 sprites, 4 bytes each), high
+  table `$0312`-`$0331`. The RNG seed at `$0332` follows directly.
+- **Slot allocator** (`src/system/oam.asm`), used for falling balls and effects:
+  `SpriteSlotReset`, then write at `wSprOffset` and call `SpriteSlotSmall` or
+  `SpriteSlotLarge`; `SpriteSlotFinish` hides what is left. Slots come in groups of 8
+  from `SpriteSlotLists`: 80 sprites with one board, 64 with two, all below 100. It
+  wraps at the end, so too many objects overwrite earlier sprites (some vanish) and
+  nothing overflows.
+- **Characters** (`char_anim.asm`) use fixed slots. A frame is 4 sprites from
+  `CharFrameSprites`, sometimes 2 more from `CharExtraSprites`, each a position word and
+  a tile/attribute word. Player 2 is mirrored.
+- Launcher, held balls and glint also use fixed slots.
+
+### Aim guide
+- `DrawAimGuide` writes dots from sprite 0 with its own index and no bounds check.
+- It then hides slots until the index equals `$c0` (48 sprites). At 49 dots or more the
+  test is never met in time and the loop writes `$e000` through memory, seed included.
+- Worst case over angles 4-124, every shot time up to the angle's longest path and every
+  animation phase: **47 dots** at angle 4. Unreachable unless the angle leaves 4-124 or
+  the shot time is impossible.
+- To watch for it: execute breakpoint `$80:9CD2`, condition `Y > $C0`. Not tested.
+
+Not checked closely: menu, ending, pause and round-end sprite code.
+
 ## RAM
 | Address | Use |
 |---|---|
@@ -121,7 +148,7 @@ NMI and IRQ jump through `$00a8` and `$00ac`; the handlers' entry points are not
 confirmed.
 
 ## ACE
-None found. Not ruled out: interrupt timing, sprite writers and NMI uploads were not
+None found. Not ruled out: interrupt timing, some sprite writers and NMI uploads were not
 fully read.
 
 ## Tools

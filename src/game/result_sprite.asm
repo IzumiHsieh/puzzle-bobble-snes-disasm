@@ -109,10 +109,10 @@ L_80F742:
         lda     $b4
         bpl     @f796
 @f787:
-        ldy     $0a06
+        ldy     wSprOffset
         lda     #$e000
         sta     wOamBuf,y
-        jsl     L_85DEF2
+        jsl     SpriteSlotSmallFar
         bra     @f7f9
 @f796:
         lda     ($c0)
@@ -137,7 +137,7 @@ L_80F742:
 @f7b9:
         inc     $c0
         inc     $c0
-        ldy     $0a06
+        ldy     wSprOffset
         shorta
         xba
         pha
@@ -168,7 +168,7 @@ L_80F742:
         and     #$00c0
         eor     #$0080
         xba
-        jsl     L_85DF02
+        jsl     SpriteSlotCustomFar
 @f7f9:
         lda     $be
         lsr     a
