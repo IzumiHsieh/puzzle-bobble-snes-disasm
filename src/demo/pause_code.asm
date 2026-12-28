@@ -44,7 +44,7 @@ L_8CFBB9:
         plb
         longai
         lda     wJoy1Press
-        beq     @fbd5
+        beq     @return
         ldx     $0afe
         sta     $0aee,x
         txa
@@ -52,7 +52,7 @@ L_8CFBB9:
         inc     a
         and     #$000e
         sta     $0afe
-@fbd5:
+@return:
         plb
         plp
         plx
@@ -73,18 +73,18 @@ L_8CFBDA:
         longai
         lda     #.loword(D_8CFC1D)
         jsr     L_8CFC04
-        bne     @fbef
+        bne     @ifTbl8CFC04NonZero
         lda     #$0001
-        bra     @fbff
-@fbef:
+        bra     @return
+@ifTbl8CFC04NonZero:
         lda     #.loword(D_8CFC2D)
         jsr     L_8CFC04
-        bne     @fbfc
+        bne     @ifTbl8CFC04NonZero2
         lda     #$0002
-        bra     @fbff
-@fbfc:
+        bra     @return
+@ifTbl8CFC04NonZero2:
         lda     #$0000
-@fbff:
+@return:
         plb
         plp
         ply
@@ -100,18 +100,18 @@ L_8CFC04:
         clc
         adc     #$000e
         tax
-@fc0c:
+@countLoop:
         lda     a:$0000,x
         cmp     $0aee,y
-        bne     @fc1c
+        bne     @return
         dex
         dex
         dey
         dey
-        bpl     @fc0c
+        bpl     @countLoop
         iny
         iny
-@fc1c:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------

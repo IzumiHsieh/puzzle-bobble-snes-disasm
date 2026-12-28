@@ -17,11 +17,11 @@ L_80D29A:
         longai
         lda     #$0000
         ldx     #$003e
-@d2a3:
+@countLoop:
         sta     $7fb800,x
         dex
         dex
-        bpl     @d2a3
+        bpl     @countLoop
         plp
         rtl
 
@@ -33,9 +33,9 @@ L_80D2AD:
         php
         longai
         lda     wTwoBoards
-        beq     @d2b8
-        jmp     @d2fc
-@d2b8:
+        beq     @ifTwoBoardsZero
+        jmp     @ifTwoBoardsNonZero
+@ifTwoBoardsZero:
         lda     $b2
         asl     a
         tax
@@ -71,7 +71,7 @@ L_80D2AD:
         sta     $7fb806,x
         plp
         rtl
-@d2fc:
+@ifTwoBoardsNonZero:
         lda     $b2
         asl     a
         tax
@@ -117,9 +117,9 @@ L_80D340:
         longai
         sta     $b0
         lda     wTwoBoards
-        beq     @d34d
-        jmp     @d379
-@d34d:
+        beq     @ifTwoBoardsZero
+        jmp     @ifTwoBoardsNonZero
+@ifTwoBoardsZero:
         lda     $b0
         and     #$f000
         xba
@@ -144,7 +144,7 @@ L_80D340:
         jsr     L_80D3A5
         plp
         rtl
-@d379:
+@ifTwoBoardsNonZero:
         lda     $b0
         and     #$f000
         xba
@@ -176,18 +176,18 @@ L_80D340:
 
 L_80D3A5:
         phy
-        bne     @d3b3
+        bne     @join
         ldy     $b4
-        bne     @d3b3
+        bne     @join
         ldy     $b6
         cpy     #$0006
-        bcc     @d3bb
-@d3b3:
+        bcc     @skipIfYBelow6
+@join:
         inc     $b4
         clc
         adc     #$00e6
         adc     $b2
-@d3bb:
+@skipIfYBelow6:
         sta     $7fb800,x
         inx
         inx
@@ -201,18 +201,18 @@ L_80D3A5:
 
 L_80D3C5:
         phy
-        bne     @d3d3
+        bne     @join
         ldy     $b4
-        bne     @d3d3
+        bne     @join
         ldy     $b6
         cpy     #$0006
-        bcc     @d3db
-@d3d3:
+        bcc     @skipIfYBelow6
+@join:
         inc     $b4
         clc
         adc     #$00c0
         adc     $b2
-@d3db:
+@skipIfYBelow6:
         sta     $7fb800,x
         inx
         inx
@@ -231,14 +231,14 @@ L_80D3E5:
         plb
         longai
         lda     wTwoBoards
-        beq     @d402
+        beq     @return
         lda     $08f0
         ldx     #$04de
         jsr     L_80D405
         lda     $08ee
         ldx     #$04e0
         jsr     L_80D405
-@d402:
+@return:
         plb
         plp
         rtl
@@ -252,34 +252,34 @@ L_80D405:
         ldy     #$0008
         lda     #$8072
         sta     $7fb000,x
-@d411:
+@loop:
         txa
         sec
         sbc     #$0040
         tax
         dey
-        bmi     @d442
+        bmi     @ifCountNegative
         lda     $b0
         cmp     #$000e
-        bcs     @d434
+        bcs     @ifTmpB0AtLeast14
         cmp     #$0002
-        bcs     @d42b
+        bcs     @ifAAtLeast2
         lda     #$0073
-        bra     @d43c
-@d42b:
+        bra     @join
+@ifAAtLeast2:
         dec     a
         dec     a
         sta     $b0
         lda     #$0074
-        bra     @d43c
-@d434:
+        bra     @join
+@ifTmpB0AtLeast14:
         sbc     #$000e
         sta     $b0
         lda     #$0075
-@d43c:
+@join:
         sta     $7fb000,x
-        bra     @d411
-@d442:
+        bra     @loop
+@ifCountNegative:
         lda     #$0072
         sta     $7fb000,x
         rts

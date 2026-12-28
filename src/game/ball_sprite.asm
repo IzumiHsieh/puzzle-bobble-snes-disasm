@@ -17,32 +17,32 @@ L_80DCEA:
         phb
         longai
         lda     wTwoBoards
-        bne     @dd07
+        bne     @ifTwoBoardsNonZero
         ldx     #$0262
         stx     $0996
         ldx     #$0327
         stx     $0998
         ldx     #$003e
         stx     $099a
-        bra     @dd19
-@dd07:
+        bra     @join
+@ifTwoBoardsNonZero:
         ldx     #$0222
         stx     $0996
         ldx     #$0323
         stx     $0998
         ldx     #$003e
         stx     $099a
-@dd19:
+@join:
         shorta
         lda     #$7f
         pha
         plb
         longa
-@dd21:
+@countLoop:
         stz     $f100,x
         dex
         dex
-        bpl     @dd21
+        bpl     @countLoop
         plb
         plp
         rtl
@@ -63,19 +63,19 @@ L_80DD2B:
         pha
         plb
         longa
-@dd3c:
+@countLoop:
         lda     $f100,y
-        beq     @dd4a
+        beq     @ifVarf100Zero
         dey
         dey
-        bpl     @dd3c
-@dd45:
+        bpl     @countLoop
+@return:
         plb
         plp
         ply
         plx
         rtl
-@dd4a:
+@ifVarf100Zero:
         sta     $dc00,y
         inc     a
         sta     $f100,y
@@ -98,7 +98,7 @@ L_80DD2B:
         tax
         lda     f:D_809E82,x
         sta     $f200,y
-        bra     @dd45
+        bra     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -116,25 +116,25 @@ L_80DD7D:
         pha
         plb
         longa
-@dd8e:
+@countLoop:
         lda     $f100,y
-        beq     @dd9e
+        beq     @ifVarf100Zero
         dey
         dey
-        bpl     @dd8e
-@dd97:
+        bpl     @countLoop
+@skipIfACarryClear:
         stz     $b6
-@dd99:
+@return:
         plb
         plp
         ply
         plx
         rtl
-@dd9e:
+@ifVarf100Zero:
         lda     #$00b0
         sec
         sbc     $b2
-        bcc     @dd97
+        bcc     @skipIfACarryClear
         pha
         lsr     a
         lsr     a
@@ -166,7 +166,7 @@ L_80DD7D:
         tax
         lda     f:D_809E82,x
         sta     $f200,y
-        bra     @dd99
+        bra     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -184,15 +184,15 @@ L_80DDE7:
         longa
         lda     #$0000
         sta     f:$0009d0
-@ddfd:
+@countLoop:
         lda     $f100,y
-        beq     @de28
+        beq     @join
         lda     $dc00,y
-        beq     @de0d
+        beq     @skipIfVardc00Zero
         dec     a
-        beq     @de2f
+        beq     @ifCountZero
         jsr     L_80DED4
-@de0d:
+@skipIfVardc00Zero:
         lda     $f100,y
         clc
         adc     #$0030
@@ -200,49 +200,49 @@ L_80DDE7:
         adc     $d700,y
         sta     $d700,y
         cmp     #$e000
-        bcc     @de28
-@de22:
+        bcc     @join
+@skipIfVarf100Positive:
         lda     #$0000
         sta     $f100,y
-@de28:
+@join:
         dey
         dey
-        bpl     @ddfd
+        bpl     @countLoop
         plb
         plp
         rtl
-@de2f:
+@ifCountZero:
         lda     #$ffff
         sta     f:$0009d0
         lda     $f100,y
         sec
         sbc     #$0008
-        bpl     @de22
+        bpl     @skipIfVarf100Positive
         sta     $f100,y
         and     #$001f
         cmp     #$0018
-        bcc     @de53
+        bcc     @ifABelow24
         lda     $d600,y
         dec     a
         sta     $d600,y
-        bra     @de68
-@de53:
+        bra     @join2
+@ifABelow24:
         cmp     #$0008
-        bcc     @de61
+        bcc     @ifABelow8
         lda     $d600,y
         inc     a
         sta     $d600,y
-        bra     @de68
-@de61:
+        bra     @join2
+@ifABelow8:
         lda     $d600,y
         dec     a
         sta     $d600,y
-@de68:
+@join2:
         lda     $d700,y
         sec
         sbc     #$0800
         sta     $d700,y
-        bra     @de28
+        bra     @join
 
 ; ------------------------------------------------------------------------------
 
@@ -261,19 +261,19 @@ SpawnBallSprite:
         pha
         plb
         longa
-@de85:
+@countLoop:
         lda     $f100,y
-        beq     @de93
+        beq     @ifVarf100Zero
         dey
         dey
-        bpl     @de85
-@de8e:
+        bpl     @countLoop
+@return:
         plb
         plp
         ply
         plx
         rtl
-@de93:
+@ifVarf100Zero:
         lda     #$fc7f
         sta     $f100,y
         lda     #$0002
@@ -301,7 +301,7 @@ SpawnBallSprite:
         sta     $dd00,y
         sta     $de00,y
         jsr     L_80DED4
-        bra     @de8e
+        bra     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -312,14 +312,14 @@ L_80DED4:
         lda     $dd00,y
         inc     a
         cmp     #$0008
-        bcc     @deec
+        bcc     @skipIfCountBelow8
         lda     $de00,y
         inc     a
         inc     a
         and     #$0006
         sta     $de00,y
         lda     #$0000
-@deec:
+@skipIfCountBelow8:
         sta     $dd00,y
         lda     $df00,y
         ora     $de00,y
@@ -347,11 +347,11 @@ L_80DF3F:
         plb
         longai
         lda     $0a02
-        beq     @df50
+        beq     @ifVar0a02Zero
         plb
         plp
         jml     L_85E09D
-@df50:
+@ifVar0a02Zero:
         lda     $0998
         sta     $b8
         lda     $0996
@@ -369,9 +369,9 @@ L_80DF3F:
         lsr     a
         lsr     a
         sta     $be
-@df6b:
+@countLoop:
         lda     $7ff100,x
-        beq     @df8a
+        beq     @skipIfVar7ff100Zero
         lda     $7ff200,x
         sta     ($c4),y
         lda     $7fd700,x
@@ -382,20 +382,20 @@ L_80DF3F:
         dey
         dey
         dey
-        bmi     @df99
-@df8a:
+        bmi     @skipIfCountNegative
+@skipIfVar7ff100Zero:
         dex
         dex
-        bpl     @df6b
+        bpl     @countLoop
         lda     #$e000
-@df91:
+@countLoop2:
         sta     ($c0),y
         dey
         dey
         dey
         dey
-        bpl     @df91
-@df99:
+        bpl     @countLoop2
+@skipIfCountNegative:
         lda     #$aaaa
         ldy     #$0000
         sta     ($b8),y
@@ -404,14 +404,14 @@ L_80DF3F:
         sta     ($b8),y
         ldx     $099a
         cpx     #$001e
-        beq     @dfb5
+        beq     @return
         iny
         iny
         sta     ($b8),y
         iny
         iny
         sta     ($b8),y
-@dfb5:
+@return:
         plb
         plp
         rtl

@@ -98,27 +98,27 @@ L_8F970A:
         sta     $dc
         lda     $b2
         sta     $bc
-@971e:
+@loop:
         inc     a
         cmp     #$0004
-        bcs     @972e
+        bcs     @countLoop
         asl     $be
         asl     $be
         asl     $be
         asl     $be
-        bra     @971e
-@972e:
+        bra     @loop
+@countLoop:
         lda     $dc
         sta     $c4
         lda     $bc
-        beq     @9743
+        beq     @join
         lda     $b8
-        bne     @9743
+        bne     @join
         lda     $be
         and     #$f000
-        beq     @976b
+        beq     @skipIfTmpBENoBitsF000
         inc     $b8
-@9743:
+@join:
         lda     $be
         and     #$f000
         lsr     a
@@ -138,7 +138,7 @@ L_8F970A:
         lda     $ba
         sta     $b4
         jsl     L_8F830B
-@976b:
+@skipIfTmpBENoBitsF000:
         asl     $be
         asl     $be
         asl     $be
@@ -148,7 +148,7 @@ L_8F970A:
         inc     $dc
         inc     $dc
         dec     $bc
-        bpl     @972e
+        bpl     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ L_8F97B2:
         sta     $05e6
         lda     #$0008
         sta     $05e8
-@97c4:
+@countLoop:
         lda     #$0004
         sta     $b0
         lda     #$0004
@@ -216,7 +216,7 @@ L_8F97B2:
         adc     #$0004
         sta     $05ea
         dec     $05e6
-        bne     @97c4
+        bne     @countLoop
         lda     $05ea
         clc
         adc     #$0060
@@ -224,7 +224,7 @@ L_8F97B2:
         lda     #$0008
         sta     $05e6
         dec     $05e8
-        bne     @97c4
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------

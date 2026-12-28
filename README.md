@@ -170,7 +170,13 @@ them back yet. The format is in
 - `L_80C182` and `D_80C539` are unnamed code and data. The number is the
   address in the original ROM. To name one, replace it everywhere under `src`,
   `include`, `assets/ptr` and `tools/ptr_symbols.json`.
-- `@c1dd` is a local label, named after the low 16 bits of its address.
+- `@scanLoop` and the like are local labels. In the main gameplay files they were
+  named from what the code does. Elsewhere they were generated from the branches
+  that reach them, so read those as a description of control flow:
+  - `@loop`, `@countLoop`, `@wait`: the top of a loop.
+  - `@ifX`: reached by branching when X is true.
+  - `@skipIfX`: also reached by falling through, so X skips the lines above.
+  - `@join`: several different paths meet here.
 - `longa`, `shorta`, `longi`, `shorti`, `longai` and `shortai` are single
   `rep` / `sep` instructions that also set the assembler's register sizes.
 - Hardware registers start with `h`, RAM variables with `w`.

@@ -20,32 +20,32 @@ L_80F911:
         longai
         lda     wRoundResult
         cmp     #$0003
-        beq     @f939
+        beq     @ifRoundResultIs3
         ldx     #$001e
-@f922:
+@countLoop:
         lda     f:D_82A19F,x
         sta     wPalBuf+$160,x
         dex
         dex
-        bpl     @f922
+        bpl     @countLoop
         lda     #$0082
         sta     $c2
         lda     #.loword(Gfx_829B6B)
         sta     $c0
-        bra     @f951
-@f939:
+        bra     @join
+@ifRoundResultIs3:
         ldx     #$001e
-@f93c:
+@countLoop2:
         lda     f:D_82A614,x
         sta     wPalBuf+$160,x
         dex
         dex
-        bpl     @f93c
+        bpl     @countLoop2
         lda     #$0082
         sta     $c2
         lda     #.loword(Gfx_82A1BF)
         sta     $c0
-@f951:
+@join:
         lda     #$007e
         sta     $c6
         lda     #$8000
@@ -91,17 +91,17 @@ L_80F998:
         plb
         longai
         ldy     wTwoBoards
-        bne     @f9ab
+        bne     @ifTwoBoardsNonZero
         ldy     wPlayer
         jsr     L_80FA06
-        bra     @f9b9
-@f9ab:
+        bra     @join
+@ifTwoBoardsNonZero:
         ldy     #$0000
         jsr     L_80FA06
         ldy     #$0002
         jsr     L_80FA06
-        bra     @f9b9
-@f9b9:
+        bra     @join
+@join:
         lda     #$0084
         sta     $c2
         lda     #.loword(OppArt00)
@@ -141,9 +141,9 @@ L_80FA06:
         lsr     a
         inc     a
         and     wRoundResult
-        beq     @fa11
+        beq     @skipIfCountNoMaskRoundResult
         lda     #$0001
-@fa11:
+@skipIfCountNoMaskRoundResult:
         jsl     StartResultAnim
         rts
 
@@ -161,11 +161,11 @@ L_80FA16:
         longai
         ldx     #$0000
         lda     #$000d
-@fa26:
+@loop:
         pha
         ldy     #$0000
         lda     #$0018
-@fa2d:
+@loop2:
         pha
         phx
         lda     f:D_88A8B9,x
@@ -274,14 +274,14 @@ L_80FA16:
         tay
         pla
         dec     a
-        beq     @fb52
-        jmp     @fa2d
-@fb52:
+        beq     @ifCountZero
+        jmp     @loop2
+@ifCountZero:
         pla
         dec     a
-        beq     @fb59
-        jmp     @fa26
-@fb59:
+        beq     @return
+        jmp     @loop
+@return:
         plb
         plp
         rts
@@ -292,35 +292,35 @@ L_80FA16:
 
 L_80FB5C:
         lda     wRoundResult
-        beq     @fb97
+        beq     @join
         eor     #$0003
-        beq     @fb97
+        beq     @join
         and     #$0002
         tay
         sed
         lda     $095c,y
         cmp     #$0004
-        bcs     @fb79
+        bcs     @skipIfVar095cAtLeast4
         adc     #$0001
         sta     $095c,y
-@fb79:
+@skipIfVar095cAtLeast4:
         lda     $0960,y
         cmp     #$0099
-        bcs     @fb87
+        bcs     @skipIfVar0960AtLeast153
         adc     #$0001
         sta     $0960,y
-@fb87:
+@skipIfVar0960AtLeast153:
         cld
         jsl     L_85F4CC
         jsl     L_85F5BD
         ldx     #$0001
         jsr     L_80F521
         rts
-@fb97:
+@join:
         lda     $096c
         cmp     #$0063
-        bcs     @fba3
+        bcs     @return
         inc     a
         sta     $096c
-@fba3:
+@return:
         rts

@@ -23,46 +23,46 @@ SpriteSlotFinish:
         inc     a
         and     #$0007
         sta     $082e
-        bne     @de88
+        bne     @skipIfCountHasBits0007
         lda     $082c
         lsr     a
         asl     a
         inc     a
         inc     a
         sta     $082c
-@de88:
+@skipIfCountHasBits0007:
         lda     $082c
         cmp     #$0006
-        bcc     @de93
+        bcc     @skipIfVar082cBelow6
         stz     $082c
-@de93:
+@skipIfVar082cBelow6:
         ldy     wSprWrapped
-        bne     @deae
-@de98:
+        bne     @ifSprWrappedNonZero
+@loop:
         ldy     wSprWrapped
-        bne     @deab
+        bne     @return
         ldy     wSprOffset
         lda     #$e000
         sta     wOamBuf,y
         jsr     SpriteSlotLarge
-        bra     @de98
-@deab:
+        bra     @loop
+@return:
         plb
         plp
         rtl
-@deae:
+@ifSprWrappedNonZero:
         lda     wSprLeft
         cmp     #$0008
-        beq     @deab
+        beq     @return
         tay
         asl     a
         pha
         lda     wSprHiBits
-@debc:
+@countLoop:
         lsr     a
         lsr     a
         dey
-        bne     @debc
+        bne     @countLoop
         sta     $b0
         ply
         lda     .loword(D_85DED5-2),y

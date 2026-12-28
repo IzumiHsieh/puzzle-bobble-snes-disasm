@@ -17,32 +17,32 @@ L_80E058:
         phb
         longai
         lda     wTwoBoards
-        bne     @e075
+        bne     @ifTwoBoardsNonZero
         ldx     #$01d2
         stx     $099c
         ldx     #$031e
         stx     $099e
         ldx     #$001e
         stx     $09a0
-        bra     @e087
-@e075:
+        bra     @join
+@ifTwoBoardsNonZero:
         ldx     #$0112
         stx     $099c
         ldx     #$0312
         stx     $099e
         ldx     #$001e
         stx     $09a0
-@e087:
+@join:
         shorta
         lda     #$7f
         pha
         plb
         longa
-@e08f:
+@countLoop:
         stz     $d800,x
         dex
         dex
-        bpl     @e08f
+        bpl     @countLoop
         plb
         plp
         rtl
@@ -63,19 +63,19 @@ L_80E099:
         pha
         plb
         longa
-@e0aa:
+@countLoop:
         lda     $d800,y
-        beq     @e0b8
+        beq     @ifVard800Zero
         dey
         dey
-        bpl     @e0aa
-@e0b3:
+        bpl     @countLoop
+@return:
         plb
         plp
         ply
         plx
         rtl
-@e0b8:
+@ifVard800Zero:
         inc     a
         sta     $d800,y
         lda     f:wTwoBoards
@@ -97,7 +97,7 @@ L_80E099:
         tax
         lda     f:D_80DFB8,x
         sta     $d900,y
-        bra     @e0b3
+        bra     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -113,19 +113,19 @@ L_80E0E8:
         pha
         plb
         longa
-@e0f7:
+@countLoop:
         lda     $d800,y
-        beq     @e108
+        beq     @skipIfVard800Zero
         inc     a
         cmp     #$0012
-        bcc     @e105
+        bcc     @skipIfCountBelow18
         lda     #$0000
-@e105:
+@skipIfCountBelow18:
         sta     $d800,y
-@e108:
+@skipIfVard800Zero:
         dey
         dey
-        bpl     @e0f7
+        bpl     @countLoop
         plb
         plp
         rtl
@@ -141,11 +141,11 @@ L_80E10F:
         plb
         longai
         lda     $0a02
-        beq     @e120
+        beq     @ifVar0a02Zero
         plb
         plp
         jml     L_85E0CE
-@e120:
+@ifVar0a02Zero:
         lda     $099e
         sta     $b8
         lda     $099c
@@ -181,11 +181,11 @@ L_80E10F:
         pla
         lsr     a
         sta     $be
-@e153:
+@loop:
         lda     $7fd800,x
-        bne     @e15c
-        jmp     @e212
-@e15c:
+        bne     @ifVar7fd800NonZero
+        jmp     @skipIfVar7fd800Zero
+@ifVar7fd800NonZero:
         dec     a
         dec     a
         lsr     a
@@ -227,7 +227,7 @@ L_80E10F:
         dec     a
         dec     a
         and     #$000c
-        beq     @e1d8
+        beq     @ifCountNoBits000C
         ldx     $b0
         clc
         lda     .loword(D_80DFD8),x
@@ -245,8 +245,8 @@ L_80E10F:
         lda     .loword(D_80DFDE),x
         adc     $b2
         sta     ($d8),y
-        bra     @e1eb
-@e1d8:
+        bra     @join
+@ifCountNoBits000C:
         ldx     $b0
         clc
         lda     .loword(D_80DFD8),x
@@ -256,19 +256,19 @@ L_80E10F:
         sta     ($c8),y
         sta     ($d0),y
         sta     ($d8),y
-@e1eb:
+@join:
         plx
         shorta
         lda     $7fd800,x
         sec
         sbc     #$0e
         and     #$0c
-        beq     @e1fd
+        beq     @ifVar7fd800NoBits0C
         lda     #$aa
-        bra     @e1ff
-@e1fd:
+        bra     @join2
+@ifVar7fd800NoBits0C:
         lda     #$82
-@e1ff:
+@join2:
         phy
         ldy     $be
         sta     ($b8),y
@@ -280,13 +280,13 @@ L_80E10F:
         sec
         sbc     #$0010
         tay
-        bmi     @e22c
-@e212:
+        bmi     @return
+@skipIfVar7fd800Zero:
         dex
         dex
-        bmi     @e219
-        jmp     @e153
-@e219:
+        bmi     @loop2
+        jmp     @loop
+@loop2:
         lda     #$e000
         sta     ($c0),y
         sta     ($c8),y
@@ -296,8 +296,8 @@ L_80E10F:
         sec
         sbc     #$0010
         tay
-        bpl     @e219
-@e22c:
+        bpl     @loop2
+@return:
         plb
         plp
         rtl

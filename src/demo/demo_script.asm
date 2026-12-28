@@ -30,17 +30,17 @@ L_8CF20E:
         lda     $0a86
         dec     a
         dec     a
-        beq     @f26b
+        beq     @ifVar0a86Is2
         ldx     wPlayer
         lda     $0a88,x
-        bmi     @f243
-        beq     @f22a
+        bmi     @join
+        beq     @skipIfVar0a88Zero
         dec     $0a88,x
-        bne     @f243
-@f22a:
+        bne     @join
+@skipIfVar0a88Zero:
         ldy     $0a94,x
         lda     a:$0000,y
-        bmi     @f243
+        bmi     @join
         sta     $0a88,x
         iny
         iny
@@ -50,7 +50,7 @@ L_8CF20E:
         sta     $0a8c,x
         tya
         sta     $0a94,x
-@f243:
+@join:
         lda     wJoyPress
         and     #$1000
         sta     wJoyPress
@@ -69,11 +69,11 @@ L_8CF20E:
         plb
         plp
         rtl
-@f26b:
+@ifVar0a86Is2:
         ldx     wPlayer
         lda     $0a90,x
         cmp     wJoyHeld
-        beq     @f296
+        beq     @skipIfVar0a90IsJoyHeld
         ldy     $0a94,x
         sta     a:$0002,y
         lda     $0a88,x
@@ -88,7 +88,7 @@ L_8CF20E:
         sta     $0a90,x
         lda     #$0000
         sta     $0a88,x
-@f296:
+@skipIfVar0a90IsJoyHeld:
         inc     $0a88,x
         ply
         plx
@@ -107,7 +107,7 @@ L_8CF29E:
         plb
         longai
         lda     wDemoMode
-        beq     @f2b9
+        beq     @return
         dec     a
         asl     a
         asl     a
@@ -116,7 +116,7 @@ L_8CF29E:
         sta     $0a7a
         lda     .loword(D_8CF90E),y
         sta     $0a7c
-@f2b9:
+@return:
         plb
         plp
         rtl
@@ -133,11 +133,11 @@ L_8CF2BC:
         lda     $0a7a,y
         tay
         lda     a:$0000,y
-        bpl     @f2ce
+        bpl     @skipIfVar0000Positive
         dey
         dey
         lda     a:$0000,y
-@f2ce:
+@skipIfVar0000Positive:
         iny
         iny
         pha
@@ -165,7 +165,7 @@ L_8CF2DF:
         plb
         longai
         lda     wDemoMode
-        beq     @f309
+        beq     @return
         lda     #.loword(D_8CF8A0)
         sta     $0a62
         lda     #.loword(D_8CF8E6)
@@ -176,7 +176,7 @@ L_8CF2DF:
         sta     $0a6a
         stz     $0a66
         ldy     #$0043
-@f309:
+@return:
         plb
         plp
         pla
@@ -194,9 +194,9 @@ L_8CF30D:
         plb
         longai
         lda     wDemoMode
-        beq     @f366
+        beq     @return
         lda     $0a66
-        bne     @f33b
+        bne     @ifVar0a66NonZero
         phy
         ldy     $0a62
         lda     a:$0022,y
@@ -208,8 +208,8 @@ L_8CF30D:
         sta     $b6
         inc     $0a66
         ply
-        bra     @f366
-@f33b:
+        bra     @return
+@ifVar0a66NonZero:
         phy
         ldy     $0a62
         lda     a:$0022,y
@@ -233,7 +233,7 @@ L_8CF30D:
         sty     $0a64
         dec     $0a66
         ply
-@f366:
+@return:
         plb
         plp
         pla
@@ -252,7 +252,7 @@ ScriptedOverride:
         longai
         pha
         lda     wDemoMode
-        beq     @f38c
+        beq     @return
         pla
         phx
         ldx     $0a68,y
@@ -267,7 +267,7 @@ ScriptedOverride:
         plb
         plp
         rtl
-@f38c:
+@return:
         pla
         plb
         plp

@@ -113,10 +113,10 @@ L_80D6E4:
         sta     $d8
         lda     $05,s
         inc     a
-        beq     @d72e
+        beq     @visitNeighbors
         bmi     L_80D6E1
         cmp     #$0010
-        beq     @d72e
+        beq     @visitNeighbors
         bcs     L_80D6E1
         lda     $03,s
         bmi     L_80D6E1
@@ -131,20 +131,20 @@ L_80D6E4:
         and     #$01fe
         tax
         lda     .loword(wBoardVisited),x
-        bne     @d77c
+        bne     @done
         inc     a
         sta     .loword(wBoardVisited),x
         lda     .loword(wBoard),x
-        bmi     @d77c
-        beq     @d72e
+        bmi     @done
+        beq     @visitNeighbors
         dec     a
         asl     a
         tax
         lda     f:D_80D650,x
         ora     $b4
         sta     $b4
-        bra     @d77c
-@d72e:
+        bra     @done
+@visitNeighbors:
         lda     $05,s
         dec     a
         dec     a
@@ -199,5 +199,5 @@ L_80D6E4:
         jsr     L_80D6E4
         pla
         pla
-@d77c:
+@done:
         rts

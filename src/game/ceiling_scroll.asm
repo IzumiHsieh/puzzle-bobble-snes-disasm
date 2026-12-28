@@ -28,15 +28,15 @@ L_80829A:
         plb
         longai
         lda     f:wSurvival
-        bne     @82be
+        bne     @join
         lda     f:wTwoBoards
-        bne     @82be
+        bne     @join
         lda     f:wPlayer
         tax
         lda     f:wCeilingRow,x
         inc     a
         sta     f:wCeilingRow,x
-@82be:
+@join:
         lda     f:wTwoBoards
         asl     a
         ora     f:wPlayer
@@ -61,9 +61,9 @@ L_8082D8:
         clc
         adc     #$000c
         cmp     #$00c0
-        bcc     @82ea
+        bcc     @skipIfVar0008caBelow192
         lda     #$0000
-@82ea:
+@skipIfVar0008caBelow192:
         sta     f:$0008ca,x
         plx
         phx
@@ -81,19 +81,19 @@ L_8082D8:
         and     #$00ff
         ora     #$a000
         ldy     #$000c
-@830d:
+@countLoop:
         sta     $d0c0,x
         inx
         inx
         dey
-        bne     @830d
+        bne     @countLoop
         plx
         lda     $be
-        bne     @831d
-        jmp     @83c0
-@831d:
+        bne     @ifTmpBENonZero
+        jmp     @return
+@ifTmpBENonZero:
         ldy     #$000c
-@8320:
+@loop:
         lda     $b580,x
         pha
         lda     $b5c0,x
@@ -149,11 +149,11 @@ L_8082D8:
         inx
         inx
         dey
-        beq     @83bc
-        jmp     @8320
-@83bc:
+        beq     @ifCountZero
+        jmp     @loop
+@ifCountZero:
         jsl     L_80D035
-@83c0:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -199,10 +199,10 @@ L_8083E5:
         and     #$00ff
         ora     #$a000
         ldx     #$000c
-@8402:
+@countLoop:
         sta     $d1c0,y
         iny
         iny
         dex
-        bne     @8402
+        bne     @countLoop
         rts

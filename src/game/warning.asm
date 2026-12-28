@@ -25,23 +25,23 @@ BackgroundAnim:
         longai
         lda     f:wBackgroundStyle
         lsr     a
-        beq     @d19a
-        jmp     @d1fb
-@d19a:
+        beq     @scrollStyle
+        jmp     @cycleStyle
+@scrollStyle:
         lda     $098c
-        bne     @d1d7
+        bne     @return
         lda     wClearWait
-        bmi     @d1d7
-        bne     @d1d9
+        bmi     @return
+        bne     @clearing
         lda     f:wBackgroundStyle
-        beq     @d1d7
+        beq     @return
         lda     wBgAnimCount
         clc
         adc     #$0010
         sta     wBgAnimCount
-        bpl     @d1bd
+        bpl     @addAccum
         eor     #$ffff
-@d1bd:
+@addAccum:
         and     $7f00
         lsr     a
         lsr     a
@@ -55,41 +55,41 @@ BackgroundAnim:
         xba
         and     #$00ff
         sta     wBgAnimStep
-@d1d7:
+@return:
         plp
         rtl
-@d1d9:
+@clearing:
         lda     f:wBackgroundStyle
-        beq     @d1f3
+        beq     @animDone
         lda     wClearWait
-        bmi     @d1f9
+        bmi     @leave
         lda     wBgAnimStep
         inc     a
         inc     a
         and     #$00fe
         sta     wBgAnimStep
-        bne     @d1f9
-@d1f3:
+        bne     @leave
+@animDone:
         lda     #$8000
         sta     wClearWait
-@d1f9:
+@leave:
         plp
         rtl
-@d1fb:
+@cycleStyle:
         lda     $098c
-        bne     @d1d7
+        bne     @return
         lda     wClearWait
-        bmi     @d1d7
-        beq     @d20d
+        bmi     @return
+        beq     @count
         lda     wBgAnimStep
-        beq     @d1f3
-@d20d:
+        beq     @animDone
+@count:
         lda     wBgAnimCount
         and     #$00ff
         inc     a
         sta     wBgAnimCount
         cmp     #$000a
-        bcc     @d234
+        bcc     @pack
         lda     #$0000
         sta     wBgAnimCount
         lda     wBgAnimStep
@@ -97,7 +97,7 @@ BackgroundAnim:
         adc     #$0040
         and     #$00c0
         sta     wBgAnimStep
-@d234:
+@pack:
         lda     wBgAnimStep
         xba
         ora     wBgAnimCount
@@ -123,39 +123,39 @@ L_80D243:
 
 CeilingShakeWarning:
         lda     wBossFlag
-        beq     @d259
+        beq     @checkCountdown
         lda     #$0008
         sta     wDropCountdown,y
-@d259:
+@checkCountdown:
         lda     wDropCountdown,y
         cmp     #$0003
-        bcc     @d26e
+        bcc     @shaking
         lda     #$0000
         sta     $08a6,y
         sta     $08aa,y
         sta     $0834,y
         rts
-@d26e:
+@shaking:
         asl     a
         asl     a
         asl     a
         dec     a
         pha
         lda     $0834,y
-        bne     @d287
+        bne     @soundQueued
         lda     #$0009
         sta     $0834,y
         sta     $0832
         lda     #$000a
         sta     $0830
-@d287:
+@soundQueued:
         lda     $08aa,y
         inc     a
         sta     $08aa,y
         and     $01,s
-        beq     @d295
+        beq     @storeShake
         lda     #$0002
-@d295:
+@storeShake:
         sta     $08a6,y
         pla
         rts

@@ -36,11 +36,11 @@ L_8FEB10:
 
 L_8FEB35:
         lda     $04de
-        beq     @eb8b
+        beq     @join
         cmp     #$0006
-        beq     @eb8b
+        beq     @join
         dec     $04e0
-        bne     @eb8b
+        bne     @join
         lda     #$0003
         sta     $04e0
         inc     $04de
@@ -60,10 +60,10 @@ L_8FEB35:
         sta     $b4
         lda     $04de
         and     #$0001
-        beq     @eb7b
+        beq     @skipIfVar04deNoBits0001
         lda     #$0000
         sta     $b4
-@eb7b:
+@skipIfVar04deNoBits0001:
         stz     $b6
         lda     $04da
         asl     a
@@ -72,13 +72,13 @@ L_8FEB35:
         adc     #$04c6
         sta     $c0
         jsr     L_8F970A
-@eb8b:
+@join:
         lda     $04e2
-        beq     @ebe1
+        beq     @return
         cmp     #$0006
-        beq     @ebe1
+        beq     @return
         dec     $04e4
-        bne     @ebe1
+        bne     @return
         lda     #$0003
         sta     $04e4
         inc     $04e2
@@ -98,10 +98,10 @@ L_8FEB35:
         sta     $b4
         lda     $04e2
         and     #$0001
-        beq     @ebd1
+        beq     @skipIfVar04e2NoBits0001
         lda     #$0000
         sta     $b4
-@ebd1:
+@skipIfVar04e2NoBits0001:
         stz     $b6
         lda     $04dc
         asl     a
@@ -110,7 +110,7 @@ L_8FEB35:
         adc     #$04e6
         sta     $c0
         jsr     L_8F970A
-@ebe1:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -130,7 +130,7 @@ L_8FEBEC:
 .a16
 .i16
         ldx     #$0000
-@ebef:
+@loop:
         lda     #$0008
         sta     $b0
         lda     f:D_8FEBE2,x
@@ -138,11 +138,11 @@ L_8FEBEC:
         sta     $b2
         lda     #$0000
         cpx     $04da
-        bne     @ec0d
+        bne     @join
         lda     $04de
-        bne     @ec0d
+        bne     @join
         lda     #$2000
-@ec0d:
+@join:
         sta     $b4
         stz     $b6
         phx
@@ -150,9 +150,9 @@ L_8FEBEC:
         plx
         inx
         cpx     #$0005
-        bne     @ebef
+        bne     @loop
         ldx     #$0000
-@ec1f:
+@loop2:
         lda     #$0008
         sta     $b0
         lda     f:D_8FEBE7,x
@@ -160,11 +160,11 @@ L_8FEBEC:
         sta     $b2
         lda     #$0000
         cpx     $04dc
-        bne     @ec3d
+        bne     @join2
         lda     $04e2
-        bne     @ec3d
+        bne     @join2
         lda     #$2000
-@ec3d:
+@join2:
         sta     $b4
         stz     $b6
         phx
@@ -172,12 +172,12 @@ L_8FEBEC:
         plx
         inx
         cpx     #$0005
-        bne     @ec1f
+        bne     @loop2
         rts
 
 L_8FEC4D:
         ldx     #$0020
-@ec50:
+@countLoop:
         phx
         lda     #$0000
         sta     $b0
@@ -187,7 +187,7 @@ L_8FEC4D:
         plx
         jsl     L_8584A5
         dex
-        bne     @ec50
+        bne     @countLoop
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -217,12 +217,12 @@ L_8FEC89:
         jsl     L_8F811F
         ldx     #$0000
         lda     #$0010
-@eca1:
+@loop:
         sta     $7fb000,x
         inx
         inx
         cpx     #$0800
-        bne     @eca1
+        bne     @loop
         lda     #$001f
         sta     hTM
         lda     #$0001
@@ -239,7 +239,7 @@ L_8FEC89:
         stz     $04de
         stz     $04e2
         ldx     #$0000
-@ecdc:
+@loop2:
         lda     #$0008
         sta     $b0
         txa
@@ -252,7 +252,7 @@ L_8FEC89:
         plx
         inx
         cpx     #$0007
-        bne     @ecdc
+        bne     @loop2
         lda     #$0008
         sta     $b0
         lda     #$0000
@@ -288,42 +288,42 @@ L_8FEC89:
         jsl     L_8F81E4
         lda     #$000f
         sta     wINIDISP
-        bra     @ed65
-@ed4f:
+        bra     @join
+@loop3:
         jsl     L_8584A5
         lda     $04de
-        beq     @ed65
+        beq     @join
         lda     $04e2
-        beq     @ed65
+        beq     @join
         dec     $04d6
-        bne     @ed65
+        bne     @join
         jmp     L_8FEC4D
-@ed65:
+@join:
         jsr     L_8FEB10
         jsr     L_8FEBEC
         jsr     L_8FEB35
         lda     $04de
-        bne     @edbd
+        bne     @join4
         lda     wJoy1Press
         sta     $04e8
         and     #$0100
-        beq     @ed8c
+        beq     @join2
         inc     $04da
         lda     $04da
         cmp     #$0005
-        bne     @ed8c
+        bne     @join2
         dec     $04da
-@ed8c:
+@join2:
         lda     $04e8
         and     #$0200
-        beq     @ed9c
+        beq     @join3
         dec     $04da
-        bpl     @ed9c
+        bpl     @join3
         inc     $04da
-@ed9c:
+@join3:
         lda     $04e8
         and     #$9080
-        beq     @edbd
+        beq     @join4
         inc     $04de
         lda     #$0003
         sta     $04e0
@@ -333,29 +333,29 @@ L_8FEC89:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@edbd:
+@join4:
         lda     $04e2
-        bne     @ee0c
+        bne     @join7
         lda     wJoy2Press
         sta     $04e8
         and     #$0100
-        beq     @eddb
+        beq     @join5
         inc     $04dc
         lda     $04dc
         cmp     #$0005
-        bne     @eddb
+        bne     @join5
         dec     $04dc
-@eddb:
+@join5:
         lda     $04e8
         and     #$0200
-        beq     @edeb
+        beq     @join6
         dec     $04dc
-        bpl     @edeb
+        bpl     @join6
         inc     $04dc
-@edeb:
+@join6:
         lda     $04e8
         and     #$9080
-        beq     @ee0c
+        beq     @join7
         inc     $04e2
         lda     #$0003
         sta     $04e4
@@ -365,8 +365,8 @@ L_8FEC89:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-@ee0c:
-        jmp     @ed4f
+@join7:
+        jmp     @loop3
 
 ; ------------------------------------------------------------------------------
 

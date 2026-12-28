@@ -28,7 +28,7 @@ L_85E2F9:
         plb
         longai
         lda     wTwoBoards
-        bne     @e322
+        bne     @return
         stz     $0a18
         jsr     L_85E325
         lda     .loword(D_85E2F7)
@@ -41,7 +41,7 @@ L_85E2F9:
         and     #$ff00
         ora     #$00aa
         sta     wOamHiBuf+2,y
-@e322:
+@return:
         plb
         plp
         rtl
@@ -57,14 +57,14 @@ L_85E325:
         tay
         ldx     #$000c
         lda     #$e000
-@e331:
+@countLoop:
         sta     wOamBuf,y
         iny
         iny
         iny
         iny
         dex
-        bne     @e331
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -176,11 +176,11 @@ Thunder_Setup:
         ply
         and     #$0040
         sta     $0a28
-        bne     @e405
+        bne     @ifAimHasBits0040
         lda     #.loword(ThunderScriptR)
         sta     wEffectScript
         bra     L_85E43F
-@e405:
+@ifAimHasBits0040:
         lda     #.loword(ThunderScriptL)
         sta     wEffectScript
         bra     L_85E43F
@@ -282,13 +282,13 @@ L_85E49D:
 
 Fire_Animate:
         lda     $0a20
-        bne     @e4c5
+        bne     @skipIfVar0a20NonZero
         ldy     $0a1e
         lda     .loword(D_85E70B),y
-        bne     @e4b2
+        bne     @ifTbl85E70BNonZero
         stz     $0a18
         bra     L_85E49D
-@e4b2:
+@ifTbl85E70BNonZero:
         dec     a
         asl     a
         tax
@@ -300,7 +300,7 @@ Fire_Animate:
         iny
         iny
         sty     $0a1e
-@e4c5:
+@skipIfVar0a20NonZero:
         dec     a
         sta     $0a20
         bra     L_85E49D
@@ -311,14 +311,14 @@ Fire_Animate:
 
 Thunder_Animate:
         lda     $0a20
-        bne     @e4ee
+        bne     @skipIfVar0a20NonZero
         ldy     $0a1e
-@e4d3:
+@wait:
         lda     .loword(D_85E791),y
-        bne     @e4db
+        bne     @ifTbl85E791NonZero
         tay
-        bra     @e4d3
-@e4db:
+        bra     @wait
+@ifTbl85E791NonZero:
         dec     a
         asl     a
         tax
@@ -330,7 +330,7 @@ Thunder_Animate:
         iny
         iny
         sty     $0a1e
-@e4ee:
+@skipIfVar0a20NonZero:
         dec     a
         sta     $0a20
         lda     $0a24
@@ -339,20 +339,20 @@ Thunder_Animate:
         lda     $0a24
         and     #$00ff
         ldy     $0a28
-        beq     @e511
+        beq     @ifVar0a28Zero
         dec     a
         dec     a
         cmp     #$0000
-        bpl     @e51b
+        bpl     @join
         stz     $0a18
-        bra     @e51b
-@e511:
+        bra     @join
+@ifVar0a28Zero:
         inc     a
         inc     a
         cmp     #$00f0
-        bmi     @e51b
+        bmi     @join
         stz     $0a18
-@e51b:
+@join:
         ora     $b0
         sta     $0a24
         jmp     L_85E49D
@@ -365,35 +365,35 @@ Water_Animate:
         lda     $0a20
         inc     a
         cmp     #$0002
-        bne     @e552
+        bne     @skipIfCountIsNot2
         lda     $0a1e
         cmp     #$000e
-        bcs     @e53a
+        bcs     @ifVar0a1eAtLeast14
         inc     a
         sta     $0a1e
-        bra     @e54f
-@e53a:
+        bra     @ifABelowxE000
+@ifVar0a1eAtLeast14:
         clc
         lda     #$0800
         adc     $0a24
         sta     $0a24
         cmp     #$e000
-        bcc     @e54f
+        bcc     @ifABelowxE000
         stz     $0a18
         jmp     L_85E49D
-@e54f:
+@ifABelowxE000:
         lda     #$0000
-@e552:
+@skipIfCountIsNot2:
         sta     $0a20
         lda     $0a22
         inc     a
         cmp     #$0003
-        bne     @e56a
+        bne     @skipIfCountIsNot3
         lda     $0a26
         eor     #$4000
         sta     $0a26
         lda     #$0000
-@e56a:
+@skipIfCountIsNot3:
         sta     $0a22
         jmp     L_85E49D
 
@@ -415,10 +415,10 @@ Effect_ApplyCell:
         bne     L_85E570
         ldx     $0a36
         lda     f:wBoard,x
-        beq     @e5d4
-        bmi     @e5d4
+        beq     @join2
+        bmi     @join2
         lda     $0a38
-        bmi     @e5d4
+        bmi     @join2
         sta     $b4
         lda     $0a2c
         sta     $b0
@@ -433,41 +433,41 @@ Effect_ApplyCell:
         sta     f:wBoard,x              ; effect writes cell (0 = destroy, else recolor)
         pha
         php
-        beq     @e5b6
+        beq     @ifVar0a38Zero
         lda     #$0500
-        bra     @e5b9
-@e5b6:
+        bra     @join
+@ifVar0a38Zero:
         lda     #$0800
-@e5b9:
+@join:
         cpx     $0a3e
-        beq     @e5c8
+        beq     @skipIfXIsVar0a3e
         pea     $0000
         pha
         jsl     AddScore
         pla
         pla
-@e5c8:
+@skipIfXIsVar0a3e:
         plp
         pla
-        bne     @e5d4
+        bne     @join2
         tyx
         dec     wBallCount,x
         jsl     L_85E8B5
-@e5d4:
+@join2:
         ldy     wEffectScript
         lda     a:$0000,y
         sta     $0a2a
         lda     a:$0002,y
         adc     $0a30                   ; add script dx to origin pos
-        bmi     @e628
+        bmi     @join3
         cmp     #$000f
-        bcs     @e628
+        bcs     @join3
         sta     $b0
         lda     a:$0004,y
         adc     $0a32                   ; add script dy to origin row
-        bmi     @e628
+        bmi     @join3
         cmp     #$000e
-        bcs     @e628
+        bcs     @join3
         asl     a
         asl     a
         asl     a
@@ -490,10 +490,10 @@ Effect_ApplyCell:
         lda     $b2
         sta     $0a2e
         lda     $0a3a
-        bra     @e62b
-@e628:
+        bra     @join4
+@join3:
         lda     #$ffff
-@e62b:
+@join4:
         sta     $0a38
         tya
         clc
@@ -513,20 +513,20 @@ L_85E638:
         plb
         longai
         lda     wTwoBoards
-        bne     @e658
+        bne     @return
         jsr     L_85E325
         lda     $0a18
         cmp     #$0009
-        beq     @e65b
+        beq     @join
         cmp     #$000a
-        beq     @e65b
+        beq     @join
         cmp     #$000b
-        beq     @e68a
-@e658:
+        beq     @ifAIs11
+@return:
         plb
         plp
         rtl
-@e65b:
+@join:
         lda     .loword(D_85E2F7)
         asl     a
         asl     a
@@ -534,7 +534,7 @@ L_85E638:
         ldx     $0a22
         lda     a:$0000,x
         sta     $b0
-@e669:
+@countLoop:
         clc
         lda     a:$0002,x
         adc     $0a24
@@ -551,9 +551,9 @@ L_85E638:
         inx
         inx
         dec     $b0
-        bne     @e669
-        bra     @e658
-@e68a:
+        bne     @countLoop
+        bra     @return
+@ifAIs11:
         lda     .loword(D_85E2F7)
         asl     a
         asl     a
@@ -565,12 +565,12 @@ L_85E638:
         sta     $b2
         lda     #$000b
         sta     $b4
-@e6a0:
+@countLoop2:
         dec     $b2
-        bmi     @e6d1
+        bmi     @skipIfTmpB2Negative
         lda     $b0
         cmp     #$e000
-        bcs     @e6e4
+        bcs     @skipIfTmpB0AtLeastxE000
         sta     wOamBuf,y
         clc
         adc     #$1000
@@ -583,23 +583,23 @@ L_85E638:
         iny
         iny
         dec     $b4
-        beq     @e658
+        beq     @return
         dec     $b2
-        bpl     @e6a0
+        bpl     @countLoop2
         lda     $b0
         sec
         sbc     #$0800
         sta     $b0
-@e6d1:
+@skipIfTmpB2Negative:
         lda     $b0
         cmp     #$e000
-        bcs     @e6e4
+        bcs     @skipIfTmpB0AtLeastxE000
         sta     wOamBuf,y
         lda     #$01c0
         ora     $0a26
         sta     wOamBuf+2,y
-@e6e4:
-        jmp     @e658
+@skipIfTmpB0AtLeastxE000:
+        jmp     @return
 
 ; ------------------------------------------------------------------------------
 
@@ -611,24 +611,24 @@ WaterPickColor:
         phy
         ldx     #$000e
         phx
-@e6ed:
+@countLoop:
         dec     wColorCounts,x
         dex
         dex
-        bpl     @e6ed
+        bpl     @countLoop
         plx
         txy
         dey
         dey
-@e6f8:
+@countLoop2:
         lda     wColorCounts,x
         cmp     wColorCounts,y
-        bcc     @e701
+        bcc     @skipIfColorCountsBelowColorCounts
         tyx
-@e701:
+@skipIfColorCountsBelowColorCounts:
         dey
         dey
-        bpl     @e6f8
+        bpl     @countLoop2
         txa
         lsr     a
         inc     a

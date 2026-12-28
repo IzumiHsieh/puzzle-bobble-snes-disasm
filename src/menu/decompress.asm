@@ -23,7 +23,7 @@ DecompressGfx:
         sta     $be
         iny
         iny
-@8ec8:
+@countLoop:
         lda     [$c0],y
         sta     $b2
         iny
@@ -46,7 +46,7 @@ DecompressGfx:
         jsr     DecompressByte
         longa
         dec     $be
-        bne     @8ec8
+        bne     @countLoop
         tya
         clc
         adc     $c0
@@ -61,23 +61,23 @@ DecompressByte:
 .a8
         sta     $b8
         lda     #$80
-@8f00:
+@loop:
         pha
         bit     $b8
-        beq     @8f09
+        beq     @ifTmpB8NoMaskTmpB8
         lda     $b6
-        bra     @8f0c
-@8f09:
+        bra     @join
+@ifTmpB8NoMaskTmpB8:
         lda     [$c0],y
         iny
-@8f0c:
+@join:
         sta     [$c4]
         ldx     $c4
         inx
         stx     $c4
         pla
         lsr     a
-        bne     @8f00
+        bne     @loop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -90,19 +90,19 @@ L_8F8F18:
         sta     $b6
         stz     $b4
         lda     #$0000
-@8f22:
+@countLoop:
         asl     $b4
         asl     $b0
         rol     a
         sec
         sbc     $b2
-        bcs     @8f30
+        bcs     @ifACarrySet
         adc     $b2
-        bra     @8f32
-@8f30:
+        bra     @join
+@ifACarrySet:
         inc     $b4
-@8f32:
+@join:
         dec     $b6
-        bne     @8f22
+        bne     @countLoop
         sta     $b0
         rtl

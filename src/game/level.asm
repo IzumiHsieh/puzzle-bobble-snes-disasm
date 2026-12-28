@@ -18,27 +18,27 @@ LoadLevel:
         phb
         shorta
         lda     wTwoBoards
-        beq     @d789
+        beq     @notTwoBoards
         jmp     L_80D870
-@d789:
+@notTwoBoards:
         lda     wSurvival
-        beq     @d791
+        beq     @fixedLevel
         jmp     L_80D870
-@d791:
+@fixedLevel:
         lda     #$81
         pha
         plb
         lda     f:wDemoMode
         dec     a
-        beq     @d7a9
+        beq     @haveLevelIndex
         lda     f:wBossFlag
-        beq     @d7a6
+        beq     @normalRound
         lda     #$01
-        bra     @d7a9
-@d7a6:
+        bra     @haveLevelIndex
+@normalRound:
         lda     $b0
         inc     a
-@d7a9:
+@haveLevelIndex:
         sta     hWRMPYA
         lda     #$23
         sta     hWRMPYB
@@ -69,37 +69,37 @@ LoadLevel_Cells:
         lsr     a
         lsr     a
         lsr     a
-        beq     @d7e4
+        beq     @skipFirstNibble
         jsr     LevelCellValue
         sta     $b4
         jsr     L_80D816
-@d7e4:
+@skipFirstNibble:
         lda     $01,s
         inc     a
         inc     a
         sta     $01,s
         lda     $03,s
         dec     a
-        beq     @d811
+        beq     @done
         sta     $03,s
         lda     a:$0001,y
         and     #$000f
-        beq     @d801
+        beq     @skipSecondNibble
         jsr     LevelCellValue
         sta     $b4
         jsr     L_80D816
-@d801:
+@skipSecondNibble:
         lda     $01,s
         inc     a
         inc     a
         sta     $01,s
         lda     $03,s
         dec     a
-        beq     @d811
+        beq     @done
         sta     $03,s
         iny
         bra     LoadLevel_Cells
-@d811:
+@done:
         pla
         pla
         plb
@@ -143,13 +143,13 @@ L_80D816:
 
 LevelCellValue:
         cmp     #$0009
-        bcc     @d859
-        bne     @d85a
+        bcc     @done
+        bne     @special
         jsl     RngNext
         jsl     RollColor
-@d859:
+@done:
         rts
-@d85a:
+@special:
         sbc     #$000a
         phx
         asl     a

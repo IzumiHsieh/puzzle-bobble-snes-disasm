@@ -55,27 +55,27 @@ State01_Aim:
         lda     #$ffff
         sta     $084e,y
         lda     wDemoMode
-        bne     @a035
+        bne     @shoot
         lda     wTwoBoards
-        beq     @a026
+        beq     @checkRoundBusy
         lda     wPlayer
         lsr     a
         inc     a
         and     wRoundResult
         bne     L_809FFF
-@a026:
+@checkRoundBusy:
         lda     $098c
         bne     L_809FFF
         lda     wClearWait
         bne     L_809FFF
         lda     $0aec
         bne     L_809FFF
-@a035:
+@shoot:
         lda     wCpuLevel,y
-        beq     @a040
+        beq     @launch
         lda     #$ffff
         sta     $0ac0
-@a040:
+@launch:
         lda     #$0003
         sta     $b6
         lda     #$0009
@@ -121,7 +121,7 @@ State02_Flight:
         sec
         sbc     $0872,y
         cmp     #$5500
-        bcs     @a0d7
+        bcs     @checkRightWall
         sbc     #$54ff
         eor     #$ffff
         sec
@@ -143,9 +143,9 @@ State02_Flight:
         pla
         pla
         pla
-@a0d7:
+@checkRightWall:
         cmp     #$a900
-        bcc     @a10e
+        bcc     @storeX
         sbc     #$a900
         eor     #$ffff
         sec
@@ -167,23 +167,23 @@ State02_Flight:
         pla
         pla
         pla
-@a10e:
+@storeX:
         sta     $085a,y
         lda     $0886,y
         dec     a
         sta     $0886,y
-        bmi     @a11d
-        jmp     @a19f
-@a11d:
+        bmi     @arrived
+        jmp     @done
+@arrived:
         lda     $087e,y
         sta     $b4
         jsr     L_80A85A
         jsl     L_80FC17
         lda     wCurBall,y
         cmp     #$0009                  ; normal colors vs special shot ball
-        bcc     @a134
+        bcc     @normalBall
         jmp     LandWildBall
-@a134:
+@normalBall:
         sta     $b4
         phy
         tyx
@@ -200,12 +200,12 @@ State02_Flight:
         lda     #$0001
         sta     $b6
         jsr     FindAdjacentSpecial
-        bcc     @a199
+        bcc     @toResolve
         lda     $0896,y
         cmp     #$0009
-        bcc     @a199
+        bcc     @toResolve
         cmp     #$000c
-        beq     @a1a0
+        beq     @hitBoss
         pha
         pea     $0000
         pea     $1000
@@ -226,20 +226,20 @@ State02_Flight:
         lda     #$000e
         sta     wPlayerState,y
         rts
-@a199:
+@toResolve:
         lda     #$0003
         sta     wPlayerState,y
-@a19f:
+@done:
         rts
-@a1a0:
+@hitBoss:
         lda     wBossHits               ; boss hit: count in $0AB0, third one forces drop
         inc     a
         cmp     #$0003
-        bcc     @a1b2
+        bcc     @storeBossHits
         lda     #$8000
         sta     wBossShots
         lda     #$0000
-@a1b2:
+@storeBossHits:
         sta     wBossHits
         pea     $0010
         pea     $0000
@@ -249,12 +249,12 @@ State02_Flight:
         lda     #$fffb
         sta     $0ab4
         dec     wBossHP                 ; boss health -1
-        bne     @a1d2
+        bne     @bossStillAlive
         jsl     L_85EFA9
-        bra     @a199
-@a1d2:
+        bra     @toResolve
+@bossStillAlive:
         jsl     L_85EFC4
-        bra     @a199
+        bra     @toResolve
 
 ; ------------------------------------------------------------------------------
 
@@ -269,10 +269,10 @@ LandWildBall:
         jsr     CountColors
         stz     $b6
         jsr     FindAdjacentSpecial
-        bcc     @a229
+        bcc     @toAfterShot
         lda     $0896,y
         cmp     #$0009
-        bcc     @a214
+        bcc     @ordinaryNeighbor
         ldx     $089a,y
         stx     $b4
         pha
@@ -285,8 +285,8 @@ LandWildBall:
         sta     $089e,y
         lda     #$000e
         sta     wPlayerState,y
-        bra     @a229
-@a214:
+        bra     @toAfterShot
+@ordinaryNeighbor:
         phy
         phb
         jsl     L_80D44A
@@ -297,7 +297,7 @@ LandWildBall:
         lda     #$000d
         sta     wPlayerState,y
         rts
-@a229:
+@toAfterShot:
         lda     #$0007
         sta     wPlayerState,y
         rts
@@ -333,7 +333,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-        bcs     @a2a7
+        bcs     @done
         lda     $b0
         inc     a
         inc     a
@@ -342,7 +342,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-        bcs     @a2a7
+        bcs     @done
         lda     $b0
         dec     a
         pha
@@ -352,7 +352,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-        bcs     @a2a7
+        bcs     @done
         lda     $b0
         inc     a
         pha
@@ -362,7 +362,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-        bcs     @a2a7
+        bcs     @done
         lda     $b0
         dec     a
         pha
@@ -372,7 +372,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-        bcs     @a2a7
+        bcs     @done
         lda     $b0
         inc     a
         pha
@@ -382,7 +382,7 @@ FindAdjacentSpecial:
         jsr     CheckNeighbor
         pla
         pla
-@a2a7:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -391,13 +391,13 @@ FindAdjacentSpecial:
 
 CheckNeighbor:
         lda     $05,s
-        bmi     @a2e2
+        bmi     @notFound
         cmp     #$000f
-        bcs     @a2e2
+        bcs     @notFound
         lda     $03,s
-        bmi     @a2e2
+        bmi     @notFound
         cmp     #$000e
-        bcs     @a2e2
+        bcs     @notFound
         asl     a
         asl     a
         asl     a
@@ -407,20 +407,20 @@ CheckNeighbor:
         and     #$01fe
         tax
         lda     f:wBoard,x
-        bmi     @a2e2
-        beq     @a2e2
+        bmi     @notFound
+        beq     @notFound
         inc     $b6
         dec     $b6
-        beq     @a2d9
+        beq     @found
         cmp     #$0009
-        bcc     @a2e2
-@a2d9:
+        bcc     @notFound
+@found:
         sta     $0896,y
         txa
         sta     $089a,y
         sec
         rts
-@a2e2:
+@notFound:
         clc
         rts
 
@@ -445,21 +445,21 @@ CountColors:
         tax
         lda     #$0070
         sta     $b0
-@a306:
+@cellLoop:
         lda     f:wBoard,x
         dec     a
         cmp     #$0008
-        bcs     @a319
+        bcs     @nextCell
         asl     a
         tay
         lda     wColorCounts,y
         inc     a
         sta     wColorCounts,y
-@a319:
+@nextCell:
         inx
         inx
         dec     $b0
-        bne     @a306
+        bne     @cellLoop
         ply
         rts
 
@@ -475,10 +475,10 @@ State13_RemoveChain:
         xba
         ora     wBallsToDrop,y
         tax
-@a330:
+@scanLoop:
         lda     f:wBoard,x
         cmp     $0896,y
-        bne     @a373
+        bne     @nextCell
         phx
         pha
         lda     #$0000
@@ -502,19 +502,19 @@ State13_RemoveChain:
         plx
         txa
         and     #$00fe
-        beq     @a37d
+        beq     @scanDone
         dec     a
         dec     a
         sta     wBallsToDrop,y
         rts
-@a373:
+@nextCell:
         txa
         and     #$00fe
-        beq     @a37d
+        beq     @scanDone
         dex
         dex
-        bra     @a330
-@a37d:
+        bra     @scanLoop
+@scanDone:
         lda     #$0005
         sta     wPlayerState,y
         rts
@@ -525,10 +525,10 @@ State13_RemoveChain:
 
 State14_S14:
         lda     $0a18
-        bne     @a3ae
+        bne     @done
         lda     $089e,y
         cmp     #$0003
-        bne     @a3ab
+        bne     @setState
         ldx     $087e,y
         lda     wCurBall,y
         phy
@@ -540,9 +540,9 @@ State14_S14:
         cmp     #$0003
         bcs     L_80A3C6
         lda     #$0005
-@a3ab:
+@setState:
         sta     wPlayerState,y
-@a3ae:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -595,19 +595,19 @@ State07_AfterShot:
         sta     $08e6,y
         lda     wDemoMode
         dec     a
-        bne     @a40f
+        bne     @notDemo
         jmp     L_80A49D
-@a40f:
+@notDemo:
         lda     wBossFlag
-        beq     @a417
+        beq     @notBoss
         jmp     L_80A49D
-@a417:
+@notBoss:
         lda     wDropCountdown,y
         dec     a
         sta     wDropCountdown,y
-        beq     @a423
+        beq     @dropCeiling
         jmp     L_80A49D
-@a423:
+@dropCeiling:
         lda     #$000a
         sta     $b6
         lda     #$0009
@@ -620,14 +620,14 @@ State07_AfterShot:
         jsl     L_80829A
         ply
         lda     wSurvival               ; survival and 2P: add a new top row
-        bne     @a44a
+        bne     @addTopRow
         lda     wTwoBoards
         beq     L_80A49D
-@a44a:
+@addTopRow:
         lda     wRowParity,y
-        beq     @a452
+        beq     @haveParity
         lda     #$0002
-@a452:
+@haveParity:
         eor     #$0002
         clc
         adc     #$000c
@@ -687,11 +687,11 @@ L_80A4A9:
 L_80A4AA:
         phy
         jsl     MaskScanStart
-        bcc     @a4b7
-@a4b1:
+        bcc     @scanFinished
+@resumeLoop:
         jsl     MaskScanResume
-        bcs     @a4b1
-@a4b7:
+        bcs     @resumeLoop
+@scanFinished:
         ply
         lda     $b4
         sta     wColorMask,y
@@ -707,36 +707,36 @@ L_80A4AA:
 State09_BoardScan:
         phy
         lda     wBallsToDrop,y
-        bne     @a4d7
+        bne     @resumeScan
         inc     a
         sta     wBallsToDrop,y
         jsl     MaskScanStart
-        bra     @a4e5
-@a4d7:
+        bra     @checkScan
+@resumeScan:
         lda     $089a,y
         sta     $b4
         lda     $089e,y
         sta     $ba
         jsl     MaskScanResume
-@a4e5:
+@checkScan:
         ply
-        bcc     @a4f3
+        bcc     @scanFinished
         lda     $b4
         sta     $089a,y
         lda     $ba
         sta     $089e,y
         rts
-@a4f3:
+@scanFinished:
         lda     $b4
-        beq     @a500
+        beq     @maskStored
         sta     wColorMask,y
         jsr     L_80A88D
         sta     $08b2,y
-@a500:
+@maskStored:
         lda     wDropCountdown,y
-        bne     @a508
+        bne     @toAttack
         jsr     L_80AAE0
-@a508:
+@toAttack:
         lda     #$000a
         sta     wPlayerState,y
         rts
@@ -752,10 +752,10 @@ State10_Attack:
         tay
         lda     $08f2,y
         lsr     a
-        beq     @a54f
+        beq     @haveCount
         lda     $08ee,y
         cmp     #$000e
-        bcc     @a539
+        bcc     @fewerThan14
         sbc     #$000e
         sta     $08ee,y
         tya
@@ -764,8 +764,8 @@ State10_Attack:
         lda     #$ffff
         sta     $0896,y
         lda     #$000e
-        bra     @a54f
-@a539:
+        bra     @haveCount
+@fewerThan14:
         pha
         and     #$0001
         sta     $08ee,y
@@ -776,7 +776,7 @@ State10_Attack:
         sta     $0896,y
         pla
         and     #$fffe
-@a54f:
+@haveCount:
         ply
         lsr     a
         beq     L_80A5A3
@@ -810,11 +810,11 @@ L_80A561:
 
 State11_AttackDrop:
         lda     wBallsToDrop,y
-        beq     @a595
+        beq     @checkFalling
         dec     a
         sta     wBallsToDrop,y
         jsr     DropBallFromBelow
-@a595:
+@checkFalling:
         jsr     L_80AA3C
         lda     $b8
         beq     L_80A5A3
@@ -846,21 +846,21 @@ State12_NextBall:
         lda     #$c800
         sta     $086a,y
         lda     wClearTimer
-        bne     @a5db
+        bne     @advanceQueue
         lda     #$0000
         jsl     L_80EA3D
-@a5db:
+@advanceQueue:
         lda     wNextBall,y
         sta     wCurBall,y              ; next ball becomes current ($086E -> $0862)
         lda     wWildBallPending
-        beq     @a5ee
+        beq     @rollNext
         stz     wWildBallPending
         lda     #$000c                  ; $0A5E set: next ball is $0C (wild)
-        bra     @a5f6
-@a5ee:
+        bra     @storeNext
+@rollNext:
         jsl     RollColor               ; ROLL the new next ball (no RngNext call here)
         jsl     L_85EE5B
-@a5f6:
+@storeNext:
         sta     wNextBall,y             ; -> $086E next ball
         lda     #$0010
         sta     wPlayerState,y
@@ -886,13 +886,13 @@ SurvivalRefillCheck:
         plx
         lda     wSurvivalDropShots
         dec     a
-        beq     @a61f
+        beq     @clampDropShots
         dec     a
         cmp     #$0002
-        bcs     @a622
-@a61f:
+        bcs     @storeDropShots
+@clampDropShots:
         lda     #$0002
-@a622:
+@storeDropShots:
         sta     wSurvivalDropShots
         lda     #$0000
         sta     wBallsToDrop,y
@@ -917,30 +917,30 @@ State15_SurvivalRefill:
         sta     $084e,y
         lda     $0896,y
         cmp     #$00f0
-        bcc     @a69c
-        bne     @a64f
+        bcc     @nextCell
+        bne     @placeBall
         phx
         phy
         jsl     L_80EEB6
         ply
         plx
-        bra     @a69c
-@a64f:
+        bra     @nextCell
+@placeBall:
         sec
         sbc     #$00f2
         sta     wBallsToDrop,y
         lda     wRowParity,y
-        beq     @a65e
+        beq     @haveParity
         lda     #$0010
-@a65e:
+@haveParity:
         eor     wBallsToDrop,y
         and     #$0010
-        beq     @a671
+        beq     @rollBall
         lda     wBallsToDrop,y
         and     #$000f
         cmp     #$000e
-        beq     @a69c
-@a671:
+        beq     @nextCell
+@rollBall:
         jsl     RngNext
         and     #$0007
         inc     a
@@ -963,15 +963,15 @@ State15_SurvivalRefill:
         sta     f:wBoard,x
         tyx
         inc     wBallCount,x
-@a69c:
+@nextCell:
         lda     $0896,y
         inc     a
         inc     a
         sta     $0896,y
         cmp     #$0132
-        beq     @a6aa
+        beq     @refillDone
         rts
-@a6aa:
+@refillDone:
         lda     #$0010
         sta     wPlayerState,y
 
@@ -983,33 +983,33 @@ State16_BossCheck:
         lda     #$0000
         sta     $084e,y
         lda     wBossFlag
-        bne     @a6c5
+        bne     @bossStage
         lda     wCpuLevel,y
-        beq     @a6f3
+        beq     @toIdle
         stz     $0ac0
-        bra     @a6f3
-@a6c5:
+        bra     @toIdle
+@bossStage:
         lda     wBossHP
-        bne     @a6d0
+        bne     @bossAlive
         jsl     L_8CF98A
-        bra     @a6e3
-@a6d0:
+        bra     @stayInState
+@bossAlive:
         lda     wBossShots              ; drop after $0AAE >= 8
         cmp     #$0008
-        bcc     @a6f3
+        bcc     @toIdle
         lda     $0ab2
-        bmi     @a6ea
-        bne     @a6e3
+        bmi     @bossAttack
+        bne     @stayInState
         jsl     L_85EF94
-@a6e3:
+@stayInState:
         lda     #$0010
         sta     wPlayerState,y
         rts
-@a6ea:
+@bossAttack:
         stz     $0ab2
         stz     wBossShots
         jmp     L_80A555
-@a6f3:
+@toIdle:
         lda     #$0000
         sta     wPlayerState,y
 
@@ -1029,13 +1029,13 @@ State00_Idle:
         eor     #$0002
         tay
         lda     $08f6,y
-        beq     @a723
+        beq     @done
         lda     #$0000
         sta     $08f6,y
         lda     #$0001
         sta     wPlayerState,y
         jmp     State01_Aim
-@a723:
+@done:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1050,9 +1050,9 @@ State04_S04:
         xba
         ora     wBallsToDrop,y
         tax
-@a733:
+@scanLoop:
         lda     f:wBoardVisited,x
-        beq     @a77f
+        beq     @nextCell
         lda     f:wBoard,x
         phx
         pha
@@ -1079,19 +1079,19 @@ State04_S04:
         plx
         txa
         and     #$00fe
-        beq     @a789
+        beq     @scanDone
         dec     a
         dec     a
         sta     wBallsToDrop,y
         rts
-@a77f:
+@nextCell:
         txa
         and     #$00fe
-        beq     @a789
+        beq     @scanDone
         dex
         dex
-        bra     @a733
-@a789:
+        bra     @scanLoop
+@scanDone:
         jsr     L_80AB2B
         lda     #$0005
         sta     wPlayerState,y
@@ -1124,13 +1124,13 @@ State06_DropFloating:
         xba
         ora     wBallsToDrop,y
         tax
-@a7b8:
+@scanLoop:
         lda     f:wBoardVisited,x       ; still marked = floating
-        beq     @a81e
+        beq     @nextCell
         phx
         pha
         lda     $089a,y
-        bne     @a7e4
+        bne     @removeBall
         lda     #$0007
         sta     $089a,y
         sta     $b6
@@ -1142,7 +1142,7 @@ State06_DropFloating:
         sta     $0832
         lda     #$000a
         sta     $0830
-@a7e4:
+@removeBall:
         lda     #$0000
         sta     f:wBoard,x              ; remove from board
         stx     $b4
@@ -1163,19 +1163,19 @@ State06_DropFloating:
         plx
         txa
         and     #$00fe
-        beq     @a828
+        beq     @scanDone
         dec     a
         dec     a
         sta     wBallsToDrop,y          ; one ball per frame: save offset and return
         rts
-@a81e:
+@nextCell:
         txa
         and     #$00fe
-        beq     @a828
+        beq     @scanDone
         dex
         dex
-        bra     @a7b8
-@a828:
+        bra     @scanLoop
+@scanDone:
         lda     $0896,y
         jsl     L_85BDBC                ; all scanned: award fall bonus
         lda     #$0007

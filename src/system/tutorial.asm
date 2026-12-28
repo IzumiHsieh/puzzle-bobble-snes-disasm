@@ -19,13 +19,13 @@ L_85E954:
         plb
         longai
         lda     wDemoMode
-        beq     @e965
+        beq     @ifDemoModeZero
         dec     a
-        beq     @e968
-        jmp     @ea67
-@e965:
-        jmp     @eac5
-@e968:
+        beq     @ifCountZero
+        jmp     @skipIfCountNonZero
+@ifDemoModeZero:
+        jmp     @return
+@ifCountZero:
         lda     #$0040
         sta     $0368
         sta     $036a
@@ -37,12 +37,12 @@ L_85E954:
         lda     f:D_82F337
         sta     wPalBuf+$3e
         ldx     #$001e
-@e98c:
+@countLoop:
         lda     f:D_82DA2E,x
         sta     wPalBuf+$1c0,x
         dex
         dex
-        bne     @e98c
+        bne     @countLoop
         lda     #$0082
         sta     $c2
         lda     #$007e
@@ -120,23 +120,23 @@ L_85E954:
         stz     $0a80
         stz     $0a82
         stz     $0a84
-@ea67:
+@skipIfCountNonZero:
         lda     $0a86
-        beq     @ea8b
+        beq     @ifVar0a86Zero
         dec     a
-        beq     @ea7d
+        beq     @ifCountZero2
         lda     #$0c00
         sta     $0a94
         lda     #$0d00
         sta     $0a96
-        bra     @eaa3
-@ea7d:
+        bra     @join
+@ifCountZero2:
         lda     #$0c00
         sta     $0a94
         lda     #$0d00
         sta     $0a96
-        bra     @eab3
-@ea8b:
+        bra     @join2
+@ifVar0a86Zero:
         lda     wDemoMode
         dec     a
         dec     a
@@ -147,24 +147,24 @@ L_85E954:
         sta     $0a94
         lda     f:D_8CF392,x
         sta     $0a96
-        bra     @eab3
-@eaa3:
+        bra     @join2
+@join:
         ldx     #$00fe
         lda     #$ffff
-@eaa9:
+@countLoop2:
         sta     $0c00,x
         sta     $0d00,x
         dex
         dex
-        bpl     @eaa9
-@eab3:
+        bpl     @countLoop2
+@join2:
         stz     $0a88
         stz     $0a8c
         stz     $0a90
         stz     $0a8a
         stz     $0a8e
         stz     $0a92
-@eac5:
+@return:
         plb
         plp
         rtl
@@ -200,17 +200,17 @@ L_85EAD3:
 L_85EADF:
         lda     wDemoMode
         dec     a
-        bne     @eb31
+        bne     @return
         jsr     L_85EB6D
         jsr     L_85ED31
         lda     $0a76
-        beq     @eb31
+        beq     @return
         dec     a
         sta     $0a76
-        bne     @eb31
+        bne     @return
         ldx     $0a74
         lda     f:TutorialScript,x
-        bmi     @eb31
+        bmi     @return
         pha
         inx
         inx
@@ -230,7 +230,7 @@ L_85EADF:
         lda     #$0180
         sta     f:$0009b2
         inc     $036e
-@eb31:
+@return:
         plb
         plp
         plx
@@ -251,13 +251,13 @@ D_85EB69:
 
 L_85EB6D:
         lda     $be
-        beq     @eb8f
+        beq     @ifTmpBEZero
         ldy     wTwoBoards
         lda     .loword(D_85EB69),y
         sta     $c0
-@eb79:
+@loop:
         lda     ($c0)
-        bmi     @eb8e
+        bmi     @return
         inc     $c0
         inc     $c0
         tay
@@ -266,10 +266,10 @@ L_85EB6D:
         inc     $c0
         tax
         jsr     L_85EB95
-        bra     @eb79
-@eb8e:
+        bra     @loop
+@return:
         rts
-@eb8f:
+@ifTmpBEZero:
 .a16
 .i16
         ldx     #$0000
@@ -282,10 +282,10 @@ L_85EB6D:
 L_85EB95:
         lda     wOamBuf,x
         cmp     #$e000
-        bcs     @eba3
+        bcs     @skipIfOamBufAtLeastxE000
         sbc     #$003f
         sta     wOamBuf,x
-@eba3:
+@skipIfOamBufAtLeastxE000:
         inx
         inx
         inx
@@ -342,14 +342,14 @@ L_85EBE6:
         and     #$00ff
         sta     $bc
         lda     #$0000
-@ebfc:
+@loop:
         dey
         dey
-        bmi     @ec06
+        bmi     @ifCountNegative
         clc
         adc     .loword(TutorialSizes),y
-        bra     @ebfc
-@ec06:
+        bra     @loop
+@ifCountNegative:
         clc
         adc     #.loword(TutorialMaps)
         sta     $c0
@@ -362,12 +362,12 @@ L_85EBE6:
         lsr     a
         sta     $b2
         asl     $b0
-@ec1d:
+@countLoop:
         lda     $b0
         sta     $b4
         lda     $be
         sta     $ba
-@ec25:
+@countLoop2:
         lda     $b2
         ora     $b4
         tax
@@ -383,13 +383,13 @@ L_85EBE6:
         and     #$003e
         sta     $b4
         dec     $ba
-        bne     @ec25
+        bne     @countLoop2
         lda     $b2
         clc
         adc     #$0040
         sta     $b2
         dec     $bc
-        bne     @ec1d
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -415,14 +415,14 @@ L_85ECA0:
         stz     $b6
         ldy     #$001a
         lda     #$0000
-@eca8:
+@loop:
         dey
         dey
-        bmi     @ecb2
+        bmi     @ifCountNegative
         clc
         adc     .loword(TutorialSizes),y
-        bra     @eca8
-@ecb2:
+        bra     @loop
+@ifCountNegative:
         clc
         adc     #.loword(TutorialMaps)
         sta     $c0
@@ -434,12 +434,12 @@ L_85ECA0:
         lsr     a
         sta     $b2
         asl     $b0
-@ecc6:
+@countLoop:
         lda     $b0
         sta     $b4
         lda     $be
         sta     $ba
-@ecce:
+@countLoop2:
         lda     $b2
         ora     $b4
         tax
@@ -448,30 +448,30 @@ L_85ECA0:
         sec
         lda     $b4
         sbc     $b0
-        bne     @ece3
+        bne     @ifTmpB4NonZero
         dey
         dey
-        bra     @ecef
-@ece3:
+        bra     @skipIfTmpBAIsNot1
+@ifTmpB4NonZero:
         lda     $ba
         dec     a
-        bne     @ecef
+        bne     @skipIfTmpBAIsNot1
         dey
         dey
         lda     #$4000
         sta     $b8
-@ecef:
+@skipIfTmpBAIsNot1:
         lda     $b6
-        bne     @ecf9
+        bne     @ifTmpB6NonZero
         dey
         dey
         dey
         dey
-        bra     @ed09
-@ecf9:
+        bra     @skipIfTmpBCIsNot1
+@ifTmpB6NonZero:
         lda     $bc
         dec     a
-        bne     @ed09
+        bne     @skipIfTmpBCIsNot1
         dey
         dey
         dey
@@ -479,7 +479,7 @@ L_85ECA0:
         lda     #$8000
         ora     $b8
         sta     $b8
-@ed09:
+@skipIfTmpBCIsNot1:
         lda     [$c0],y
         ora     $b8
         clc
@@ -491,14 +491,14 @@ L_85ECA0:
         and     #$003e
         sta     $b4
         dec     $ba
-        bne     @ecce
+        bne     @countLoop2
         lda     $b2
         clc
         adc     #$0040
         sta     $b2
         inc     $b6
         dec     $bc
-        bne     @ecc6
+        bne     @countLoop
         rts
 
 ; ------------------------------------------------------------------------------
@@ -507,21 +507,21 @@ L_85ECA0:
 
 L_85ED31:
         lda     $0a78
-        beq     @ed3a
+        beq     @skipIfVar0a78Zero
         dec     a
         sta     $0a78
-@ed3a:
+@skipIfVar0a78Zero:
         lda     wJoyPress
         bit     #$8080
-        beq     @ed48
+        beq     @skipIfVar8080NoBits8080
         lda     #$0006
         sta     $0a78
-@ed48:
+@skipIfVar8080NoBits8080:
         ldx     #.loword(D_85EDA3)
         lda     $0a78
-        beq     @ed53
+        beq     @skipIfVar0a78Zero2
         ldx     #.loword(D_85EDB7)
-@ed53:
+@skipIfVar0a78Zero2:
         lda     #$8dc0
         sta     $b0
         jsr     L_85ED7A
@@ -529,15 +529,15 @@ L_85ED31:
         sta     $b0
         lda     wJoyHeld
         bit     #$0200
-        bne     @ed72
+        bne     @ifVar0200HasBits0200
         bit     #$0100
-        bne     @ed77
+        bne     @ifVar0100HasBits0100
         ldx     #.loword(D_85EDD7)
         bra     L_85ED7A
-@ed72:
+@ifVar0200HasBits0200:
         ldx     #.loword(D_85EE03)
         bra     L_85ED7A
-@ed77:
+@ifVar0100HasBits0100:
         ldx     #.loword(D_85EE2F)
 
 ; ------------------------------------------------------------------------------
@@ -546,7 +546,7 @@ L_85ED31:
 
 L_85ED7A:
         lda     a:$0000,x
-        bmi     @eda2
+        bmi     @return
         clc
         adc     $b0
         ldy     wSprOffset
@@ -563,7 +563,7 @@ L_85ED7A:
         adc     #$0006
         tax
         bra     L_85ED7A
-@eda2:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------

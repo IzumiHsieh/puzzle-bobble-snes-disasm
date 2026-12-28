@@ -51,13 +51,13 @@ L_85DF95:
         and     #$0007
         tax
         lda     #$7f00
-@dfdb:
+@loop:
         dex
-        bmi     @dfe3
+        bmi     @ifCountNegative
         sec
         sbc     $b4
-        bra     @dfdb
-@dfe3:
+        bra     @loop
+@ifCountNegative:
         sta     $bc
         lda     $b2
         lsr     a
@@ -65,13 +65,13 @@ L_85DF95:
         and     #$0007
         tax
         lda     #$b400
-@dff0:
+@loop2:
         dex
-        bmi     @dff8
+        bmi     @ifCountNegative2
         sec
         sbc     $b6
-        bra     @dff0
-@dff8:
+        bra     @loop2
+@ifCountNegative2:
         sta     $be
         lda     $b2
         lsr     a
@@ -90,14 +90,14 @@ L_85DF95:
         asl     a
         sta     $b2
         stz     $b6
-@e017:
+@loop3:
         lda     $b6
         inc     a
         and     #$001f
         sta     $b6
         and     #$0010
         cmp     $b2
-        bne     @e048
+        bne     @skipIfCountIsNotTmpB2
         lda     $bc
         and     #$ff00
         xba
@@ -112,12 +112,12 @@ L_85DF95:
         lda     #$3624
         sta     wOamBuf+2,y
         jsr     SpriteSlotSmall
-@e048:
+@skipIfCountIsNotTmpB2:
         sec
         lda     $bc
         sbc     $b8
         cmp     #$5500
-        bcs     @e066
+        bcs     @skipIfTmpBCAtLeastx5500
         sbc     #$54ff
         eor     #$ffff
         sec
@@ -128,9 +128,9 @@ L_85DF95:
         inc     a
         sta     $b8
         pla
-@e066:
+@skipIfTmpBCAtLeastx5500:
         cmp     #$a900
-        bcc     @e07f
+        bcc     @skipIfCountBelowxA900
         sbc     #$a900
         eor     #$ffff
         sec
@@ -141,21 +141,21 @@ L_85DF95:
         inc     a
         sta     $b8
         pla
-@e07f:
+@skipIfCountBelowxA900:
         sta     $bc
         sec
         lda     $be
         sbc     $ba
         sta     $be
         cmp     #$2500
-        bcc     @e09a
+        bcc     @return
         lda     $c0
         sec
         sbc     #$0008
         sta     $c0
-        bmi     @e09a
-        jmp     @e017
-@e09a:
+        bmi     @return
+        jmp     @loop3
+@return:
         plb
         plp
         rtl
@@ -171,9 +171,9 @@ L_85E09D:
         plb
         longai
         ldx     $099a
-@e0a6:
+@countLoop:
         lda     $7ff100,x
-        beq     @e0c7
+        beq     @skipIfVar7ff100Zero
         ldy     wSprOffset
         lda     $7ff200,x
         sta     wOamBuf+2,y
@@ -182,10 +182,10 @@ L_85E09D:
         ora     $7fd600,x
         sta     wOamBuf,y
         jsr     SpriteSlotLarge
-@e0c7:
+@skipIfVar7ff100Zero:
         dex
         dex
-        bpl     @e0a6
+        bpl     @countLoop
         plb
         plp
         rtl
@@ -201,12 +201,12 @@ L_85E0CE:
         plb
         longai
         ldx     $09a0
-@e0d7:
+@loop:
         phx
         lda     $7fd800,x
-        bne     @e0e1
-        jmp     @e218
-@e0e1:
+        bne     @ifVar7fd800NonZero
+        jmp     @skipIfVar7fd800Zero
+@ifVar7fd800NonZero:
         dec     a
         dec     a
         lsr     a
@@ -232,19 +232,19 @@ L_85E0CE:
         tax
         lda     $b4
         lsr     a
-        bne     @e119
-        jmp     @e128
-@e119:
+        bne     @ifTmpB4NonZero
+        jmp     @ifTmpB4Zero
+@ifTmpB4NonZero:
         dec     a
-        bne     @e11f
-        jmp     @e145
-@e11f:
+        bne     @ifCountNonZero
+        jmp     @ifCountZero
+@ifCountNonZero:
         dec     a
-        bne     @e125
-        jmp     @e145
-@e125:
-        jmp     @e1b0
-@e128:
+        bne     @ifCountNonZero2
+        jmp     @ifCountZero
+@ifCountNonZero2:
+        jmp     @join
+@ifTmpB4Zero:
         ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
@@ -255,8 +255,8 @@ L_85E0CE:
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
-        jmp     @e218
-@e145:
+        jmp     @skipIfVar7fd800Zero
+@ifCountZero:
         ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
@@ -297,8 +297,8 @@ L_85E0CE:
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
-        jmp     @e218
-@e1b0:
+        jmp     @skipIfVar7fd800Zero
+@join:
         ldy     wSprOffset
         clc
         lda     f:D_80DFD8,x
@@ -339,13 +339,13 @@ L_85E0CE:
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
-@e218:
+@skipIfVar7fd800Zero:
         plx
         dex
         dex
-        bmi     @e220
-        jmp     @e0d7
-@e220:
+        bmi     @return
+        jmp     @loop
+@return:
         plb
         plp
         rtl
@@ -361,12 +361,12 @@ L_85E223:
         plb
         longai
         lda     wTwoBoards
-        beq     @e23a
+        beq     @skipIfTwoBoardsZero
         stz     wPlayer
         jsr     L_85E240
         lda     #$0002
         sta     wPlayer
-@e23a:
+@skipIfTwoBoardsZero:
         jsr     L_85E240
         plb
         plp
@@ -402,7 +402,7 @@ L_85E240:
         pha
         pha
         lda     wRowParity,y
-        bne     @e289
+        bne     @ifRowParityNonZero
         lda     #$0006
         adc     $01,s
         sta     $01,s
@@ -412,15 +412,15 @@ L_85E240:
         lda     #$1806
         adc     $05,s
         sta     $05,s
-        bra     @e297
-@e289:
+        bra     @join
+@ifRowParityNonZero:
         lda     #$0c06
         adc     $03,s
         sta     $03,s
         lda     #$1800
         adc     $05,s
         sta     $05,s
-@e297:
+@join:
         pla
         sta     $b0
         jsr     L_85E2A6
@@ -437,31 +437,31 @@ L_85E240:
 L_85E2A6:
         lda     #$0008
         sta     $b2
-@e2ab:
+@countLoop:
         ldx     $c4
         lda     f:wBoard,x
-        beq     @e2dc
-        bmi     @e2c1
+        beq     @skipIfBoardZero
+        bmi     @ifBoardNegative
         dec     a
         asl     a
         tax
         lda     f:D_809E82,x
         ora     #$3000
-        bra     @e2ce
-@e2c1:
+        bra     @join
+@ifBoardNegative:
         and     #$00ff
         dec     a
         asl     a
         tax
         lda     f:D_809E82,x
         ora     #$3e00
-@e2ce:
+@join:
         ldy     wSprOffset
         sta     wOamBuf+2,y
         lda     $b0
         sta     wOamBuf,y
         jsr     SpriteSlotLarge
-@e2dc:
+@skipIfBoardZero:
         lda     $c4
         inc     a
         inc     a
@@ -471,5 +471,5 @@ L_85E2A6:
         adc     #$000c
         sta     $b0
         dec     $b2
-        bne     @e2ab
+        bne     @countLoop
         rts

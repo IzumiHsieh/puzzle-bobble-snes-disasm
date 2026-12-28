@@ -19,10 +19,10 @@ DrawAimGuide:
         php
         longai
         lda     $0a02
-        beq     @9bd2
+        beq     @ifVar0a02Zero
         plp
         jml     L_85DF95
-@9bd2:
+@ifVar0a02Zero:
         ldy     wPlayer
         lda     wAimAngle,y
         sta     $b0
@@ -56,13 +56,13 @@ DrawAimGuide:
         and     #$0007
         tax
         lda     #$7f00
-@9c12:
+@loop:
         dex
-        bmi     @9c1a
+        bmi     @ifCountNegative
         sec
         sbc     $b4
-        bra     @9c12
-@9c1a:
+        bra     @loop
+@ifCountNegative:
         sta     $bc
         lda     $b2
         lsr     a
@@ -70,13 +70,13 @@ DrawAimGuide:
         and     #$0007
         tax
         lda     #$b400
-@9c27:
+@loop2:
         dex
-        bmi     @9c2f
+        bmi     @ifCountNegative2
         sec
         sbc     $b6
-        bra     @9c27
-@9c2f:
+        bra     @loop2
+@ifCountNegative2:
         sta     $be
         lda     $b2
         lsr     a
@@ -96,14 +96,14 @@ DrawAimGuide:
         asl     a
         sta     $b2
         stz     $b6
-@9c51:
+@loop3:
         lda     $b6
         inc     a
         and     #$001f
         sta     $b6
         and     #$0010
         cmp     $b2
-        bne     @9c80
+        bne     @skipIfCountIsNotTmpB2
         lda     $bc
         and     #$ff00
         xba
@@ -120,12 +120,12 @@ DrawAimGuide:
         iny
         iny
         iny
-@9c80:
+@skipIfCountIsNotTmpB2:
         sec
         lda     $bc
         sbc     $b8
         cmp     #$5500
-        bcs     @9c9e
+        bcs     @skipIfTmpBCAtLeastx5500
         sbc     #$54ff
         eor     #$ffff
         sec
@@ -136,9 +136,9 @@ DrawAimGuide:
         inc     a
         sta     $b8
         pla
-@9c9e:
+@skipIfTmpBCAtLeastx5500:
         cmp     #$a900
-        bcc     @9cb7
+        bcc     @skipIfCountBelowxA900
         sbc     #$a900
         eor     #$ffff
         sec
@@ -149,36 +149,36 @@ DrawAimGuide:
         inc     a
         sta     $b8
         pla
-@9cb7:
+@skipIfCountBelowxA900:
         sta     $bc
         sec
         lda     $be
         sbc     $ba
         sta     $be
         cmp     #$2500
-        bcc     @9cd2
+        bcc     @join
         lda     $c0
         sec
         sbc     #$0008
         sta     $c0
-        bmi     @9cd2
-        jmp     @9c51
-@9cd2:
+        bmi     @join
+        jmp     @loop3
+@join:
         cpy     #$00c0
-        bne     @9cd9
+        bne     @ifYIsNot192
         plp
         rtl
-@9cd9:
+@ifYIsNot192:
         lda     #$e000
-        bra     @9ce5
-@9cde:
+        bra     @join2
+@loop4:
         sta     wOamBuf,y
         iny
         iny
         iny
         iny
-@9ce5:
+@join2:
         cpy     #$00c0
-        bne     @9cde
+        bne     @loop4
         plp
         rtl

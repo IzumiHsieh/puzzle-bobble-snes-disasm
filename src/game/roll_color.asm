@@ -22,31 +22,31 @@ RollColor:
         plb
         longai
         lda     wBossFlag
-        beq     @dbe7
+        beq     @notBoss
         lda     #$007f
         ldy     wPlayer
         sta     wColorMask,y
-        bra     @dbfd
-@dbe7:
+        bra     @countColors
+@notBoss:
         ldy     wPlayer
         lda     wColorMask,y
         and     #$00ff
-        bne     @dbfd
+        bne     @countColors
         lda     #$00ff
         sta     wColorMask,y
         ldy     #$0008
-        bra     @dc0a
-@dbfd:
+        bra     @divide
+@countColors:
         ldx     #$0008
         ldy     #$0000
-@dc03:
+@countBitLoop:
         lsr     a
-        bcc     @dc07
+        bcc     @nextBit
         iny
-@dc07:
+@nextBit:
         dex
-        bne     @dc03
-@dc0a:
+        bne     @countBitLoop
+@divide:
         lda     wRngSeed                ; RNG bit mix
         lsr     a
         xba
@@ -74,55 +74,55 @@ RollColor:
         ldy     #$0000
         ldx     #$0008
         lsr     a
-        bcc     @dc44
+        bcc     @color1
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc44:
+@color1:
         dex
         lsr     a
-        bcc     @dc4d
+        bcc     @color2
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc4d:
+@color2:
         dex
         lsr     a
-        bcc     @dc56
+        bcc     @color3
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc56:
+@color3:
         dex
         lsr     a
-        bcc     @dc5f
+        bcc     @color4
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc5f:
+@color4:
         dex
         lsr     a
-        bcc     @dc68
+        bcc     @color5
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc68:
+@color5:
         dex
         lsr     a
-        bcc     @dc71
+        bcc     @color6
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc71:
+@color6:
         dex
         lsr     a
-        bcc     @dc7a
+        bcc     @color7
         cpy     $b0
-        beq     @dc7b
+        beq     @picked
         iny
-@dc7a:
+@color7:
         dex
-@dc7b:
+@picked:
         txa
         plb
         plp
@@ -147,22 +147,22 @@ RollColorFixedMask:
         lda     #$00ff
         sta     $b0
         lda     wTwoBoards
-        beq     @dca9
+        beq     @onePlayer
         lda     wCpuLevel
         ora     wCpuLevel+2
-        beq     @dcb3
+        beq     @rollWithMask
         tay
         dey
         lda     .loword(D_80DCD8),y
         and     #$00ff
         sta     $b0
-        bra     @dcb3
-@dca9:
+        bra     @rollWithMask
+@onePlayer:
         lda     wBossFlag
-        beq     @dcb3
+        beq     @rollWithMask
         lda     #$007f                  ; mask: $7F if $0AAA, else $FF (all 8 colors, board ignored)
         sta     $b0
-@dcb3:
+@rollWithMask:
         ldy     wPlayer
         lda     wColorMask,y
         pha

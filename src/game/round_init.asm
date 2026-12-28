@@ -26,14 +26,14 @@ InitRoundBothPlayers:
         iny
         jsr     InitRound
         lda     wTwoBoards
-        beq     @9e24
+        beq     @join
         lda     wDemoMode
-        bne     @9e24
+        bne     @join
         lda     wCurBall
         sta     wCurBall+2
         lda     wNextBall
         sta     wNextBall+2
-@9e24:
+@join:
         ply
         sty     wPlayer
         plp

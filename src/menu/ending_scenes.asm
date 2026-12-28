@@ -95,21 +95,21 @@ L_8FC580:
 
 L_8FC581:
         lda     $04d2
-        bne     @c58c
+        bne     @ifVar04d2NonZero
         jsr     DrawEndingPanel
-        jmp     @c5d8
-@c58c:
+        jmp     @skipIfABelowx328
+@ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0348
-        bne     @c5a0
+        bne     @ifVar04d2IsNotx348
         jsr     L_8FC580
         stz     $04d2
         inc     $04d4
-        jmp     @c5db
-@c5a0:
+        jmp     @return
+@ifVar04d2IsNotx348:
         lda     $04d2
         cmp     #$0020
-        bcs     @c5c5
+        bcs     @ifVar04d2AtLeast32
         lda     #$0040
         sta     $b0
         lda     #$0010
@@ -121,18 +121,18 @@ L_8FC581:
         sta     $c2
         longa
         jsl     L_8F83B5
-        bra     @c5d8
-@c5c5:
+        bra     @skipIfABelowx328
+@ifVar04d2AtLeast32:
         cmp     #$0328
-        bcc     @c5d8
+        bcc     @skipIfABelowx328
         lda     #$0040
         sta     $b0
         lda     #$0010
         sta     $b2
         jsl     L_8F8410
-@c5d8:
+@skipIfABelowx328:
         inc     $04d2
-@c5db:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -391,11 +391,11 @@ L_8FC63C:
         sta     $04ec
         ldx     #$0010
         lda     #$0000
-@c89a:
+@countLoop:
         sta     $051a,x
         dey
         dey
-        bcs     @c89a
+        bcs     @countLoop
         stz     $051a
         stz     $051c
         stz     $051e
@@ -408,13 +408,13 @@ L_8FC63C:
         stz     $0528
         stz     $0538
         ldx     #$0000
-@c8c5:
+@loop:
         lda     f:D_8FC5FC,x
         sta     $053a,x
         inx
         inx
         cpx     #$0040
-        bcc     @c8c5
+        bcc     @loop
         lda     #$0202
         sta     wOamHiBuf+8
         stz     wOamHiBuf+$10
@@ -436,7 +436,7 @@ L_8FC8E0:
         jsl     L_8F81F7
         lda     #$e000
         ldx     #$0000
-@c8fd:
+@loop:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -444,14 +444,14 @@ L_8FC8E0:
         inx
         inx
         cpx     #$0200
-        bcc     @c8fd
+        bcc     @loop
         lda     #$aaaa
-@c90f:
+@loop2:
         sta     wOamBuf,x
         inx
         inx
         cpx     #$0208
-        bcc     @c90f
+        bcc     @loop2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -504,7 +504,7 @@ L_8FC937:
         sta     $037c
         ldx     $04e0
         ldy     #$0000
-@c97f:
+@loop:
         lda     f:D_80AD5A,x
         clc
         adc     #$3858
@@ -519,14 +519,14 @@ L_8FC937:
         clc
         adc     #$3ee0
         cpx     #$0580
-        bcc     @c99d
+        bcc     @skipIfXBelowx580
         ora     #$4000
-@c99d:
+@skipIfXBelowx580:
         sta     wOamBuf+$100,y
         iny
         iny
         cpy     #$002c
-        bcc     @c97f
+        bcc     @loop
         shorta
         lda     #$83
         pha
@@ -599,43 +599,43 @@ L_8FC937:
         sta     $04e0
         lda     wFrameCounter
         and     #$0001
-        bne     @ca7f
-        jmp     @cab1
-@ca7f:
+        bne     @ifFrameCounterHasBits0001
+        jmp     @skipIfFrameCounterNoBits0001
+@ifFrameCounterHasBits0001:
         lda     $04e8
         clc
         adc     $04ea
-        bmi     @ca92
+        bmi     @ifVar04e8Negative
         cmp     #$0010
-        bcc     @ca95
+        bcc     @skipIfABelow16
         lda     #$0000
-        bra     @ca95
-@ca92:
+        bra     @skipIfABelow16
+@ifVar04e8Negative:
         lda     #$000e
-@ca95:
+@skipIfABelow16:
         sta     $04e8
         lda     $04e6
         clc
         adc     $04e4
-        bmi     @caab
+        bmi     @ifVar04e6Negative
         cmp     #$02a0
-        bcc     @caae
+        bcc     @skipIfABelowx2A0
         lda     #$0000
-        bra     @caae
-@caab:
+        bra     @skipIfABelowx2A0
+@ifVar04e6Negative:
         lda     #$0284
-@caae:
+@skipIfABelowx2A0:
         sta     $04e4
-@cab1:
+@skipIfFrameCounterNoBits0001:
         lda     $04dc
         clc
         adc     $04de
         sta     $04dc
         cmp     #$0008
-        beq     @cac5
+        beq     @skipIfVar04dcIs8
         cmp     #$00f8
-        bne     @caed
-@cac5:
+        bne     @return
+@skipIfVar04dcIs8:
         lda     $04ea
         eor     #$ffff
         inc     a
@@ -652,7 +652,7 @@ L_8FC937:
         eor     #$ffff
         inc     a
         sta     $04e6
-@caed:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -662,9 +662,9 @@ L_8FC937:
 L_8FCAEE:
         lda     wFrameCounter
         and     #$0007
-        beq     @caf9
-        jmp     @cbdd
-@caf9:
+        beq     @ifFrameCounterNoBits0007
+        jmp     @join
+@ifFrameCounterNoBits0007:
         ldx     $04ec
         lda     f:D_8F86E5,x
         sta     $c0
@@ -697,14 +697,14 @@ L_8FCAEE:
         inc     a
         inc     a
         cmp     #$000c
-        bcc     @cb52
+        bcc     @skipIfCountBelow12
         lda     #$0000
-@cb52:
+@skipIfCountBelow12:
         sta     $04ec
         cmp     #$0004
-        beq     @cb5d
-        jmp     @cb91
-@cb5d:
+        beq     @ifAIs4
+        jmp     @ifAIsNot4
+@ifAIs4:
         lda     #$6400
         sta     $051a
         lda     #$6400
@@ -722,28 +722,28 @@ L_8FCAEE:
         adc     #$0006
         and     #$000e
         sta     $0528
-        jmp     @cbdd
-@cb91:
+        jmp     @join
+@ifAIsNot4:
         lda     $04ec
         cmp     #$0006
-        bne     @cba8
+        bne     @ifVar04ecIsNot6
         lda     #$6e00
         sta     $051a
         lda     #$5e00
         sta     $051c
-        jmp     @cbdd
-@cba8:
+        jmp     @join
+@ifVar04ecIsNot6:
         lda     $04ec
         cmp     #$0008
-        bne     @cbbc
+        bne     @skipIfVar04ecIsNot8
         lda     #$7a00
         sta     $051a
         lda     #$5600
         sta     $051c
-@cbbc:
+@skipIfVar04ecIsNot8:
         lda     $04ec
         cmp     #$000a
-        bne     @cbdd
+        bne     @join
         lda     $04dc
         and     #$00fe
         tax
@@ -755,7 +755,7 @@ L_8FCAEE:
         asl     a
         asl     a
         sta     $0520
-@cbdd:
+@join:
         ldx     $0522
         lda     f:D_8F86FD,x
         sta     $c0
@@ -800,9 +800,9 @@ L_8FCAEE:
         sta     $051c
         lda     $0524
         cmp     #$005a
-        bcs     @cc58
+        bcs     @return
         inc     $0524
-@cc58:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -811,7 +811,7 @@ L_8FCAEE:
 
 L_8FCC59:
         ldy     #$0000
-@cc5c:
+@loop:
         lda     $053a,y
         sta     $b0
         iny
@@ -822,9 +822,9 @@ L_8FCC59:
         inc     a
         inc     a
         cmp     #$00d0
-        bcc     @cc75
+        bcc     @skipIfCountBelow208
         lda     #$0010
-@cc75:
+@skipIfCountBelow208:
         sta     $053a,y
         iny
         iny
@@ -834,7 +834,7 @@ L_8FCC59:
         sta     $c0
         lda     wFrameCounter
         and     #$0003
-        bne     @cca1
+        bne     @skipIfFrameCounterHasBits0003
         lda     $053a,y
         inc     a
         inc     a
@@ -844,7 +844,7 @@ L_8FCC59:
         and     #$00f8
         ora     $be
         sta     $053a,y
-@cca1:
+@skipIfFrameCounterHasBits0003:
         iny
         iny
         lda     #$008f
@@ -863,7 +863,7 @@ L_8FCC59:
         inc     $0538
         lda     $0538
         cmp     #$0008
-        bcc     @cc5c
+        bcc     @loop
         stz     $0538
         rts
 
@@ -873,24 +873,24 @@ L_8FCC59:
 
 L_8FCCD0:
         lda     $04d2
-        bne     @ccdb
+        bne     @ifVar04d2NonZero
         jsr     L_8FC63C
-        jmp     @cd61
-@ccdb:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0384
-        bne     @ccef
+        bne     @ifVar04d2IsNotx384
         jsr     L_8FC91A
         stz     $04d2
         inc     $04d4
-        jmp     @cd64
-@ccef:
+        jmp     @return
+@ifVar04d2IsNotx384:
         lda     $04d2
         cmp     #$0383
-        bne     @ccfd
+        bne     @ifVar04d2IsNotx383
         jsr     L_8FC8E0
-        jmp     @cd61
-@ccfd:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2IsNotx383:
         dec     $0370
         jsl     L_8F810E
         stz     $b6
@@ -914,7 +914,7 @@ L_8FCCD0:
         jsr     L_8FCC59
         lda     wFrameCounter
         and     #$0001
-        bne     @cd61
+        bne     @skipIfFrameCounterHasBits0001
         lda     #$0008
         sta     $b0
         lda     #$0040
@@ -925,14 +925,14 @@ L_8FCCD0:
         sta     $c2
         lda     wFrameCounter
         and     #$0002
-        bne     @cd5d
+        bne     @skipIfFrameCounterHasBits0002
         lda     #.loword(D_8ADEAD)
         sta     $c0
-@cd5d:
+@skipIfFrameCounterHasBits0002:
         jsl     L_8F81E4
-@cd61:
+@skipIfFrameCounterHasBits0001:
         inc     $04d2
-@cd64:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1030,19 +1030,19 @@ L_8FCE91:
         jsl     L_8F81E4
         ldx     #$001e
         lda     #$ffe0
-@cf5e:
+@loop:
         dex
         dex
         sta     $051a,x
-        bne     @cf5e
+        bne     @loop
         ldx     #$0000
-@cf68:
+@loop2:
         lda     f:D_8FCDF1,x
         sta     $055a,x
         inx
         inx
         cpx     #$00a0
-        bcc     @cf68
+        bcc     @loop2
         lda     #$aa00
         sta     wOamHiBuf+$10
         stz     $04dc
@@ -1125,7 +1125,7 @@ L_8FD019:
         jsl     L_8F81F7
         lda     #$e000
         ldx     #$0000
-@d032:
+@loop:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -1133,14 +1133,14 @@ L_8FD019:
         inx
         inx
         cpx     #$0200
-        bcc     @d032
+        bcc     @loop
         lda     #$aaaa
-@d044:
+@loop2:
         sta     wOamBuf,x
         inx
         inx
         cpx     #$0208
-        bcc     @d044
+        bcc     @loop2
         jsl     L_8F810E
         lda     #$5800
         sta     $037e
@@ -1167,7 +1167,7 @@ L_8FD019:
 
 L_8FD086:
         lda     $04e8
-        bne     @d0c4
+        bne     @skipIfVar04e8NonZero
         ldx     $04ea
         lda     f:D_8F875D,x
         sta     $c0
@@ -1188,9 +1188,9 @@ L_8FD086:
         lda     #$0020
         sta     $b6
         jsl     L_8F84B8
-@d0c4:
+@skipIfVar04e8NonZero:
         lda     $04ec
-        bne     @d102
+        bne     @skipIfVar04ecNonZero
         ldx     $04ee
         lda     f:D_8F87C9,x
         sta     $c0
@@ -1211,18 +1211,18 @@ L_8FD086:
         lda     #$0024
         sta     $b6
         jsl     L_8F84B8
-@d102:
+@skipIfVar04ecNonZero:
         dec     $04e8
         dec     $04ec
         lda     wFrameCounter
         and     #$0003
-        bne     @d11b
+        bne     @return
         lda     $04e6
         inc     a
         inc     a
         and     #$0006
         sta     $04e6
-@d11b:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1233,23 +1233,23 @@ L_8FD11C:
         ldx     $04e6
         lda     $04d2
         cmp     #$0440
-        bcc     @d132
+        bcc     @ifVar04d2Belowx440
         lda     #$01a8
         sta     $b2
         lda     f:D_8F8841,x
-        bra     @d146
-@d132:
+        bra     @join2
+@ifVar04d2Belowx440:
         txa
         cmp     #$0002
-        bne     @d13d
+        bne     @ifXIsNot2
         lda     #$01a0
-        bra     @d140
-@d13d:
+        bra     @join
+@ifXIsNot2:
         lda     #$01a8
-@d140:
+@join:
         sta     $b2
         lda     f:D_8F8831,x
-@d146:
+@join2:
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1267,23 +1267,23 @@ L_8FD11C:
         tax
         lda     $04d2
         cmp     #$0440
-        bcc     @d17e
+        bcc     @ifVar04d2Belowx4402
         lda     #$01a8
         sta     $b2
         lda     f:D_8F8841,x
-        bra     @d192
-@d17e:
+        bra     @join4
+@ifVar04d2Belowx4402:
         txa
         cmp     #$0002
-        bne     @d189
+        bne     @ifXIsNot22
         lda     #$01a0
-        bra     @d18c
-@d189:
+        bra     @join3
+@ifXIsNot22:
         lda     #$01a8
-@d18c:
+@join3:
         sta     $b2
         lda     f:D_8F8839,x
-@d192:
+@join4:
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1296,13 +1296,13 @@ L_8FD11C:
         jsl     L_8F84B8
         lda     wFrameCounter
         and     #$0007
-        bne     @d1bf
+        bne     @return
         lda     $04e6
         inc     a
         inc     a
         and     #$0006
         sta     $04e6
-@d1bf:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1311,9 +1311,9 @@ L_8FD11C:
 
 L_8FD1C0:
         lda     $04e4
-        beq     @d1c8
-        jmp     @d274
-@d1c8:
+        beq     @ifVar04e4Zero
+        jmp     @skipIfVar04e4NonZero
+@ifVar04e4Zero:
         lda     #$0002
         sta     $04e4
         lda     #$001c
@@ -1321,23 +1321,23 @@ L_8FD1C0:
         dec     a
         dec     a
         tay
-@d1d5:
+@countLoop:
         lda     $051a,y
         sta     $051a,x
         dey
         dey
         dex
         dex
-        bne     @d1d5
+        bne     @countLoop
         lda     $04dc
         clc
         adc     $051a
         sta     $b0
         lda     $04de
-        bne     @d207
+        bne     @ifVar04deNonZero
         lda     $b0
         cmp     #$0060
-        bmi     @d22b
+        bmi     @join
         inc     $04de
         lda     $04dc
         eor     #$ffff
@@ -1345,35 +1345,35 @@ L_8FD1C0:
         inc     a
         inc     a
         sta     $04dc
-        bra     @d22b
-@d207:
+        bra     @join
+@ifVar04deNonZero:
         lda     $04de
         dec     a
-        bne     @d224
+        bne     @ifVar04deIsNot1
         lda     $b0
         cmp     #$0010
-        bpl     @d22b
+        bpl     @join
         inc     $04de
         lda     $04dc
         eor     #$0fff
         dec     a
         dec     a
         sta     $04dc
-        bra     @d22b
-@d224:
+        bra     @join
+@ifVar04deIsNot1:
         lda     $b0
         cmp     #$0018
-        bpl     @d233
-@d22b:
+        bpl     @skipIfTmpB0NotUnder24
+@join:
         lda     $b0
         sta     $051a
         inc     $04dc
-@d233:
+@skipIfTmpB0NotUnder24:
         lda     #$001e
         sta     $04e0
         lda     #$00da
         sta     $04e2
-@d23f:
+@loop:
         dec     $04e0
         dec     $04e0
         ldx     $04e0
@@ -1393,8 +1393,8 @@ L_8FD1C0:
         sta     $c2
         jsl     L_8F84B8
         lda     $04e0
-        bne     @d23f
-@d274:
+        bne     @loop
+@skipIfVar04e4NonZero:
         dec     $04e4
         rts
 
@@ -1405,23 +1405,23 @@ L_8FD1C0:
 L_8FD278:
         lda     $0364
         cmp     #$fffa
-        beq     @d289
+        beq     @skipIfVar0364IsxFFFA
         lda     wFrameCounter
         and     #$0003
         dec     a
-        beq     @d28c
-@d289:
-        jmp     @d377
-@d28c:
+        beq     @ifCountZero
+@skipIfVar0364IsxFFFA:
+        jmp     @join3
+@ifCountZero:
         lda     $0364
         and     #$0007
-        beq     @d297
-        jmp     @d30e
-@d297:
+        beq     @ifVar0364NoBits0007
+        jmp     @join
+@ifVar0364NoBits0007:
         lda     $04f0
-        bpl     @d29f
-        jmp     @d30e
-@d29f:
+        bpl     @ifVar04f0Positive
+        jmp     @join
+@ifVar04f0Positive:
         sec
         sbc     #$0020
         sta     $04f0
@@ -1464,13 +1464,13 @@ L_8FD278:
         sta     $0380
         lda     #$007f
         sta     $0382
-@d30e:
+@join:
         dec     $0364
         lda     $0364
         cmp     #$0060
-        bcs     @d33a
+        bcs     @join2
         and     #$000f
-        bne     @d33a
+        bne     @join2
         lda     #$0060
         sta     $b0
         lda     #$0010
@@ -1481,21 +1481,21 @@ L_8FD278:
         lda     #$0010
         sta     $b2
         jsl     L_8F8410
-@d33a:
+@join2:
         ldx     #$0000
-@d33d:
+@loop:
         inc     $055c,x
         txa
         clc
         adc     #$0008
         tax
         cmp     #$0050
-        bne     @d33d
+        bne     @loop
         lda     $0364
         cmp     #$fffb
-        bne     @d377
+        bne     @join3
         ldx     #$0000
-@d356:
+@loop2:
         inx
         inx
         lda     $056a,x
@@ -1513,28 +1513,28 @@ L_8FD278:
         inx
         inx
         cpx     #$0020
-        bcc     @d356
-@d377:
+        bcc     @loop2
+@join3:
         lda     wFrameCounter
         and     #$0003
-        bne     @d3d6
+        bne     @return
         lda     #$0040
         sta     $be
         ldx     #$0000
-@d387:
+@loop3:
         lda     $055a,x
         sta     $b0
         lda     $055c,x
         cmp     #$ffe0
-        bmi     @d3c7
+        bmi     @skipIfVar055cUnderxFFE0
         sta     $b2
         lda     $055e,x
         inc     a
         inc     a
         cmp     #$000c
-        bne     @d3a3
+        bne     @skipIfCountIsNot12
         lda     #$0000
-@d3a3:
+@skipIfCountIsNot12:
         sta     $055e,x
         clc
         adc     $0560,x
@@ -1552,7 +1552,7 @@ L_8FD278:
         phx
         jsl     L_8F84B8
         plx
-@d3c7:
+@skipIfVar055cUnderxFFE0:
         inc     $be
         inc     $be
         txa
@@ -1560,8 +1560,8 @@ L_8FD278:
         adc     #$0008
         tax
         cmp     #$0050
-        bne     @d387
-@d3d6:
+        bne     @loop3
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1570,48 +1570,48 @@ L_8FD278:
 
 L_8FD3D7:
         lda     $04d2
-        bne     @d3e5
+        bne     @ifVar04d2NonZero
         jsr     L_8FCE91
         jsr     L_8FD086
-        jmp     @d50e
-@d3e5:
+        jmp     @join3
+@ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0001
-        bne     @d3f6
+        bne     @ifVar04d2IsNot1
         jsr     L_8FCFA7
         jsr     L_8FD086
-        jmp     @d50e
-@d3f6:
+        jmp     @join3
+@ifVar04d2IsNot1:
         lda     $04d2
         cmp     #$0780
-        bne     @d40a
+        bne     @ifVar04d2IsNotx780
         jsr     L_8FD019
         stz     $04d2
         inc     $04d4
-        jmp     @d514
-@d40a:
+        jmp     @return
+@ifVar04d2IsNotx780:
         lda     $04d2
         cmp     #$0180
-        bcc     @d41a
+        bcc     @ifVar04d2Belowx180
         jsr     L_8FD278
         jsr     L_8FD11C
-        bra     @d41d
-@d41a:
+        bra     @join
+@ifVar04d2Belowx180:
         jsr     L_8FD086
-@d41d:
+@join:
         lda     $0364
         cmp     #$fffa
-        bne     @d428
+        bne     @skipIfVar0364IsNotxFFFA
         jsr     L_8FD1C0
-@d428:
+@skipIfVar0364IsNotxFFFA:
         lda     wFrameCounter
         inc     a
         and     #$0007
-        bne     @d481
+        bne     @skipIfCountHasBits0007
         lda     #$0028
         sta     $be
         ldx     #$0050
-@d439:
+@loop:
         lda     $055a,x
         sta     $b0
         lda     $055c,x
@@ -1620,9 +1620,9 @@ L_8FD3D7:
         inc     a
         inc     a
         cmp     #$000c
-        bcc     @d450
+        bcc     @skipIfCountBelow12
         lda     #$0000
-@d450:
+@skipIfCountBelow12:
         sta     $055e,x
         clc
         adc     $0560,x
@@ -1646,18 +1646,18 @@ L_8FD3D7:
         adc     #$0008
         tax
         cmp     #$00a0
-        bcc     @d439
-@d481:
+        bcc     @loop
+@skipIfCountHasBits0007:
         lda     $04d2
         and     #$0003
-        beq     @d48c
-        jmp     @d50e
-@d48c:
+        beq     @ifVar04d2NoBits0003
+        jmp     @join3
+@ifVar04d2NoBits0003:
         lda     $04d2
         cmp     #$0080
-        bcc     @d4ea
+        bcc     @join2
         cmp     #$0100
-        bcs     @d4ea
+        bcs     @join2
         lda     #$0060
         sta     $b0
         lda     #$0010
@@ -1691,10 +1691,10 @@ L_8FD3D7:
         sta     $c2
         longa
         jsl     L_8F83B5
-@d4ea:
+@join2:
         lda     $04d2
         cmp     #$0700
-        bcc     @d50e
+        bcc     @join3
         lda     #$0000
         sta     $b0
         lda     #$0014
@@ -1705,10 +1705,10 @@ L_8FD3D7:
         lda     #$00e0
         sta     $b2
         jsl     L_8F8410
-@d50e:
+@join3:
         inc     $0366
         inc     $04d2
-@d514:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1862,7 +1862,7 @@ L_8FD64A:
         jsl     L_8F81F7
         lda     #$e000
         ldx     #$0000
-@d667:
+@loop:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -1870,14 +1870,14 @@ L_8FD64A:
         inx
         inx
         cpx     #$0200
-        bne     @d667
+        bne     @loop
         lda     #$aaaa
-@d679:
+@loop2:
         sta     wOamBuf,x
         inx
         inx
         cpx     #$0208
-        bne     @d679
+        bne     @loop2
         lda     #$7000
         sta     $037e
         lda     #$ffff
@@ -1932,21 +1932,21 @@ L_8FD6B7:
         jsl     L_8F84B8
         lda     $04dc
         cmp     #$01a8
-        bpl     @d723
+        bpl     @ifVar04dcNotUnderx1A8
         inc     $04dc
         lda     wFrameCounter
         and     #$0003
-        bne     @d729
+        bne     @return
         lda     $04de
         inc     a
         inc     a
         and     #$0006
         sta     $04de
-        bra     @d729
-@d723:
+        bra     @return
+@ifVar04dcNotUnderx1A8:
         lda     #$0002
         sta     $04de
-@d729:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -1956,9 +1956,9 @@ L_8FD6B7:
 L_8FD72A:
         lda     $04dc
         cmp     #$01a8
-        beq     @d735
-        jmp     @d7e2
-@d735:
+        beq     @ifVar04dcIsx1A8
+        jmp     @return
+@ifVar04dcIsx1A8:
         ldx     $04e2
         lda     f:D_8F8755,x
         sta     $c0
@@ -2017,14 +2017,14 @@ L_8FD72A:
         jsl     L_8F84B8
         lda     wFrameCounter
         and     #$0003
-        bne     @d7e2
+        bne     @return
         lda     $04e2
         inc     a
         inc     a
         cmp     #$0008
-        beq     @d7e2
+        beq     @return
         sta     $04e2
-@d7e2:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2033,32 +2033,32 @@ L_8FD72A:
 
 L_8FD7E3:
         lda     $04d2
-        bne     @d7ee
+        bne     @ifVar04d2NonZero
         jsr     L_8FD515
-        jmp     @d879
-@d7ee:
+        jmp     @join2
+@ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0257
-        bne     @d7fc
+        bne     @ifVar04d2IsNotx257
         jsr     L_8FD64A
-        jmp     @d879
-@d7fc:
+        jmp     @join2
+@ifVar04d2IsNotx257:
         lda     $04d2
         cmp     #$0258
-        bne     @d810
+        bne     @ifVar04d2IsNotx258
         jsr     L_8FD624
         stz     $04d2
         inc     $04d4
-        jmp     @d888
-@d810:
+        jmp     @return
+@ifVar04d2IsNotx258:
         jsr     L_8FD6B7
         jsr     L_8FD72A
         lda     $04d2
         cmp     #$0080
-        bcs     @d843
+        bcs     @ifVar04d2AtLeast128
         lda     wFrameCounter
         and     #$0003
-        bne     @d879
+        bne     @join2
         lda     #$0000
         sta     $b0
         lda     #$0018
@@ -2070,36 +2070,36 @@ L_8FD7E3:
         sta     $c2
         longa
         jsl     L_8F83B5
-        bra     @d879
-@d843:
+        bra     @join2
+@ifVar04d2AtLeast128:
         lda     $04dc
         cmp     #$0128
-        bcc     @d866
+        bcc     @join
         cmp     #$01a8
-        bpl     @d879
+        bpl     @join2
         lda     wFrameCounter
         and     #$0003
-        bne     @d866
+        bne     @join
         lda     #$0000
         sta     $b0
         lda     #$0018
         sta     $b2
         jsl     L_8F8410
-@d866:
+@join:
         lda     $04dc
         cmp     #$0188
-        bcc     @d879
+        bcc     @join2
         lda     wFrameCounter
         and     #$0001
-        beq     @d879
+        beq     @join2
         inc     $0362
-@d879:
+@join2:
         inc     $04d2
         inc     $0366
         inc     $0366
         inc     $0366
         inc     $0366
-@d888:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2302,13 +2302,13 @@ L_8FD8CB:
         lda     #$0080
         sta     $03b8
         ldx     #$0000
-@da96:
+@loop:
         lda     f:D_8FD8B3,x
         sta     $051a,x
         inx
         inx
         cpx     #$0018
-        bcc     @da96
+        bcc     @loop
         lda     #$ff20
         sta     $04dc
         lda     #$00e0
@@ -2476,7 +2476,7 @@ L_8FDBEA:
         sta     $0382
         lda     #$e000
         ldx     #$0000
-@dc37:
+@loop:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -2484,14 +2484,14 @@ L_8FDBEA:
         inx
         inx
         cpx     #$0200
-        bcc     @dc37
+        bcc     @loop
         lda     #$aaaa
-@dc49:
+@loop2:
         sta     wOamBuf,x
         inx
         inx
         cpx     #$0208
-        bcc     @dc49
+        bcc     @loop2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2525,12 +2525,12 @@ L_8FDC71:
         sta     $b4
         lda     $04d2
         and     #$0004
-        bne     @dc91
+        bne     @ifVar04d2HasBits0004
         lda     #$d6db
-        bra     @dc94
-@dc91:
+        bra     @join
+@ifVar04d2HasBits0004:
         lda     #.loword(D_8AD747)
-@dc94:
+@join:
         sta     $c0
         shorta
         lda     #^D_8AD747
@@ -2541,24 +2541,24 @@ L_8FDC71:
         stz     $b6
         jsl     L_8F82A7
         stz     $b0
-@dcab:
+@loop:
         lda     $0368
         eor     #$ffff
         inc     a
         clc
         adc     $b0
-        bmi     @dcbc
+        bmi     @skipIfCountNegative
         cmp     #$00f0
-        bcc     @dcbf
-@dcbc:
+        bcc     @skipIfABelow240
+@skipIfCountNegative:
         jsr     L_8FDD6B
-@dcbf:
+@skipIfABelow240:
         lda     $b0
         clc
         adc     #$0008
         sta     $b0
         cmp     #$00f0
-        bcc     @dcab
+        bcc     @loop
         lda     #$5180
         sta     $037e
         lda     #$ffff
@@ -2578,12 +2578,12 @@ L_8FDC71:
         lda     #$0020
         sta     $be
         ldx     #$0000
-@dd04:
+@loop2:
         lda     $051a,x
         sec
         sbc     $04dc
         cmp     #$0100
-        bcs     @dd57
+        bcs     @skipIfVar051aAtLeastx100
         sta     $b0
         lda     $051e,x
         inc     a
@@ -2603,14 +2603,14 @@ L_8FDC71:
         sta     $b6
         lda     $04d2
         and     #$0004
-        bne     @dd40
+        bne     @ifVar04d2HasBits00042
         lda     $0520,x
-        bra     @dd45
-@dd40:
+        bra     @join2
+@ifVar04d2HasBits00042:
         lda     $0520,x
         inc     a
         inc     a
-@dd45:
+@join2:
         phx
         tax
         lda     f:D_8F886D,x
@@ -2619,14 +2619,14 @@ L_8FDC71:
         sta     $c2
         jsl     L_8F84B8
         plx
-@dd57:
+@skipIfVar051aAtLeastx100:
         inc     $be
         txa
         clc
         adc     #$0008
         tax
         cmp     #$0018
-        bcc     @dd04
+        bcc     @loop2
         inc     $0368
         inc     $04dc
         rts
@@ -2652,7 +2652,7 @@ L_8FDD6B:
 
 L_8FDD80:
         lda     $04e4
-        bne     @dda9
+        bne     @ifVar04e4NonZero
         lda     $04d2
         and     #$0006
         tax
@@ -2660,25 +2660,25 @@ L_8FDD80:
         sta     $c0
         dec     $04de
         dec     $04de
-        bmi     @dd9d
-        jmp     @de70
-@dd9d:
+        bmi     @ifVar04deNegative
+        jmp     @join
+@ifVar04deNegative:
         inc     $04e4
         lda     #$00b4
         sta     $04e6
-        jmp     @de70
-@dda9:
+        jmp     @join
+@ifVar04e4NonZero:
         dec     a
-        bne     @ddba
+        bne     @ifCountNonZero
         dec     $04e6
-        beq     @ddb4
-        jmp     @de8d
-@ddb4:
+        beq     @ifVar04e6Zero
+        jmp     @return
+@ifVar04e6Zero:
         inc     $04e4
-        jmp     @de8d
-@ddba:
+        jmp     @return
+@ifCountNonZero:
         dec     a
-        bne     @dde7
+        bne     @ifCountNonZero2
         lda     $04d2
         and     #$0006
         tax
@@ -2688,33 +2688,33 @@ L_8FDD80:
         inc     $04de
         lda     $04de
         cmp     #$0058
-        bpl     @dddb
-        jmp     @de70
-@dddb:
+        bpl     @ifVar04deNotUnder88
+        jmp     @join
+@ifVar04deNotUnder88:
         inc     $04e4
         lda     #$001e
         sta     $04e6
-        jmp     @de70
-@dde7:
+        jmp     @join
+@ifCountNonZero2:
         dec     a
-        bne     @de0e
+        bne     @ifCountNonZero3
         lda     $04d2
         and     #$0006
         tax
         lda     f:D_8F8881,x
         sta     $c0
         dec     $04e6
-        beq     @ddff
-        jmp     @de70
-@ddff:
+        beq     @ifVar04e6Zero2
+        jmp     @join
+@ifVar04e6Zero2:
         inc     $04e4
         dec     $04e2
         dec     $04e2
         stz     $04e6
-        jmp     @de70
-@de0e:
+        jmp     @join
+@ifCountNonZero3:
         dec     a
-        bne     @de56
+        bne     @ifCountNonZero4
         lda     $04d2
         and     #$0006
         tax
@@ -2728,35 +2728,35 @@ L_8FDD80:
         adc     #$0050
         sta     $04e0
         lda     $04e6
-        beq     @de39
+        beq     @skipIfVar04e6Zero
         cmp     #$fff0
-        bcs     @de46
-@de39:
+        bcs     @skipIfAAtLeastxFFF0
+@skipIfVar04e6Zero:
         inc     $04e8
         lda     $04e2
         eor     #$ffff
         inc     a
         sta     $04e2
-@de46:
+@skipIfAAtLeastxFFF0:
         lda     $04e8
         cmp     #$0006
-        bne     @de70
+        bne     @join
         inc     $04e4
         dec     $04ea
-        bra     @de70
-@de56:
+        bra     @join
+@ifCountNonZero4:
         dec     a
-        bne     @de8d
+        bne     @return
         lda     $04d2
         and     #$0006
         tax
         lda     f:D_8F8879,x
         sta     $c0
         dec     $04de
-        bpl     @de70
+        bpl     @join
         inc     $04e4
-        bra     @de70
-@de70:
+        bra     @join
+@join:
         lda     $04de
         sta     $b0
         lda     $04e0
@@ -2768,7 +2768,7 @@ L_8FDD80:
         lda     #$008f
         sta     $c2
         jsl     L_8F84B8
-@de8d:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2778,7 +2778,7 @@ L_8FDD80:
 L_8FDE8E:
         lda     $04ea
         cmp     #$0078
-        beq     @deca
+        beq     @ifVar04eaIs120
         sta     $b0
         lda     #$0050
         sta     $b2
@@ -2796,12 +2796,12 @@ L_8FDE8E:
         jsl     L_8F84B8
         lda     $04ea
         cmp     #$0000
-        bcc     @df0b
+        bcc     @return
         dec     $04ea
-        bra     @df0b
-@deca:
+        bra     @return
+@ifVar04eaIs120:
         lda     $04ec
-        bne     @df08
+        bne     @skipIfVar04ecNonZero
         ldx     $04ee
         lda     f:D_8F8891,x
         sta     $c0
@@ -2822,9 +2822,9 @@ L_8FDE8E:
         lda     #$0004
         sta     $b6
         jsl     L_8F84B8
-@df08:
+@skipIfVar04ecNonZero:
         dec     $04ec
-@df0b:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2833,49 +2833,49 @@ L_8FDE8E:
 
 L_8FDF0C:
         lda     $04d2
-        bne     @df17
+        bne     @ifVar04d2NonZero
         jsr     L_8FD8CB
-        jmp     @df92
-@df17:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2NonZero:
         lda     $04d2
         dec     a
-        bne     @df23
+        bne     @ifVar04d2IsNot1
         jsr     L_8FDAE1
-        jmp     @df92
-@df23:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2IsNot1:
         lda     $04d2
         dec     a
         dec     a
-        bne     @df30
+        bne     @ifVar04d2IsNot2
         jsr     L_8FDB2E
-        jmp     @df92
-@df30:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2IsNot2:
         lda     $04d2
         cmp     #$03c0
-        bne     @df44
+        bne     @ifVar04d2IsNotx3C0
         jsr     L_8FDC54
         stz     $04d2
         inc     $04d4
-        jmp     @df95
-@df44:
+        jmp     @return
+@ifVar04d2IsNotx3C0:
         lda     $04d2
         cmp     #$03bf
-        bne     @df52
+        bne     @ifVar04d2IsNotx3BF
         jsr     L_8FDBEA
-        jmp     @df92
-@df52:
+        jmp     @skipIfFrameCounterHasBits0001
+@ifVar04d2IsNotx3BF:
         lda     $0368
         cmp     #$0080
-        beq     @df5f
+        beq     @ifVar0368Is128
         jsr     L_8FDC71
-        bra     @df65
-@df5f:
+        bra     @join
+@ifVar0368Is128:
         jsr     L_8FDD80
         jsr     L_8FDE8E
-@df65:
+@join:
         lda     wFrameCounter
         and     #$0001
-        bne     @df92
+        bne     @skipIfFrameCounterHasBits0001
         lda     #$0008
         sta     $b0
         lda     #$0040
@@ -2886,14 +2886,14 @@ L_8FDF0C:
         sta     $c2
         lda     wFrameCounter
         and     #$0002
-        bne     @df8e
+        bne     @skipIfFrameCounterHasBits0002
         lda     #.loword(D_8ADEAD)
         sta     $c0
-@df8e:
+@skipIfFrameCounterHasBits0002:
         jsl     L_8F81E4
-@df92:
+@skipIfFrameCounterHasBits0001:
         inc     $04d2
-@df95:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2973,7 +2973,7 @@ L_8FE03B:
         sta     $04e8
         lda     #$e000
         ldx     #$0000
-@e059:
+@loop:
         sta     wOamBuf,x
         stz     wOamBuf+2,x
         inx
@@ -2981,7 +2981,7 @@ L_8FE03B:
         inx
         inx
         cpx     #$0200
-        bcc     @e059
+        bcc     @loop
         lda     #$0202
         sta     wOamHiBuf
         lda     #$aa8a
@@ -3048,7 +3048,7 @@ L_8FE0E4:
 
 L_8FE0EC:
         lda     $04e0
-        bne     @e12a
+        bne     @skipIfVar04e0NonZero
         ldx     $04e2
         lda     f:D_8F88AD,x
         sta     $c0
@@ -3069,7 +3069,7 @@ L_8FE0EC:
         lda     #$0000
         sta     $b6
         jsl     L_8F84B8
-@e12a:
+@skipIfVar04e0NonZero:
         dec     $04e0
         rts
 
@@ -3079,7 +3079,7 @@ L_8FE0EC:
 
 L_8FE12E:
         lda     $04e4
-        bne     @e16c
+        bne     @skipIfVar04e4NonZero
         ldx     $04e6
         lda     f:D_8F88D9,x
         sta     $c0
@@ -3100,7 +3100,7 @@ L_8FE12E:
         lda     #$0008
         sta     $b6
         jsl     L_8F84B8
-@e16c:
+@skipIfVar04e4NonZero:
         dec     $04e4
         rts
 
@@ -3111,9 +3111,9 @@ L_8FE12E:
 L_8FE170:
         lda     $04d2
         cmp     #$020c
-        bcc     @e1ba
+        bcc     @return
         cmp     #$0254
-        bcs     @e1ba
+        bcs     @return
         lda     wFrameCounter
         and     #$0002
         tax
@@ -3135,10 +3135,10 @@ L_8FE170:
         sta     $b6
         jsl     L_8F84B8
         lda     $04e8
-        beq     @e1ba
+        beq     @return
         dec     $04e8
         dec     $04e8
-@e1ba:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -3148,9 +3148,9 @@ L_8FE170:
 L_8FE1BB:
         lda     $04d2
         cmp     #$0254
-        bcc     @e233
+        bcc     @return
         cmp     #$0258
-        bcs     @e233
+        bcs     @return
         lda     wFrameCounter
         and     #$0002
         tax
@@ -3190,10 +3190,10 @@ L_8FE1BB:
         jsl     L_8F84B8
         lda     $04e8
         cmp     #$0010
-        bcs     @e233
+        bcs     @return
         inc     $04e8
         inc     $04e8
-@e233:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -3203,7 +3203,7 @@ L_8FE1BB:
 L_8FE234:
         lda     $04d2
         cmp     #$0258
-        bcc     @e259
+        bcc     @return
         lda     f:D_8F8913
         sta     $c0
         lda     #$008f
@@ -3215,7 +3215,7 @@ L_8FE234:
         lda     #$000a
         sta     $b6
         jsl     L_8F84B8
-@e259:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -3224,7 +3224,7 @@ L_8FE234:
 
 L_8FE25A:
         lda     $04dc
-        bne     @e2a6
+        bne     @skipIfVar04dcNonZero
         jsl     L_8F810E
         ldx     $04de
         inc     $04de
@@ -3249,7 +3249,7 @@ L_8FE25A:
         sta     $b4
         stz     $b6
         jsl     L_8F82A7
-@e2a6:
+@skipIfVar04dcNonZero:
         dec     $04dc
         rts
 
@@ -3259,24 +3259,24 @@ L_8FE25A:
 
 L_8FE2AA:
         lda     $04d2
-        bne     @e2b5
+        bne     @ifVar04d2NonZero
         jsr     L_8FDFD6
-        jmp     @e356
-@e2b5:
+        jmp     @join2
+@ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0001
-        bne     @e2c3
+        bne     @ifVar04d2IsNot1
         jsr     L_8FE03B
-        jmp     @e356
-@e2c3:
+        jmp     @join2
+@ifVar04d2IsNot1:
         lda     $04d2
         cmp     #$04b0
-        bne     @e2d7
+        bne     @ifVar04d2IsNotx4B0
         jsr     L_8FE0E4
         stz     $04d2
         inc     $04d4
-        jmp     @e359
-@e2d7:
+        jmp     @return
+@ifVar04d2IsNotx4B0:
         jsr     L_8FE0EC
         jsr     L_8FE12E
         jsr     L_8FE170
@@ -3285,10 +3285,10 @@ L_8FE2AA:
         jsr     L_8FE25A
         lda     wFrameCounter
         and     #$0003
-        bne     @e356
+        bne     @join2
         lda     $04d2
         cmp     #$0080
-        bcs     @e316
+        bcs     @ifVar04d2AtLeast128
         lda     #$0040
         sta     $b0
         lda     #$0010
@@ -3300,13 +3300,13 @@ L_8FE2AA:
         sta     $c2
         longa
         jsl     L_8F83B5
-        bra     @e356
-@e316:
+        bra     @join2
+@ifVar04d2AtLeast128:
         lda     $04d2
         cmp     #$0258
-        bcc     @e340
+        bcc     @join
         cmp     #$02d8
-        bcs     @e340
+        bcs     @join
         lda     #$0060
         sta     $b0
         lda     #$0010
@@ -3318,19 +3318,19 @@ L_8FE2AA:
         sta     $c2
         longa
         jsl     L_8F83B5
-        bra     @e356
-@e340:
+        bra     @join2
+@join:
         lda     $04d2
         cmp     #$0430
-        bcc     @e356
+        bcc     @join2
         lda     #$0040
         sta     $b0
         lda     #$0020
         sta     $b2
         jsl     L_8F8410
-@e356:
+@join2:
         inc     $04d2
-@e359:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------

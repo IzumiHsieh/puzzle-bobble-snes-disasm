@@ -33,12 +33,12 @@ LoseSequence:
         lda     #$0001
         sta     $03ba
         ldx     #$001e
-@f1df:
+@countLoop:
         lda     f:D_80F1A4,x
         sta     wPalBuf+$1e0,x
         dex
         dex
-        bpl     @f1df
+        bpl     @countLoop
         jsr     L_80F998
         jsr     L_80F4C0
         jsr     L_80F4EF
@@ -49,9 +49,9 @@ LoseSequence:
         sta     $036e
         stz     $03ba
         lda     wTwoBoards
-        beq     @f20d
+        beq     @ifTwoBoardsZero
         jmp     L_80F293
-@f20d:
+@ifTwoBoardsZero:
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -78,7 +78,7 @@ LoseSequence:
         lda     wRoundResult
         and     #$0002
         sta     $09ee
-@f257:
+@loop:
         ldy     wPlayer
         jsr     L_80F344
         phy
@@ -86,14 +86,14 @@ LoseSequence:
         jsr     L_80F521
         ply
         lda     $0a40
-        bne     @f27a
+        bne     @return
         lda     $09e8,y
-        bpl     @f257
+        bpl     @loop
         ldx     #$003c
         jsr     L_80F521
         lda     $0a40
-        bne     @f27a
-@f27a:
+        bne     @return
+@return:
         plb
         plp
         rtl
@@ -105,13 +105,13 @@ LoseSequence:
 L_80F27D:
         pha
         lda     wDemoMode
-        beq     @f291
+        beq     @return
         lda     wJoy1Press
         ora     wJoy2Press
         and     #$1000
-        beq     @f291
+        beq     @return
         sta     $0a40
-@f291:
+@return:
         pla
         rts
 
@@ -139,7 +139,7 @@ L_80F293:
         sta     $09ee
         ldx     #$0008
         jsr     L_80F521
-@f2d6:
+@loop:
         ldy     #$0000
         jsr     L_80F344
         ldy     #$0002
@@ -148,7 +148,7 @@ L_80F293:
         jsr     L_80F521
         lda     $09e8
         and     $09ea
-        bpl     @f2d6
+        bpl     @loop
         ldx     #$003c
         jsr     L_80F521
         lda     #$0001
@@ -163,7 +163,7 @@ L_80F293:
         sta     $036e
         jsr     L_80F3A0
         ldx     #$00b4
-@f31a:
+@countLoop:
         phx
         jsl     SpriteSlotReset
         jsr     L_80F3BD
@@ -174,7 +174,7 @@ L_80F293:
         jsr     L_80F58B
         plx
         dex
-        bne     @f31a
+        bne     @countLoop
         stz     $03ba
         ldx     #$0001
         jsr     L_80F506
@@ -188,24 +188,24 @@ L_80F293:
 
 L_80F344:
         sty     wPlayer
-@f347:
+@loop:
         lda     $09e8,y
-        bmi     @f39f
+        bmi     @return
         dec     a
         sta     $09e8,y
-        bmi     @f39f
+        bmi     @return
         ldx     $09e4,y
         dex
         dex
         txa
         sta     $09e4,y
         lda     f:wBoard,x
-        beq     @f347
+        beq     @loop
         cmp     #$ffff
-        beq     @f347
+        beq     @loop
         pha
         lda     $09ec,y
-        bne     @f389
+        bne     @ifVar09ecNonZero
         sta     f:wBoard,x
         stx     $b4
         jsl     L_80A856
@@ -215,8 +215,8 @@ L_80F344:
         jsl     SpawnBallSprite
         stz     $b4
         jsl     RedrawCell
-        bra     @f39f
-@f389:
+        bra     @return
+@ifVar09ecNonZero:
         pla
         ora     #$8000
         sta     f:wBoard,x
@@ -226,7 +226,7 @@ L_80F344:
         pla
         sta     $b4
         jsl     RedrawCell
-@f39f:
+@return:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -269,25 +269,25 @@ L_80F3C6:
         inc     a
         sta     $09e8,y
         lda     $09ec,y
-        bne     @f3d5
-        jmp     @f4a9
-@f3d5:
+        bne     @ifVar09ecNonZero
+        jmp     @ifVar09ecZero
+@ifVar09ecNonZero:
         dec     a
-        beq     @f445
+        beq     @ifCountZero2
         dec     a
-        beq     @f425
+        beq     @ifCountZero
         lda     #$0050
         sta     $09f4,y
         dey
         iny
-        bne     @f403
+        bne     @ifCountNonZero
         lda     $09e8,y
         cmp     #$000e
-        bcc     @f3f4
+        bcc     @ifVar09e8Below14
         lda     .loword(D_80F4BC),y
         sta     $09f0,y
         rts
-@f3f4:
+@ifVar09e8Below14:
         asl     a
         asl     a
         asl     a
@@ -297,14 +297,14 @@ L_80F3C6:
         adc     .loword(D_80F4BC),y
         sta     $09f0,y
         rts
-@f403:
+@ifCountNonZero:
         lda     $09e8,y
         cmp     #$000e
-        bcc     @f412
+        bcc     @ifVar09e8Below142
         lda     .loword(D_80F4BC),y
         sta     $09f0,y
         rts
-@f412:
+@ifVar09e8Below142:
         asl     a
         asl     a
         asl     a
@@ -316,16 +316,16 @@ L_80F3C6:
         adc     .loword(D_80F4BC),y
         sta     $09f0,y
         rts
-@f425:
+@ifCountZero:
         lda     .loword(D_80F4BC),y
         sta     $09f0,y
         lda     $09e8,y
         cmp     #$000a
-        bcc     @f43a
+        bcc     @ifVar09e8Below10
         lda     #$0050
         sta     $09f4,y
         rts
-@f43a:
+@ifVar09e8Below10:
         asl     a
         asl     a
         asl     a
@@ -333,21 +333,21 @@ L_80F3C6:
         sbc     #$0000
         sta     $09f4,y
         rts
-@f445:
+@ifCountZero2:
         lda     $09e8,y
         asl     a
         asl     a
         and     #$01fc
         bit     #$0100
-        bne     @f464
+        bne     @ifVar0100HasBits0100
         and     #$00fe
         tax
         lda     f:AimTbl2,x
         sta     $b0
         lda     f:AimTbl1,x
         sta     $b2
-        bra     @f47c
-@f464:
+        bra     @join
+@ifVar0100HasBits0100:
         and     #$00fe
         tax
         lda     f:AimTbl2,x
@@ -358,17 +358,17 @@ L_80F3C6:
         eor     #$ffff
         inc     a
         sta     $b2
-@f47c:
+@join:
         lda     $b0
         lsr     a
         lsr     a
         lsr     a
         lsr     a
         bit     #$0800
-        beq     @f48b
+        beq     @skipIfVar0800NoBits0800
         ora     #$f000
         inc     a
-@f48b:
+@skipIfVar0800NoBits0800:
         clc
         adc     .loword(D_80F4BC),y
         sta     $09f0,y
@@ -378,24 +378,24 @@ L_80F3C6:
         lsr     a
         lsr     a
         bit     #$0800
-        beq     @f4a1
+        beq     @skipIfVar0800NoBits08002
         ora     #$f000
         inc     a
-@f4a1:
+@skipIfVar0800NoBits08002:
         clc
         adc     #$0050
         sta     $09f4,y
         rts
-@f4a9:
+@ifVar09ecZero:
         lda     $09e8,y
         asl     a
         asl     a
         asl     a
         and     #$01f8
         bit     #$0100
-        bne     @f464
+        bne     @ifVar0100HasBits0100
         eor     #$01f8
-        bra     @f464
+        bra     @ifVar0100HasBits0100
 
 ; ------------------------------------------------------------------------------
 
@@ -469,13 +469,13 @@ L_80F506:
         jsr     L_80F4C0
         jsr     L_80F27D
         lda     $0a40
-        bne     @f51f
+        bne     @return
         jsl     L_8584A5
         plx
         dex
         bne     L_80F506
         rts
-@f51f:
+@return:
         plx
         rts
 
@@ -487,7 +487,7 @@ L_80F521:
         phx
         jsl     L_85F43A
         lda     wTwoBoards
-        beq     @f541
+        beq     @skipIfTwoBoardsZero
         lda     wPlayer
         pha
         eor     #$0002
@@ -496,7 +496,7 @@ L_80F521:
         jsl     CharacterDraw
         pla
         sta     wPlayer
-@f541:
+@skipIfTwoBoardsZero:
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
         jsl     SpriteSlotReset
@@ -513,13 +513,13 @@ L_80F521:
         jsr     L_80F4C0
         jsr     L_80F27D
         lda     $0a40
-        bne     @f589
+        bne     @return
         jsl     L_8584A5
         plx
         dex
         bne     L_80F521
         rts
-@f589:
+@return:
         plx
         rts
 
@@ -531,7 +531,7 @@ L_80F58B:
         phx
         jsl     L_85F43A
         lda     wTwoBoards
-        beq     @f5ab
+        beq     @skipIfTwoBoardsZero
         lda     wPlayer
         pha
         eor     #$0002
@@ -540,19 +540,19 @@ L_80F58B:
         jsl     CharacterDraw
         pla
         sta     wPlayer
-@f5ab:
+@skipIfTwoBoardsZero:
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
         jsr     L_80F4C0
         jsr     L_80F27D
         lda     $0a40
-        bne     @f5c7
+        bne     @return
         jsl     L_8584A5
         plx
         dex
         bne     L_80F58B
         rts
-@f5c7:
+@return:
         plx
         rts
 

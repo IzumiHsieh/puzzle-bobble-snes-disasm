@@ -24,16 +24,16 @@ L_80C0A3:
         longai
         stz     wBossFlag
         ldy     wTwoBoards
-        bne     @c0cb
+        bne     @join
         ldy     wPlayer
         lda     wRound,y
         cmp     #$0064
-        bne     @c0cb
+        bne     @join
         lda     #$ffff
         sta     wBossFlag
-@c0cb:
+@join:
         ldx     #$001e
-@c0ce:
+@countLoop:
         lda     f:BgPal7Round,x
         sta     wPalBuf+$e0,x
         lda     f:ObjPal0,x
@@ -48,14 +48,14 @@ L_80C0A3:
         lda     f:ObjPal3,x
         sta     wPalBuf+$160,x
         lda     wBossFlag
-        beq     @c108
+        beq     @ifBossFlagZero
         lda     f:ObjPalBoss,x
         sta     wPalBuf+$80,x
-        bra     @c10e
-@c108:
+        bra     @join2
+@ifBossFlagZero:
         lda     .loword(ObjPal7),x
         sta     wPalBuf+$1e0,x
-@c10e:
+@join2:
         lda     .loword(ObjPal4),x
         sta     wPalBuf+$180,x
         lda     .loword(ObjPalBub),x
@@ -64,7 +64,7 @@ L_80C0A3:
         sta     wPalBuf+$1c0,x
         dex
         dex
-        bpl     @c0ce
+        bpl     @countLoop
         lda     #$6000
         ldy     #$2000
         ldx     #$a634

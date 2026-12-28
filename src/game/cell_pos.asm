@@ -50,10 +50,10 @@ L_80A85A:
         lsr     a
         eor     wRowParity,y
         lsr     a
-        bcc     @a888
+        bcc     @addColumn
         lda     #$0006
         clc
-@a888:
+@addColumn:
         adc     $b0
         sta     $b0
         rts
@@ -67,37 +67,37 @@ L_80A88D:
         phy
         ldy     #$0000
         lsr     a
-        bcc     @a895
+        bcc     @bit1
         iny
-@a895:
+@bit1:
         lsr     a
-        bcc     @a899
+        bcc     @bit2
         iny
-@a899:
+@bit2:
         lsr     a
-        bcc     @a89d
+        bcc     @bit3
         iny
-@a89d:
+@bit3:
         lsr     a
-        bcc     @a8a1
+        bcc     @bit4
         iny
-@a8a1:
+@bit4:
         lsr     a
-        bcc     @a8a5
+        bcc     @bit5
         iny
-@a8a5:
+@bit5:
         lsr     a
-        bcc     @a8a9
+        bcc     @bit6
         iny
-@a8a9:
+@bit6:
         lsr     a
-        bcc     @a8ad
+        bcc     @bit7
         iny
-@a8ad:
+@bit7:
         lsr     a
-        bcc     @a8b1
+        bcc     @counted
         iny
-@a8b1:
+@counted:
         tya
         ply
         rts

@@ -74,7 +74,7 @@ L_80ABDD:
         tay
         lda     #$000b
         sta     $b6
-@ac3c:
+@countLoop:
         lda     .loword(D_80AD5A),x
         clc
         adc     $b0
@@ -90,7 +90,7 @@ L_80ABDD:
         iny
         iny
         dec     $b6
-        bne     @ac3c
+        bne     @countLoop
         plb
         plp
         rtl

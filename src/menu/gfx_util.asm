@@ -18,12 +18,12 @@ L_8F810E:
         ldy     #$0400
         lda     #$0000
         tax
-@8115:
+@countLoop:
         sta     $7fb000,x
         inx
         inx
         dey
-        bne     @8115
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -34,12 +34,12 @@ L_8F811F:
         ldy     #$0400
         lda     #$0000
         tax
-@8126:
+@countLoop:
         sta     $7e2000,x
         inx
         inx
         dey
-        bne     @8126
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -77,13 +77,13 @@ L_8F8130:
         lda     #$0004
         sta     $b0
         ldx     #$0000
-@817b:
+@countLoop:
         lda     f:D_8DF303,x
         sta     wPalBuf+$38,x
         inx
         inx
         dec     $b0
-        bne     @817b
+        bne     @countLoop
         lda     #$3c00
         sta     $09fa
         rtl
@@ -143,7 +143,7 @@ L_8F81B7:
 L_8F81E4:
         ldx     $b2
         ldy     #$0000
-@81e9:
+@countLoop:
         lda     [$c0],y
         sta     wPalBuf,x
         inx
@@ -151,7 +151,7 @@ L_8F81E4:
         iny
         iny
         dec     $b0
-        bne     @81e9
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -162,12 +162,12 @@ L_8F81F7:
         lda     $b4
         ldx     $b0
         ldy     $b2
-@81fd:
+@countLoop:
         sta     wPalBuf,y
         iny
         iny
         dex
-        bne     @81fd
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -183,13 +183,13 @@ L_8F8206:
         lda     $c4
         sta     hVMADDL
         lda     $b6
-        beq     @8251
+        beq     @ifTmpB6Zero
         ldx     $b0
         lda     $b0
         dec     a
         asl     a
         tay
-@8222:
+@countLoop:
         lda     [$c0],y
         clc
         adc     $b4
@@ -198,7 +198,7 @@ L_8F8206:
         dey
         dey
         dex
-        bne     @8222
+        bne     @countLoop
         lda     $c4
         clc
         adc     #$0020
@@ -215,12 +215,12 @@ L_8F8206:
         tay
         ldx     $b0
         dec     $b2
-        bne     @8222
+        bne     @countLoop
         rtl
-@8251:
+@ifTmpB6Zero:
         ldx     $b0
         ldy     #$0000
-@8256:
+@countLoop2:
         lda     [$c0],y
         clc
         adc     $b4
@@ -228,7 +228,7 @@ L_8F8206:
         iny
         iny
         dex
-        bne     @8256
+        bne     @countLoop2
         lda     $c4
         clc
         adc     #$0020
@@ -236,7 +236,7 @@ L_8F8206:
         sta     $c4
         ldx     $b0
         dec     $b2
-        bne     @8256
+        bne     @countLoop2
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -251,12 +251,12 @@ L_8F8275:
         shorta
         lda     #$00
         sta     hVMAIN
-@8286:
+@countLoop:
         lda     [$c0],y
         sta     hVMDATAL
         iny
         dex
-        bne     @8286
+        bne     @countLoop
         longa
         lda     $c4
         clc
@@ -266,7 +266,7 @@ L_8F8275:
         shorta
         ldx     $b0
         dec     $b2
-        bne     @8286
+        bne     @countLoop
         longa
         rtl
 
@@ -276,12 +276,12 @@ L_8F8275:
 
 L_8F82A7:
         lda     $b6
-        bne     @82d7
+        bne     @ifTmpB6NonZero
         ldx     $c4
         ldy     #$0000
         lda     $b0
         sta     $b6
-@82b4:
+@countLoop:
         lda     [$c0],y
         clc
         adc     $b4
@@ -291,7 +291,7 @@ L_8F82A7:
         iny
         iny
         dec     $b6
-        bne     @82b4
+        bne     @countLoop
         lda     $b0
         sta     $b6
         lda     $c4
@@ -300,9 +300,9 @@ L_8F82A7:
         sta     $c4
         tax
         dec     $b2
-        bne     @82b4
+        bne     @countLoop
         rtl
-@82d7:
+@ifTmpB6NonZero:
         ldy     #$0000
         lda     $b0
         sta     $b6
@@ -311,7 +311,7 @@ L_8F82A7:
         adc     $c4
         sta     $c4
         tax
-@82e5:
+@countLoop2:
         dex
         dex
         lda     [$c0],y
@@ -322,7 +322,7 @@ L_8F82A7:
         iny
         iny
         dec     $b6
-        bne     @82e5
+        bne     @countLoop2
         lda     $b0
         sta     $b6
         lda     $c4
@@ -331,7 +331,7 @@ L_8F82A7:
         sta     $c4
         tax
         dec     $b2
-        bne     @82e5
+        bne     @countLoop2
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -345,7 +345,7 @@ L_8F830B:
         ldy     #$0000
         lda     $b0
         sta     $b6
-@8314:
+@countLoop:
         lda     [$c0],y
         clc
         adc     $b4
@@ -355,7 +355,7 @@ L_8F830B:
         iny
         iny
         dec     $b6
-        bne     @8314
+        bne     @countLoop
         lda     $b0
         sta     $b6
         lda     $c4
@@ -364,7 +364,7 @@ L_8F830B:
         sta     $c4
         tax
         dec     $b2
-        bne     @8314
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -376,10 +376,10 @@ DrawAsciiString:
 L_8F8337:
         ldx     $c4
         ldy     #$0000
-@833c:
+@loop:
         shorta
         lda     [$c0],y
-        beq     @8357
+        beq     @ifValueZero
         longa
         and     #$00ff
         clc
@@ -389,8 +389,8 @@ L_8F8337:
         inx
         inx
         iny
-        bra     @833c
-@8357:
+        bra     @loop
+@ifValueZero:
         longa
         rtl
 
@@ -401,7 +401,7 @@ L_8F8337:
 L_8F835A:
         ldx     $b0
         ldy     #$0000
-@835f:
+@countLoop:
         lda     [$c0],y
         and     #$7c00
         sta     $bc
@@ -410,9 +410,9 @@ L_8F835A:
         sec
         sbc     #$0400
         cmp     $bc
-        bcs     @8376
+        bcs     @skipIfPalBufAtLeastTmpBC
         lda     $bc
-@8376:
+@skipIfPalBufAtLeastTmpBC:
         sta     $be
         lda     [$c0],y
         and     #$03e0
@@ -422,9 +422,9 @@ L_8F835A:
         sec
         sbc     #$0020
         cmp     $bc
-        bcs     @838f
+        bcs     @skipIfPalBufAtLeastTmpBC2
         lda     $bc
-@838f:
+@skipIfPalBufAtLeastTmpBC2:
         ora     $be
         sta     $be
         lda     [$c0],y
@@ -434,9 +434,9 @@ L_8F835A:
         and     #$001f
         dec     a
         cmp     $bc
-        bcs     @83a7
+        bcs     @skipIfCountAtLeastTmpBC
         lda     $bc
-@83a7:
+@skipIfCountAtLeastTmpBC:
         ora     $be
         sta     wPalBuf,x
         inx
@@ -444,7 +444,7 @@ L_8F835A:
         iny
         iny
         dec     $b2
-        bne     @835f
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -454,7 +454,7 @@ L_8F835A:
 L_8F83B5:
         ldx     $b0
         ldy     #$0000
-@83ba:
+@countLoop:
         lda     [$c0],y
         and     #$7c00
         sta     $bc
@@ -463,9 +463,9 @@ L_8F83B5:
         clc
         adc     #$0400
         cmp     $bc
-        bmi     @83d1
+        bmi     @skipIfPalBufUnderTmpBC
         lda     $bc
-@83d1:
+@skipIfPalBufUnderTmpBC:
         sta     $be
         lda     [$c0],y
         and     #$03e0
@@ -475,9 +475,9 @@ L_8F83B5:
         clc
         adc     #$0020
         cmp     $bc
-        bmi     @83ea
+        bmi     @skipIfPalBufUnderTmpBC2
         lda     $bc
-@83ea:
+@skipIfPalBufUnderTmpBC2:
         ora     $be
         sta     $be
         lda     [$c0],y
@@ -487,9 +487,9 @@ L_8F83B5:
         and     #$001f
         inc     a
         cmp     $bc
-        bmi     @8402
+        bmi     @skipIfCountUnderTmpBC
         lda     $bc
-@8402:
+@skipIfCountUnderTmpBC:
         ora     $be
         sta     wPalBuf,x
         inx
@@ -497,7 +497,7 @@ L_8F83B5:
         iny
         iny
         dec     $b2
-        bne     @83ba
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -506,36 +506,36 @@ L_8F83B5:
 
 L_8F8410:
         ldy     $b0
-@8412:
+@countLoop:
         lda     wPalBuf,y
         and     #$7c00
         sec
         sbc     #$0400
-        bpl     @8421
+        bpl     @skipIfPalBufPositive
         lda     #$0000
-@8421:
+@skipIfPalBufPositive:
         sta     $be
         lda     wPalBuf,y
         and     #$03e0
         sec
         sbc     #$0020
-        bpl     @8432
+        bpl     @skipIfPalBufPositive2
         lda     #$0000
-@8432:
+@skipIfPalBufPositive2:
         ora     $be
         sta     $be
         lda     wPalBuf,y
         and     #$001f
         dec     a
-        bpl     @8442
+        bpl     @skipIfCountPositive
         lda     #$0000
-@8442:
+@skipIfCountPositive:
         ora     $be
         sta     wPalBuf,y
         iny
         iny
         dec     $b2
-        bne     @8412
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -545,22 +545,22 @@ L_8F8410:
 L_8F844E:
         ldx     $b0
         ldy     #$0000
-@8453:
+@countLoop:
         lda     $b4
         and     #$7c00
         sta     $bc
         lda     wPalBuf,x
         and     #$7c00
         cmp     $bc
-        beq     @8471
-        bcc     @846d
+        beq     @skipIfPalBufIsTmpBC
+        bcc     @ifPalBufBelowTmpBC
         sec
         sbc     #$0400
-        jmp     @8471
-@846d:
+        jmp     @skipIfPalBufIsTmpBC
+@ifPalBufBelowTmpBC:
         clc
         adc     #$0400
-@8471:
+@skipIfPalBufIsTmpBC:
         sta     $be
         lda     $b4
         and     #$03e0
@@ -568,15 +568,15 @@ L_8F844E:
         lda     wPalBuf,x
         and     #$03e0
         cmp     $bc
-        beq     @8491
-        bcc     @848d
+        beq     @skipIfPalBufIsTmpBC2
+        bcc     @ifPalBufBelowTmpBC2
         sec
         sbc     #$0020
-        jmp     @8491
-@848d:
+        jmp     @skipIfPalBufIsTmpBC2
+@ifPalBufBelowTmpBC2:
         clc
         adc     #$0020
-@8491:
+@skipIfPalBufIsTmpBC2:
         ora     $be
         sta     $be
         lda     $b4
@@ -585,12 +585,12 @@ L_8F844E:
         lda     wPalBuf,x
         and     #$001f
         cmp     $bc
-        beq     @84aa
-        bcc     @84a9
+        beq     @skipIfPalBufIsTmpBC3
+        bcc     @skipIfPalBufBelowTmpBC
         dec     a
-@84a9:
+@skipIfPalBufBelowTmpBC:
         inc     a
-@84aa:
+@skipIfPalBufIsTmpBC3:
         ora     $be
         sta     wPalBuf,x
         inx
@@ -598,7 +598,7 @@ L_8F844E:
         iny
         iny
         dec     $b2
-        bne     @8453
+        bne     @countLoop
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -617,15 +617,15 @@ L_8F84B8:
         asl     a
         tax
         ldy     #$0000
-@84ca:
+@loop:
         lda     [$c0],y
         inc     a
-        bne     @84d2
-        jmp     @856c
-@84d2:
+        bne     @ifCountNonZero
+        jmp     @ifCountZero3
+@ifCountNonZero:
         lda     [$c4],y
         inc     a
-        bne     @850f
+        bne     @ifCountNonZero2
         sta     wOamBuf+2,x
         lda     #$e000
         sta     wOamBuf,x
@@ -642,14 +642,14 @@ L_8F84B8:
         inx
         shorta
         lda     #$bf
-@84f3:
+@loop2:
         dex
-        beq     @84fb
+        beq     @ifCountZero
         sec
         ror     a
         ror     a
-        bra     @84f3
-@84fb:
+        bra     @loop2
+@ifCountZero:
         and     wOamHiBuf,y
         sta     wOamHiBuf,y
         ply
@@ -663,8 +663,8 @@ L_8F84B8:
         iny
         iny
         iny
-        bra     @84ca
-@850f:
+        bra     @loop
+@ifCountNonZero2:
         dec     a
         clc
         adc     $b4
@@ -688,17 +688,17 @@ L_8F84B8:
         lda     #$40
         xba
         lda     $b9
-@8535:
+@loop3:
         dex
-        beq     @8540
+        beq     @ifCountZero2
         lsr     a
         lsr     a
         xba
         lsr     a
         lsr     a
         xba
-        bra     @8535
-@8540:
+        bra     @loop3
+@ifCountZero2:
         xba
         eor     #$ff
         and     wOamHiBuf,y
@@ -723,8 +723,8 @@ L_8F84B8:
         iny
         iny
         iny
-        jmp     @84ca
-@856c:
+        jmp     @loop
+@ifCountZero3:
         longa
         rtl
 
@@ -859,7 +859,7 @@ L_8F8626:
         adc     $b2
         adc     $b4
         sta     $be
-        beq     @8666
+        beq     @ifTmpB0Zero
         lda     #$0064
         sta     $b4
         lda     $b0
@@ -883,7 +883,7 @@ L_8F8626:
         lda     $bc
         sta     $b0
         rtl
-@8666:
+@ifTmpB0Zero:
         stz     $b0
         stz     $b2
         rtl

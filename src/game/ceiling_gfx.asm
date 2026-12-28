@@ -29,13 +29,13 @@ L_80D035:
         ldy     wPlayer
         lda     $08de,y
         clc
-        bne     @d05d
+        bne     @ifVar08deNonZero
         lda     #$0030
         adc     $08da
-        bra     @d060
-@d05d:
+        bra     @join
+@ifVar08deNonZero:
         lda     $08da
-@d060:
+@join:
         pha
         lda     $08de,y
         inc     a
@@ -43,124 +43,124 @@ L_80D035:
         pla
         tay
         lda     a:$0000,y
-        beq     @d072
+        beq     @skipIfVar0000Zero
         adc     #$0089
-@d072:
+@skipIfVar0000Zero:
         sta     $7fafe8,x
         lda     a:$0002,y
-        beq     @d07e
+        beq     @skipIfVar0002Zero
         adc     #$0089
-@d07e:
+@skipIfVar0002Zero:
         sta     $7fafea,x
         lda     a:$0004,y
-        beq     @d08a
+        beq     @skipIfVar0004Zero
         adc     #$0089
-@d08a:
+@skipIfVar0004Zero:
         sta     $7fafec,x
         lda     a:$0006,y
-        beq     @d096
+        beq     @skipIfVar0006Zero
         adc     #$0089
-@d096:
+@skipIfVar0006Zero:
         sta     $7fafee,x
         lda     a:$0008,y
-        beq     @d0a2
+        beq     @skipIfVar0008Zero
         adc     #$0089
-@d0a2:
+@skipIfVar0008Zero:
         sta     $7faff0,x
         lda     a:$000a,y
-        beq     @d0ae
+        beq     @skipIfVar000aZero
         adc     #$0089
-@d0ae:
+@skipIfVar000aZero:
         sta     $7faff2,x
         lda     a:$000c,y
-        beq     @d0ba
+        beq     @skipIfVar000cZero
         adc     #$0089
-@d0ba:
+@skipIfVar000cZero:
         sta     $7faff4,x
         lda     a:$000e,y
-        beq     @d0c6
+        beq     @skipIfVar000eZero
         adc     #$0089
-@d0c6:
+@skipIfVar000eZero:
         sta     $7faff6,x
         lda     a:$0010,y
-        beq     @d0d2
+        beq     @skipIfVar0010Zero
         adc     #$0089
-@d0d2:
+@skipIfVar0010Zero:
         sta     $7faff8,x
         lda     a:$0012,y
-        beq     @d0de
+        beq     @skipIfVar0012Zero
         adc     #$0089
-@d0de:
+@skipIfVar0012Zero:
         sta     $7faffa,x
         lda     a:$0014,y
-        beq     @d0ea
+        beq     @skipIfVar0014Zero
         adc     #$0089
-@d0ea:
+@skipIfVar0014Zero:
         sta     $7faffc,x
         lda     a:$0016,y
-        beq     @d0f6
+        beq     @skipIfVar0016Zero
         adc     #$0089
-@d0f6:
+@skipIfVar0016Zero:
         sta     $7faffe,x
         lda     a:$0018,y
-        beq     @d102
+        beq     @skipIfVar0018Zero
         adc     #$0089
-@d102:
+@skipIfVar0018Zero:
         sta     $7fb028,x
         lda     a:$001a,y
-        beq     @d10e
+        beq     @skipIfVar001aZero
         adc     #$0089
-@d10e:
+@skipIfVar001aZero:
         sta     $7fb02a,x
         lda     a:$001c,y
-        beq     @d11a
+        beq     @skipIfVar001cZero
         adc     #$0089
-@d11a:
+@skipIfVar001cZero:
         sta     $7fb02c,x
         lda     a:$001e,y
-        beq     @d126
+        beq     @skipIfVar001eZero
         adc     #$0089
-@d126:
+@skipIfVar001eZero:
         sta     $7fb02e,x
         lda     a:$0020,y
-        beq     @d132
+        beq     @skipIfVar0020Zero
         adc     #$0089
-@d132:
+@skipIfVar0020Zero:
         sta     $7fb030,x
         lda     a:$0022,y
-        beq     @d13e
+        beq     @skipIfVar0022Zero
         adc     #$0089
-@d13e:
+@skipIfVar0022Zero:
         sta     $7fb032,x
         lda     a:$0024,y
-        beq     @d14a
+        beq     @skipIfVar0024Zero
         adc     #$0089
-@d14a:
+@skipIfVar0024Zero:
         sta     $7fb034,x
         lda     a:$0026,y
-        beq     @d156
+        beq     @skipIfVar0026Zero
         adc     #$0089
-@d156:
+@skipIfVar0026Zero:
         sta     $7fb036,x
         lda     a:$0028,y
-        beq     @d162
+        beq     @skipIfVar0028Zero
         adc     #$0089
-@d162:
+@skipIfVar0028Zero:
         sta     $7fb038,x
         lda     a:$002a,y
-        beq     @d16e
+        beq     @skipIfVar002aZero
         adc     #$0089
-@d16e:
+@skipIfVar002aZero:
         sta     $7fb03a,x
         lda     a:$002c,y
-        beq     @d17a
+        beq     @skipIfVar002cZero
         adc     #$0089
-@d17a:
+@skipIfVar002cZero:
         sta     $7fb03c,x
         lda     a:$002e,y
-        beq     @d186
+        beq     @skipIfVar002eZero
         adc     #$0089
-@d186:
+@skipIfVar002eZero:
         sta     $7fb03e,x
         plb
         plp

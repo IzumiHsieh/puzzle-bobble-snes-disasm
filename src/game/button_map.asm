@@ -14,14 +14,14 @@
 
 L_80C4A6:
         lda     wDemoMode
-        bne     @c4b8
+        bne     @join
         ldy     wPlayer
         lda     wCpuLevel,y
-        bne     @c4b8
+        bne     @join
         tya
-        beq     @c4e3
-        bra     @c50e
-@c4b8:
+        beq     @ifAZero
+        bra     @ifANonZero
+@join:
 .a16
         lda     #$0100
         sta     wBtnRight
@@ -38,7 +38,7 @@ L_80C4A6:
         lda     #$8080
         sta     wBtnFire
         rts
-@c4e3:
+@ifAZero:
         lda     $0b04
         sta     wBtnRight
         lda     $0b06
@@ -54,7 +54,7 @@ L_80C4A6:
         lda     $0b10
         sta     wBtnFire
         rts
-@c50e:
+@ifANonZero:
         lda     $0b12
         sta     wBtnRight
         lda     $0b14

@@ -19,10 +19,10 @@ L_85E8B5:
         sed
         lda     $0972
         cmp     #$9999
-        bcs     @e8c8
+        bcs     @done
         adc     #$0001
         sta     $0972
-@e8c8:
+@done:
         cld
         plp
         pla
@@ -79,10 +79,10 @@ CountForWildBall:
         plb
         longai
         ldx     wSurvival
-        beq     @e94e
+        beq     @done
         dec     a
         cmp     #$0008
-        bcs     @e94e
+        bcs     @done
         asl     a
         tax
         inc     wColorRemoved,x
@@ -90,24 +90,24 @@ CountForWildBall:
         inc     $0a5c
         lda     $0a5a
         eor     #$0100
-        bne     @e93b
+        bne     @checkColor
         sta     $0a5a
         lda     wSurvivalDropShots
         dec     a                       ; every 256 removed balls: one shot fewer between drops (min 2)
         cmp     #$0001
-        bcs     @e938
+        bcs     @storeDropShots
         lda     #$0002
-@e938:
+@storeDropShots:
         sta     wSurvivalDropShots
-@e93b:
+@checkColor:
         lda     wColorRemoved,x
         eor     #$0030
-        bne     @e94e
+        bne     @done
         sta     wColorRemoved,x
         dec     a
         sta     wWildBallPending        ; grant the wild ball
         jsl     L_85E8E7
-@e94e:
+@done:
         plb
         plp
         pla
