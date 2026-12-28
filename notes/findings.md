@@ -517,10 +517,54 @@ The overlap lasts one frame per cell left to score. Stack depth is visible in
   after about 33 frames. `wCpuPlanState` becomes `$D745` and `wDemoMode`
   `$FFFF`, and the player stays stuck in state 9 while the game loop runs.
 
-**Not ACE so far.** What gets written is return addresses and board coordinates,
-not values the player chooses. Reaching the game's variables needs more cells
-than any board tried here, and `wDemoMode` stops the descent. Which variables
-between `$0A6E` and `$13FF` matter has not been checked one by one.
+#### How deep it goes, and what it reaches
+
+One spot scored is one frame of overlap. **20-30 spots are enough** to pass
+`$0AD6`. A search over connected boards found a layout with 29 spots on a single
+board; changing boards while the planner is frozen during its 120 test shots
+could collect up to 97.
+
+The descent stops around `$0990`: once the stack passes `wCpuPlanState` (`$0AC0`)
+it always holds a return address (`$D7xx`, negative) there, so the planner stops
+being called.
+
+Stack frames are 6 bytes, so each variable always gets the same kind of value:
+column (-3..18), row (-2..15) or return address.
+
+Indirect jumps in the game, and whether the overlap can steer them:
+
+| Jump | Index | Result |
+|---|---|---|
+| `TblF6E5` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
+| `TblF78A` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
+| `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
+| `wVBlankHook` | `$038C` | out of reach |
+| `Tbl88A1` | masked | safe |
+
+`jsr (TblF6E5,x)` with `$0AD6` =
+
+- **9: jumps to `$85:0000`, RAM.** Direct page, all zeros: `BRK`, freeze.
+- **12: jumps to `$85:0ADC`, RAM.** Every path ends in `BRK`.
+- **17: jumps to `$85:0AD6`, RAM.** Almost every path ends in `BRK`. The exception:
+  `$0AD8` = `$D76C` executes `JMP ($nnD7)`, where `nn` is the low byte of
+  `$0ADA` (a row). `$02D7` held `$019C` (the sprite table) and `$0CD7` held
+  `$01D7` (same area) in one test.
+- 6-8, 10, 11, 13-16, 18, -3..-1: ROM or unmapped addresses. Not examined.
+
+The driver runs only if `$0AEC`, `wStartCountdown` and `wClearWait` are 0.
+
+*Checked in the emulator* (boards and the planner's spot list written into memory):
+
+- Random boards arm 9 or 12 about once in 150-300.
+- With a marker program written at `$0000`, value 9 ran it: **the console executes
+  code from RAM.** Without the marker it freezes.
+- 17 with the driver enabled: 2 times in 19107 boards, both with `$0AD8` = `$D75F`.
+  `$D76C` has not been seen.
+
+**Not ACE yet.** No path found leads to bytes the player chooses. It needs a board
+that leaves 17, `$D76C` and a useful row, then suitable bytes at the target.
+With the computer in control the button variables at `$0ADE-$0AEB` are fixed, so
+they cannot be used.
 
 ## ACE
 None found. Interrupt timing is ruled out (no interrupts). The closest lead is the
