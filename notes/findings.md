@@ -70,8 +70,13 @@ Code: `pause_code.asm`.
 
 | Buttons | Effect |
 |---|---|
-| B, A, L, A, B, A, R, A | toggles the aim guide (on by default in one-player rounds 1-50) |
+| B, A, L, A, B, A, R, A | toggles the aim guide (the blinking dots) |
 | Up, Left, Down, X, Y, B, A | survival mode only: the computer plays; enter again to stop |
+
+**When the guide is on by default:** only in the first stage after starting or
+continuing a one-player game, and only below round 51. Clearing a stage turns it
+off (`wAimGuide`), and so does every later clear, so the code has to be entered
+again in each stage where the guide is wanted.
 
 The presses go into an 8-entry ring (`wPauseCodeBuf`) that is cleared on each
 pause. The first code must therefore end on the 8th, 16th, ... press. The second
