@@ -80,6 +80,14 @@ def wav(samples, rate, loop_start=None):
     return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
 
 
+def boot_ram(streams):
+    """Audio RAM with streams 1 to 3 loaded, as after booting."""
+    aram = bytearray(0x10000)
+    for stream in streams[:3]:
+        load(aram, stream)
+    return aram
+
+
 def samples(streams):
     """(name, samples, rate, loop start or None) for streams 1 to 4."""
     seen = {}

@@ -158,8 +158,9 @@ covered. The credits keep their own copy of the copyright lines.
 
 ## Sound
 
-`make rip` also writes the sound samples to `assets/sound/samples` as WAV files.
-They are for listening: the build does not read them back yet. The format is in
+`make rip` also writes the sound samples to `assets/sound/samples` (WAV) and the
+40 music and effect sequences to `assets/sound/sequences` (text). The build does
+not read them back yet. The format is in
 [notes/findings.md](notes/findings.md).
 
 ## Conventions
