@@ -310,6 +310,17 @@ last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
 - `TutorialSizes`, `TutorialDims`, `TutorialRows` (`$85:ec50`): bytes, width and
   height, and screen row of each message.
 
+## Title screen
+
+- **Logo**: a 20x16 tilemap (`TitleLogoMap`, `$8e:9fb3`) on BG1 at column 6, row 3,
+  over 245 4-bit tiles (`Gfx_8E83B6`). The loader adds palette 2
+  (`TitleLogoPalette`, `$8e:a233`). The tiles end where the star tiles begin in
+  video memory (`$0f60`).
+- **English lines**: ASCII on BG3, drawn by `DrawAsciiString` at fixed offsets
+  (row x 64 + column x 2). The prompt blinks by drawing spaces over it.
+- The logo fades in from the hand-drawn intro of Bub and Bob, which has its own
+  2-bit frames (`$89:aacd`, `$89:c0ad`).
+
 ## RAM
 | Address | Use |
 |---|---|

@@ -8,6 +8,9 @@
 
 .segment "menu_code"
 
+; positions and labels of the English lines, from assets/title/title.txt
+        .include "build/title/defines.inc"
+
 ; ------------------------------------------------------------------------------
 
 ; [ L_8F9DF9 ]  $8F9DF9
@@ -182,10 +185,10 @@ L_8F9DF9:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_8E9FB3)
+        lda     #.loword(TitleLogoMap)
         sta     $c0
         shorta
-        lda     #^D_8E9FB3
+        lda     #^TitleLogoMap
         sta     $c2
         longa
         lda     #$5066
@@ -368,10 +371,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8EA233)
+        lda     #.loword(TitleLogoPalette)
         sta     $c0
         shorta
-        lda     #^D_8EA233
+        lda     #^TitleLogoPalette
         sta     $c2
         longa
         jsl     L_8F83B5
@@ -403,10 +406,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8EA233)
+        lda     #.loword(TitleLogoPalette)
         sta     $c0
         shorta
-        lda     #^D_8EA233
+        lda     #^TitleLogoPalette
         sta     $c2
         longa
         jsl     L_8F81E4
@@ -444,21 +447,21 @@ L_8F9DF9:
         sta     $04de
         jsl     L_8584A5
         inc     $0370
-        lda     #.loword(D_8F9DCC)
+        lda     #.loword(TitleCopyright1)
         sta     $c0
-        lda     #$0608
+        lda     #TitleCopyright1Pos
         sta     $c4
         shorta
-        lda     #^D_8F9DCC
+        lda     #^TitleCopyright1
         sta     $c2
         longa
         jsl     L_8F8337
-        lda     #.loword(D_8F9DE5)
+        lda     #.loword(TitleCopyright2)
         sta     $c0
-        lda     #$064c
+        lda     #TitleCopyright2Pos
         sta     $c4
         shorta
-        lda     #^D_8F9DE5
+        lda     #^TitleCopyright2
         sta     $c2
         longa
         jsl     L_8F8337
@@ -581,12 +584,12 @@ L_8F9DF9:
         lda     $04d4
         and     #$8000
         bne     @a3a5
-        lda     #.loword(D_8F9DB6)
+        lda     #.loword(TitlePrompt)
         sta     $c0
-        lda     #$0556
+        lda     #TitlePromptPos
         sta     $c4
         shorta
-        lda     #^D_8F9DB6
+        lda     #^TitlePrompt
         sta     $c2
         longa
         jsl     L_8F8337
@@ -594,12 +597,12 @@ L_8F9DF9:
         sta     $04d4
         bra     @a3c1
 @a3a5:
-        lda     #.loword(D_8F9DC1)
+        lda     #.loword(TitleBlank)
         sta     $c0
-        lda     #$0556
+        lda     #TitlePromptPos
         sta     $c4
         shorta
-        lda     #^D_8F9DC1
+        lda     #^TitleBlank
         sta     $c2
         longa
         jsl     L_8F8337

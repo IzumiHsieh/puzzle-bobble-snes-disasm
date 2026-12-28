@@ -15,13 +15,13 @@
 D_8E8000:
         .incbin "assets/data/bank_8e/8e8000.bin", $0000, $03b6
 ; compressed graphics: title logo
-; 7165 bytes, 7840 unpacked. preview: assets/gfx/8E83B6.png
-Gfx_8E83B6:
-        .incbin "assets/gfx/8E83B6.lz"
-D_8E9FB3:
-        .incbin "assets/data/bank_8e/8e8000.bin", $1fb3, $0280
-D_8EA233:
-        .incbin "assets/data/bank_8e/8e8000.bin", $2233, $0020
+; 7840 bytes unpacked (245 tiles). Gfx_8E83B6, its tilemap (20x16) and palette
+; are built from assets/title/logo.png
+        .include "build/title/logo_slot.inc"
+TitleLogoMap:
+        .incbin "build/title/logo_map.bin"
+TitleLogoPalette:
+        .incbin "build/title/logo_palette.bin"
 ; compressed graphics: outline art
 ; 3641 bytes, 3744 unpacked. preview: assets/gfx/8EA253.png
 Gfx_8EA253:
@@ -46,3 +46,5 @@ D_8EC4C9:
         .include "build/text/font_overflow.inc"
 ; holds the credits if an edit makes them outgrow bank $8F
         .include "build/credits/overflow.inc"
+; edited title screen data that no longer fits its place
+        .include "build/title/overflow.inc"

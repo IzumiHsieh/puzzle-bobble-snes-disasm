@@ -7,6 +7,7 @@ import os
 import sys
 
 from level_codec import to_json
+from title_codec import logo_png, text_file as title_text
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
@@ -133,6 +134,14 @@ def main():
               for a in (0x9dcc, 0x9de5)}
     write_new('assets/credits/credits.txt',
               credits_text(rom[0x7c10a:0x7c10a + 804], shared, rom[0x7bb65:0x7bb6d]))
+
+    # title screen logo and English text to edit
+    write_new('assets/title/logo.png', logo_png(decompress(read_stream(rom, '8E83B6')),
+                                                rom[0x71fb3:0x71fb3 + 0x280],
+                                                rom[0x72233:0x72233 + 0x20]))
+    lines = [(row, column, rom[a:rom.index(0, a)].decode('ascii').replace('@', '\xa9'))
+             for (row, column), a in zip(((21, 11), (24, 4), (25, 6)), (0x79db6, 0x79dcc, 0x79de5))]
+    write_new('assets/title/title.txt', title_text(lines))
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)
