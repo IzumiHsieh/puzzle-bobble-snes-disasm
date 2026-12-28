@@ -138,6 +138,24 @@ end|THE END
   warns. To add more than 6 rows, shorten other gaps.
 - The copyright lines here do not change the title screen's.
 
+## Editing the Title Screen
+
+`make rip` writes two files to `assets/title`, and `make` builds from them.
+Unedited, they give the original ROM.
+
+- `logo.png`: the logo, 160x128 pixels. Magenta (or a transparent pixel) lets
+  the background show through.
+  - At most 15 colors besides transparency. Turn off anti-aliasing and smooth
+    brushes when drawing.
+  - At most 245 different 8x8 tiles (mirrored copies count once, blank ones are
+    free). The original uses all 245, so new detail in empty areas needs other
+    areas to become blank or repeat.
+- `title.txt`: `PUSH START` and the two copyright lines, each with its screen
+  row and column.
+
+The dragons, stars, background and the hand-drawn intro before the logo are not
+covered. The credits keep their own copy of the copyright lines.
+
 ## Conventions
 
 - `L_80C182` and `D_80C539` are unnamed code and data. The number is the

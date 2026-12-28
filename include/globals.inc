@@ -229,8 +229,8 @@
 .global D_8DFB25
 .global D_8E8000
 .global Gfx_8E83B6
-.global D_8E9FB3
-.global D_8EA233
+.global TitleLogoMap
+.global TitleLogoPalette
 .global Gfx_8EA253
 .global D_8EB08C
 .global D_8EB78C
@@ -381,3 +381,11 @@
 .global OppPal10
 .global CreditsScript
 .global TheEndText
+.global TitlePrompt
+.global TitleBlank
+.global TitleCopyright1
+.global TitleCopyright2
+.global D_8F9DB6
+.global D_8F9DC1
+.global D_8F9DCC
+.global D_8F9DE5
