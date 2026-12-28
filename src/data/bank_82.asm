@@ -66,7 +66,7 @@ D_82DA2E:
 ; tutorial text, 2-bit tiles. 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
 Gfx_82DA4E:
         .incbin "assets/gfx/82DA4E.lz"
-D_82EE75:
+TutorialMaps:
         .incbin "assets/data/bank_82/828000.bin", $6e75, $04be
 D_82F333:
         .incbin "assets/data/bank_82/828000.bin", $7333, $0002

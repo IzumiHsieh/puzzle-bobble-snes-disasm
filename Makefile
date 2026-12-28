@@ -33,8 +33,10 @@ RIP_STAMP := assets/.ripped
 TEXT_STAMP := $(BUILD_DIR)/text/.built
 # levels, converted from assets/levels
 LEVEL_DATA := $(BUILD_DIR)/levels/level_data.bin
+# credits, converted from assets/credits
+CREDITS_STAMP := $(BUILD_DIR)/credits/.built
 
-.PHONY: all rip text levels verify clean distclean
+.PHONY: all rip text levels credits verify clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -65,7 +67,8 @@ endef
 
 $(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
 
-$(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA)
+$(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA) $(CREDITS_STAMP)
+$(OBJ_DIR)/menu.o: $(CREDITS_STAMP)
 
 # -----------------------------------------------------------------------------
 # menu text and font
@@ -88,6 +91,16 @@ $(LEVEL_DATA): $(RIP_STAMP) $(wildcard assets/levels/*) tools/build_levels.py to
 	$(PYTHON) tools/build_levels.py
 
 # -----------------------------------------------------------------------------
+# credits
+# -----------------------------------------------------------------------------
+
+credits: $(CREDITS_STAMP)
+
+$(CREDITS_STAMP): $(RIP_STAMP) $(wildcard assets/credits/*) tools/build_credits.py tools/credits_codec.py
+	$(PYTHON) tools/build_credits.py
+	@touch $@
+
+# -----------------------------------------------------------------------------
 # data extraction
 # -----------------------------------------------------------------------------
 
@@ -96,7 +109,8 @@ rip:
 	$(PYTHON) tools/extract_assets.py
 
 $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
-		tools/text_codec.py tools/level_codec.py $(wildcard tools/text/*)
+		tools/text_codec.py tools/level_codec.py \
+		tools/credits_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

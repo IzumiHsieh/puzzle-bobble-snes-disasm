@@ -96,7 +96,7 @@ L_85E954:
         sta     hMDMAEN
         longai
         lda     #$0000
-        jsr     L_85EBAB
+        jsr     DrawTutorialMessage
         lda     #$5800
         sta     hVMADDL
         lda     #$0800
@@ -209,18 +209,18 @@ L_85EADF:
         sta     $0a76
         bne     @eb31
         ldx     $0a74
-        lda     f:D_8CF0FE,x
+        lda     f:TutorialScript,x
         bmi     @eb31
         pha
         inx
         inx
-        lda     f:D_8CF0FE,x
+        lda     f:TutorialScript,x
         inx
         inx
         stx     $0a74
         sta     $0a76
         pla
-        jsr     L_85EBAB
+        jsr     DrawTutorialMessage
         lda     #$5900
         sta     f:$0009b0
         lda     #$007f
@@ -296,9 +296,9 @@ L_85EB95:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EBAB ]  $85EBAB
+; [ DrawTutorialMessage ]  $85EBAB
 
-L_85EBAB:
+DrawTutorialMessage:
         pha
         lda     #$0017
         sta     $b0
@@ -321,7 +321,7 @@ L_85EBAB:
         dec     a
         asl     a
         tay
-        lda     .loword(D_85EC88),y
+        lda     .loword(TutorialRows),y
         sta     $b2
         pla
         bne     L_85EBE6
@@ -335,10 +335,10 @@ L_85EBE6:
         dec     a
         asl     a
         tay
-        lda     .loword(D_85EC6C),y
+        lda     .loword(TutorialDims),y
         and     #$00ff
         sta     $be
-        lda     .loword(D_85EC6D),y
+        lda     .loword(TutorialDimsH),y
         and     #$00ff
         sta     $bc
         lda     #$0000
@@ -347,13 +347,13 @@ L_85EBE6:
         dey
         bmi     @ec06
         clc
-        adc     .loword(D_85EC50),y
+        adc     .loword(TutorialSizes),y
         bra     @ebfc
 @ec06:
         clc
-        adc     #.loword(D_82EE75)
+        adc     #.loword(TutorialMaps)
         sta     $c0
-        lda     #^D_82EE75
+        lda     #^TutorialMaps
         sta     $c2
         ldy     #$0000
         lda     $b2
@@ -396,13 +396,13 @@ L_85EBE6:
 
 ; $85EC50-$85EC9F (80 bytes)
 
-D_85EC50:
+TutorialSizes:
         .incbin "assets/data/bank_85/85ec50.bin", $0000, $001c
-D_85EC6C:
+TutorialDims:
         .incbin "assets/data/bank_85/85ec50.bin", $001c, $0001
-D_85EC6D:
+TutorialDimsH:
         .incbin "assets/data/bank_85/85ec50.bin", $001d, $001b
-D_85EC88:
+TutorialRows:
         .incbin "assets/data/bank_85/85ec50.bin", $0038
 
 ; ------------------------------------------------------------------------------
@@ -420,13 +420,13 @@ L_85ECA0:
         dey
         bmi     @ecb2
         clc
-        adc     .loword(D_85EC50),y
+        adc     .loword(TutorialSizes),y
         bra     @eca8
 @ecb2:
         clc
-        adc     #.loword(D_82EE75)
+        adc     #.loword(TutorialMaps)
         sta     $c0
-        lda     #^D_82EE75
+        lda     #^TutorialMaps
         sta     $c2
         lda     $b2
         xba

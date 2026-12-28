@@ -271,6 +271,45 @@ Other values in the entry: `$20` blank circle. The cursor (`$04d8`) also has `$2
 *Checked* in Snes9x: 44 passwords made by `pb_password.py` loaded the right round and
 total deaths.
 
+## Endings, credits and tutorial text
+
+Two endings share the credits (`ScrollCredits`):
+
+- **Story** (`StoryEnding`): clearing round 100. Picture scenes (rectangles listed in
+  `EndingPanels`), credits, "GOOD NIGHT", results.
+- **Versus** (`VersusEnding`): beating all ten computer opponents. Credits over a night
+  sky, then `TheEndText`.
+
+"CONGRATULATIONS" and "GOOD NIGHT" are not stored as strings.
+
+**Credits script** (`CreditsScript`, `$8f:c10a`): 46 entries of four words, then the
+strings (804 bytes together).
+
+| Word | Meaning |
+|---|---|
+| position | tilemap offset in the new row (column x 2) |
+| pointer | zero-terminated ASCII string, in the script's bank |
+| attribute | `$3400` red, `$3800` yellow, `$3c00` white |
+| rows | 8 pixel rows before the next entry; `$ffff` ends the script |
+
+With 0 rows the next entry is on the same row and its position is added to this one.
+The text scrolls 1 pixel every 4 frames. Only 31 of the 32 columns are erased. The
+versus ending scrolls 151 rows, and a row is erased 32 rows after it is drawn, so the
+last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
+
+**English font**: `$8d:ed7d`, 2-bit ASCII from `$20`, drawn as tile `$180` + character by
+`DrawAsciiString`. `@` is the copyright sign.
+
+**How-to-play text**: Japanese, drawn like the menu messages, with its own font at
+`$82:da4e`.
+
+- `TutorialScript` (`$8c:f0fe`): pairs of message number and frames; 0 is blank; a
+  negative number ends it.
+- `TutorialMaps` (`$82:ee75`): the messages as tile rectangles, one after another.
+  A map word's low 10 bits are the font tile + 1.
+- `TutorialSizes`, `TutorialDims`, `TutorialRows` (`$85:ec50`): bytes, width and
+  height, and screen row of each message.
+
 ## RAM
 | Address | Use |
 |---|---|

@@ -457,7 +457,7 @@ L_8FE66B:
         stz     $b0
         bra     @e76f
 @e756:
-        jsl     L_8FBBC3
+        jsl     VersusEnding
 @e75a:
         lda     #$0024
         sta     $b6

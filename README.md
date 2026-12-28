@@ -116,6 +116,28 @@ are not stored.
   checks for falling balls. The build warns about them.
 - The number of levels is fixed. Back up your file: `assets` is not tracked.
 
+## Editing the Credits
+
+`make rip` writes `assets/credits/credits.txt`, and `make` builds the credits
+from it. Unedited, it gives the original ROM. Each line is one string:
+
+```
+#   color column rows|text
+yellow 11  2|DIRECTOR
+white   8  5|SHOJI TAKAHASHI
+end|THE END
+```
+
+- `color` is `red`, `yellow` or `white`. A line can use columns 0 to 30.
+- `rows` is the distance in 8 pixel rows to the next line; 0 puts the next one
+  on the same row.
+- The text is ASCII, plus `©` (it takes the place of `@`).
+- `end|` closes the versus ending, at most 7 characters.
+- Both endings show the same credits, on fixed timers. The last line can come
+  at most 119 rows after the first; the original uses 113. Past that, the build
+  warns. To add more than 6 rows, shorten other gaps.
+- The copyright lines here do not change the title screen's.
+
 ## Conventions
 
 - `L_80C182` and `D_80C539` are unnamed code and data. The number is the

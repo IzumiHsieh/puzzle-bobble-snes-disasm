@@ -599,5 +599,6 @@ D_8FBAFD:
         .incbin "assets/data/bank_8f/8fbafd.bin", $0000, $005b
 D_8FBB58:
         .incbin "assets/data/bank_8f/8fbafd.bin", $005b, $000d
-D_8FBB65:
-        .incbin "assets/data/bank_8f/8fbafd.bin", $0068
+; closes the versus ending, from the "end|" line of the credits
+TheEndText:
+        .incbin "build/credits/the_end.bin"

@@ -44,3 +44,5 @@ D_8EC4C9:
         .incbin "assets/data/bank_8e/8e8000.bin", $44c9
 ; unused space, holds the menu font if an edit makes it outgrow bank $89
         .include "build/text/font_overflow.inc"
+; holds the credits if an edit makes them outgrow bank $8F
+        .include "build/credits/overflow.inc"
