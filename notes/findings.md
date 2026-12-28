@@ -401,6 +401,7 @@ with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
 *Checked* in Snes9x on round 19: with 2 set in memory as the demo starts, input was
 recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
 The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
+See [ACE](#ace) for a way to combine this with the stack overlap.
 
 ## Title screen
 
@@ -639,8 +640,44 @@ With the computer in control the button variables at `$0ADE-$0AEB` are fixed, so
 they cannot be used.
 
 ## ACE
-None found. Interrupt timing is ruled out (no interrupts). The closest lead is the
-survival stack overlap above. What is left to check is listed in `roadmap.md`.
+None found. Interrupt timing is ruled out (no interrupts). The closest leads are the
+survival stack overlap above and, new here, the recorder × stack overlap combination
+below. What is left to check is listed in `roadmap.md`.
+
+### Recorder × stack overlap: a write primitive from the overlap
+
+The leftover input recorder (`wDemoRecord`, `$0A86`) has no code that sets it, but
+the survival stack overlap writes small integers directly through its variables, and
+the recorder then turns joypad input into a repeating RAM write. Verified in the ROM:
+
+- `DemoInputOverride` (`$85:EE70`) is called once per player per frame from
+  `$80:83E0C`, the unconditional joypad refresh. Its only mode gate is `wDemoMode`
+  nonzero, so once the overlap leaves `wDemoMode` at `$FFFF` (seen in the forced
+  run), the recorder path is live in normal play.
+- Nothing writes `$0A86` (the apparent `STZ $0A86` at `$80:87A6` is data inside a
+  jump table). Values 1 (playback) and 2 (record) both occur naturally as swept
+  column (0-18) or row (-2..15) values.
+- The record branch (`$8C:F26B`) has no end check: on each change of held input it
+  writes a 4-byte entry (frames held, buttons) at `wDemoInputPtr` (`$0A94`/`$0A96`,
+  per player) and advances it by 4. The pointer is 16-bit and wraps at `$FFFF`.
+  Playback (`$8C:F210`) does stop at any negative stream word; the demos'
+  past-the-end reads are padding-trust, not missing length checks.
+- The sweep covers `wDemoInputPtr` (`$0A94`), `wDemoRecord` (`$0A86`) and
+  `wDemoMode` (`$0A6E`) on its way down, so the expected corrupted state is:
+  `wDemoMode` negative, `wDemoRecord` 1 or 2, and `wDemoInputPtr` a small word
+  (columns 0-18, rows `$FFFE`-`$000F`). Entries then land at `$0000`-`$0012`,
+  not at `$0C00`.
+
+With `wDemoRecord` = 2 and a swept pointer, every change of held input writes
+`[frames_lo, $00, btn_hi, btn_lo]`: `frames_lo` is fully timing-controlled (holds
+under 256 frames), button bytes are multiples of `$10` (default assignment), at most
+one entry per frame. From a pointer at or below `$0012` the stream reaches the joypad
+variables and stack at `$0100` within seconds; reaching the MMIO window at `$2100`
+takes ~1300 entries and forces blank when it writes `$2100` (button bytes have bit 7
+set). From `$0C00` in a real demo the 900/1200-frame demo cap limits the walk to
+`$1A10`/`$1EC0`. A natural trigger is overwriting a live stack return address with a
+buttons word (`$0080` = A) so an `RTL` lands in mirrored WRAM inside the recorded
+stream itself; the `$0AD6` cannon-driver jump targets ROM and is the weaker option.
 
 ## Tools
 In `tools/tas`.
