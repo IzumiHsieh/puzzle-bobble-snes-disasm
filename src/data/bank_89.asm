@@ -39,9 +39,11 @@ Gfx_89CAB1:
 D_89D826:
         .incbin "assets/data/bank_89/898000.bin", $5826, $0060
 ; compressed graphics: line-art characters (bit depth unconfirmed)
-; 4155 bytes, 8416 unpacked. preview: assets/gfx/89D886.png
+; menu font, 2-bit tiles. 4155 bytes, 8416 unpacked. preview: assets/gfx/89D886.png
 Gfx_89D886:
         .incbin "assets/gfx/89D886.lz"
+; tilemap rectangles: one per character or whole sentence
+TextMaps:
 D_89E8C1:
         .incbin "assets/data/bank_89/898000.bin", $68c1, $151e
 D_89FDDF:

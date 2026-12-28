@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, tiles_png
+from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -106,6 +106,9 @@ def main():
     write_new('assets/gfx/playfield/arrow.png', arrow_png(rom))
     for index in range(16):
         write_new('assets/gfx/playfield/bg%02d.png' % index, playfield_png(rom, index))
+
+    for name, png in text_pngs(rom):
+        write_new('assets/gfx/text/%s.png' % name, png)
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)

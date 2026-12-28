@@ -396,3 +396,67 @@ def playfield_png(rom, index, angle=64):
 
     _draw_arrow(rows, rom, angle, colors)
     return _png(256, 224, rows)
+
+
+# ---- menu text --------------------------------------------------------------
+
+MENU_FONT = 0x89D886        # 2-bit tiles; tile number n in a map is tile n-1 here
+TEXT_MAPS = 0x89E8C1        # tilemap rectangles for characters and sentences
+MESSAGE_GROUPS = 0x8F9678   # 11 lists of pointers to message records
+MESSAGE_END = 0x8F9676      # end of the last list
+GLYPHS = 0x8F9304           # offset into TEXT_MAPS of each password character
+
+
+def _text_block(rows, rom, font, offset, x, y, width, height):
+    colors = [bytes(c) for c in ((60, 60, 120), (255, 255, 255), (0, 0, 0), (160, 160, 255))]
+    for n in range(width * height):
+        entry = _word(rom, TEXT_MAPS + offset + 2 * n)
+        number = (entry & 0x3ff) - 1
+        if number >= 0:
+            _put_tile(rows, _tile(font, number, 2), x + n % width * 8, y + n // width * 8,
+                      colors, 0, entry & 0x4000, entry & 0x8000)
+
+
+def _messages(rom):
+    """(width, height, offset) of every block the message lists point to."""
+    starts = [_word(rom, MESSAGE_GROUPS + 2 * n) for n in range(11)]
+    records = []
+    for start, end in zip(starts, starts[1:] + [MESSAGE_END & 0xffff]):
+        records += [_word(rom, 0x8F0000 + a) for a in range(start, end, 2)]
+    order = sorted(set(records))
+    seen = []
+    for record in records:
+        # a record is a screen position, then one pointer per variant
+        after = order.index(record) + 1
+        end = order[after] if after < len(order) else record + 4
+        for pointer in range(record + 2, end, 2):
+            header = 0x8F0000 + _word(rom, 0x8F0000 + pointer)
+            block = tuple(_word(rom, header + 2 * n) for n in range(3))
+            if block not in seen and block[0] <= 32 and block[1] <= 28:
+                seen.append(block)
+    return seen
+
+
+def text_pngs(rom):
+    """Yield (name, png): the password characters and every menu message."""
+    font = _stream(rom, MENU_FONT)
+
+    def canvas(width, height):
+        return [bytearray((60, 60, 120) * width) for _ in range(height)]
+
+    rows = canvas(8 * 20, 4 * 20)
+    for code in range(32):
+        _text_block(rows, rom, font, _word(rom, GLYPHS + 2 * code),
+                    code % 8 * 20 + 2, code // 8 * 20 + 2, 2, 2)
+    yield 'password_characters', _png(8 * 20, 4 * 20, rows)
+
+    placed, x, y, tallest = [], 0, 0, 0
+    for width, height, offset in _messages(rom):
+        if x + width * 8 > 800:
+            x, y, tallest = 0, y + tallest + 6, 0
+        placed.append((offset, x, y, width, height))
+        x, tallest = x + width * 8 + 16, max(tallest, height * 8)
+    rows = canvas(800, y + tallest)
+    for block in placed:
+        _text_block(rows, rom, font, *block)
+    yield 'menu_messages', _png(800, y + tallest, rows)

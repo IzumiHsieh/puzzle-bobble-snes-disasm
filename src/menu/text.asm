@@ -12,6 +12,8 @@
 
 ; [ L_8F969E ]  $8F969E
 
+; $b0 group, $b2 message, $b6 variant
+DrawMessage:
 L_8F969E:
 .a16
 .i16
@@ -59,6 +61,8 @@ L_8F969E:
 
 ; [ L_8F96E7 ]  $8F96E7
 
+; $b0 character code, $c0 position
+DrawGlyph:
 L_8F96E7:
         lda     $c0
         sta     $c4
@@ -81,6 +85,8 @@ L_8F96E7:
 
 ; [ L_8F970A ]  $8F970A
 
+; four bits per digit
+DrawNumber:
 L_8F970A:
         lda     $b0
         sta     $be

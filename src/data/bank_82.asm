@@ -63,7 +63,7 @@ Gfx_82D645:
 D_82DA2E:
         .incbin "assets/data/bank_82/828000.bin", $5a2e, $0020
 ; compressed graphics: line-art characters (bit depth unconfirmed)
-; 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
+; tutorial text, 2-bit tiles. 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
 Gfx_82DA4E:
         .incbin "assets/gfx/82DA4E.lz"
 D_82EE75:
