@@ -4,17 +4,25 @@
   python3 pb_drop.py BOARD --seed S [--parity 0|1]                Super Drunk: 4 balls
   python3 pb_drop.py BOARD --seed S [--parity 0|1] --versus N     two-player attack
 
+For Super Drunk, give the glint state and every gap is computed exactly:
+
+  python3 pb_drop.py BOARD --seed S --glint SPOT,TIMER,STEP    ($7E:09E0, 09D8, 09D4)
+
 BOARD is the board that RECEIVES the balls: a 256-byte dump of $7F:D200 (player 2:
 $7F:D300), or a text board as used by pb_solver.py.
---seed    $7E:0332 when the routine is first entered ($80:A8BC)
+--seed    $7E:0332 when the routine is first entered ($80:A8BC). That is the value
+          after that frame's vblank call: one call after the previous frame's end.
 --parity  $7E:0856 (player 2: $0858)
 --versus  the SENDER's pending attack count ($7E:08EE, player 2: $08F0)
+--glint   Super Drunk only, read when the routine is first entered. The three
+          gaps then follow from player 1's glint, instead of --gap.
 --gap     RNG calls between one ball and the next, one value or a comma list.
           Default 2 for Super Drunk (vblank + the empty P2 glint) and 1 for
           two players. A glint pick on a board with balls adds one.
 """
 import argparse
 
+from pb_rng import Glint
 from pb_round import COLORS, rng
 from pb_solver import load
 
@@ -26,12 +34,26 @@ def attack_size(pending):
     return pending // 2, False
 
 
-def drop(board, seed, parity, count, ordered=False, no_black=False, gaps=(1,)):
+def glint_between(spot, timer, step):
+    """What runs after a ball in Super Drunk: both glints, then the next vblank."""
+    glint = Glint(spot & 0xFF, timer, step)
+
+    def between(board, seed):
+        cells = {16*r + (h & ~1) for (r, h), value in board.items() if value}
+        seed, _ = glint.update(cells, seed)
+        return rng(rng(seed))                   # player 2 (empty) picks, then vblank
+    return between
+
+
+def drop(board, seed, parity, count, ordered=False, no_black=False, gaps=(1,),
+         between=None):
     """Yield (lane, cell or None, color or None, seed afterwards) for each ball."""
     board = dict(board)
     used = set()
     for i in range(count):
-        if i:
+        if i and between:
+            seed = between(board, seed)
+        elif i:
             for _ in range(gaps[min(i, len(gaps)) - 1]):
                 seed = rng(seed)
         if ordered:
@@ -69,7 +91,12 @@ def main():
     ap.add_argument('--parity', type=int, choices=(0, 1), default=0)
     ap.add_argument('--versus', type=num, metavar='N')
     ap.add_argument('--gap', type=lambda s: [int(x) for x in s.split(',')])
+    ap.add_argument('--glint', type=lambda s: [num(x) for x in s.split(',')],
+                    metavar='SPOT,TIMER,STEP')
     a = ap.parse_args()
+    if a.glint and (a.versus is not None or a.gap or len(a.glint) != 3):
+        ap.error('--glint takes three values and works only for Super Drunk, without --gap')
+    between = glint_between(*a.glint) if a.glint else None
     if a.versus is None:
         count, ordered, no_black, gaps = 4, False, True, a.gap or [2]
     else:
@@ -80,7 +107,7 @@ def main():
         return
     print('ball  lane  (row,pos)  color    seed after')
     balls = drop(load(a.board, a.parity), a.seed & 0xFFFF, a.parity, count,
-                 ordered, no_black, gaps)
+                 ordered, no_black, gaps, between)
     for i, (lane, cell, color, seed) in enumerate(balls, 1):
         print(f'{i:4}  {lane:4}  {str(cell or "full"):9}  '
               f'{COLORS[color-1] if color else "-":7}  0x{seed:04X}')

@@ -107,6 +107,11 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   while cells are empty. Position 0 is never filled.
 - Color: `RngNext`, then `(seed & 7) + 1`. On the boss stage black is rerolled.
 - Super Drunk: 4 balls, after the third hit on him or after 8 shots.
+- Timing (*checked* in Snes9x): one ball on each of four frames in a row. The routine reads
+  the seed after that frame's vblank call. Between balls the RNG is advanced by the color
+  roll, player 1's glint, player 2's pick and the next vblank.
+- `pb_drop.py --glint` (*checked*): lane, color and cell of all 4 balls were right in 1000
+  of 1000 Super Drunk drops. With the fixed default gap of 2, about 80% were.
 - Two players: the sender's pending count `$08ee` gives the size (only when the snapshot
   in `$08f2` is 2 or more). 14 or more: 7 balls in lanes 6 down to 0, and 14 is taken
   off. Otherwise `count // 2` balls in random lanes, and the odd ball stays pending.
@@ -137,6 +142,9 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 - `wBallCount` is the number of balls + 1 (added at round start; *checked* in play).
 - A count of 1 therefore means an empty board: `SurvivalRefillCheck` starts
   `State15_SurvivalRefill`, which writes 30 random balls into rows 0-3.
+- *Checked* in Snes9x (50 refills): 30 balls, one per frame, left to right and row by row
+  (the unused slot of a 7-ball row takes a frame too), each `(seed & 7) + 1`. The count
+  ends at 31 and no stage clear starts. One ball left on the ceiling does not refill.
 - The count can't reach 0, so clearing the board does not start a stage clear.
 - New top rows are random from all 8 colors.
 - `$0a46` is the number of shots between drops; countdown in `$08d2`.
@@ -225,6 +233,11 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
 - **Arrow**: 11 sprites of 8x8 (`ArrowTiles`, `ArrowOffsetTbl`, `ArrowPosTbl`), one frame
   for every second angle and its mirror image.
 
+The drawing code (`BlitBall` and the address math before it) is safe against odd
+positions: both coordinates are masked to 8-pixel steps below 256, so writes stay inside
+`$7f:0000-c1ff` (the canvas itself ends at `$8fff`) and the copy buffer at `$7f:c800-cc7f`.
+The board (`$7f:d200`) and the code in RAM (`$7f:e800`) are out of reach.
+
 ## RAM
 | Address | Use |
 |---|---|
@@ -259,5 +272,5 @@ In `tools/tas`.
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
-| `pb_drop.py` | balls dropped from below, Super Drunk or two players (not compared with the game) |
+| `pb_drop.py` | balls dropped from below (Super Drunk checked in Snes9x, two players not) |
 | `pb_password.py` | decode and encode passwords (not tried in the game) |
