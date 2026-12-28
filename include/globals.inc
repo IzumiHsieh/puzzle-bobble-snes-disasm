@@ -1,10 +1,8 @@
 ; +----------------------------------------------------------------------------+
 ; |                             PUZZLE BOBBLE (J)                              |
-; +----------------------------------------------------------------------------+
 ; | file: globals.inc                                                          |
 ; |                                                                            |
 ; | description: symbols shared between modules                                |
-; +----------------------------------------------------------------------------+
 
 ; defined in "game"
 .global L_80862F
@@ -26,7 +24,6 @@
 .global D_80E01E
 .global L_80E099
 .global L_80F0A8
-
 ; defined in "system"
 .global Init
 .global L_8584A5
@@ -77,7 +74,6 @@
 .global CpuInit
 .global CpuUpdate
 .global L_85FE93
-
 ; defined in "demo"
 .global SoundData2
 .global SoundData4
@@ -98,7 +94,6 @@
 .global L_8CFB95
 .global L_8CFBB9
 .global L_8CFBDA
-
 ; defined in "menu"
 .global L_8F8000
 .global L_8F80A6
@@ -111,7 +106,6 @@
 .global L_8FBDC4
 .global L_8FE770
 .global L_8FF281
-
 ; defined in "data"
 .global AimTbl1
 .global AimTbl2
@@ -128,9 +122,9 @@
 .global D_82A614
 .global Gfx_82A634
 .global D_82D2FF
-.global D_82D37F
-.global D_82D39F
-.global D_82D3BF
+.global ObjPal4
+.global ObjPalBub
+.global ObjPal7
 .global Gfx_82D645
 .global D_82DA2E
 .global Gfx_82DA4E
@@ -159,10 +153,10 @@
 .global D_83901C
 .global D_8392C2
 .global D_83EAC2
-.global D_83EB9E
+.global BgPal7Round
 .global D_83FBBE
-.global D_83FBDE
-.global D_848A31
+.global ObjPalBob
+.global OppArt00
 .global Gfx_869F3F
 .global D_86A294
 .global D_86AA94
@@ -171,11 +165,11 @@
 .global D_86BCCA
 .global D_88A8B9
 .global D_88A8C9
-.global D_88F739
-.global D_88F7B9
-.global D_88F7D9
-.global D_88F7F9
-.global D_88F819
+.global ObjPalBoss
+.global ObjPal0
+.global ObjPal1
+.global ObjPal2
+.global ObjPal3
 .global Gfx_898000
 .global D_89AACD
 .global D_89C0AD
@@ -364,3 +358,24 @@
 .global BgTiles_889C61
 .global BgMap_88A179
 .global BgPal_88A879
+.global OppPal00
+.global OppArt01
+.global OppPal01
+.global OppArt02
+.global OppPal02
+.global OppArt03
+.global OppPal03
+.global OppArt04
+.global OppPal04
+.global OppArt05
+.global OppPal05
+.global OppArt06
+.global OppPal06
+.global OppArt07
+.global OppPal07
+.global OppArt08
+.global OppPal08
+.global OppArt09
+.global OppPal09
+.global OppArt10
+.global OppPal10

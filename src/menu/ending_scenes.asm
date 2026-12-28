@@ -335,10 +335,10 @@ L_8FC63C:
         sta     $b0
         lda     #$01c0
         sta     $b2
-        lda     #.loword(D_83FBDE)
+        lda     #.loword(ObjPalBob)
         sta     $c0
         shorta
-        lda     #^D_83FBDE
+        lda     #^ObjPalBob
         sta     $c2
         longa
         jsl     L_8F81E4
@@ -1797,10 +1797,10 @@ L_8FD515:
         sta     $b0
         lda     #$0120
         sta     $b2
-        lda     #.loword(D_83FBDE)
+        lda     #.loword(ObjPalBob)
         sta     $c0
         shorta
-        lda     #^D_83FBDE
+        lda     #^ObjPalBob
         sta     $c2
         longa
         jsl     L_8F81E4
@@ -2336,13 +2336,13 @@ L_8FD8CB:
 ; [ L_8FDAE1 ]  $8FDAE1
 
 L_8FDAE1:
-        lda     #.loword(D_848A31)
+        lda     #.loword(OppArt00)
         sta     $c0
         stz     $c4
         lda     #$0040
         sta     $b0
         shorta
-        lda     #^D_848A31
+        lda     #^OppArt00
         sta     $c2
         lda     #$7f
         sta     $c6
@@ -2425,10 +2425,10 @@ L_8FDB2E:
         sta     $b0
         lda     #$0120
         sta     $b2
-        lda     #.loword(D_83FBDE)
+        lda     #.loword(ObjPalBob)
         sta     $c0
         shorta
-        lda     #^D_83FBDE
+        lda     #^ObjPalBob
         sta     $c2
         longa
         jsl     L_8F81E4
@@ -3001,10 +3001,10 @@ L_8FE03B:
         sta     $b0
         lda     #$0120
         sta     $b2
-        lda     #.loword(D_83FBDE)
+        lda     #.loword(ObjPalBob)
         sta     $c0
         shorta
-        lda     #^D_83FBDE
+        lda     #^ObjPalBob
         sta     $c2
         longa
         jsl     L_8F81E4

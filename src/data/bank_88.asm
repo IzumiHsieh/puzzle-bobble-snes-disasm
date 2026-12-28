@@ -56,13 +56,20 @@ D_88A8B9:
         .incbin "assets/data/bank_88/888000.bin", $28b9, $0010
 D_88A8C9:
         .incbin "assets/data/bank_88/888000.bin", $28c9, $4e70
-D_88F739:
-        .incbin "assets/data/bank_88/888000.bin", $7739, $0080
-D_88F7B9:
-        .incbin "assets/data/bank_88/888000.bin", $77b9, $0020
-D_88F7D9:
-        .incbin "assets/data/bank_88/888000.bin", $77d9, $0020
-D_88F7F9:
-        .incbin "assets/data/bank_88/888000.bin", $77f9, $0020
-D_88F819:
-        .incbin "assets/data/bank_88/888000.bin", $7819, $07e7
+; palette
+ObjPalBoss:
+        .incbin "assets/gfx/88F739.pal"
+        .incbin "assets/data/bank_88/888000.bin", $7759, $0060
+; palette
+ObjPal0:
+        .incbin "assets/gfx/88F7B9.pal"
+; palette
+ObjPal1:
+        .incbin "assets/gfx/88F7D9.pal"
+; palette
+ObjPal2:
+        .incbin "assets/gfx/88F7F9.pal"
+; palette
+ObjPal3:
+        .incbin "assets/gfx/88F819.pal"
+        .incbin "assets/data/bank_88/888000.bin", $7839, $07c7

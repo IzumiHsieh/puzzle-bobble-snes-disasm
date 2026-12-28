@@ -362,13 +362,13 @@ L_8FBDC4:
         sta     $c2
         longa
         jsl     L_8F818F
-        lda     #.loword(D_848A31)
+        lda     #.loword(OppArt00)
         sta     $c0
         stz     $c4
         lda     #$0040
         sta     $b0
         shorta
-        lda     #^D_848A31
+        lda     #^OppArt00
         sta     $c2
         lda     #$7f
         sta     $c6

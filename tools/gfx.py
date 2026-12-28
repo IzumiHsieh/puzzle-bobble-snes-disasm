@@ -100,3 +100,89 @@ def background_png(rom, index):
                 rows[cell // 32 * 8 + y][pos:pos + 3] = bytes(
                     (color >> shift & 31) * 255 // 31 for shift in (0, 5, 10))
     return _png(256, 224, rows)
+
+
+# ---- sprites ----------------------------------------------------------------
+
+BACKDROP = bytes((90, 90, 100))
+OBJ_PALETTES = (0x88F7B9, 0x88F7D9, 0x88F7F9, 0x88F819,
+                0x82D37F, 0x82D39F, 0x83FBDE, 0x82D3BF)
+
+
+def _palette(rom, address):
+    start = _offset(address)
+    colors = []
+    for n in range(16):
+        c = rom[start + 2 * n] | rom[start + 2 * n + 1] << 8
+        colors.append(bytes((c >> s & 31) * 255 // 31 for s in (0, 5, 10)))
+    return colors
+
+
+def _stream(rom, address):
+    start = _offset(address)
+    return decompress(rom[start:start + 0x8000])
+
+
+def _canvas(width, height):
+    return [bytearray(BACKDROP * width) for _ in range(height)]
+
+
+def _draw(rows, art, number, x, y, colors, size=8, flip_x=False, flip_y=False):
+    for ty in range(size // 8):
+        for tx in range(size // 8):
+            start = (number + ty * 16 + tx) * 32
+            tile = art[start:start + 32]
+            if len(tile) < 32:
+                continue
+            for j in range(8):
+                planes = (tile[2 * j], tile[2 * j + 1], tile[16 + 2 * j], tile[17 + 2 * j])
+                for i in range(8):
+                    value = sum((p >> (7 - i) & 1) << n for n, p in enumerate(planes))
+                    px, py = tx * 8 + i, ty * 8 + j
+                    px = size - 1 - px if flip_x else px
+                    py = size - 1 - py if flip_y else py
+                    px, py = x + px, y + py
+                    if value and 0 <= py < len(rows) and 0 <= px * 3 < len(rows[0]):
+                        rows[py][px * 3:px * 3 + 3] = colors[value]
+
+
+def _sheet(art, colors):
+    height = (len(art) // 32 + 15) // 16 * 8
+    rows = _canvas(128, height)
+    for t in range(len(art) // 32):
+        _draw(rows, art, t, t % 16 * 8, t // 16 * 8, colors)
+    return _png(128, height, rows)
+
+
+def sprite_pngs(rom):
+    """Yield (name, png) for the common sheet, the opponents and Bub and Bob."""
+    common = _stream(rom, 0x82A634)
+    palettes = [_palette(rom, a) for a in OBJ_PALETTES]
+    for n, colors in enumerate(palettes):
+        yield 'common_palette%d' % n, _sheet(common, colors)
+
+    for n in range(11):                                   # CharArtTbl
+        entry = _offset(0x85BEA7) + 6 * n
+        art = int.from_bytes(rom[entry:entry + 3], 'little')
+        colors = int.from_bytes(rom[entry + 3:entry + 6], 'little')
+        yield 'opponent%02d' % n, _sheet(_stream(rom, art), _palette(rom, colors))
+
+    def word(address):
+        start = _offset(address)
+        return rom[start] | rom[start + 1] << 8
+
+    # CharFrameSprites: 58 frames of four sprites, the second one 16x16
+    for name, base in (('bub', word(0x80E333)), ('bob', word(0x80E335))):
+        rows = _canvas(10 * 48, 6 * 48)
+        for frame in range(58):
+            for part in (3, 2, 1, 0):
+                position = word(0x80E527 + 16 * frame + 4 * part)
+                attr = word(0x80E529 + 16 * frame + 4 * part) ^ base
+                if position & 0x8000:
+                    continue
+                _draw(rows, common, attr & 0x1ff,
+                      frame % 10 * 48 + (position & 0xff) - 4,
+                      frame // 10 * 48 + (position >> 8) - 4,
+                      palettes[attr >> 9 & 7], 16 if part == 1 else 8,
+                      bool(attr & 0x4000), bool(attr & 0x8000))
+        yield name + '_frames', _png(10 * 48, 6 * 48, rows)

@@ -44,13 +44,13 @@ L_85BEE9:
         adc     $b0
         asl     a
         tay
-        lda     .loword(D_85BEA7),y
+        lda     .loword(CharArtTbl),y
         sta     $c0
-        lda     .loword(D_85BEA9),y
+        lda     .loword(CharArtTbl+2),y
         sta     $c2
-        lda     .loword(D_85BEAA),y
+        lda     .loword(CharArtTbl+3),y
         sta     $c4
-        lda     .loword(D_85BEAC),y
+        lda     .loword(CharArtTbl+5),y
         sta     $c6
         txa
         asl     a
