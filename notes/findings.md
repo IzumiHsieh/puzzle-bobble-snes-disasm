@@ -120,7 +120,7 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 - Level data is at `$81:8200` (file offset `$8200`), 35 bytes per entry: a color mask,
   then one nibble per cell. Entry 0 is the scripted intro demo, entry 1 is Super
   Drunk, and round N (1-99) is entry N+1. The last entry ends at `$8fce`, just before
-  the shot path tables.
+  the shot path tables. The build makes it from `assets/levels/levels.json`.
 - A password is 25 bits XORed with the sixth character: checksum, total deaths
   (1-999) and round (1-100). No board data.
 - The round number is the round played: 1 is round 1, 100 is the Super Drunk stage.

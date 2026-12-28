@@ -6,6 +6,7 @@ import json
 import os
 import sys
 
+from level_codec import to_json
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 from text_codec import font_sheet, text_file
@@ -122,6 +123,9 @@ def main():
     # menu text and font to edit: the build reads these back
     write_new('assets/text/menu_font.png', font_sheet(decompress(read_stream(rom, '89D886'))))
     write_new('assets/text/menu_text.txt', text_file(rom[0x4e8c1:0x4e8c1 + 0x151e]))
+
+    # levels to edit: the build reads this back
+    write_new('assets/levels/levels.json', to_json(rom[0x8200:0x8200 + 35 * 101]).encode())
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)
