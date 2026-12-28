@@ -66,7 +66,7 @@ L_80B85A:
         longai
         lda     #$0001
         sta     $03ba
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     wDemoMode
         bne     @checkExit
         jsl     L_85BAB7
@@ -201,7 +201,7 @@ L_80B9E3:
         longai
         lda     #$0001
         sta     $03ba
-        jsl     L_8584A5
+        jsl     WaitFrame
         longai
         jsl     L_8F8000
         lda     #$0000
@@ -273,7 +273,7 @@ L_80B9E3:
         jsl     L_809AC5
         lda     #$01
         sta     $036e
-        jsl     L_8584A5
+        jsl     WaitFrame
         stz     $03ba
         lda     #$0f
         sta     wINIDISP
@@ -557,7 +557,7 @@ L_80B9E3:
         jsl     SpriteSlotFinish
 @nextFrame:
         jsl     L_85F43A
-        jsl     L_8584A5
+        jsl     WaitFrame
 @frameLoop:
         jsl     SpriteSlotReset
         stz     wStartPressed

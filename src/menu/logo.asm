@@ -81,12 +81,12 @@ L_8F9A9C:
         lda     #$0028
         sta     $051c
         stz     $04d2
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     #$000f
         sta     wINIDISP
         bra     @join
 @loop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         inc     $04d2
         lda     $04d2
         cmp     #$0032
@@ -103,7 +103,7 @@ L_8F9A9C:
 @skipIfVar051aZero:
         lda     #$0080
         sta     wINIDISP
-        jsl     L_8584A5
+        jsl     WaitFrame
         rtl
 @join:
         lda     $051a

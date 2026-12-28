@@ -81,7 +81,9 @@ MaskScanStart:
         clc
         rtl
 
-L_80D6D7:
+; Suspends the scan until a later frame: its stack stays in the player's private
+; page. CountMatchGroup uses the same page (see notes/findings.md, "Stack overlap").
+MaskScanYield:
         tsc
         sta     $ba
         lda     $b8
@@ -103,13 +105,13 @@ L_80D6E2:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D6E4 ]  $80D6E4
+; [ MaskScanVisit ]  $80D6E4
 
-L_80D6E4:
+MaskScanVisit:
         lda     $d8
         inc     a
         cmp     #$0060
-        bcs     L_80D6D7
+        bcs     MaskScanYield
         sta     $d8
         lda     $05,s
         inc     a
@@ -151,7 +153,7 @@ L_80D6E4:
         pha
         lda     $05,s
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
         lda     $05,s
@@ -160,7 +162,7 @@ L_80D6E4:
         pha
         lda     $05,s
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
         lda     $05,s
@@ -169,7 +171,7 @@ L_80D6E4:
         lda     $05,s
         dec     a
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
         lda     $05,s
@@ -178,7 +180,7 @@ L_80D6E4:
         lda     $05,s
         dec     a
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
         lda     $05,s
@@ -187,7 +189,7 @@ L_80D6E4:
         lda     $05,s
         inc     a
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
         lda     $05,s
@@ -196,7 +198,7 @@ L_80D6E4:
         lda     $05,s
         inc     a
         pha
-        jsr     L_80D6E4
+        jsr     MaskScanVisit
         pla
         pla
 @done:

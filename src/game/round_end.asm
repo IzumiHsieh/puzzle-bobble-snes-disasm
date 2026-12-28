@@ -470,7 +470,7 @@ L_80F506:
         jsr     L_80F27D
         lda     $0a40
         bne     @return
-        jsl     L_8584A5
+        jsl     WaitFrame
         plx
         dex
         bne     L_80F506
@@ -514,7 +514,7 @@ L_80F521:
         jsr     L_80F27D
         lda     $0a40
         bne     @return
-        jsl     L_8584A5
+        jsl     WaitFrame
         plx
         dex
         bne     L_80F521
@@ -547,7 +547,7 @@ L_80F58B:
         jsr     L_80F27D
         lda     $0a40
         bne     @return
-        jsl     L_8584A5
+        jsl     WaitFrame
         plx
         dex
         bne     L_80F58B

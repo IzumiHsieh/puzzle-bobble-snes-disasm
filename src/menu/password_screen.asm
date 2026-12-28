@@ -171,7 +171,7 @@ PasswordScreen:
         sta     wINIDISP
         bra     @join
 @loop2:
-        jsl     L_8584A5
+        jsl     WaitFrame
 @join:
         lda     $04d6
         bne     @skipIfVar04d6NonZero
@@ -343,8 +343,8 @@ PasswordScreen:
         stz     $b4
         stz     $b6
         jsr     L_8F969E
-        jsl     L_8584A5
-        jsl     L_8584A5
+        jsl     WaitFrame
+        jsl     WaitFrame
         inc     $04ee
         lda     $04ee
         cmp     #$0004
@@ -389,7 +389,7 @@ PasswordScreen:
         jsl     QueueSound
         ldx     #$001e
 @countLoop:
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     #$0000

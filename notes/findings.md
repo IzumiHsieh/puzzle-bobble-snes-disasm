@@ -468,9 +468,63 @@ plain address has a purpose that is not known yet.
 NMI and IRQ jump through `$00a8` and `$00ac`; the handlers' entry points are not
 confirmed.
 
+## Interrupts, tasks and frames
+
+- **No interrupts are enabled.** `NMITIMEN` is only ever written with 1 (joypad
+  auto-read) or 0, so NMI and IRQ never fire. Their vectors point to `$00A8` and
+  `$00AC` in RAM, which hold `RTI`. *Checked:* replacing those with `STP`
+  changes nothing.
+- The game waits for vblank by polling (`FrameEnd`), transfers to video memory,
+  reads the pads, then runs its tasks. A frame that runs long just costs one
+  more frame; nothing is transferred halfway. The RNG advances once per pass, so
+  lag frames do not advance it.
+- **One task** (the game) is ever started (`StartTask`, `WaitFrame`).
+- `BRK` and `ABORT` jump to an endless loop; `COP` returns.
+- Code in RAM: the two vectors, and an `MVN`+`RTL` stub built at `$7FE800`
+  before each use. `wVBlankHook` is never set.
+- `CountMatchGroup`, `FindFloating` and the color mask scan move the stack
+  pointer to a private stack per player (`$1BFF` P1, `$13FF` P2).
+- Deepest stack use seen in play, survival, versus and boss states: task 40
+  bytes of 128, private stacks about 310 bytes.
+
+### Stack overlap (survival mode)
+
+The color mask scan (state 9) stops after 96 steps and continues next frame,
+keeping its stack in P1's private page. The computer player's `CountMatchGroup`
+uses the same page and clears the same visited marks. If both run in the same
+frames, the scan is made to revisit cells and goes **deeper every frame**
+(about 100-200 bytes).
+
+Normally they never overlap: the planner stops when a ball is fired. The survival
+autoplay code breaks this, because turning it off freezes the planner and turning
+it on resumes it wherever it was. (The planner also keeps running while paused.)
+
+1. Survival mode: pause, enter the autoplay code, unpause.
+2. While it is still working out a shot, turn it off with the same code. It must
+   be frozen just before or during the scoring of cells.
+3. Fire by hand. While the player state (`$7E0852`) is 9, pause.
+4. Enter the code again and unpause.
+
+The overlap lasts one frame per cell left to score. Stack depth is visible in
+`$7E089E` while the state is 9.
+
+*Checked in the emulator:*
+
+- Real button presses, board as found: overlaps and the game carries on.
+- Real button presses, jagged board written into memory: 19 cells, stack down
+  to `$11A3`. No visible damage (that area is P2's unused stack).
+- Planner forced to score 128 cells by editing memory: the stack reaches `$0A6B`
+  after about 33 frames. `wCpuPlanState` becomes `$D745` and `wDemoMode`
+  `$FFFF`, and the player stays stuck in state 9 while the game loop runs.
+
+**Not ACE so far.** What gets written is return addresses and board coordinates,
+not values the player chooses. Reaching the game's variables needs more cells
+than any board tried here, and `wDemoMode` stops the descent. Which variables
+between `$0A6E` and `$13FF` matter has not been checked one by one.
+
 ## ACE
-None found. Not ruled out: interrupt timing, some sprite writers and NMI uploads were not
-fully read.
+None found. Interrupt timing is ruled out (no interrupts). The closest lead is the
+survival stack overlap above. What is left to check is listed in `roadmap.md`.
 
 ## Tools
 In `tools/tas`.

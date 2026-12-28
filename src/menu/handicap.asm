@@ -185,7 +185,7 @@ L_8FEC4D:
         sta     $b2
         jsl     L_8F8410
         plx
-        jsl     L_8584A5
+        jsl     WaitFrame
         dex
         bne     @countLoop
         lda     #$0000
@@ -290,7 +290,7 @@ L_8FEC89:
         sta     wINIDISP
         bra     @join
 @loop3:
-        jsl     L_8584A5
+        jsl     WaitFrame
         lda     $04de
         beq     @join
         lda     $04e2
