@@ -3,7 +3,7 @@
 
   python3 pb_round.py LEVELS.json ROUND SEED [--board out.txt]
 
-LEVELS.json is made from your ROM by pb_levels.py.
+LEVELS.json is made from your ROM by pb_levels.py (or is assets/levels/levels.json).
 SEED is the 16-bit value at $7E:0332 just BEFORE the level is loaded (0x... for hex).
 --board writes the layout in pb_solver.py's text format (parity 0).
 """
@@ -40,7 +40,7 @@ def reachable_mask(board):                                # $80:D689
 
 def predict(levels, rnd, seed):
     level = levels[str(rnd)]
-    level_mask = int(level['mask'], 16)
+    level_mask = sum(0x80 >> COLORS.index(c) for c in level['colors'])
     board = {}
     for r, h in CELLS:                                    # the game's load order
         ch = level['rows'][r][h:h+1]

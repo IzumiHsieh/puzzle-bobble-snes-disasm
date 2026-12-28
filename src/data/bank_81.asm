@@ -21,8 +21,9 @@ AimTbl2:
 
 ; $818200-$818FCE (3535 bytes)
 
+; 101 entries of 35 bytes, built from assets/levels/levels.json
 LevelData:
-        .incbin "assets/data/bank_81/level_data.bin"
+        .incbin "build/levels/level_data.bin"
 
 ; ------------------------------------------------------------------------------
 
