@@ -16,8 +16,8 @@
 InitRoundBothPlayers:
         php
         longai
-        stz     $0832
-        stz     $0830
+        stz     wDelaySoundId
+        stz     wDelaySoundTimer
         ldy     wPlayer
         phy
         ldy     #$0000
@@ -47,14 +47,14 @@ InitRoundBothPlayers:
 InitRound:
         sty     wPlayer
         lda     #$0000
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         sta     wPlayerState,y
         sta     wRowParity,y
-        sta     $08f2,y
-        sta     $08e6,y
-        sta     $08ea,y
-        sta     $08ee,y
-        sta     $08f6,y
+        sta     wAttackSnapshot,y
+        sta     wRemovingBalls,y
+        sta     wAttackNew,y
+        sta     wAttackPending,y
+        sta     wForcedShot,y
         jsr     L_80A4AA
         jsl     RngNext                 ; RNG advance for FIRST ball
         jsl     RollColor               ; ROLL first ball
@@ -65,11 +65,11 @@ InitRound:
         jsl     L_85EE5B
         sta     wNextBall,y             ; -> $086E next ball
         lda     #$7f00
-        sta     $085a,y
+        sta     wShotX,y
         lda     #$b400
-        sta     $085e,y
+        sta     wShotY,y
         lda     #$6100
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$c800
-        sta     $086a,y
+        sta     wNextBallY,y
         rts

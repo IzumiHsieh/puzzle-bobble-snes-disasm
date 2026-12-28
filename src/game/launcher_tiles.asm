@@ -26,11 +26,11 @@ L_80CEC0:
         tay
         and     wTwoBoards
         beq     @ifPlayerNoMaskTwoBoards
-        lda     $08b6,y
+        lda     wWheelFrame,y
         eor     #$007e
         bra     @join
 @ifPlayerNoMaskTwoBoards:
-        lda     $08b6,y
+        lda     wWheelFrame,y
 @join:
         and     #$007e
         sec

@@ -220,9 +220,9 @@ L_808563:
         longai
         stz     $08ca
         stz     $08cc
-        stz     $08a6
+        stz     wShakeOffset
         stz     $08a8
-        stz     $08aa
+        stz     wShakeCounter
         stz     $08ac
         lda     #$a0ff
         ldx     #$003e

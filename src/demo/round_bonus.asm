@@ -21,14 +21,14 @@ L_8CF06A:
         plb
         longai
         lda     #$ffff
-        sta     $09fe
+        sta     wMessageActive
         sta     $098a
-        lda     $0b38
+        lda     wDropSetting
         cmp     #$0005
-        bne     @ifVar0b38IsNot5
+        bne     @ifDropSettingIsNot5
         lda     #$0002
         bra     @join
-@ifVar0b38IsNot5:
+@ifDropSettingIsNot5:
         cmp     #$0004
         bne     @ifAIsNot4
         lda     #$0001
@@ -87,7 +87,7 @@ L_8CF0D4:
         plb
         longai
         lda     #$ffff
-        sta     $09fe
+        sta     wMessageActive
         sta     $098a
         lda     $0a60
         pha

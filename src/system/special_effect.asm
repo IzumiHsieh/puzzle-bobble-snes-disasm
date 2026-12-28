@@ -29,7 +29,7 @@ L_85E2F9:
         longai
         lda     wTwoBoards
         bne     @return
-        stz     $0a18
+        stz     wEffectBusy
         jsr     L_85E325
         lda     .loword(D_85E2F7)
         lsr     a
@@ -109,14 +109,14 @@ StartSpecialEffect:
         and     #$000f
         sta     $0a30                   ; effect origin: pos
         pla
-        sta     $0a18
+        sta     wEffectBusy
         cmp     #$0009
         beq     Fire_Setup
         cmp     #$000a
         beq     Thunder_Setup
         cmp     #$000b
         beq     Water_Setup
-        stz     $0a18
+        stz     wEffectBusy
 
 L_85E39F:
         plb
@@ -260,7 +260,7 @@ RunSpecialEffect:
         longai
         lda     wTwoBoards
         bne     L_85E49D
-        lda     $0a18
+        lda     wEffectBusy
         beq     L_85E49D
         jsr     Effect_ApplyCell
         cmp     #$0009
@@ -286,7 +286,7 @@ Fire_Animate:
         ldy     $0a1e
         lda     .loword(D_85E70B),y
         bne     @ifTbl85E70BNonZero
-        stz     $0a18
+        stz     wEffectBusy
         bra     L_85E49D
 @ifTbl85E70BNonZero:
         dec     a
@@ -344,14 +344,14 @@ Thunder_Animate:
         dec     a
         cmp     #$0000
         bpl     @join
-        stz     $0a18
+        stz     wEffectBusy
         bra     @join
 @ifVar0a28Zero:
         inc     a
         inc     a
         cmp     #$00f0
         bmi     @join
-        stz     $0a18
+        stz     wEffectBusy
 @join:
         ora     $b0
         sta     $0a24
@@ -379,7 +379,7 @@ Water_Animate:
         sta     $0a24
         cmp     #$e000
         bcc     @ifABelowxE000
-        stz     $0a18
+        stz     wEffectBusy
         jmp     L_85E49D
 @ifABelowxE000:
         lda     #$0000
@@ -515,7 +515,7 @@ L_85E638:
         lda     wTwoBoards
         bne     @return
         jsr     L_85E325
-        lda     $0a18
+        lda     wEffectBusy
         cmp     #$0009
         beq     @join
         cmp     #$000a

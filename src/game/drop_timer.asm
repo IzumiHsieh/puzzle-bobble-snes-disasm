@@ -24,18 +24,18 @@ L_80AAE0:
         tax
         lda     f:D_80ABA1,x
         plx
-        adc     $08b2,y
+        adc     wColorCountBonus,y
         sta     wDropCountdown,y
         rts
 @twoHumans:
-        lda     $0a42,y
+        lda     wHandicap,y
         dec     a
         asl     a
         phx
         tax
         lda     f:D_80AB97,x
         plx
-        adc     $08b2,y
+        adc     wColorCountBonus,y
         sta     wDropCountdown,y
         rts
 
@@ -47,13 +47,13 @@ L_80AAE0:
 ReloadDropCountdown:
         lda     wSurvival
         bne     @survival
-        lda     $08b2,y
+        lda     wColorCountBonus,y
         clc
-        adc     $0b38
+        adc     wDropSetting
         sta     wDropCountdown,y
         rts
 @survival:
-        lda     $08b2,y
+        lda     wColorCountBonus,y
         clc
         adc     wSurvivalDropShots      ; survival: shots between drops
         sta     wDropCountdown,y
@@ -70,10 +70,10 @@ L_80AB2B:
         ora     wCpuLevel
         ora     wCpuLevel+2
         beq     @twoHumans
-        lda     $08ea,y
+        lda     wAttackNew,y
         sec
         sbc     #$0006
-        sta     $08ea,y
+        sta     wAttackNew,y
         rts
 @twoHumans:
         lda     wDemoMode
@@ -81,16 +81,16 @@ L_80AB2B:
         lda     #$0003
         bra     @haveIndex
 @notDemo:
-        lda     $0a42,y
+        lda     wHandicap,y
 @haveIndex:
         dec     a
         asl     a
         phx
         tax
         sec
-        lda     $08ea,y
+        lda     wAttackNew,y
         sbc     f:D_80ABB5,x
-        sta     $08ea,y
+        sta     wAttackNew,y
         plx
         rts
 
@@ -109,24 +109,24 @@ L_80AB62:
         lda     #$0003
         bra     @haveIndex
 @notDemo:
-        lda     $0a42,y
+        lda     wHandicap,y
 @haveIndex:
         dec     a
         asl     a
         phx
         tax
         clc
-        lda     $08ea,y
+        lda     wAttackNew,y
         adc     f:D_80ABBF,x
-        sta     $08ea,y
+        sta     wAttackNew,y
         plx
         rts
 @versus:
-        lda     $08ea,y
+        lda     wAttackNew,y
         inc     a
         inc     a
         inc     a
-        sta     $08ea,y
+        sta     wAttackNew,y
         rts
 
 ; ------------------------------------------------------------------------------

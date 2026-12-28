@@ -201,8 +201,8 @@ ModeMenu:
         stz     wCpuLevel
         stz     wCpuLevel+2
         lda     #$0003
-        sta     $0a42
-        sta     $0a44
+        sta     wHandicap
+        sta     wHandicap+2
         lda     $051a
         dec     a
         sta     $b0

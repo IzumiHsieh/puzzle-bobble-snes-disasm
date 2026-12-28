@@ -39,23 +39,23 @@ L_80C4A6:
         sta     wBtnFire
         rts
 @ifAZero:
-        lda     $0b04
+        lda     wButtonMap
         sta     wBtnRight
-        lda     $0b06
+        lda     wButtonMap+2
         sta     wBtnLeft
-        lda     $0b08
+        lda     wButtonMap+4
         sta     wBtnCenter
-        lda     $0b0a
+        lda     wButtonMap+6
         sta     wBtnOutward
-        lda     $0b0c
+        lda     wButtonMap+8
         sta     wBtnStepRight
-        lda     $0b0e
+        lda     wButtonMap+10
         sta     wBtnStepLeft
-        lda     $0b10
+        lda     wButtonMap+12
         sta     wBtnFire
         rts
 @ifANonZero:
-        lda     $0b12
+        lda     wButtonMap+14
         sta     wBtnRight
         lda     $0b14
         sta     wBtnLeft

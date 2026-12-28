@@ -101,7 +101,7 @@ L_80EAE2:
         cmp     #$fffd
         bne     @ifAIsNotxFFFD
         lda     #$0001
-        sta     $08f6,y
+        sta     wForcedShot,y
         inx
         inx
         bra     @loop3
@@ -390,7 +390,7 @@ L_80EDF6:
         lda     a:$0002,x
         bra     @return
 @ifTwoBoardsZero:
-        lda     $0a42,y
+        lda     wHandicap,y
         dec     a
         asl     a
         phx

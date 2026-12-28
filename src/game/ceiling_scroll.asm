@@ -193,7 +193,7 @@ L_8083E5:
         tay
         lda     f:wPlayer
         tax
-        lda     f:$0008a6,x
+        lda     f:wShakeOffset,x
         clc
         adc     $d0c0,y
         and     #$00ff

@@ -40,7 +40,7 @@ ReloadSoundBank:
         lda     hAPUIO0
         cmp     #$bbaa
         bne     @loop2
-        lda     $0992
+        lda     wStage
         dec     a
         pha
         lsr     a

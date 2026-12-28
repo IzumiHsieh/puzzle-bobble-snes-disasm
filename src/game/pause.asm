@@ -320,12 +320,12 @@ L_80C455:
         eor     #$0002
         and     wPlayer
         tay
-        lda     $08fe,y
-        beq     @skipIfVar08feZero
+        lda     wCpuChar,y
+        beq     @skipIfCpuCharZero
         tya
         eor     #$0002
         tay
-@skipIfVar08feZero:
+@skipIfCpuCharZero:
         lda     $0902,y
         ora     #$014e
         sta     wOamBuf+2,x

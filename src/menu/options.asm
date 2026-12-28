@@ -21,18 +21,18 @@ L_8FA781:
         bcs     @skipIfAAtLeast4
         dec     a
 @skipIfAAtLeast4:
-        sta     $0b38
+        sta     wDropSetting
         lda     $053a
-        sta     $0b3a
+        sta     wDifficulty
         lda     $053c
         asl     a
         inc     a
-        sta     $0b3c
+        sta     wMatchLength
         lda     $0540
-        sta     $0b3e
+        sta     wSoundMode
         lda     #$00fd
         sec
-        sbc     $0b3e
+        sbc     wSoundMode
         sta     $b0
         jsl     QueueSound
         rts

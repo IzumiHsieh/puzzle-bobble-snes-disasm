@@ -150,14 +150,14 @@ L_80A9C9:
         dey
         bne     @player2
 @clearLoop:
-        sta     $7ff000,x
+        sta     wDropAnimTimer,x
         dex
         dex
         bpl     @clearLoop
         plp
         rts
 @player2:
-        sta     $7ff020,x
+        sta     wDropAnimTimer+$20,x
         dex
         dex
         bpl     @player2
@@ -176,37 +176,37 @@ L_80A9EA:
         dey
         bne     @freeSlotLoop2
 @freeSlotLoop:
-        lda     $7ff000,x
+        lda     wDropAnimTimer,x
         beq     @store
         dex
         dex
         bne     @freeSlotLoop
 @store:
         lda     $b6
-        sta     $7ff000,x
+        sta     wDropAnimTimer,x
         lda     $b4
-        sta     $7ff040,x
+        sta     wDropAnimTimer+$40,x
         lda     $b2
-        sta     $7ff0c0,x
+        sta     wDropAnimTimer+$c0,x
         lda     $b0
-        sta     $7ff080,x
+        sta     wDropAnimTimer+$80,x
         plp
         rts
 @freeSlotLoop2:
-        lda     $7ff020,x
+        lda     wDropAnimTimer+$20,x
         beq     @store2
         dex
         dex
         bne     @freeSlotLoop2
 @store2:
         lda     $b6
-        sta     $7ff020,x
+        sta     wDropAnimTimer+$20,x
         lda     $b4
-        sta     $7ff060,x
+        sta     wDropAnimTimer+$60,x
         lda     $b2
-        sta     $7ff0e0,x
+        sta     wDropAnimTimer+$e0,x
         lda     $b0
-        sta     $7ff0a0,x
+        sta     wDropAnimTimer+$a0,x
         plp
         rts
 
@@ -224,7 +224,7 @@ L_80AA3C:
         dey
         bne     @slotLoop2
 @slotLoop:
-        lda     $7ff000,x
+        lda     wDropAnimTimer,x
         beq     @nextSlot
         pha
         ora     $b8
@@ -238,11 +238,11 @@ L_80AA3C:
         bne     @storeTimer
         dec     a
         sta     $ba
-        lda     $7ff040,x
+        lda     wDropAnimTimer+$40,x
         sta     $b4
-        lda     $7ff0c0,x
+        lda     wDropAnimTimer+$c0,x
         sta     $b2
-        lda     $7ff080,x
+        lda     wDropAnimTimer+$80,x
         sta     $b0
         lda     $b8
         pha
@@ -259,7 +259,7 @@ L_80AA3C:
         sta     $b8
         lda     #$0000
 @storeTimer:
-        sta     $7ff000,x
+        sta     wDropAnimTimer,x
 @nextSlot:
         dex
         dex
@@ -267,7 +267,7 @@ L_80AA3C:
         plp
         rts
 @slotLoop2:
-        lda     $7ff020,x
+        lda     wDropAnimTimer+$20,x
         beq     @nextSlot2
         pha
         ora     $b8
@@ -281,11 +281,11 @@ L_80AA3C:
         bne     @storeTimer2
         dec     a
         sta     $ba
-        lda     $7ff060,x
+        lda     wDropAnimTimer+$60,x
         sta     $b4
-        lda     $7ff0e0,x
+        lda     wDropAnimTimer+$e0,x
         sta     $b2
-        lda     $7ff0a0,x
+        lda     wDropAnimTimer+$a0,x
         sta     $b0
         lda     $b8
         pha
@@ -302,7 +302,7 @@ L_80AA3C:
         sta     $b8
         lda     #$0000
 @storeTimer2:
-        sta     $7ff020,x
+        sta     wDropAnimTimer+$20,x
 @nextSlot2:
         dex
         dex

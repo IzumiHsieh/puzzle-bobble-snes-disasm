@@ -197,10 +197,10 @@ L_8FEC4D:
         stz     $0372
         lda     $04da
         inc     a
-        sta     $0a42
+        sta     wHandicap
         lda     $04dc
         inc     a
-        sta     $0a44
+        sta     wHandicap+2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -208,10 +208,10 @@ L_8FEC4D:
 ; [ L_8FEC89 ]  $8FEC89
 
 L_8FEC89:
-        lda     $0a42
+        lda     wHandicap
         dec     a
         sta     $04da
-        lda     $0a44
+        lda     wHandicap+2
         dec     a
         sta     $04dc
         jsl     L_8F811F

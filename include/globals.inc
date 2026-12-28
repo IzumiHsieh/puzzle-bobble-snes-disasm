@@ -91,9 +91,9 @@
 .global D_8CF392
 .global L_8CF98A
 .global L_8CFA53
-.global L_8CFB95
-.global L_8CFBB9
-.global L_8CFBDA
+.global ResetPauseCode
+.global RecordPauseCode
+.global CheckPauseCode
 ; defined in "menu"
 .global L_8F8000
 .global L_8F80A6
