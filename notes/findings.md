@@ -8,6 +8,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [RNG](#rng) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
+[Graphics and palettes](#graphics-and-palettes) ·
 [Sprites](#sprites) ·
 [RAM](#ram) · [ACE](#ace) · [Tools](#tools)
 
@@ -111,6 +112,18 @@ Code in `src/system/cpu_player.asm`.
   of an aim error of -3 or +1.
 - Calls the RNG up to 4 times per shot.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
+
+## Graphics and palettes
+- Screen setup is Mode 1. Compressed art (`DecompressGfx`) unpacks in 32-byte blocks: one
+  4-bit tile, or two 2-bit tiles.
+- Round backgrounds are a 2-bit layer: art at VRAM `$05e0`, a raw 32x28 tilemap (the game
+  adds `$bb` to each nonzero entry, which gives the tile number) and 32 colors from color 0.
+- Tables at `$80:c55f`-`$80:c91f` (`round_bg.asm`) hold a one-board and a two-board pointer
+  for each of 16 backgrounds. Background 12 is the gears (rounds 51-57), 15 is survival.
+- Palettes are 15-bit words, red in the low bits. `wPalBuf` (`$061a`) is the shadow copy.
+- `make rip` draws the one-board scenery to `assets/gfx/backgrounds`. The preview shows the
+  scenery layer only, without the frame, HUD or sprites. Two-board art is labeled but not drawn.
+- Still grayscale: sprites and other art.
 
 ## Sprites
 From static reading.

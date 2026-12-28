@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from gfx import decompress, tiles_png
+from gfx import background_png, decompress, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -89,8 +89,17 @@ def main():
         address = int(item['address'], 16)
         offset = (address >> 16 & 0x7f) * 0x8000 + (address & 0x7fff)
         data = rom[offset:offset + item['packed']]
-        write_new('assets/gfx/%s.lz' % item['address'], data)
-        write_new('assets/gfx/%s.png' % item['address'], tiles_png(decompress(data)))
+        kind = item.get('type', 'tiles')
+        name = 'assets/gfx/%s' % item['address']
+        if kind == 'tiles':
+            write_new(name + '.lz', data)
+            write_new(name + '.png', tiles_png(decompress(data), item.get('bpp', 4)))
+        else:
+            write_new(name + '.' + kind, data)
+
+    # round backgrounds in color, put together from the tables the game uses
+    for index in range(16):
+        write_new('assets/gfx/backgrounds/bg%02d.png' % index, background_png(rom, index))
 
     with open('assets/.ripped', 'w') as f:
         f.write(hashlib.sha1(rom).hexdigest() + '\n')
