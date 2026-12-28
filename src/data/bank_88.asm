@@ -52,6 +52,9 @@ BgMap_88A179:
         .incbin "assets/gfx/88A179.map"
 BgPal_88A879:
         .incbin "assets/gfx/88A879.pal"
+; graphics: bubbles, 8-bit tiles. 1536 bytes per cell value (1-12), each with
+; 4 images of 24x16 pixels shifted right by 0, 2, 4 and 6
+BallTiles:
 D_88A8B9:
         .incbin "assets/data/bank_88/888000.bin", $28b9, $0010
 D_88A8C9:

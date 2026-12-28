@@ -589,6 +589,8 @@ L_8087B9:
 
 ; [ L_80882C ]  $80882C
 
+; draws one bubble into the 256-color playfield buffer in bank $7f
+BlitBall:
 L_80882C:
         php
         phb

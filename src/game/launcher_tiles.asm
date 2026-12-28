@@ -12,6 +12,8 @@
 
 ; [ L_80CEC0 ]  $80CEC0
 
+; launcher wheel: copies the tilemap frame for the current angle
+DrawWheel:
 L_80CEC0:
         php
         phb

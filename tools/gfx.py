@@ -66,6 +66,10 @@ def _png(width, height, rgb_rows):
 
 def background_png(rom, index):
     """Draw the one-board scenery of background `index` as the game loads it."""
+    return _png(256, 224, _background_rows(rom, index))
+
+
+def _background_rows(rom, index):
     def pointer(table):
         entry = _offset(table + 6 * index)
         return _offset(int.from_bytes(rom[entry:entry + 3], 'little'))
@@ -99,7 +103,7 @@ def background_png(rom, index):
                 pos = (cell % 32 * 8 + x) * 3
                 rows[cell // 32 * 8 + y][pos:pos + 3] = bytes(
                     (color >> shift & 31) * 255 // 31 for shift in (0, 5, 10))
-    return _png(256, 224, rows)
+    return rows
 
 
 # ---- sprites ----------------------------------------------------------------
@@ -214,3 +218,164 @@ def sprite_pngs(rom):
                 0x850000 | start, (end - start) // 16, base,
                 lambda frame, tile: (art, tile - 0x180) if tile >= 0x180 else (common, tile),
                 lambda attr: colors if attr & 0x1ff >= 0x180 else palettes[attr >> 9 & 7])
+
+
+# ---- playfield: bubbles, box, launcher wheel and arrow ----------------------
+
+BALL_TILES = 0x88A8B9       # 1536 bytes per cell value, 4 pre-shifted images
+BALL_MASK = 0x8383A2        # 4 images, a zero pixel means "draw the bubble"
+FRAME_TILES = 0x8389A2      # 4-bit tiles for the launcher, VRAM tile 4 onwards
+WHEEL_MAPS = 0x839002       # 24 frames of 14 tilemap words
+ARROW_TILES = 0x8392C2      # 64 frames of 11 tiles
+ARROW_OFFSETS = 0x80AC5A    # per angle: offset into ARROW_TILES
+ARROW_POSITIONS = 0x80AD5A  # per angle: 11 position words
+BOX_MAPS = 0x80C61F         # per background: tilemap of the top bar and floor
+PILLAR_MAPS = 0x80C7FF      # per background: tilemap of one side pillar
+BACKGROUND_STYLES = 0x80C97F
+
+
+def _word(rom, address):
+    start = _offset(address)
+    return rom[start] | rom[start + 1] << 8
+
+
+def _long(rom, address):
+    start = _offset(address)
+    return int.from_bytes(rom[start:start + 3], 'little')
+
+
+def _screen_colors(rom, index):
+    """The 256 colors of a one-player round, as L_80CCC5 and the sprites set them."""
+    words = [0] * 256
+
+    def put(first, address, count):
+        words[first:first + count] = [_word(rom, address + 2 * n) for n in range(count)]
+
+    put(32, _long(rom, 0x80C5BF + 6 * index), 32)
+    put(0, _long(rom, 0x80C8BF + 6 * index), 32)
+    put(28, 0x829B63, 4)
+    for n, address in enumerate(OBJ_PALETTES):
+        put(128 + 16 * n, address, 16)
+        if n < 4:
+            put(64 + 16 * n, address, 16)
+    return [bytes((c >> s & 31) * 255 // 31 for s in (0, 5, 10)) for c in words]
+
+
+def _tile(data, number, bpp):
+    """One tile as 8 rows of 8 color numbers."""
+    tile = data[number * 8 * bpp:(number + 1) * 8 * bpp]
+    if len(tile) < 8 * bpp:
+        return [[0] * 8 for _ in range(8)]
+    return [[sum((tile[16 * (p // 2) + 2 * y + (p & 1)] >> (7 - x) & 1) << p
+                 for p in range(bpp)) for x in range(8)] for y in range(8)]
+
+
+def _plot(rows, x, y, color):
+    if 0 <= y < len(rows) and 0 <= x < len(rows[0]) // 3:
+        rows[y][3 * x:3 * x + 3] = color
+
+
+def _put_tile(rows, pixels, x, y, colors, base=0, flip_x=False, flip_y=False):
+    for py in range(8):
+        for px in range(8):
+            value = pixels[7 - py if flip_y else py][7 - px if flip_x else px]
+            if value:
+                _plot(rows, x + px, y + py, colors[base + value])
+
+
+def _draw_ball(rows, rom, value, x, y, colors):
+    """Cell value 1-12. The image is 3 x 2 tiles, stored column by column."""
+    art = rom[_offset(BALL_TILES) + 1536 * value:][:384]
+    mask = rom[_offset(BALL_MASK):][:384]
+    for t in range(6):
+        pixels, holes = _tile(art, t, 8), _tile(mask, t, 8)
+        for py in range(8):
+            for px in range(8):
+                if not holes[py][px]:
+                    _plot(rows, x + t // 2 * 8 + px, y + t % 2 * 8 + py,
+                          colors[pixels[py][px]])
+
+
+def bubbles_png(rom):
+    """Cell values 1 to 12, left to right."""
+    colors = _screen_colors(rom, 0)
+    rows = _canvas(12 * 20, 20)
+    for value in range(1, 13):
+        _draw_ball(rows, rom, value, (value - 1) * 20 + 2, 2, colors)
+    return _png(12 * 20, 20, rows)
+
+
+def _draw_arrow(rows, rom, angle, colors, dx=0, dy=0):
+    index = (angle ^ 0x7f) & 0x7f
+    flip = bool((angle ^ 0x7f) & 0x40)
+    art = rom[_offset(ARROW_TILES) + _word(rom, ARROW_OFFSETS + 2 * index):][:11 * 32]
+    for n in range(11):
+        position = (_word(rom, ARROW_POSITIONS + 22 * index + 2 * n) + 0x9158) & 0xffff
+        _put_tile(rows, _tile(art, n, 4), (position & 0xff) + dx,
+                  (position >> 8) + dy, colors, 128 + 16 * 4, flip)
+
+
+def arrow_png(rom):
+    """The arrow at every 12th angle, from 4 (far left) to 124."""
+    colors = _screen_colors(rom, 0)
+    angles = range(4, 125, 12)
+    rows = _canvas(len(angles) * 64, 96)
+    for n, angle in enumerate(angles):
+        # the pivot is at about (128, 166) on the screen
+        _draw_arrow(rows, rom, angle, colors, n * 64 + 32 - 128, 48 - 166)
+    return _png(len(angles) * 64, 96, rows)
+
+
+def playfield_png(rom, index, angle=64):
+    """Scenery, box, launcher wheel and arrow of a one-player round."""
+    colors = _screen_colors(rom, index)
+    # the scenery layer is not scrolled, so it shows one line higher than the box
+    rows = _background_rows(rom, index)
+    rows = rows[1:] + rows[-1:]
+
+    vram = bytearray(0x10000)
+
+    def upload(word_address, data):
+        vram[2 * word_address:2 * word_address + len(data)] = data
+
+    start = _offset(FRAME_TILES)
+    upload(0x0040, rom[start:start + 0x660])
+    upload(0x0960, _stream(rom, _long(rom, 0x80C55F + 6 * index))[:0xA00])
+    upload(0x1000, _stream(rom, _long(rom, 0x80C73F + 6 * index))[:0x280])
+
+    def cell(entry, column, row):
+        # below the box the game scrolls the layer up by 24 lines
+        y = row * 8 if row < 21 else row * 8 - 24
+        _put_tile(rows, _tile(vram, entry & 0x3ff, 4), column * 8, y, colors,
+                  (entry >> 10 & 7) * 16, entry & 0x4000, entry & 0x8000)
+
+    box = _long(rom, BOX_MAPS + 6 * index)
+    for first_row, offset, count in ((3, 0, 0x20), (24, 0x100, 0xA0), (29, 0x40, 0x60)):
+        for n in range(count):
+            entry = _word(rom, box + offset + 2 * n)
+            if entry:
+                cell(entry + 0x895, n % 32, first_row + n // 32)
+
+    # side pillars: a 17-row map of 256-color tiles, mirrored for the right side
+    pillar = _long(rom, PILLAR_MAPS + 6 * index)
+    mirror = (_word(rom, BACKGROUND_STYLES + 2 * index) & 0x10) << 10
+    for n in range(17):
+        entry = _word(rom, pillar + 2 * n)
+        if entry:
+            entry += 0x7f
+        for column, value in ((9, entry), (22, entry ^ mirror)):
+            if value & 0x3ff:
+                pixels = _tile(vram[0x2000:], (value & 0x3ff) - 0x80, 8)
+                _put_tile(rows, pixels, column * 8, (4 + n) * 8, colors, 0,
+                          value & 0x4000, value & 0x8000)
+
+    frame = ((angle & 0x7e) % 0x30) // 2
+    offsets = (0x004, 0x042, 0x044, 0x080, 0x082, 0x084, 0x00a,
+               0x00c, 0x04a, 0x04c, 0x04e, 0x08a, 0x08c, 0x08e)
+    for n, offset in enumerate(offsets):
+        word = 0x5ee0 - 0x5c00 + (0xd8 + offset) // 2
+        entry = (_word(rom, WHEEL_MAPS + 28 * frame + 2 * n) + 0x0c03) & 0xffff
+        cell(entry, word % 32, word // 32)
+
+    _draw_arrow(rows, rom, angle, colors)
+    return _png(256, 224, rows)

@@ -7,6 +7,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Shooting, popping and falling](#shooting-popping-and-falling) · [Aiming and shooting](#aiming-and-shooting) ·
 [RNG](#rng) · [Ball color](#ball-color-from-the-rng) ·
 [Balls from below](#balls-dropped-from-below) ·
+[Playfield graphics](#playfield-graphics) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Graphics and palettes](#graphics-and-palettes) ·
@@ -205,6 +206,24 @@ From static reading.
 - Both builders write fixed sprite slots, so neither can overflow sprite memory.
 
 Not checked closely: menu, ending, pause and other round-end sprite code.
+
+## Playfield graphics
+`make rip` draws these into `assets/gfx/playfield`.
+
+- **Screen split** (`SetupPlayfieldHdma`): lines 32-165 are in video mode 4. BG1 is a
+  256-color picture of the board that the game draws itself in bank `$7f`, BG2 is the
+  2-bit scenery. The rest of the screen is in mode 1.
+- **Bubbles** (`BallTiles`, `$88:a8b9`): not tiles on a grid. `BlitBall` copies them into
+  the picture. Each cell value 1-12 has 1536 bytes: four 24x16 images, shifted right by
+  0, 2, 4 and 6 pixels. `BallMask` is shared by all of them. Values above 12 have no
+  image, so they would draw unrelated data.
+- **Box**: the top bar and floor are 4-bit tiles (`BgHudTilesTbl`) placed by `BoxMapTbl`.
+  The side pillars are 256-color tiles (`BgTiles1000Tbl`) placed by `PillarMapTbl`, mirrored
+  for the right side. Each background has its own.
+- **Launcher wheel**: background tiles (`LauncherTiles`), 24 tilemap frames (`WheelMaps`).
+  It repeats every 48 angle steps.
+- **Arrow**: 11 sprites of 8x8 (`ArrowTiles`, `ArrowOffsetTbl`, `ArrowPosTbl`), one frame
+  for every second angle and its mirror image.
 
 ## RAM
 | Address | Use |

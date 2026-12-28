@@ -20,6 +20,9 @@ L_809AC5:
 
 ; [ L_809AC9 ]  $809AC9
 
+; per-scanline tables. lines 32-165 use video mode 4, where BG1 is a
+; 256-color picture of the board that the game draws itself
+SetupPlayfieldHdma:
 L_809AC9:
         php
         longai

@@ -23,6 +23,8 @@ D_80ABD9:
 
 ; [ L_80ABDD ]  $80ABDD
 
+; aim arrow: picks the frame for wAimAngle and builds its sprites
+DrawArrow:
 L_80ABDD:
         php
         phb
@@ -97,7 +99,11 @@ L_80ABDD:
 
 ; $80AC5A-$80B859 (3072 bytes)
 
+; per angle: offset of the arrow frame in ArrowTiles
+ArrowOffsetTbl:
 D_80AC5A:
         .incbin "assets/data/bank_80/80ac5a.bin", $0000, $0100
+; per angle: screen position of the 11 arrow sprites
+ArrowPosTbl:
 D_80AD5A:
         .incbin "assets/data/bank_80/80ac5a.bin", $0100
