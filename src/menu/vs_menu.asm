@@ -382,7 +382,7 @@ L_8FE66B:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @e6ab:
         stz     $0370
         stz     $0372
@@ -463,7 +463,7 @@ L_8FE66B:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsl     L_8FF281
         stz     $b0
         dec     $b0
@@ -687,7 +687,7 @@ L_8FE770:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @e975:
         stz     $04d6
         stz     $04da
@@ -758,7 +758,7 @@ L_8FE770:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         ldx     #$001e
 @ea1a:
         jsl     L_8584A5
@@ -829,7 +829,7 @@ L_8FE770:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04da
         inc     a
         and     #$0001

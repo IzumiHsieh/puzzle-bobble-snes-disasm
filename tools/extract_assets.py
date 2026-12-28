@@ -7,6 +7,7 @@ import os
 import sys
 
 from level_codec import to_json
+from sound import samples as sound_samples, wav
 from title_codec import logo_png, text_file as title_text
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
@@ -142,6 +143,11 @@ def main():
     lines = [(row, column, rom[a:rom.index(0, a)].decode('ascii').replace('@', '\xa9'))
              for (row, column), a in zip(((21, 11), (24, 4), (25, 6)), (0x79db6, 0x79dcc, 0x79de5))]
     write_new('assets/title/title.txt', title_text(lines))
+
+    # sound samples, to listen to (the build does not read these back)
+    streams = [rom[a:] for a in (0x58000, 0x60000, 0x5df58, 0x664b0)]
+    for name, pcm, rate, loop in sound_samples(streams):
+        write_new('assets/sound/samples/%s.wav' % name, wav(pcm, rate, loop))
 
     for name, png in sprite_pngs(rom):
         write_new('assets/gfx/sprites/%s.png' % name, png)

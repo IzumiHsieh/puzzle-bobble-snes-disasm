@@ -146,17 +146,17 @@ Init:
         sta     $c0
         lda     #^SoundData1
         sta     $c2
-        jsl     L_858B10
+        jsl     UploadSoundData
         lda     #.loword(SoundData2)
         sta     $c0
         lda     #^SoundData2
         sta     $c2
-        jsl     L_858B10
+        jsl     UploadSoundData
         lda     #.loword(SoundData3)
         sta     $c0
         lda     #^SoundData3
         sta     $c2
-        jsl     L_858B10
+        jsl     UploadSoundData
         jsl     L_85BA4A
         jsr     L_85899D
         shorta

@@ -34,7 +34,7 @@ L_8FA781:
         sec
         sbc     $0b3e
         sta     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         rts
 
 ; ------------------------------------------------------------------------------
@@ -360,7 +360,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         dec     $04d8
         bpl     @aa1c
         lda     $0530
@@ -375,7 +375,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         inc     $04d8
         lda     $04d8
         cmp     $0530
@@ -403,7 +403,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @aa75:
         lda     $04e0
         and     #$8180
@@ -423,7 +423,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
 @aaa2:
         lda     $04e0
         and     #$9080
@@ -452,7 +452,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         dec     $04d8
         bpl     @aaed
         lda     $0530
@@ -467,7 +467,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         inc     $04d8
         lda     $04d8
         cmp     $0530
@@ -485,7 +485,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         asl     a
         tax
@@ -505,7 +505,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         asl     a
         tax
@@ -539,7 +539,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         dec     $04f0
         bpl     @abb5
         lda     $0532
@@ -554,7 +554,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         inc     $04f0
         lda     $04f0
         cmp     $0532
@@ -572,7 +572,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04f0
         asl     a
         tax
@@ -592,7 +592,7 @@ L_8FA99A:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04f0
         asl     a
         tax

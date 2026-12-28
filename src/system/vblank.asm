@@ -56,7 +56,7 @@ VBlank_Update:
         jsl     RngNext                 ; RNG: once per video frame, paused or not
         jsr     ReadPads
         longai
-        jsl     L_85B8ED
+        jsl     UpdateSound
         jsr     L_858487
         jmp     L_8581F9
 

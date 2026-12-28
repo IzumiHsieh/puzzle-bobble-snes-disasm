@@ -200,7 +200,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         cmp     #$0020
         bne     @b772
@@ -246,7 +246,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04ec
         beq     @b7cd
         dec     a
@@ -279,7 +279,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         cmp     #$0022
         beq     @b815
@@ -356,7 +356,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$0005
         sta     $b0
         stz     $b2
@@ -386,7 +386,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         ldx     #$001e
 @b914:
         jsl     L_8584A5
@@ -396,7 +396,7 @@ PasswordScreen:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d2
         sta     $b0
         lda     $04d4
@@ -447,7 +447,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         tax
         lda     f:D_8FB5A6,x
@@ -462,7 +462,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         tax
         lda     f:D_8FB5CA,x
@@ -480,7 +480,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         pha
         and     #$fff8
@@ -506,7 +506,7 @@ PasswordScreen:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04d8
         pha
         and     #$fff8

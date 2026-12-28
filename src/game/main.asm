@@ -183,7 +183,7 @@ L_808019:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$ffff
         sta     $b0
         jmp     L_808019

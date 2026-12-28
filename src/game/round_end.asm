@@ -56,13 +56,13 @@ LoseSequence:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$0011
         sta     $b6
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsr     L_80F4EF
         jsr     L_80FA16
         lda     #$0070
@@ -121,7 +121,7 @@ L_80F293:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsr     L_80F4EF
         jsr     L_80FA16
         lda     #$0070

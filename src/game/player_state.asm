@@ -81,7 +81,7 @@ State01_Aim:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         inc     wBossShots              ; shots since last boss drop
         lda     #$0002
         jsl     L_80EA3D
@@ -139,7 +139,7 @@ State02_Flight:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         pla
         pla
         pla
@@ -163,7 +163,7 @@ State02_Flight:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         pla
         pla
         pla
@@ -568,7 +568,7 @@ L_80A3C6:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$000b
         sta     $0832
         lda     #$000a
@@ -613,7 +613,7 @@ State07_AfterShot:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsr     L_80AAE0
         phy
         jsl     CeilingDrop
@@ -798,7 +798,7 @@ L_80A561:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$0008
         sta     $0832
         lda     #$000a
@@ -1137,7 +1137,7 @@ State06_DropFloating:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     #$000c
         sta     $0832
         lda     #$000a

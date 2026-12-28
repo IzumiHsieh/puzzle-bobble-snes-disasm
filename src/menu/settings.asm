@@ -123,7 +123,7 @@ L_8FAD32:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         ldx     #$001e
 @ad45:
         jsl     L_8584A5
@@ -133,7 +133,7 @@ L_8FAD32:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsr     L_8FAC52
         jsr     L_8FA781
         rts
@@ -243,7 +243,7 @@ L_8FAD60:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         ldx     #$001e
 @ae5b:
         jsl     L_8584A5
@@ -450,7 +450,7 @@ L_8FAF97:
         sec
         sbc     $0b3e
         sta     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         rtl
 
 ; ------------------------------------------------------------------------------

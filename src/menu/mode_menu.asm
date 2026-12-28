@@ -55,7 +55,7 @@ ModeMenu:
         sta     $b6
         stz     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         jsr     L_8F9904
         lda     #.loword(Gfx_82A634)
         sta     $c0
@@ -157,7 +157,7 @@ ModeMenu:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         ldx     #$001e
 @a5b1:
         jsl     L_8584A5
@@ -239,7 +239,7 @@ ModeMenu:
         lda     #$0009
         sta     $b4
         stz     $b0
-        jsl     L_85B8BB
+        jsl     QueueSound
         lda     $04e0
         and     #$0800
         beq     @a67e
