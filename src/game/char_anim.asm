@@ -70,12 +70,12 @@ CharacterAnimScripts:
         plb
         longai
         ldy     wPlayer
-        lda     $08fe,y
-        beq     @ifVar08feZero
+        lda     wCpuChar,y
+        beq     @ifCpuCharZero
         plb
         plp
         jml     L_85BFA4
-@ifVar08feZero:
+@ifCpuCharZero:
         lda     $0924,y
         dec     a
         bne     @skipIfVar0924IsNot1
@@ -163,12 +163,12 @@ CharacterDraw:
         plb
         longai
         ldy     wPlayer
-        lda     $08fe,y
-        beq     @ifVar08feZero
+        lda     wCpuChar,y
+        beq     @ifCpuCharZero
         plb
         plp
         jml     OppDraw
-@ifVar08feZero:
+@ifCpuCharZero:
         lda     #$a834
         sta     $b0
         lda     .loword(D_80E333),y
@@ -482,11 +482,11 @@ StartResultAnim:
         tax
         lda     #$ffff
         sta     $0906
-        lda     $08fe,y
-        beq     @ifVar08feZero
+        lda     wCpuChar,y
+        beq     @ifCpuCharZero
         jsl     OppStartResultAnim
         bra     @return
-@ifVar08feZero:
+@ifCpuCharZero:
         txa
         asl     a
         asl     a
@@ -525,11 +525,11 @@ L_80EA3D:
         longai
         ldy     wPlayer
         tax
-        lda     $08fe,y
-        beq     @ifVar08feZero
+        lda     wCpuChar,y
+        beq     @ifCpuCharZero
         jsl     L_85C096
         bra     @return
-@ifVar08feZero:
+@ifCpuCharZero:
         txa
         asl     a
         asl     a
@@ -561,11 +561,11 @@ L_80EA75:
         plb
         longai
         ldy     wPlayer
-        lda     $08fe,y
-        beq     @ifVar08feZero
+        lda     wCpuChar,y
+        beq     @ifCpuCharZero
         jsl     L_85C0BE
         bra     @return
-@ifVar08feZero:
+@ifCpuCharZero:
         lda     $b0
         sta     $0930,y
         beq     @return

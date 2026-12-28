@@ -63,6 +63,21 @@ From static reading.
 - `wPlayerState` 1 means a shot was requested and can wait while launching is blocked.
   For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
 
+## Codes entered while paused
+
+*Checked in an emulator.* Pause, press the buttons one at a time, then unpause.
+Code: `pause_code.asm`.
+
+| Buttons | Effect |
+|---|---|
+| B, A, L, A, B, A, R, A | toggles the aim guide (on by default in one-player rounds 1-50) |
+| Up, Left, Down, X, Y, B, A | survival mode only: the computer plays; enter again to stop |
+
+The presses go into an 8-entry ring (`wPauseCodeBuf`) that is cleared on each
+pause. The first code must therefore end on the 8th, 16th, ... press. The second
+is 7 presses with the 8th entry still empty, so it must be the first thing
+pressed after pausing.
+
 ## RNG
 - `seed = 5*seed + 1` (16 bits, at `$0332`).
 - One call per video frame in `VBlank_Update` (`$85:843e`), paused or not
@@ -426,6 +441,9 @@ A note's pitch is `pitch[note] * tune / 256`, so a sample has no rate of its own
 The WAV files use note 48.
 
 ## RAM
+The full list of named variables is in `include/ram.inc`. Code that still uses a
+plain address has a purpose that is not known yet.
+
 | Address | Use |
 |---|---|
 | `$0332` | RNG seed |

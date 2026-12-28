@@ -340,7 +340,7 @@ L_80FDBF:
 .a16
         lda     $09bc,y
         beq     L_80FE32
-        lda     $08a6,y
+        lda     wShakeOffset,y
         xba
         eor     #$ffff
         sec
@@ -372,7 +372,7 @@ L_80FDEC:
 @skipIfTwoBoardsNonZero:
         lda     $09d0
         bne     L_80FE32
-        lda     $08a6,y
+        lda     wShakeOffset,y
         xba
         eor     #$ffff
         sec

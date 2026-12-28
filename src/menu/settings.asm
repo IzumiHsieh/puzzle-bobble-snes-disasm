@@ -18,8 +18,8 @@ L_8FAC52:
         lda     #$0000
         tax
 @loop:
-        sta     $0b04,x
-        sta     $0b12,x
+        sta     wButtonMap,x
+        sta     wButtonMap+14,x
         inx
         inx
         cpx     #$000e
@@ -34,19 +34,19 @@ L_8FAC52:
         dec     a
         bne     @ifCountNonZero
         lda     f:D_8FA76D
-        sta     $0b04,x
+        sta     wButtonMap,x
         lda     f:D_8FA76F
-        sta     $0b06,x
+        sta     wButtonMap+2,x
         lda     f:D_8FA771
-        sta     $0b08,x
+        sta     wButtonMap+4,x
         lda     f:D_8FA773
-        sta     $0b0a,x
+        sta     wButtonMap+6,x
         bra     @skipIfVar0b20Zero
 @ifCountNonZero:
         lda     f:D_8FA76D
-        sta     $0b0c,x
+        sta     wButtonMap+8,x
         lda     f:D_8FA76F
-        sta     $0b0e,x
+        sta     wButtonMap+10,x
 @skipIfVar0b20Zero:
         ldx     $b0
         lda     $0b22,x
@@ -55,27 +55,27 @@ L_8FAC52:
         dec     a
         bne     @ifCountNonZero2
         lda     f:D_8FA775
-        ora     $0b04,x
-        sta     $0b04,x
+        ora     wButtonMap,x
+        sta     wButtonMap,x
         lda     f:D_8FA777
-        ora     $0b06,x
-        sta     $0b06,x
+        ora     wButtonMap+2,x
+        sta     wButtonMap+2,x
         bra     @skipIfVar0b22Zero
 @ifCountNonZero2:
         dec     a
         bne     @ifCountNonZero3
         lda     f:D_8FA775
-        ora     $0b0c,x
-        sta     $0b0c,x
+        ora     wButtonMap+8,x
+        sta     wButtonMap+8,x
         lda     f:D_8FA777
-        ora     $0b0e,x
-        sta     $0b0e,x
+        ora     wButtonMap+10,x
+        sta     wButtonMap+10,x
         bra     @skipIfVar0b22Zero
 @ifCountNonZero3:
         lda     f:D_8FA775
         ora     f:D_8FA777
-        ora     $0b10,x
-        sta     $0b10,x
+        ora     wButtonMap+12,x
+        sta     wButtonMap+12,x
 @skipIfVar0b22Zero:
         inc     $b0
         inc     $b0
@@ -97,8 +97,8 @@ L_8FAC52:
         plx
         lda     f:D_8FA779,x
         plx
-        ora     $0b04,x
-        sta     $0b04,x
+        ora     wButtonMap,x
+        sta     wButtonMap,x
 @skipIfVar0b20Zero2:
         inc     $b0
         inc     $b0
@@ -147,18 +147,18 @@ L_8FAD60:
         jsl     L_8584A5
         lda     #$0005
         sec
-        sbc     $0b38
+        sbc     wDropSetting
         cmp     #$0002
         bcc     @skipIfTbl8584A5ResultBelow2
         dec     a
 @skipIfTbl8584A5ResultBelow2:
         sta     $0538
-        lda     $0b3a
+        lda     wDifficulty
         sta     $053a
-        lda     $0b3c
+        lda     wMatchLength
         lsr     a
         sta     $053c
-        lda     $0b3e
+        lda     wSoundMode
         sta     $0540
         lda     $b4
         and     #$0001
@@ -368,7 +368,7 @@ L_8FAE9B:
         inx
         cpx     #$000c
         bne     @loop
-        lda     $0b38
+        lda     wDropSetting
         cmp     #$0005
         beq     @join
         cmp     #$0004
@@ -377,10 +377,10 @@ L_8FAE9B:
         beq     @join
         bra     @join3
 @join:
-        lda     $0b3a
+        lda     wDifficulty
         cmp     #$0003
         bcs     @join3
-        lda     $0b3c
+        lda     wMatchLength
         cmp     #$0001
         beq     @join2
         cmp     #$0003
@@ -391,7 +391,7 @@ L_8FAE9B:
         beq     @join2
         bra     @join3
 @join2:
-        lda     $0b3e
+        lda     wSoundMode
         cmp     #$0002
         bcs     @join3
         rts
@@ -410,7 +410,7 @@ L_8FAF97:
         ldx     #$0000
 @loop:
         lda     f:D_8FA743,x
-        sta     $0b38,x
+        sta     wDropSetting,x
         inx
         inx
         cpx     #$0008
@@ -448,7 +448,7 @@ L_8FAF97:
         jsr     L_8FAC52
         lda     #$00fd
         sec
-        sbc     $0b3e
+        sbc     wSoundMode
         sta     $b0
         jsl     QueueSound
         rtl

@@ -50,12 +50,12 @@ QueueSound:
 UpdateSound:
         php
         longai
-        lda     $0830
+        lda     wDelaySoundTimer
         beq     @send
         dec     a
-        sta     $0830
+        sta     wDelaySoundTimer
         bne     @send
-        lda     $0832
+        lda     wDelaySoundId
         sta     $b6
         lda     #$0009
         sta     $b4

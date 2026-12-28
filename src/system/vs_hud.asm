@@ -46,11 +46,11 @@ L_85F44B:
 @skipIfCountBelow5:
         sta     $0964
         ldx     #$0004
-        ldy     $095c
+        ldy     wWins
         lda     #$1cd0
         jsr     L_85F47E
         ldx     #$0024
-        ldy     $095e
+        ldy     wWins+2
         lda     #$1cd3
 
 ; ------------------------------------------------------------------------------
@@ -112,9 +112,9 @@ L_85F4CC:
         phk
         plb
         longai
-        lda     $0960
+        lda     wTotalWins
         xba
-        ora     $0962
+        ora     wTotalWins+2
         sta     $b0
         ldx     #$000e
         clc

@@ -57,7 +57,7 @@ L_80F620:
         lda     .loword(D_80F5E1),y
         sta     $b0
         ldy     wPlayer
-        lda     $08a6,y
+        lda     wShakeOffset,y
         eor     #$00ff
         inc     a
         and     #$00ff

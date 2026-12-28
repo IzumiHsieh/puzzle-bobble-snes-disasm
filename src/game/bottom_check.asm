@@ -17,7 +17,7 @@ CheckBoardLost:
         php
         longai
         ldy     wPlayer
-        lda     $084e,y
+        lda     wHoldLossCheck,y
         bne     @notLost
         lda     wTwoBoards
         beq     @scanRows

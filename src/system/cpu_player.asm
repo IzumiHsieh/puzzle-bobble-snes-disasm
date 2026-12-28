@@ -28,26 +28,26 @@ CpuInit:
         ldy     wCpuLevel
         lda     .loword(CpuCharacterTbl),y
         and     #$00ff
-        sta     $08fe
+        sta     wCpuChar
         ldy     wCpuLevel+2
         lda     .loword(CpuCharacterTbl),y
         and     #$00ff
-        sta     $0900
-        stz     $0ac0
+        sta     wCpuChar+2
+        stz     wCpuPlanState
         stz     $0ac2
-        stz     $0ac4
+        stz     wCpuDanger
         stz     $0ac6
         stz     $0ac8
-        stz     $0aca
+        stz     wCpuChosenAngle
         stz     $0acc
         stz     $0ace
         stz     $0ad0
-        stz     $0ad2
-        stz     $0ad4
-        stz     $0ad6
+        stz     wCpuAimAngle
+        stz     wCpuAimReady
+        stz     wCpuDriveState
         stz     $0ad8
         stz     $0ada
-        stz     $0adc
+        stz     wCpuDelay
         plb
         plp
         rtl
@@ -71,10 +71,10 @@ CpuUpdate:
         bne     @return
         lda     wCpuLevel,y
         beq     @return
-        ldx     $0ac0
-        bmi     @skipIfVar0ac0Negative
+        ldx     wCpuPlanState
+        bmi     @skipIfCpuPlanStateNegative
         jsr     (.loword(TblF78A),x)
-@skipIfVar0ac0Negative:
+@skipIfCpuPlanStateNegative:
         jsr     CpuDriveCannon
 @return:
         plb
@@ -92,11 +92,11 @@ CpuDriveCannon:
         lda     #$efff
         trb     wJoyPress
         trb     wJoyHeld
-        lda     $098c
+        lda     wStartCountdown
         ora     wClearWait
         ora     $0aec
         bne     @return
-        lda     $0ad6
+        lda     wCpuDriveState
         asl     a
         tax
         jsr     (.loword(TblF6E5),x)
@@ -117,16 +117,16 @@ TblF6E5:
 ; start: calm board, wait param 0 frames. danger: go to step 2
 TblF6E5_0:
 .a16
-        lda     $0ac4
-        bne     @ifVar0ac4NonZero
+        lda     wCpuDanger
+        bne     @ifCpuDangerNonZero
         lda     #$0000
         jsr     CpuGetParam
-        sta     $0adc
-        inc     $0ad6
+        sta     wCpuDelay
+        inc     wCpuDriveState
         rts
-@ifVar0ac4NonZero:
-        inc     $0ad6
-        inc     $0ad6
+@ifCpuDangerNonZero:
+        inc     wCpuDriveState
+        inc     wCpuDriveState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -135,12 +135,12 @@ TblF6E5_0:
 
 ; count down the delay
 TblF6E5_1:
-        dec     $0adc
+        dec     wCpuDelay
         beq     @join
         bmi     @join
         rts
 @join:
-        inc     $0ad6
+        inc     wCpuDriveState
 
 ; ------------------------------------------------------------------------------
 
@@ -148,25 +148,25 @@ TblF6E5_1:
 
 ; calm: with chance param 3 / 16 wait param 1 more frames. danger: param 2
 TblF6E5_2:
-        lda     $0ac4
-        bne     @ifVar0ac4NonZero
+        lda     wCpuDanger
+        bne     @ifCpuDangerNonZero
         lda     #$0003
         jsr     CpuRollChance
         bcc     @ifCpuRollChanceCarryClear
-        stz     $0adc
-        inc     $0ad6
+        stz     wCpuDelay
+        inc     wCpuDriveState
         rts
 @ifCpuRollChanceCarryClear:
         lda     #$0001
         jsr     CpuGetParam
-        sta     $0adc
-        inc     $0ad6
+        sta     wCpuDelay
+        inc     wCpuDriveState
         rts
-@ifVar0ac4NonZero:
+@ifCpuDangerNonZero:
         lda     #$0002
         jsr     CpuGetParam
-        sta     $0adc
-        inc     $0ad6
+        sta     wCpuDelay
+        inc     wCpuDriveState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -175,19 +175,19 @@ TblF6E5_2:
 
 ; turn toward the target $0ad2 while waiting; continue when $0ad4 says ready
 TblF6E5_3:
-        lda     $0adc
+        lda     wCpuDelay
         dec     a
         bpl     @skipIfCountPositive
         lda     #$0000
 @skipIfCountPositive:
-        sta     $0adc
-        lda     $0ad2
+        sta     wCpuDelay
+        lda     wCpuAimAngle
         sec
         ldy     wPlayer
         sbc     wAimAngle,y
         bne     @ifPlayerNonZero
-        lda     $0adc
-        beq     @ifVar0adcZero
+        lda     wCpuDelay
+        beq     @ifCpuDelayZero
         bra     @return
 @ifPlayerNonZero:
         bpl     @ifAPositive
@@ -199,11 +199,11 @@ TblF6E5_3:
         tsb     wJoyHeld
 @return:
         rts
-@ifVar0adcZero:
-        lda     $0ad4
+@ifCpuDelayZero:
+        lda     wCpuAimReady
         bmi     @return
         beq     @return
-        inc     $0ad6
+        inc     wCpuDriveState
 
 ; ------------------------------------------------------------------------------
 
@@ -211,10 +211,10 @@ TblF6E5_3:
 
 ; press B (fire)
 TblF6E5_4:
-        stz     $0ad4
+        stz     wCpuAimReady
         lda     #$8000
         tsb     wJoyPress
-        stz     $0ad6
+        stz     wCpuDriveState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -233,8 +233,8 @@ TblF78A_0:
 .a16
         jsr     CpuCheckDanger
         lda     #$ffff
-        sta     $0ad4
-        stz     $0ad6
+        sta     wCpuAimReady
+        stz     wCpuDriveState
         stz     $0ac6
         stz     $0ac8
         jsr     CpuClearAngles
@@ -261,19 +261,19 @@ TblF78A_1:
         lda     $b2
         and     #$00fe
         tax
-        lda     $7ffc00,x
-        bne     @skipIfVar7ffc00NonZero
+        lda     wCpuAngleByCell,x
+        bne     @skipIfCpuAngleByCellNonZero
         lda     $b0
-        sta     $7ffc00,x
-        sta     $0aca
+        sta     wCpuAngleByCell,x
+        sta     wCpuChosenAngle
         inc     $0ac8
         txa
         ldx     $0ace
-        sta     $7fff00,x
+        sta     wCpuCellList,x
         inx
         inx
         stx     $0ace
-@skipIfVar7ffc00NonZero:
+@skipIfCpuAngleByCellNonZero:
         lda     $0ac6
         inc     a
         cmp     #$0078
@@ -282,11 +282,11 @@ TblF78A_1:
         dec     $0acc
         bne     @countLoop
         lda     #$0002
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 @ifCountAtLeast120:
         lda     #$0004
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -298,10 +298,10 @@ TblF78A_2:
         lda     #$0040
         stz     $0ac6
         stz     $0ac8
-        sta     $0aca
+        sta     wCpuChosenAngle
         stz     $0acc
         lda     #$0006
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -316,16 +316,16 @@ TblF78A_3:
 @loop:
         cpx     #$0100
         beq     @ifXIsx100
-        lda     $7ffc00,x
-        bne     @ifVar7ffc00NonZero
+        lda     wCpuAngleByCell,x
+        bne     @ifCpuAngleByCellNonZero
         inx
         inx
         bra     @loop
 @ifXIsx100:
         lda     #$0008
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
-@ifVar7ffc00NonZero:
+@ifCpuAngleByCellNonZero:
         stx     $0ac6
         stx     $b0
         ldy     wPlayer
@@ -334,22 +334,22 @@ TblF78A_3:
         phx
         jsr     CpuScoreCell
         plx
-        sta     $7ffe00,x
+        sta     wCpuScoreByCell,x
         cmp     #$0002
         bcc     @join
         cmp     $0ac8
         bcc     @join
         beq     @join
         sta     $0ac8
-        lda     $7ffc00,x
-        sta     $0aca
+        lda     wCpuAngleByCell,x
+        sta     wCpuChosenAngle
         inc     $0acc
 @join:
         inx
         inx
         stx     $0ac6
         lda     #$0006
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -360,8 +360,8 @@ TblF78A_3:
 ; calm: chance param 5 / 16 first popping cell in priority order, else best score
 ; danger: best score
 TblF78A_4:
-        lda     $0ac4
-        bne     @ifVar0ac4NonZero
+        lda     wCpuDanger
+        bne     @ifCpuDangerNonZero
         lda     $0acc
         beq     @ifVar0accZero
         dec     a
@@ -380,9 +380,9 @@ TblF78A_4:
         jsr     CpuAimHighest
 @skipIfCountZero:
         lda     #$0010
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
-@ifVar0ac4NonZero:
+@ifCpuDangerNonZero:
         lda     $0acc
         beq     @ifVar0accZero2
         dec     a
@@ -395,7 +395,7 @@ TblF78A_4:
         jsr     CpuAimHighest
 @skipIfCountZero2:
         lda     #$0010
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -415,7 +415,7 @@ TblF78A_8:
         sbc     #$0002
 @skipIfValueCarrySet:
         clc
-        adc     $0aca
+        adc     wCpuChosenAngle
         cmp     #$0004
         bcs     @skipIfRngSeedAtLeast4
         lda     #$0004
@@ -424,11 +424,11 @@ TblF78A_8:
         bcc     @skipIfABelow124
         lda     #$007c
 @skipIfABelow124:
-        sta     $0ad2
+        sta     wCpuAimAngle
         lda     #$0001
-        sta     $0ad4
+        sta     wCpuAimReady
         lda     #$0012
-        sta     $0ac0
+        sta     wCpuPlanState
 
 ; ------------------------------------------------------------------------------
 
@@ -455,21 +455,21 @@ TblF78A_6:
 TblF78A_7:
         ldy     wPlayer
         ldx     $0ac6
-        lda     $7fff00,x
+        lda     wCpuCellList,x
         tax
-        lda     $7ffe00,x
+        lda     wCpuScoreByCell,x
         cmp     #$0003
         bcs     @join
-        lda     $7ffc00,x
+        lda     wCpuAngleByCell,x
         beq     @join
         stx     $b4
         lda     wCurBall,y
         sta     $b6
         stx     $b8
         ldx     $0ac8
-        lda     $7fff00,x
+        lda     wCpuCellList,x
         tax
-        lda     $7ffc00,x
+        lda     wCpuAngleByCell,x
         beq     @join
         stx     $b0
         lda     wNextBall,y
@@ -483,8 +483,8 @@ TblF78A_7:
         beq     @join
         bcc     @join
         sta     $0acc
-        lda     $7ffc00,x
-        sta     $0aca
+        lda     wCpuAngleByCell,x
+        sta     wCpuChosenAngle
 @join:
         ldx     $0ac6
         inx
@@ -501,11 +501,11 @@ TblF78A_7:
         beq     @ifXIsVar0ace
 @skipIfXIsNotVar0ace:
         lda     #$000e
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 @ifXIsVar0ace:
         lda     #$0010
-        sta     $0ac0
+        sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
@@ -515,13 +515,13 @@ TblF78A_7:
 CpuAimHighest:
         ldx     #$0000
         lda     #$0040
-        sta     $0aca
+        sta     wCpuChosenAngle
 @skipIfXBelow176:
-        lda     $7ffc00,x
-        beq     @ifVar7ffc00Zero
-        sta     $0aca
+        lda     wCpuAngleByCell,x
+        beq     @ifCpuAngleByCellZero
+        sta     wCpuChosenAngle
         rts
-@ifVar7ffc00Zero:
+@ifCpuAngleByCellZero:
         inx
         inx
         cpx     #$00b0
@@ -535,7 +535,7 @@ CpuAimHighest:
 CpuAimBest:
         jsr     CpuGetPriorityList
         lda     #$0040
-        sta     $0aca
+        sta     wCpuChosenAngle
         stz     $b0
 @loop:
         lda     [$c0]
@@ -543,15 +543,15 @@ CpuAimBest:
         cmp     #$00ff
         beq     @return
         tax
-        lda     $7ffc00,x
+        lda     wCpuAngleByCell,x
         beq     @join
-        lda     $7ffe00,x
+        lda     wCpuScoreByCell,x
         cmp     $b0
         beq     @join
         bcc     @join
         sta     $b0
-        lda     $7ffc00,x
-        sta     $0aca
+        lda     wCpuAngleByCell,x
+        sta     wCpuChosenAngle
 @join:
         inc     $c0
         bra     @loop
@@ -565,20 +565,20 @@ CpuAimBest:
 CpuAimFirstPop:
         jsr     CpuGetPriorityList
         lda     #$0040
-        sta     $0aca
+        sta     wCpuChosenAngle
 @join:
         lda     [$c0]
         and     #$00ff
         cmp     #$00ff
         beq     @return
         tax
-        lda     $7ffc00,x
+        lda     wCpuAngleByCell,x
         beq     @join2
-        lda     $7ffe00,x
+        lda     wCpuScoreByCell,x
         cmp     #$0003
         bcc     @join2
-        lda     $7ffc00,x
-        sta     $0aca
+        lda     wCpuAngleByCell,x
+        sta     wCpuChosenAngle
         rts
 @join2:
         inc     $c0
@@ -625,7 +625,7 @@ CpuClearAngles:
         lda     #$0000
         ldx     #$00fe
 @countLoop:
-        sta     $7ffc00,x
+        sta     wCpuAngleByCell,x
         dex
         dex
         bpl     @countLoop
@@ -663,7 +663,7 @@ CpuCheckDanger:
         ora     .loword(wBoard+$6a),y
         ora     .loword(wBoard+$6c),y
         ora     .loword(wBoard+$6e),y
-        sta     f:$000ac4
+        sta     f:wCpuDanger
         sta     f:$000ac2
         plb
         plp
@@ -732,10 +732,10 @@ CpuGetParam:
         phx
         asl     a
         pha
-        lda     $0b3a
+        lda     wDifficulty
         asl     a
         asl     a
-        adc     $0b3a
+        adc     wDifficulty
         asl     a
         ldx     wPlayer
         adc     wCpuLevel,x

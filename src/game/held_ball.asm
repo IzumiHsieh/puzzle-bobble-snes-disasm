@@ -34,14 +34,14 @@ L_809EA2:
         lda     #$3000
         sta     $bc
         sta     $be
-        lda     $086a,y
+        lda     wNextBallY,y
         cmp     #$c800
         bne     @join
-        lda     $0866,y
+        lda     wNextBallX,y
         cmp     #$6100
         bcs     @join
         adc     #$00c0
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$1000
         sta     $bc
 @join:
@@ -49,9 +49,9 @@ L_809EA2:
         cmp     #$0005
         bne     @ifVar0910IsNot5
         lda     #$6b00
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$c100
-        sta     $086a,y
+        sta     wNextBallY,y
         bra     @skipIfAIsNot6
 @ifVar0910IsNot5:
         cmp     #$0006
@@ -60,15 +60,15 @@ L_809EA2:
         dec     a
         beq     @ifVar0924Is1
         lda     #$7500
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$bb00
-        sta     $086a,y
+        sta     wNextBallY,y
         bra     @skipIfAIsNot6
 @ifVar0924Is1:
         lda     #$7f00
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$b400
-        sta     $086a,y
+        sta     wNextBallY,y
 @skipIfAIsNot6:
         lda     wTwoBoards
         asl     a
@@ -77,9 +77,9 @@ L_809EA2:
         lda     .loword(D_809E9A),y
         tax
         ldy     wPlayer
-        lda     $085a,y
+        lda     wShotX,y
         sta     $b2
-        lda     $085e,y
+        lda     wShotY,y
         sta     $b4
         lda     wCurBall,y
         sta     $b6
@@ -90,9 +90,9 @@ L_809EA2:
         inx
         lda     $bc
         sta     $be
-        lda     $0866,y
+        lda     wNextBallX,y
         sta     $b2
-        lda     $086a,y
+        lda     wNextBallY,y
         sta     $b4
         lda     wNextBall,y
         sta     $b6

@@ -123,12 +123,12 @@ L_8FE3DF:
 L_8FE456:
         stz     $04ea
         stz     $04ec
-        lda     $0960
+        lda     wTotalWins
         sta     $b0
         jsl     L_8F85C4
         lda     $b2
         sta     $051c
-        lda     $0962
+        lda     wTotalWins+2
         sta     $b0
         jsl     L_8F85C4
         lda     $b2
@@ -190,7 +190,7 @@ L_8FE456:
         lda     #$04ac
         sta     $c0
         jsr     L_8F970A
-        lda     $0960
+        lda     wTotalWins
         sta     $b0
         lda     #$0001
         sta     $b2
@@ -201,7 +201,7 @@ L_8FE456:
         lda     #$03c4
         sta     $c0
         jsr     L_8F970A
-        lda     $0962
+        lda     wTotalWins+2
         sta     $b0
         lda     #$0001
         sta     $b2
@@ -223,7 +223,7 @@ L_8FE456:
         lda     #$03d4
         sta     $c0
         jsr     L_8F970A
-        lda     $0962
+        lda     wTotalWins+2
         sta     $b0
         lda     #$0001
         sta     $b2
@@ -234,7 +234,7 @@ L_8FE456:
         lda     #$03e4
         sta     $c0
         jsr     L_8F970A
-        lda     $0960
+        lda     wTotalWins
         sta     $b0
         lda     #$0001
         sta     $b2

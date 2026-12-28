@@ -17,11 +17,11 @@ L_85E8B5:
         php
         longai
         sed
-        lda     $0972
+        lda     wSurvivalScore
         cmp     #$9999
         bcs     @done
         adc     #$0001
-        sta     $0972
+        sta     wSurvivalScore
 @done:
         cld
         plp
@@ -42,7 +42,7 @@ L_85E8CC:
         stz     $0a60
         stz     $0a5a
         stz     $0a5c
-        stz     $09fc
+        stz     wAimGuide
         plp
 
 ; ------------------------------------------------------------------------------

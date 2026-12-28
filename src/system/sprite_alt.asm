@@ -384,7 +384,7 @@ L_85E240:
         lda     .loword(D_85E2EF),y
         sta     $b0
         ldy     wPlayer
-        lda     $08a6,y
+        lda     wShakeOffset,y
         eor     #$00ff
         inc     a
         and     #$00ff

@@ -40,7 +40,7 @@ PlayerStateTbl:
 L_809FFF:
 .a16
         lda     #$0000
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         lda     #$0000
         sta     wPlayerState,y
         rts
@@ -53,7 +53,7 @@ L_809FFF:
 ; start, clear in progress...). state 2 is written only when the ball leaves
 State01_Aim:
         lda     #$ffff
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         lda     wDemoMode
         bne     @shoot
         lda     wTwoBoards
@@ -64,7 +64,7 @@ State01_Aim:
         and     wRoundResult
         bne     L_809FFF
 @checkRoundBusy:
-        lda     $098c
+        lda     wStartCountdown
         bne     L_809FFF
         lda     wClearWait
         bne     L_809FFF
@@ -74,7 +74,7 @@ State01_Aim:
         lda     wCpuLevel,y
         beq     @launch
         lda     #$ffff
-        sta     $0ac0
+        sta     wCpuPlanState
 @launch:
         lda     #$0003
         sta     $b6
@@ -89,9 +89,9 @@ State01_Aim:
         jsl     L_80EDD8
         lda     wShotTime,y
         lsr     a
-        sta     $0886,y
+        sta     wFlightFrames,y
         lda     wLandingCell,y
-        sta     $087e,y
+        sta     wShotCell,y
         lda     wAimAngle,y
         and     #$007f
         asl     a
@@ -99,11 +99,11 @@ State01_Aim:
         lda     f:AimTbl2,x
         asl     a
         asl     a
-        sta     $0872,y
+        sta     wShotVelX,y
         lda     f:AimTbl1,x
         asl     a
         asl     a
-        sta     $0876,y
+        sta     wShotVelY,y
         lda     #$0002
         sta     wPlayerState,y
 
@@ -113,13 +113,13 @@ State01_Aim:
 
 ; only reached from $80A08C, where the shot really happens
 State02_Flight:
-        lda     $085e,y
+        lda     wShotY,y
         sec
-        sbc     $0876,y
-        sta     $085e,y
-        lda     $085a,y
+        sbc     wShotVelY,y
+        sta     wShotY,y
+        lda     wShotX,y
         sec
-        sbc     $0872,y
+        sbc     wShotVelX,y
         cmp     #$5500
         bcs     @checkRightWall
         sbc     #$54ff
@@ -127,10 +127,10 @@ State02_Flight:
         sec
         adc     #$5500
         pha
-        lda     $0872,y
+        lda     wShotVelX,y
         eor     #$ffff
         inc     a
-        sta     $0872,y
+        sta     wShotVelX,y
         pea     $0000
         pea     $0050
         jsl     AddScore
@@ -151,10 +151,10 @@ State02_Flight:
         sec
         adc     #$a900
         pha
-        lda     $0872,y
+        lda     wShotVelX,y
         eor     #$ffff
         inc     a
-        sta     $0872,y
+        sta     wShotVelX,y
         pea     $0000
         pea     $0050
         jsl     AddScore
@@ -168,14 +168,14 @@ State02_Flight:
         pla
         pla
 @storeX:
-        sta     $085a,y
-        lda     $0886,y
+        sta     wShotX,y
+        lda     wFlightFrames,y
         dec     a
-        sta     $0886,y
+        sta     wFlightFrames,y
         bmi     @arrived
         jmp     @done
 @arrived:
-        lda     $087e,y
+        lda     wShotCell,y
         sta     $b4
         jsr     L_80A85A
         jsl     L_80FC17
@@ -191,8 +191,8 @@ State02_Flight:
         jsl     RedrawCell
         ply
         lda     #$e600
-        sta     $085e,y
-        ldx     $087e,y
+        sta     wShotY,y
+        ldx     wShotCell,y
         lda     wCurBall,y
         sta     f:wBoard,x
         jsl     L_80FC30
@@ -265,7 +265,7 @@ LandWildBall:
         sta     $b4
         jsl     L_80E099
         lda     #$e600
-        sta     $085e,y
+        sta     wShotY,y
         jsr     CountColors
         stz     $b6
         jsr     FindAdjacentSpecial
@@ -312,10 +312,10 @@ FindAdjacentSpecial:
         lsr     a
         xba
         sta     $b4
-        lda     $087e,y
+        lda     wShotCell,y
         and     #$000e
         sta     $b0
-        lda     $087e,y
+        lda     wShotCell,y
         and     #$00f0
         lsr     a
         lsr     a
@@ -469,7 +469,7 @@ CountColors:
 
 State13_RemoveChain:
         lda     #$0001
-        sta     $08e6,y
+        sta     wRemovingBalls,y
         lda     wPlayer
         lsr     a
         xba
@@ -495,10 +495,10 @@ State13_RemoveChain:
         dec     wBallCount,x
         jsl     RedrawCell
         ply
-        lda     $08ea,y
+        lda     wAttackNew,y
         inc     a
         inc     a
-        sta     $08ea,y
+        sta     wAttackNew,y
         plx
         txa
         and     #$00fe
@@ -524,12 +524,12 @@ State13_RemoveChain:
 ; [ State14_S14 ]  $80A384
 
 State14_S14:
-        lda     $0a18
+        lda     wEffectBusy
         bne     @done
         lda     $089e,y
         cmp     #$0003
         bne     @setState
-        ldx     $087e,y
+        ldx     wShotCell,y
         lda     wCurBall,y
         phy
         stx     $b0
@@ -550,7 +550,7 @@ State14_S14:
 ; [ State03_Resolve ]  $80A3AF
 
 State03_Resolve:
-        ldx     $087e,y
+        ldx     wShotCell,y
         lda     wCurBall,y
         phy
         stx     $b0
@@ -570,9 +570,9 @@ L_80A3C6:
         stz     $b0
         jsl     QueueSound
         lda     #$000b
-        sta     $0832
+        sta     wDelaySoundId
         lda     #$000a
-        sta     $0830
+        sta     wDelaySoundTimer
         lda     #$00de
         sta     wBallsToDrop,y
         lda     #$0004
@@ -590,9 +590,9 @@ L_80A3F3:
 
 State07_AfterShot:
         lda     #$0000
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         lda     #$0000
-        sta     $08e6,y
+        sta     wRemovingBalls,y
         lda     wDemoMode
         dec     a
         bne     @notDemo
@@ -696,7 +696,7 @@ L_80A4AA:
         lda     $b4
         sta     wColorMask,y
         jsr     L_80A88D
-        sta     $08b2,y
+        sta     wColorCountBonus,y
         jsr     L_80AAE0
         rts
 
@@ -731,7 +731,7 @@ State09_BoardScan:
         beq     @maskStored
         sta     wColorMask,y
         jsr     L_80A88D
-        sta     $08b2,y
+        sta     wColorCountBonus,y
 @maskStored:
         lda     wDropCountdown,y
         bne     @toAttack
@@ -750,14 +750,14 @@ State10_Attack:
         tya
         eor     #$0002
         tay
-        lda     $08f2,y
+        lda     wAttackSnapshot,y
         lsr     a
         beq     @haveCount
-        lda     $08ee,y
+        lda     wAttackPending,y
         cmp     #$000e
         bcc     @fewerThan14
         sbc     #$000e
-        sta     $08ee,y
+        sta     wAttackPending,y
         tya
         eor     #$0002
         tay
@@ -768,7 +768,7 @@ State10_Attack:
 @fewerThan14:
         pha
         and     #$0001
-        sta     $08ee,y
+        sta     wAttackPending,y
         tya
         eor     #$0002
         tay
@@ -800,9 +800,9 @@ L_80A561:
         stz     $b0
         jsl     QueueSound
         lda     #$0008
-        sta     $0832
+        sta     wDelaySoundId
         lda     #$000a
-        sta     $0830
+        sta     wDelaySoundTimer
 
 ; ------------------------------------------------------------------------------
 
@@ -838,13 +838,13 @@ L_80A5A3:
 
 State12_NextBall:
         lda     #$7f00
-        sta     $085a,y
+        sta     wShotX,y
         lda     #$b400
-        sta     $085e,y
+        sta     wShotY,y
         lda     #$5500
-        sta     $0866,y
+        sta     wNextBallX,y
         lda     #$c800
-        sta     $086a,y
+        sta     wNextBallY,y
         lda     wClearTimer
         bne     @advanceQueue
         lda     #$0000
@@ -914,7 +914,7 @@ SurvivalRefillCheck:
 ; runs only on an empty board; each ball written is counted, so the +1 offset stays
 State15_SurvivalRefill:
         lda     #$0000                  ; refill: overwrites offsets $00-$3F with (rng & 7)+1
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         lda     $0896,y
         cmp     #$00f0
         bcc     @nextCell
@@ -981,12 +981,12 @@ State15_SurvivalRefill:
 
 State16_BossCheck:
         lda     #$0000
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         lda     wBossFlag
         bne     @bossStage
         lda     wCpuLevel,y
         beq     @toIdle
-        stz     $0ac0
+        stz     wCpuPlanState
         bra     @toIdle
 @bossStage:
         lda     wBossHP
@@ -1019,19 +1019,19 @@ State16_BossCheck:
 
 State00_Idle:
         lda     #$0000
-        sta     $084e,y
+        sta     wHoldLossCheck,y
         tya
         eor     #$0002
         tay
-        lda     $08ee,y
-        sta     $08f2,y
+        lda     wAttackPending,y
+        sta     wAttackSnapshot,y
         tya
         eor     #$0002
         tay
-        lda     $08f6,y
+        lda     wForcedShot,y
         beq     @done
         lda     #$0000
-        sta     $08f6,y
+        sta     wForcedShot,y
         lda     #$0001
         sta     wPlayerState,y
         jmp     State01_Aim
@@ -1044,7 +1044,7 @@ State00_Idle:
 
 State04_S04:
         lda     #$0001
-        sta     $08e6,y
+        sta     wRemovingBalls,y
         lda     wPlayer
         lsr     a
         xba
@@ -1072,10 +1072,10 @@ State04_S04:
         jsl     L_85E8B5
         jsl     RedrawCell
         ply
-        lda     $08ea,y
+        lda     wAttackNew,y
         inc     a
         inc     a
-        sta     $08ea,y
+        sta     wAttackNew,y
         plx
         txa
         and     #$00fe
@@ -1139,9 +1139,9 @@ State06_DropFloating:
         stz     $b0
         jsl     QueueSound
         lda     #$000c
-        sta     $0832
+        sta     wDelaySoundId
         lda     #$000a
-        sta     $0830
+        sta     wDelaySoundTimer
 @removeBall:
         lda     #$0000
         sta     f:wBoard,x              ; remove from board

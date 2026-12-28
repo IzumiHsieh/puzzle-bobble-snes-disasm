@@ -28,7 +28,7 @@ BackgroundAnim:
         beq     @scrollStyle
         jmp     @cycleStyle
 @scrollStyle:
-        lda     $098c
+        lda     wStartCountdown
         bne     @return
         lda     wClearWait
         bmi     @return
@@ -76,7 +76,7 @@ BackgroundAnim:
         plp
         rtl
 @cycleStyle:
-        lda     $098c
+        lda     wStartCountdown
         bne     @return
         lda     wClearWait
         bmi     @return
@@ -131,9 +131,9 @@ CeilingShakeWarning:
         cmp     #$0003
         bcc     @shaking
         lda     #$0000
-        sta     $08a6,y
-        sta     $08aa,y
-        sta     $0834,y
+        sta     wShakeOffset,y
+        sta     wShakeCounter,y
+        sta     wShakeSoundPlayed,y
         rts
 @shaking:
         asl     a
@@ -141,21 +141,21 @@ CeilingShakeWarning:
         asl     a
         dec     a
         pha
-        lda     $0834,y
+        lda     wShakeSoundPlayed,y
         bne     @soundQueued
         lda     #$0009
-        sta     $0834,y
-        sta     $0832
+        sta     wShakeSoundPlayed,y
+        sta     wDelaySoundId
         lda     #$000a
-        sta     $0830
+        sta     wDelaySoundTimer
 @soundQueued:
-        lda     $08aa,y
+        lda     wShakeCounter,y
         inc     a
-        sta     $08aa,y
+        sta     wShakeCounter,y
         and     $01,s
         beq     @storeShake
         lda     #$0002
 @storeShake:
-        sta     $08a6,y
+        sta     wShakeOffset,y
         pla
         rts

@@ -38,24 +38,24 @@ L_808019:
         sta     wDemoMode
         stz     wSurvival
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         stz     wCpuLevel
         stz     wCpuLevel+2
-        stz     $08fe
-        stz     $0900
+        stz     wCpuChar
+        stz     wCpuChar+2
         lda     #$0001
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     #$ffff
-        sta     $0a70
+        sta     wDemoTimer
         jsl     L_80B85A
-        lda     $0a72
-        beq     @ifVar0a72Zero
+        lda     wStartHeld
+        beq     @ifStartHeldZero
         jmp     @join5
-@ifVar0a72Zero:
+@ifStartHeldZero:
         lda     $0a6c
         inc     a
         sta     $0a6c
@@ -80,100 +80,100 @@ L_808019:
         sta     wDemoMode
         stz     wSurvival
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         lda     #$0002
         sta     wTwoBoards
         stz     wCpuLevel
         stz     wCpuLevel+2
-        stz     $08fe
-        stz     $0900
+        stz     wCpuChar
+        stz     wCpuChar+2
         lda     #$0001
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     #$04b0
-        sta     $0a70
+        sta     wDemoTimer
         jsl     L_80B85A
-        lda     $0a72
-        lda     $0a72
-        beq     @ifVar0a72Zero2
+        lda     wStartHeld
+        lda     wStartHeld
+        beq     @ifStartHeldZero2
         jmp     @join5
-@ifVar0a72Zero2:
-        jmp     @ifVar0a72Zero5
+@ifStartHeldZero2:
+        jmp     @ifStartHeldZero5
 @join2:
         lda     #$0003
         sta     wDemoMode
         stz     wSurvival
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         stz     wCpuLevel
         stz     wCpuLevel+2
-        stz     $08fe
-        stz     $0900
+        stz     wCpuChar
+        stz     wCpuChar+2
         lda     #$0013
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     #$0384
-        sta     $0a70
+        sta     wDemoTimer
         jsl     L_80B85A
-        lda     $0a72
-        beq     @ifVar0a72Zero3
+        lda     wStartHeld
+        beq     @ifStartHeldZero3
         jmp     @join5
-@ifVar0a72Zero3:
-        jmp     @ifVar0a72Zero5
+@ifStartHeldZero3:
+        jmp     @ifStartHeldZero5
 @join3:
         lda     #$0004
         sta     wDemoMode
         stz     wSurvival
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         stz     wCpuLevel
         stz     wCpuLevel+2
-        stz     $08fe
-        stz     $0900
+        stz     wCpuChar
+        stz     wCpuChar+2
         lda     #$0011
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     #$0384
-        sta     $0a70
+        sta     wDemoTimer
         jsl     L_80B85A
-        lda     $0a72
-        lda     $0a72
-        beq     @ifVar0a72Zero4
+        lda     wStartHeld
+        lda     wStartHeld
+        beq     @ifStartHeldZero4
         jmp     @join5
-@ifVar0a72Zero4:
-        jmp     @ifVar0a72Zero5
+@ifStartHeldZero4:
+        jmp     @ifStartHeldZero5
 @join4:
         lda     #$0005
         sta     wDemoMode
         stz     wSurvival
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         stz     wCpuLevel
         stz     wCpuLevel+2
-        stz     $08fe
-        stz     $0900
+        stz     wCpuChar
+        stz     wCpuChar+2
         lda     #$000c
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     #$0384
-        sta     $0a70
+        sta     wDemoTimer
         jsl     L_80B85A
-        lda     $0a72
-        lda     $0a72
-        beq     @ifVar0a72Zero5
+        lda     wStartHeld
+        lda     wStartHeld
+        beq     @ifStartHeldZero5
         jmp     @join5
-@ifVar0a72Zero5:
+@ifStartHeldZero5:
         jsl     L_8FF281
         lda     $b0
         bne     @join5
@@ -200,7 +200,7 @@ L_808019:
 @skipIfTmpB4NonZero:
         sta     wRound
         sta     wRound+2
-        sta     $0992
+        sta     wStage
         lda     $b0
         pha
         lda     $b2
@@ -228,7 +228,7 @@ ModeDispatch:
         lda     $b2
         bne     @ifTmpB2NonZero
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
@@ -236,7 +236,7 @@ ModeDispatch:
 @ifTmpB2NonZero:
         lda     #$0002
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
@@ -249,12 +249,12 @@ ModeDispatch:
         jsl     L_8FE770
         lda     #$0002
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         sta     wTwoBoards
         stz     $096c
-        stz     $0960
-        stz     $0962
+        stz     wTotalWins
+        stz     wTotalWins+2
         jsl     L_80B85A
         jmp     L_808004
 @ifTmpB0NonZero2:
@@ -266,7 +266,7 @@ ModeDispatch:
         lda     $b2
         bne     @ifTmpB2NonZero2
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
@@ -274,7 +274,7 @@ ModeDispatch:
 @ifTmpB2NonZero2:
         lda     #$0002
         stz     $0372
-        stz     $0826
+        stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A

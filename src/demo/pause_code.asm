@@ -10,32 +10,32 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFB95 ]  $8CFB95
+; [ ResetPauseCode ]  $8CFB95
 
-L_8CFB95:
+ResetPauseCode:
         php
         phb
         phk
         plb
         longai
-        stz     $0aee
-        stz     $0af0
-        stz     $0af2
-        stz     $0af4
-        stz     $0af6
-        stz     $0af8
-        stz     $0afa
-        stz     $0afc
-        stz     $0afe
+        stz     wPauseCodeBuf
+        stz     wPauseCodeBuf+2
+        stz     wPauseCodeBuf+4
+        stz     wPauseCodeBuf+6
+        stz     wPauseCodeBuf+8
+        stz     wPauseCodeBuf+10
+        stz     wPauseCodeBuf+12
+        stz     wPauseCodeBuf+14
+        stz     wPauseCodeIndex
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFBB9 ]  $8CFBB9
+; [ RecordPauseCode ]  $8CFBB9
 
-L_8CFBB9:
+RecordPauseCode:
         pha
         phx
         php
@@ -45,13 +45,13 @@ L_8CFBB9:
         longai
         lda     wJoy1Press
         beq     @return
-        ldx     $0afe
-        sta     $0aee,x
+        ldx     wPauseCodeIndex
+        sta     wPauseCodeBuf,x
         txa
         inc     a
         inc     a
         and     #$000e
-        sta     $0afe
+        sta     wPauseCodeIndex
 @return:
         plb
         plp
@@ -61,9 +61,9 @@ L_8CFBB9:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFBDA ]  $8CFBDA
+; [ CheckPauseCode ]  $8CFBDA
 
-L_8CFBDA:
+CheckPauseCode:
         phx
         phy
         php
@@ -71,14 +71,14 @@ L_8CFBDA:
         phk
         plb
         longai
-        lda     #.loword(D_8CFC1D)
-        jsr     L_8CFC04
+        lda     #.loword(PauseCodeAimGuide)
+        jsr     MatchPauseCode
         bne     @ifTbl8CFC04NonZero
         lda     #$0001
         bra     @return
 @ifTbl8CFC04NonZero:
-        lda     #.loword(D_8CFC2D)
-        jsr     L_8CFC04
+        lda     #.loword(PauseCodeAutoPlay)
+        jsr     MatchPauseCode
         bne     @ifTbl8CFC04NonZero2
         lda     #$0002
         bra     @return
@@ -93,16 +93,16 @@ L_8CFBDA:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFC04 ]  $8CFC04
+; [ MatchPauseCode ]  $8CFC04
 
-L_8CFC04:
+MatchPauseCode:
         ldy     #$000e
         clc
         adc     #$000e
         tax
 @countLoop:
         lda     a:$0000,x
-        cmp     $0aee,y
+        cmp     wPauseCodeBuf,y
         bne     @return
         dex
         dex
@@ -118,7 +118,7 @@ L_8CFC04:
 
 ; $8CFC1D-$8CFFFF (995 bytes, trailing $ff padding is trimmed)
 
-D_8CFC1D:
+PauseCodeAimGuide:
         .incbin "assets/data/bank_8c/8cfc1d.bin", $0000, $0010
-D_8CFC2D:
+PauseCodeAutoPlay:
         .incbin "assets/data/bank_8c/8cfc1d.bin", $0010

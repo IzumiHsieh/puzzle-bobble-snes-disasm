@@ -78,7 +78,7 @@ L_80EEB6:
         longai
         lda     wDemoMode
         bne     @return
-        stz     $09fe
+        stz     wMessageActive
         stz     $098a
         lda     #$0002
         sta     $036e
@@ -106,7 +106,7 @@ L_80EEDE:
         lda     wDemoMode
         bne     @return
         lda     #$ffff
-        sta     $09fe
+        sta     wMessageActive
         sta     $098a
         lda     wSurvival
         beq     @ifSurvivalZero
@@ -118,7 +118,7 @@ L_80EEDE:
         ldy     wTwoBoards
         beq     @join
         dec     a
-        cmp     $0b3c
+        cmp     wMatchLength
         bne     @join
         inc     $bc
 @join:
@@ -231,7 +231,7 @@ L_80EFA4:
         lda     wDemoMode
         bne     @return
         lda     #$ffff
-        sta     $09fe
+        sta     wMessageActive
         sta     $098a
         stz     $be
         ldy     #$02c8
@@ -264,7 +264,7 @@ L_80EFE8:
         jmp     @return
 @ifDemoModeZero:
         lda     #$ffff
-        sta     $09fe
+        sta     wMessageActive
         sta     $098a
         stz     $be
         lda     $b0

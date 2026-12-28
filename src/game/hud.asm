@@ -232,10 +232,10 @@ L_80D3E5:
         longai
         lda     wTwoBoards
         beq     @return
-        lda     $08f0
+        lda     wAttackPending+2
         ldx     #$04de
         jsr     L_80D405
-        lda     $08ee
+        lda     wAttackPending
         ldx     #$04e0
         jsr     L_80D405
 @return:

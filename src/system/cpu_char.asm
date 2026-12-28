@@ -25,16 +25,16 @@ LoadOppArt:
         lda     #$3c00
         sta     $0904
         ldx     #$0000
-        lda     $08fe,x
-        bne     @ifVar08feNonZero
+        lda     wCpuChar,x
+        bne     @ifCpuCharNonZero
         inx
         inx
-        lda     $08fe,x
-        bne     @ifVar08feNonZero
+        lda     wCpuChar,x
+        bne     @ifCpuCharNonZero
         plb
         plp
         rtl
-@ifVar08feNonZero:
+@ifCpuCharNonZero:
         sta     $b0
         txa
         eor     #$0002
@@ -105,7 +105,7 @@ L_85BF87:
         phk
         plb
         longai
-        lda     $08fe,y
+        lda     wCpuChar,y
         beq     @return
         dec     a
         asl     a
@@ -132,7 +132,7 @@ L_85BFA4:
         plb
         longai
         ldy     wPlayer
-        lda     $08fe,y
+        lda     wCpuChar,y
         dec     a
         asl     a
         asl     a
@@ -300,7 +300,7 @@ L_85C0BE:
         lda     $b0
         sta     $0930,y
         beq     @return
-        lda     $08fe,y
+        lda     wCpuChar,y
         dec     a
         asl     a
         asl     a
@@ -328,7 +328,7 @@ OppDraw:
         sta     $b0
         lda     .loword(D_85C2C8),y
         sta     $b2
-        lda     $08fe,y
+        lda     wCpuChar,y
         dec     a
         asl     a
         asl     a
@@ -368,12 +368,12 @@ OppDraw:
         lda     #$ffff
         sta     $bc
         stz     $ba
-        lda     $08fe,y
+        lda     wCpuChar,y
         cmp     #$0002
-        bne     @ifVar08feIsNot2
+        bne     @ifCpuCharIsNot2
         lda     #.loword(D_85C7E2)
         bra     @join2
-@ifVar08feIsNot2:
+@ifCpuCharIsNot2:
         cmp     #$0008
         bne     @join3
         lda     #.loword(D_85C7E2)

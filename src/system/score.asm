@@ -85,12 +85,12 @@ L_85BAB7:
         jmp     @join3
 @ifSurvivalNonZero:
         ldy     wPlayer
-        lda     $0972
+        lda     wSurvivalScore
         cmp     $0b52
-        beq     @ifVar0972IsVar0b52
+        beq     @ifSurvivalScoreIsVar0b52
         bcs     @join
         jmp     @return
-@ifVar0972IsVar0b52:
+@ifSurvivalScoreIsVar0b52:
         ldy     wPlayer
         lda     wScoreHi,y
         cmp     $0b56
@@ -109,7 +109,7 @@ L_85BAB7:
         sta     $0b54
         lda     wScoreHi,y
         sta     $0b56
-        lda     $0972
+        lda     wSurvivalScore
         sta     $0b52
         lda     #$0008
         tsb     $0b58
@@ -133,7 +133,7 @@ L_85BAB7:
         sta     $0b42
         lda     wScoreHi,y
         sta     $0b44
-        lda     $0992
+        lda     wStage
         sta     $0b40
         lda     #$0001
         tsb     $0b58
@@ -145,9 +145,9 @@ L_85BAB7:
         sta     $b8
         lda     $0b50
         sta     $ba
-        lda     $0960
+        lda     wTotalWins
         sta     $b0
-        lda     $0962
+        lda     wTotalWins+2
         sta     $b2
         lda     $096c
         sta     $b4
@@ -178,12 +178,12 @@ L_85BAB7:
         lda     #$0002
 @skipIfCpuLevelZero:
         tay
-        lda     $0960,y
+        lda     wTotalWins,y
         sta     $b0
         tya
         eor     #$0002
         tay
-        lda     $0960,y
+        lda     wTotalWins,y
         sta     $b2
         lda     $096c
         sta     $b4

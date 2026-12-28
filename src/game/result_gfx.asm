@@ -298,18 +298,18 @@ L_80FB5C:
         and     #$0002
         tay
         sed
-        lda     $095c,y
+        lda     wWins,y
         cmp     #$0004
-        bcs     @skipIfVar095cAtLeast4
+        bcs     @skipIfWinsAtLeast4
         adc     #$0001
-        sta     $095c,y
-@skipIfVar095cAtLeast4:
-        lda     $0960,y
+        sta     wWins,y
+@skipIfWinsAtLeast4:
+        lda     wTotalWins,y
         cmp     #$0099
-        bcs     @skipIfVar0960AtLeast153
+        bcs     @skipIfTotalWinsAtLeast153
         adc     #$0001
-        sta     $0960,y
-@skipIfVar0960AtLeast153:
+        sta     wTotalWins,y
+@skipIfTotalWinsAtLeast153:
         cld
         jsl     L_85F4CC
         jsl     L_85F5BD
