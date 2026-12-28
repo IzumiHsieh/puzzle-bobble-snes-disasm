@@ -13,7 +13,45 @@
 ; $888000-$88FFFF (32768 bytes, trailing $ff padding is trimmed)
 
 D_888000:
-        .incbin "assets/data/bank_88/888000.bin", $0000, $28b9
+BgTiles_888000:
+        .incbin "assets/gfx/888000.lz"
+        .incbin "assets/data/bank_88/888000.bin", $038b, $0240
+BgPal_8885CB:
+        .incbin "assets/gfx/8885CB.pal"
+BgTiles_88860B:
+        .incbin "assets/gfx/88860B.lz"
+        .incbin "assets/data/bank_88/888000.bin", $065f, $0022
+BgPal_888681:
+        .incbin "assets/gfx/888681.pal"
+BgTiles_8886E1:
+        .incbin "assets/gfx/8886E1.lz"
+        .incbin "assets/data/bank_88/888000.bin", $07aa, $00c0
+BgTiles_88886A:
+        .incbin "assets/gfx/88886A.lz"
+BgMap_888B10:
+        .incbin "assets/gfx/888B10.map"
+        .incbin "assets/data/bank_88/888000.bin", $1210, $0100
+BgPal_889310:
+        .incbin "assets/gfx/889310.pal"
+BgTiles_889350:
+        .incbin "assets/gfx/889350.lz"
+        .incbin "assets/data/bank_88/888000.bin", $175c, $0240
+BgPal_88999C:
+        .incbin "assets/gfx/88999C.pal"
+BgTiles_8899DC:
+        .incbin "assets/gfx/8899DC.lz"
+        .incbin "assets/data/bank_88/888000.bin", $1a85, $0022
+BgPal_889AA7:
+        .incbin "assets/gfx/889AA7.pal"
+BgTiles_889B07:
+        .incbin "assets/gfx/889B07.lz"
+        .incbin "assets/data/bank_88/888000.bin", $1ba1, $00c0
+BgTiles_889C61:
+        .incbin "assets/gfx/889C61.lz"
+BgMap_88A179:
+        .incbin "assets/gfx/88A179.map"
+BgPal_88A879:
+        .incbin "assets/gfx/88A879.pal"
 D_88A8B9:
         .incbin "assets/data/bank_88/888000.bin", $28b9, $0010
 D_88A8C9:
@@ -27,4 +65,4 @@ D_88F7D9:
 D_88F7F9:
         .incbin "assets/data/bank_88/888000.bin", $77f9, $0020
 D_88F819:
-        .incbin "assets/data/bank_88/888000.bin", $7819
+        .incbin "assets/data/bank_88/888000.bin", $7819, $07e7

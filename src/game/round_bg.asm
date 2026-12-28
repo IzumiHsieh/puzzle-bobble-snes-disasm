@@ -18,50 +18,162 @@ D_80C539:
 ; blocks: rounds 1-8, then seven rounds each (9-15, 16-22, ... 93-99)
 D_80C541:
         .incbin "assets/data/bank_80/80c539.bin", $0008, $001e
-D_80C55F:
-        .incbin "assets/data/bank_80/80c539.bin", $0026, $0002
-D_80C561:
-        .incbin "assets/data/bank_80/80c539.bin", $0028, $005e
-D_80C5BF:
-        .incbin "assets/data/bank_80/80c539.bin", $0086, $0002
-D_80C5C1:
-        .incbin "assets/data/bank_80/80c539.bin", $0088, $005e
+; compressed tiles. per background: one board, two boards
+BgHudTilesTbl:
+        .faraddr BgTiles_868000, BgTiles_868000   ; bg 0
+        .faraddr BgTiles_86955B, BgTiles_86CF0F   ; bg 1
+        .faraddr BgTiles_86AABC, BgTiles_868000   ; bg 2
+        .faraddr BgTiles_86BD0A, BgTiles_868000   ; bg 3
+        .faraddr BgTiles_86CF0F, BgTiles_868000   ; bg 4
+        .faraddr BgTiles_86E39A, BgTiles_868000   ; bg 5
+        .faraddr BgTiles_878000, BgTiles_868000   ; bg 6
+        .faraddr BgTiles_8791E7, BgTiles_868000   ; bg 7
+        .faraddr BgTiles_87A339, BgTiles_868000   ; bg 8
+        .faraddr BgTiles_87B78D, BgTiles_868000   ; bg 9
+        .faraddr BgTiles_87CA68, BgTiles_868000   ; bg 10
+        .faraddr BgTiles_87DC1D, BgTiles_868000   ; bg 11
+        .faraddr BgTiles_888000, BgTiles_868000   ; bg 12
+        .faraddr BgTiles_889350, BgTiles_868000   ; bg 13
+        .faraddr BgTiles_87DC1D, BgTiles_868000   ; bg 14
+        .faraddr BgTiles_86E39A, BgTiles_868000   ; bg 15
+; 32 colors from color 32. per background: one board, two boards
+BgPalColor32Tbl:
+        .faraddr BgPal_86888B, BgPal_86888B   ; bg 0
+        .faraddr BgPal_869B32, BgPal_86D752   ; bg 1
+        .faraddr BgPal_86B0FD, BgPal_86888B   ; bg 2
+        .faraddr BgPal_86C302, BgPal_86888B   ; bg 3
+        .faraddr BgPal_86D752, BgPal_86888B   ; bg 4
+        .faraddr BgPal_86E949, BgPal_86888B   ; bg 5
+        .faraddr BgPal_878556, BgPal_86888B   ; bg 6
+        .faraddr BgPal_87977B, BgPal_86888B   ; bg 7
+        .faraddr BgPal_87A9DA, BgPal_86888B   ; bg 8
+        .faraddr BgPal_87BD93, BgPal_86888B   ; bg 9
+        .faraddr BgPal_87CF94, BgPal_86888B   ; bg 10
+        .faraddr BgPal_87E1B1, BgPal_86888B   ; bg 11
+        .faraddr BgPal_8885CB, BgPal_86888B   ; bg 12
+        .faraddr BgPal_88999C, BgPal_86888B   ; bg 13
+        .faraddr BgPal_87E1B1, BgPal_86888B   ; bg 14
+        .faraddr BgPal_86E949, BgPal_86888B   ; bg 15
 D_80C61F:
         .incbin "assets/data/bank_80/80c539.bin", $00e6, $0002
 D_80C621:
         .incbin "assets/data/bank_80/80c539.bin", $00e8, $005e
-D_80C67F:
-        .incbin "assets/data/bank_80/80c539.bin", $0146, $0002
-D_80C681:
-        .incbin "assets/data/bank_80/80c539.bin", $0148, $005e
+; compressed tiles. per background: one board, two boards
+BgTiles1140Tbl:
+        .faraddr BgTiles_8689F7, BgTiles_8689F7   ; bg 0
+        .faraddr BgTiles_869CE8, BgTiles_869CE8   ; bg 1
+        .faraddr BgTiles_86B23F, BgTiles_86B23F   ; bg 2
+        .faraddr BgTiles_86C423, BgTiles_86C423   ; bg 3
+        .faraddr BgTiles_86D86A, BgTiles_86D86A   ; bg 4
+        .faraddr BgTiles_86EA31, BgTiles_869CE8   ; bg 5
+        .faraddr BgTiles_878644, BgTiles_878644   ; bg 6
+        .faraddr BgTiles_879864, BgTiles_869CE8   ; bg 7
+        .faraddr BgTiles_87AB48, BgTiles_869CE8   ; bg 8
+        .faraddr BgTiles_87BEAF, BgTiles_869CE8   ; bg 9
+        .faraddr BgTiles_87D082, BgTiles_87D082   ; bg 10
+        .faraddr BgTiles_87E2F1, BgTiles_87E2F1   ; bg 11
+        .faraddr BgTiles_8886E1, BgTiles_869CE8   ; bg 12
+        .faraddr BgTiles_889B07, BgTiles_889B07   ; bg 13
+        .faraddr BgTiles_87E2F1, BgTiles_889B07   ; bg 14
+        .faraddr BgTiles_86EA31, BgTiles_889B07   ; bg 15
 D_80C6DF:
         .incbin "assets/data/bank_80/80c539.bin", $01a6, $0002
 D_80C6E1:
         .incbin "assets/data/bank_80/80c539.bin", $01a8, $005e
-D_80C73F:
-        .incbin "assets/data/bank_80/80c539.bin", $0206, $0002
-D_80C741:
-        .incbin "assets/data/bank_80/80c539.bin", $0208, $005e
-D_80C79F:
-        .incbin "assets/data/bank_80/80c539.bin", $0266, $0002
-D_80C7A1:
-        .incbin "assets/data/bank_80/80c539.bin", $0268, $005e
+; compressed tiles. per background: one board, two boards
+BgTiles1000Tbl:
+        .faraddr BgTiles_8688CB, BgTiles_8688CB   ; bg 0
+        .faraddr BgTiles_869B72, BgTiles_86D792   ; bg 1
+        .faraddr BgTiles_86B13D, BgTiles_8688CB   ; bg 2
+        .faraddr BgTiles_86C342, BgTiles_8688CB   ; bg 3
+        .faraddr BgTiles_86D792, BgTiles_8688CB   ; bg 4
+        .faraddr BgTiles_86E989, BgTiles_8688CB   ; bg 5
+        .faraddr BgTiles_878596, BgTiles_8688CB   ; bg 6
+        .faraddr BgTiles_8797BB, BgTiles_8688CB   ; bg 7
+        .faraddr BgTiles_87AA1A, BgTiles_8688CB   ; bg 8
+        .faraddr BgTiles_87BDD3, BgTiles_8688CB   ; bg 9
+        .faraddr BgTiles_87CFD4, BgTiles_8688CB   ; bg 10
+        .faraddr BgTiles_87E1F1, BgTiles_8688CB   ; bg 11
+        .faraddr BgTiles_88860B, BgTiles_8688CB   ; bg 12
+        .faraddr BgTiles_8899DC, BgTiles_8688CB   ; bg 13
+        .faraddr BgTiles_87E1F1, BgTiles_8688CB   ; bg 14
+        .faraddr BgTiles_86E989, BgTiles_8688CB   ; bg 15
+; 48 colors from color 0. per background: one board, two boards
+BgPalColor0Tbl:
+        .faraddr BgPal_868997, BgPal_868997   ; bg 0
+        .faraddr BgPal_869C88, BgPal_86D80A   ; bg 1
+        .faraddr BgPal_86B1DF, BgPal_868997   ; bg 2
+        .faraddr BgPal_86C3C3, BgPal_868997   ; bg 3
+        .faraddr BgPal_86D80A, BgPal_868997   ; bg 4
+        .faraddr BgPal_86E9D1, BgPal_868997   ; bg 5
+        .faraddr BgPal_8785E4, BgPal_868997   ; bg 6
+        .faraddr BgPal_879804, BgPal_868997   ; bg 7
+        .faraddr BgPal_87AAE8, BgPal_868997   ; bg 8
+        .faraddr BgPal_87BE4F, BgPal_868997   ; bg 9
+        .faraddr BgPal_87D022, BgPal_868997   ; bg 10
+        .faraddr BgPal_87E291, BgPal_868997   ; bg 11
+        .faraddr BgPal_888681, BgPal_868997   ; bg 12
+        .faraddr BgPal_889AA7, BgPal_868997   ; bg 13
+        .faraddr BgPal_87E291, BgPal_868997   ; bg 14
+        .faraddr BgPal_86E9D1, BgPal_868997   ; bg 15
 D_80C7FF:
         .incbin "assets/data/bank_80/80c539.bin", $02c6, $0002
 D_80C801:
         .incbin "assets/data/bank_80/80c539.bin", $02c8, $005e
-D_80C85F:
-        .incbin "assets/data/bank_80/80c539.bin", $0326, $0002
-D_80C861:
-        .incbin "assets/data/bank_80/80c539.bin", $0328, $005e
-D_80C8BF:
-        .incbin "assets/data/bank_80/80c539.bin", $0386, $0002
-D_80C8C1:
-        .incbin "assets/data/bank_80/80c539.bin", $0388, $005e
-D_80C91F:
-        .incbin "assets/data/bank_80/80c539.bin", $03e6, $0002
-D_80C921:
-        .incbin "assets/data/bank_80/80c539.bin", $03e8, $005e
+; 2-bit tiles of the scenery, loaded at VRAM $05e0. per background: one board, two boards
+BgSceneTilesTbl:
+        .faraddr BgTiles_868BD3, BgTiles_828000   ; bg 0
+        .faraddr Gfx_869F3F, BgTiles_828000   ; bg 1
+        .faraddr Gfx_86B38D, BgTiles_828000   ; bg 2
+        .faraddr BgTiles_86C58C, BgTiles_828000   ; bg 3
+        .faraddr BgTiles_86DA26, BgTiles_828000   ; bg 4
+        .faraddr BgTiles_86EB9C, BgTiles_828000   ; bg 5
+        .faraddr BgTiles_87879F, BgTiles_828000   ; bg 6
+        .faraddr BgTiles_8799B2, BgTiles_828000   ; bg 7
+        .faraddr BgTiles_87AC7E, BgTiles_828000   ; bg 8
+        .faraddr BgTiles_87C030, BgTiles_828000   ; bg 9
+        .faraddr BgTiles_87D1DD, BgTiles_828000   ; bg 10
+        .faraddr BgTiles_87E4A2, BgTiles_828000   ; bg 11
+        .faraddr BgTiles_88886A, BgTiles_828000   ; bg 12
+        .faraddr BgTiles_889C61, BgTiles_828000   ; bg 13
+        .faraddr BgTiles_87F04E, BgTiles_828000   ; bg 14
+        .faraddr BgTiles_848000, BgTiles_828000   ; bg 15
+; colors 0-31 (scenery uses these). per background: one board, two boards
+BgScenePalTbl:
+        .faraddr BgPal_869533, BgPal_828B95   ; bg 0
+        .faraddr BgPal_86AA94, BgPal_828B95   ; bg 1
+        .faraddr BgPal_86BCCA, BgPal_828B95   ; bg 2
+        .faraddr BgPal_86CECF, BgPal_828B95   ; bg 3
+        .faraddr BgPal_86E35A, BgPal_828B95   ; bg 4
+        .faraddr BgPal_86F3D9, BgPal_828B95   ; bg 5
+        .faraddr BgPal_8791A7, BgPal_828B95   ; bg 6
+        .faraddr BgPal_87A2F9, BgPal_828B95   ; bg 7
+        .faraddr BgPal_87B74D, BgPal_828B95   ; bg 8
+        .faraddr BgPal_87CA28, BgPal_828B95   ; bg 9
+        .faraddr BgPal_87DBDD, BgPal_828B95   ; bg 10
+        .faraddr BgPal_87F00E, BgPal_828B95   ; bg 11
+        .faraddr BgPal_889310, BgPal_828B95   ; bg 12
+        .faraddr BgPal_88A879, BgPal_828B95   ; bg 13
+        .faraddr BgPal_87FA17, BgPal_828B95   ; bg 14
+        .faraddr BgPal_848A11, BgPal_828B95   ; bg 15
+; 32x28 tilemap; the game adds $bb to each nonzero entry. per background: one board, two boards
+BgSceneMapTbl:
+        .faraddr BgMap_868E33, BgMap_828495   ; bg 0
+        .faraddr BgMap_86A294, BgMap_828495   ; bg 1
+        .faraddr BgMap_86B4CA, BgMap_828495   ; bg 2
+        .faraddr BgMap_86C7CF, BgMap_828495   ; bg 3
+        .faraddr BgMap_86DC5A, BgMap_828495   ; bg 4
+        .faraddr BgMap_86ECD9, BgMap_828495   ; bg 5
+        .faraddr BgMap_878AA7, BgMap_828495   ; bg 6
+        .faraddr BgMap_879BF9, BgMap_828495   ; bg 7
+        .faraddr BgMap_87B04D, BgMap_828495   ; bg 8
+        .faraddr BgMap_87C328, BgMap_828495   ; bg 9
+        .faraddr BgMap_87D4DD, BgMap_828495   ; bg 10
+        .faraddr BgMap_87E90E, BgMap_828495   ; bg 11
+        .faraddr BgMap_888B10, BgMap_828495   ; bg 12
+        .faraddr BgMap_88A179, BgMap_828495   ; bg 13
+        .faraddr BgMap_87F317, BgMap_828495   ; bg 14
+        .faraddr BgMap_848311, BgMap_828495   ; bg 15
 ; one word per background. bits 0-1 = wBackgroundStyle
 ; style 1: rounds 16-22 and 93-99. style 2: rounds 51-57. others: 0
 D_80C97F:
@@ -145,35 +257,35 @@ L_80C99F:
         tay
         phy
         phy
-        lda     .loword(D_80C55F),y
+        lda     .loword(BgHudTilesTbl),y
         sta     $c0
-        lda     .loword(D_80C561),y
+        lda     .loword(BgHudTilesTbl+2),y
         sta     $c2
-        lda     .loword(D_80C73F),y
+        lda     .loword(BgTiles1000Tbl),y
         sta     $c4
-        lda     .loword(D_80C741),y
+        lda     .loword(BgTiles1000Tbl+2),y
         sta     $c6
-        lda     .loword(D_80C85F),y
+        lda     .loword(BgSceneTilesTbl),y
         sta     $c8
-        lda     .loword(D_80C861),y
+        lda     .loword(BgSceneTilesTbl+2),y
         sta     $ca
-        lda     .loword(D_80C67F),y
+        lda     .loword(BgTiles1140Tbl),y
         sta     $cc
-        lda     .loword(D_80C681),y
+        lda     .loword(BgTiles1140Tbl+2),y
         sta     $ce
         jsr     L_80CAB6
         ply
-        lda     .loword(D_80C5BF),y
+        lda     .loword(BgPalColor32Tbl),y
         sta     $c0
-        lda     .loword(D_80C5C1),y
+        lda     .loword(BgPalColor32Tbl+2),y
         sta     $c2
-        lda     .loword(D_80C79F),y
+        lda     .loword(BgPalColor0Tbl),y
         sta     $c4
-        lda     .loword(D_80C7A1),y
+        lda     .loword(BgPalColor0Tbl+2),y
         sta     $c6
-        lda     .loword(D_80C8BF),y
+        lda     .loword(BgScenePalTbl),y
         sta     $c8
-        lda     .loword(D_80C8C1),y
+        lda     .loword(BgScenePalTbl+2),y
         sta     $ca
         jsr     L_80CCC5
         ply
@@ -185,9 +297,9 @@ L_80C99F:
         sta     $c4
         lda     .loword(D_80C801),y
         sta     $c6
-        lda     .loword(D_80C91F),y
+        lda     .loword(BgSceneMapTbl),y
         sta     $c8
-        lda     .loword(D_80C921),y
+        lda     .loword(BgSceneMapTbl+2),y
         sta     $ca
         jsl     L_80EE70
         lda     .loword(D_80C6DF),y

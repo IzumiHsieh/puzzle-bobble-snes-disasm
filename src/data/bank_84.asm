@@ -13,6 +13,11 @@
 ; $848000-$84FFFF (32768 bytes, trailing $ff padding is trimmed)
 
 D_848000:
-        .incbin "assets/data/bank_84/848000.bin", $0000, $0a31
+BgTiles_848000:
+        .incbin "assets/gfx/848000.lz"
+BgMap_848311:
+        .incbin "assets/gfx/848311.map"
+BgPal_848A11:
+        .incbin "assets/gfx/848A11.pal"
 D_848A31:
-        .incbin "assets/data/bank_84/848000.bin", $0a31
+        .incbin "assets/data/bank_84/848000.bin", $0a31, $6e87

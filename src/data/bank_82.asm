@@ -13,7 +13,13 @@
 ; $828000-$82FFFF (32768 bytes, trailing $ff padding is trimmed)
 
 D_828000:
-        .incbin "assets/data/bank_82/828000.bin", $0000, $0f2f
+BgTiles_828000:
+        .incbin "assets/gfx/828000.lz"
+BgMap_828495:
+        .incbin "assets/gfx/828495.map"
+BgPal_828B95:
+        .incbin "assets/gfx/828B95.pal"
+        .incbin "assets/data/bank_82/828000.bin", $0bd5, $035a
 D_828F2F:
         .incbin "assets/data/bank_82/828000.bin", $0f2f, $0002
 D_828F31:
@@ -71,4 +77,4 @@ Gfx_82F339:
 D_82FE1C:
         .incbin "assets/data/bank_82/828000.bin", $7e1c, $0040
 D_82FE5C:
-        .incbin "assets/data/bank_82/828000.bin", $7e5c
+        .incbin "assets/data/bank_82/828000.bin", $7e5c, $00b0
