@@ -124,7 +124,7 @@ rip:
 
 $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
 		tools/text_codec.py tools/level_codec.py \
-		tools/sound.py tools/credits_codec.py tools/title_codec.py $(wildcard tools/text/*)
+		tools/seq.py tools/sound.py tools/credits_codec.py tools/title_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

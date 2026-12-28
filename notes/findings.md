@@ -377,9 +377,50 @@ ended by a zero length and a start address.
 | `$3c00` | sample directory (start, loop) |
 | `$4000`-`$cacf` | BRR samples |
 
+### Sequences
+
+A sequence is a list of pattern addresses, ended by 0, or by `$00ff` and an
+address to loop back to. A pattern is 8 track addresses (0 = unused). A track is
+a byte stream:
+
+| Byte | Meaning |
+|---|---|
+| `$00` | end of the track, go to the next pattern |
+| `$01`-`$7f` | length in ticks of the following notes; an optional second byte below `$80` sets gate (bits 4-6) and volume (bits 0-3) |
+| `$80`-`$c7` | note (C1 upwards) |
+| `$c8`-`$db` | drum: instrument `drum_base` + n |
+| `$e9`, `$ea` | tie, rest |
+| `$e3`-`$ff` | commands: instrument, tempo, volume, pan, vibrato, echo and so on (names and argument counts in `tools/seq.py`) |
+
+### What the numbers are
+
+From the places that request them. Effects use slot 9 and music uses slot 0.
+
+| Number | Used for |
+|---|---|
+| 3 | shooting (`State01_Aim`) |
+| 5 | in flight (`State02_Flight`) |
+| 6 | popping a group, and water |
+| 11, 12 | menus |
+| 17 | losing |
+| 20 | pause |
+| 21, 22, 23 | fire, thunder, water |
+| 25 | looping effect in the ending |
+| 26 | Super Drunk stage (`boss.asm`) |
+| 32 | music: one-player stages |
+| 33 | stage clear |
+| 34, 36 | continue and versus menu screens |
+| 35 | title |
+| 37 | ending |
+| 38 | music: two players |
+| 39 | music: Super Drunk |
+| 40 | music: survival |
+
+1-3, 23-24 and 26-31 are identical sequences. 13 sets its volume to 0, so it is
+silent.
+
 A note's pitch is `pitch[note] * tune / 256`, so a sample has no rate of its own.
-The WAV files use note 48. Which sequence number is which tune or effect is not
-identified yet.
+The WAV files use note 48.
 
 ## RAM
 | Address | Use |
