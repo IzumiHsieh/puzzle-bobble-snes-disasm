@@ -14,7 +14,7 @@
 
 ; dots go to sprites 0-47 with no bounds check, then the rest are hidden until
 ; y == $c0 exactly. more than 48 dots would make that loop run through memory.
-; worst case for angles 4-124 is 47 dots (angle 4), computed from the path times
+; for angles 4-124 the distance cutoff limits it to 47, whatever the shot time
 DrawAimGuide:
         php
         longai

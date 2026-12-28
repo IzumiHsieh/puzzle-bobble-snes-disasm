@@ -226,9 +226,9 @@ L_80B9E3:
         longai
         stz     $081a
         lda     #$00c0
-        sta     $0846
+        sta     wTurnSpeed
         sta     $0848
-        stz     $084a
+        stz     wTurnAccum
         stz     $084c
         lda     #$0040
         sta     wAimAngle
@@ -672,27 +672,29 @@ L_80BDE5:
 @be47:
         stz     $b0
         stz     $b4
+        ; --- steering. $b0 / $b4 collect -1 or +1 per input; only the sign of
+        ; the total is used, so wAimAngle moves at most one step per frame
         lda     wAimAngle,y
         sta     $b2
         lda     wJoyPress
-        bit     $0ae8
+        bit     wBtnStepLeft
         beq     @be5a
         dec     $b0
 @be5a:
-        bit     $0ae6
+        bit     wBtnStepRight
         beq     @be61
         inc     $b0
 @be61:
         lda     wJoyHeld
-        bit     $0ae0
+        bit     wBtnLeft
         beq     @be6b
         dec     $b4
 @be6b:
-        bit     $0ade
+        bit     wBtnRight
         beq     @be72
         inc     $b4
 @be72:
-        bit     $0ae2
+        bit     wBtnCenter
         beq     @be86
         ldx     $b2
         cpx     #$0040
@@ -703,7 +705,7 @@ L_80BDE5:
 @be84:
         inc     $b4
 @be86:
-        bit     $0ae4
+        bit     wBtnOutward
         beq     @be9a
         ldx     $b2
         cpx     #$0040
@@ -717,20 +719,20 @@ L_80BDE5:
         lda     $b0
         sta     $b6
         clc
-        lda     $0846,y
-        adc     $084a,y
-        sta     $084a,y
+        lda     wTurnSpeed,y
+        adc     wTurnAccum,y
+        sta     wTurnAccum,y
         cmp     #$0100
         bcc     @beba
         sbc     #$0100
-        sta     $084a,y
+        sta     wTurnAccum,y
         clc
         lda     $b4
         adc     $b0
         sta     $b0
 @beba:
         lda     wJoyPress
-        bit     $0aea
+        bit     wBtnFire                ; fire: request a shot (state 0 -> 1)
         beq     @becd
         pha
         lda     wPlayerState,y
@@ -756,7 +758,7 @@ L_80BDE5:
 @bee5:
         dec     a
 @bee6:
-        cmp     #$0004
+        cmp     #$0004                  ; clamp to 4..124, whatever it held
         beq     @befa
         bcs     @bef2
         lda     #$0004
@@ -800,10 +802,10 @@ L_80BDE5:
         sta     $08b6,y
 @bf34:
         pla
-        lda     $0ae0
-        ora     $0ade
-        ora     $0ae2
-        ora     $0ae4
+        lda     wBtnLeft
+        ora     wBtnRight
+        ora     wBtnCenter
+        ora     wBtnOutward
         and     wJoyHeld
         beq     @bf4a
         lda     $b0
