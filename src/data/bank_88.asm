@@ -59,7 +59,9 @@ D_88A8B9:
         .incbin "assets/data/bank_88/888000.bin", $28b9, $0010
 D_88A8C9:
         .incbin "assets/data/bank_88/888000.bin", $28c9, $4e70
-; palette
+; palettes of the Super Drunk bubble (cell value 12), copied to colors 64-79.
+; UpdateBossBubbleColors counts from here: +$000 at round start, +$100 flash after a
+; hit, then by health +$180 (9-12), +$1a0 (5-8), +$1c0 (1-4), +$1e0 (0)
 ObjPalBoss:
         .incbin "assets/gfx/88F739.pal"
         .incbin "assets/data/bank_88/888000.bin", $7759, $0060
@@ -75,4 +77,10 @@ ObjPal2:
 ; palette
 ObjPal3:
         .incbin "assets/gfx/88F819.pal"
-        .incbin "assets/data/bank_88/888000.bin", $7839, $07c7
+; +$100: hit flash
+BossBubbleFlashPal:
+        .incbin "assets/data/bank_88/888000.bin", $7839, $0020
+        .incbin "assets/data/bank_88/888000.bin", $7859, $0060
+; +$180: by health, four palettes of 32 bytes
+BossBubbleHealthPals:
+        .incbin "assets/data/bank_88/888000.bin", $78b9, $0747
