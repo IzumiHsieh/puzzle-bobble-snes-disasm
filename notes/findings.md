@@ -5,7 +5,8 @@ variables are usually at +2.
 
 Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Shooting, popping and falling](#shooting-popping-and-falling) · [Aiming and shooting](#aiming-and-shooting) ·
-[RNG](#rng) ·
+[RNG](#rng) · [Ball color](#ball-color-from-the-rng) ·
+[Balls from below](#balls-dropped-from-below) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Graphics and palettes](#graphics-and-palettes) ·
@@ -70,6 +71,44 @@ From static reading.
   every frame.
 - Glint RAM: spot `$09e0`, step timer `$09d8`, step `$09d4`; delays at `$80:fd63`.
 - Round start: random level cells, P1's two balls, then two unused P2 balls.
+
+## Ball color from the RNG
+`RollColor` (`$80:dbcf`), used for your own balls and for random level cells:
+
+```
+r = (byteswap(seed >> 1) ^ seed) >> 2        # seed = $0332, not advanced here
+n = number of bits set in the mask (1-8)
+k = r % n
+color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (black)
+```
+
+- Mask bit for color `c` is `$80 >> (c-1)`: bit 0 is white, bit 7 is black.
+- Which mask (`wColorMask`):
+  - in play: colors of the balls reachable from below (flood fill from the bottom);
+  - level loading: the level's mask byte;
+  - boss stage (`wBossFlag`): forced to `$7f` (no black);
+  - a mask of 0 becomes `$ff`.
+- When the RNG is advanced:
+  - level cells with nibble 9: `RngNext`, then roll, one cell at a time in load order;
+  - first two balls of a round: `RngNext` before each roll;
+  - each later next ball: no `RngNext`, it uses the seed as it is at that frame.
+- New top rows (survival, two players) use `RollColorFixedMask`: `RngNext`, then the
+  same formula with a fixed mask (`$ff`, `$7f` on the boss stage, or from `$80:dcd8`
+  by CPU level in a two-player game against the computer).
+- Balls dropped from below do not use this formula (next section).
+
+## Balls dropped from below
+`DropBallFromBelow` (`$80:a8bc`), one ball per frame. Script: `tools/tas/pb_drop.py`.
+
+- Lane: `max((seed >> 2 & 7) - 1, 0)`, then the next free lane (mod 7). No lane is used
+  twice in one drop.
+- Lane `L` zigzags between half-positions `2L+1` and `2L+2`. The ball climbs from row 11
+  while cells are empty. Position 0 is never filled.
+- Color: `RngNext`, then `(seed & 7) + 1`. On the boss stage black is rerolled.
+- Super Drunk: 4 balls, after the third hit on him or after 8 shots.
+- Two players: the sender's pending count `$08ee` gives the size (only when the snapshot
+  in `$08f2` is 2 or more). 14 or more: 7 balls in lanes 6 down to 0, and 14 is taken
+  off. Otherwise `count // 2` balls in random lanes, and the odd ball stays pending.
 
 ## Levels and passwords
 - Level data is at `$81:8200` (file offset `$8200`), 35 bytes per entry: a color mask,
@@ -201,4 +240,5 @@ In `tools/tas`.
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
+| `pb_drop.py` | balls dropped from below, Super Drunk or two players (not compared with the game) |
 | `pb_password.py` | decode and encode passwords (not tried in the game) |
