@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BEE9 ]  $85BEE9
+; [ LoadOppArt ]  $85BEE9
 
-L_85BEE9:
+; opponent art to VRAM $7800 (tile $180) and its palette, from CharArtTbl.
+; the opponent number ($08fe) is 0-10, taken from CpuCharacterTbl
+LoadOppArt:
         php
         phb
         phk
@@ -227,9 +229,9 @@ L_85BFA4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85C05B ]  $85C05B
+; [ OppStartResultAnim ]  $85C05B
 
-L_85C05B:
+OppStartResultAnim:
         phk
         plb
         dec     a
@@ -313,9 +315,10 @@ L_85C0BE:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85C0DC ]  $85C0DC
+; [ OppDraw ]  $85C0DC
 
-L_85C0DC:
+; draw a computer opponent: two layers, plus extra sprites for some characters
+OppDraw:
         php
         phb
         phk
@@ -343,7 +346,7 @@ L_85C0DC:
 @c10a:
         sta     $ba
         stz     $bc
-        jsr     L_85C172
+        jsr     BuildOppSprites
         lda     $c4
         sta     $c0
         lda     #$a808
@@ -354,7 +357,7 @@ L_85C0DC:
         lda     $0928,y
         sta     $ba
         inc     $bc
-        jsr     L_85C172
+        jsr     BuildOppSprites
         lda     $0906
         beq     @c16f
         lda     #$a808
@@ -384,7 +387,7 @@ L_85C0DC:
         inc     a
         sta     $ba
 @c16c:
-        jsr     L_85C172
+        jsr     BuildOppSprites
 @c16f:
         plb
         plp
@@ -392,9 +395,11 @@ L_85C0DC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85C172 ]  $85C172
+; [ BuildOppSprites ]  $85C172
 
-L_85C172:
+; a = frame in $ba, table in $c0 (16 bytes per frame, same format as
+; CharFrameSprites). writes fixed OAM slots, so it cannot run past the buffer
+BuildOppSprites:
         lda     wTwoBoards
         and     wPlayer
         bne     @c185
@@ -576,6 +581,7 @@ D_85C2C8:
         .incbin "assets/data/bank_85/85c2b0.bin", $0018, $051a
 D_85C7E2:
         .incbin "assets/data/bank_85/85c2b0.bin", $0532, $15c2
+; per opponent 1-10: addresses of its two frame tables (body, second layer)
 D_85DDA4:
         .incbin "assets/data/bank_85/85c2b0.bin", $1af4, $0002
 D_85DDA6:

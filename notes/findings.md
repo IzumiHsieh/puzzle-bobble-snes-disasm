@@ -129,8 +129,8 @@ Code in `src/system/cpu_player.asm`.
 - The common sprite sheet (`$82:a634`) loads at VRAM `$6000`. Bub and Bob share frames
   (`CharFrameSprites`); only the palette differs.
 - Opponents 0-10: `CharArtTbl` (`$85:bea7`) pairs compressed art with a 16-color palette.
-- `make rip` draws these to `assets/gfx/sprites`. Opponent sheets are not assembled into
-  frames yet, and `common_palette*.png` shows the whole sheet in each palette.
+- `make rip` draws these to `assets/gfx/sprites`. Opponent frames are assembled too
+  (`opponentNN_frames0/1.png`), and `common_palette*.png` shows the whole sheet in each palette.
 - Still grayscale: other art (menus, title, endings).
 
 ## Sprites
@@ -155,7 +155,17 @@ From static reading.
 - With angles 4-124 the distance cutoff limits it to **47 dots**, whatever the shot time.
   Since the angle is clamped, this is not reachable.
 
-Not checked closely: menu, ending, pause and round-end sprite code.
+### Character frames
+- Each dragon or opponent is drawn as two layers, each with its own frame number and
+  animation script (4 bytes per step: frame, duration; `$ffff` ends, other negative
+  words jump).
+- The result screen loads Bub art (`OppArt00`) to VRAM `$6500`, over tiles `$50`-`$8f`.
+  Win frames (15-22, 43-57) and lose frames (13-14, 34-41) are meant for that art. Drawn
+  with the gameplay sheet they show stray squares.
+- Opponents have their own two frame tables (`$85:dda4`), with art at tile `$180`.
+- Both builders write fixed sprite slots, so neither can overflow sprite memory.
+
+Not checked closely: menu, ending, pause and other round-end sprite code.
 
 ## RAM
 | Address | Use |

@@ -69,7 +69,7 @@ L_80C0A3:
         ldy     #$2000
         ldx     #$a634
         jsr     L_80C138
-        jsl     L_85BEE9
+        jsl     LoadOppArt
         plb
         plp
         rts
