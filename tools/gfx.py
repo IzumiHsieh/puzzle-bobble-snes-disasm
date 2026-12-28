@@ -171,18 +171,46 @@ def sprite_pngs(rom):
         start = _offset(address)
         return rom[start] | rom[start + 1] << 8
 
-    # CharFrameSprites: 58 frames of four sprites, the second one 16x16
-    for name, base in (('bub', word(0x80E333)), ('bob', word(0x80E335))):
-        rows = _canvas(10 * 48, 6 * 48)
-        for frame in range(58):
+    # the result screen loads OppArt00 over tiles $50-$8f of the common sheet
+    # ($6500 in VRAM). the frames of the win and lose animations expect it
+    result_art = _stream(rom, 0x848A31)
+    swapped = common[:0x50 * 32] + result_art + common[0x50 * 32 + len(result_art):]
+    result_frames = set(range(13, 23)) | set(range(34, 58))
+
+    def frame_sheet(table, count, base, art_for, colors_for):
+        rows = _canvas(10 * 48, (count + 9) // 10 * 48)
+        for frame in range(count):
             for part in (3, 2, 1, 0):
-                position = word(0x80E527 + 16 * frame + 4 * part)
-                attr = word(0x80E529 + 16 * frame + 4 * part) ^ base
+                position = word(table + 16 * frame + 4 * part)
+                attr = word(table + 16 * frame + 4 * part + 2) ^ base
                 if position & 0x8000:
                     continue
-                _draw(rows, common, attr & 0x1ff,
+                art, number = art_for(frame, attr & 0x1ff)
+                _draw(rows, art, number,
                       frame % 10 * 48 + (position & 0xff) - 4,
                       frame // 10 * 48 + (position >> 8) - 4,
-                      palettes[attr >> 9 & 7], 16 if part == 1 else 8,
+                      colors_for(attr), 16 if part == 1 else 8,
                       bool(attr & 0x4000), bool(attr & 0x8000))
-        yield name + '_frames', _png(10 * 48, 6 * 48, rows)
+        return _png(10 * 48, len(rows), rows)
+
+    # Bub and Bob: CharFrameSprites, 58 frames of four sprites, the second 16x16
+    for name, base in (('bub', word(0x80E333)), ('bob', word(0x80E335))):
+        yield name + '_frames', frame_sheet(
+            0x80E527, 58, base,
+            lambda frame, tile: (swapped if frame in result_frames else common, tile),
+            lambda attr: palettes[attr >> 9 & 7])
+
+    # opponents: two frame tables each (D_85DDA4), own art at tile $180
+    starts = [word(0x85DDA4 + 2 * i) for i in range(20)]
+    base = word(0x85C2C8)
+    for n in range(1, 11):
+        entry = _offset(0x85BEA7) + 6 * n
+        art = _stream(rom, int.from_bytes(rom[entry:entry + 3], 'little'))
+        colors = _palette(rom, int.from_bytes(rom[entry + 3:entry + 6], 'little'))
+        for layer in (0, 1):
+            start = starts[2 * (n - 1) + layer]
+            end = min([s for s in starts if s > start] + [0xDDA4])
+            yield 'opponent%02d_frames%d' % (n, layer), frame_sheet(
+                0x850000 | start, (end - start) // 16, base,
+                lambda frame, tile: (art, tile - 0x180) if tile >= 0x180 else (common, tile),
+                lambda attr: colors if attr & 0x1ff >= 0x180 else palettes[attr >> 9 & 7])

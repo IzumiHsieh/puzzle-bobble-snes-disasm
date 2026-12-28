@@ -35,13 +35,13 @@
 .global L_85BD10
 .global L_85BDBC
 .global L_85BE46
-.global L_85BEE9
+.global LoadOppArt
 .global L_85BF87
 .global L_85BFA4
-.global L_85C05B
+.global OppStartResultAnim
 .global L_85C096
 .global L_85C0BE
-.global L_85C0DC
+.global OppDraw
 .global SpriteSlotFinish
 .global SpriteSlotReset
 .global SpriteSlotSmallFar

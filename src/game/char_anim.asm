@@ -167,7 +167,7 @@ CharacterDraw:
         beq     @e34b
         plb
         plp
-        jml     L_85C0DC
+        jml     OppDraw
 @e34b:
         lda     #$a834
         sta     $b0
@@ -425,6 +425,8 @@ BuildCharSprites:
 ; $80E527-$80E9F0 (1226 bytes)
 
 ; 16 bytes per frame: 4 x (position word: x low, y high; tile/attribute word)
+; a character is two layers, each choosing its own frame. frames 13-22 and
+; 34-57 are win / lose art (see StartResultAnim)
 CharFrameSprites:
         .incbin "assets/data/bank_80/80e527.bin", $0000, $0002
 D_80E529:
@@ -467,9 +469,11 @@ D_80E9EB:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E9F1 ]  $80E9F1
+; [ StartResultAnim ]  $80E9F1
 
-L_80E9F1:
+; win (a = 0) or lose (a = 1) animation. its frames use the art that the
+; result screen loads over tiles $50-$8f of the common sprite sheet
+StartResultAnim:
         php
         phb
         phk
@@ -480,7 +484,7 @@ L_80E9F1:
         sta     $0906
         lda     $08fe,y
         beq     @ea09
-        jsl     L_85C05B
+        jsl     OppStartResultAnim
         bra     @ea3a
 @ea09:
         txa
