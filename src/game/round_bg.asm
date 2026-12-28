@@ -18,7 +18,8 @@ D_80C539:
 ; blocks: rounds 1-8, then seven rounds each (9-15, 16-22, ... 93-99)
 D_80C541:
         .incbin "assets/data/bank_80/80c539.bin", $0008, $001e
-; compressed tiles. per background: one board, two boards
+; compressed tiles of the box (top bar and floor), loaded at VRAM $0960.
+; per background: one board, two boards
 BgHudTilesTbl:
         .faraddr BgTiles_868000, BgTiles_868000   ; bg 0
         .faraddr BgTiles_86955B, BgTiles_86CF0F   ; bg 1
@@ -54,6 +55,8 @@ BgPalColor32Tbl:
         .faraddr BgPal_88999C, BgPal_86888B   ; bg 13
         .faraddr BgPal_87E1B1, BgPal_86888B   ; bg 14
         .faraddr BgPal_86E949, BgPal_86888B   ; bg 15
+; tilemaps of the box, one pointer per background: one board, two boards
+BoxMapTbl:
 D_80C61F:
         .incbin "assets/data/bank_80/80c539.bin", $00e6, $0002
 D_80C621:
@@ -81,6 +84,7 @@ D_80C6DF:
 D_80C6E1:
         .incbin "assets/data/bank_80/80c539.bin", $01a8, $005e
 ; compressed tiles. per background: one board, two boards
+; (the side pillars of the box, 256-color tiles)
 BgTiles1000Tbl:
         .faraddr BgTiles_8688CB, BgTiles_8688CB   ; bg 0
         .faraddr BgTiles_869B72, BgTiles_86D792   ; bg 1
@@ -116,6 +120,8 @@ BgPalColor0Tbl:
         .faraddr BgPal_889AA7, BgPal_868997   ; bg 13
         .faraddr BgPal_87E291, BgPal_868997   ; bg 14
         .faraddr BgPal_86E9D1, BgPal_868997   ; bg 15
+; 17-row tilemaps of a side pillar, one pointer per background: one board, two boards
+PillarMapTbl:
 D_80C7FF:
         .incbin "assets/data/bank_80/80c539.bin", $02c6, $0002
 D_80C801:
@@ -319,6 +325,8 @@ L_80C99F:
 
 ; [ L_80CAB6 ]  $80CAB6
 
+; decompresses the graphics of the round into video memory
+LoadPlayfieldGfx:
 L_80CAB6:
         php
         phb
@@ -606,6 +614,8 @@ L_80CC81:
 
 ; [ L_80CCC5 ]  $80CCC5
 
+; colors of the round, copied to wPalBuf
+LoadRoundPalettes:
 L_80CCC5:
         php
         phb
@@ -670,6 +680,8 @@ L_80CD17:
 
 ; [ L_80CD28 ]  $80CD28
 
+; builds the tilemaps of the box and the scenery
+LoadPlayfieldMaps:
 L_80CD28:
         php
         phb

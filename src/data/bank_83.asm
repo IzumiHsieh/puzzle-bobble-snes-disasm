@@ -14,10 +14,16 @@
 
 D_838000:
         .incbin "assets/data/bank_83/838000.bin", $0000, $03a2
+; graphics: bubble shape, 8-bit tiles, 4 pre-shifted images (0 = opaque)
+BallMask:
 D_8383A2:
         .incbin "assets/data/bank_83/838000.bin", $03a2, $0600
+; graphics: 4-bit tiles of the launcher and its wheel, loaded at VRAM $0040
+LauncherTiles:
 D_8389A2:
         .incbin "assets/data/bank_83/838000.bin", $09a2, $0660
+; graphics: launcher wheel, 24 frames of 14 tilemap words
+WheelMaps:
 D_839002:
         .incbin "assets/data/bank_83/838000.bin", $1002, $0002
 D_839004:
@@ -46,6 +52,8 @@ D_83901A:
         .incbin "assets/data/bank_83/838000.bin", $101a, $0002
 D_83901C:
         .incbin "assets/data/bank_83/838000.bin", $101c, $02a6
+; graphics: aim arrow, 64 frames of 11 4-bit sprite tiles
+ArrowTiles:
 D_8392C2:
         .incbin "assets/data/bank_83/838000.bin", $12c2, $5800
 D_83EAC2:
