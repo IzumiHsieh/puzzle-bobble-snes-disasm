@@ -34,33 +34,33 @@ L_80C0A3:
 @c0cb:
         ldx     #$001e
 @c0ce:
-        lda     f:D_83EB9E,x
+        lda     f:BgPal7Round,x
         sta     wPalBuf+$e0,x
-        lda     f:D_88F7B9,x
+        lda     f:ObjPal0,x
         sta     wPalBuf+$80,x
         sta     wPalBuf+$100,x
-        lda     f:D_88F7D9,x
+        lda     f:ObjPal1,x
         sta     wPalBuf+$a0,x
         sta     wPalBuf+$120,x
-        lda     f:D_88F7F9,x
+        lda     f:ObjPal2,x
         sta     wPalBuf+$c0,x
         sta     wPalBuf+$140,x
-        lda     f:D_88F819,x
+        lda     f:ObjPal3,x
         sta     wPalBuf+$160,x
         lda     wBossFlag
         beq     @c108
-        lda     f:D_88F739,x
+        lda     f:ObjPalBoss,x
         sta     wPalBuf+$80,x
         bra     @c10e
 @c108:
-        lda     .loword(D_82D3BF),x
+        lda     .loword(ObjPal7),x
         sta     wPalBuf+$1e0,x
 @c10e:
-        lda     .loword(D_82D37F),x
+        lda     .loword(ObjPal4),x
         sta     wPalBuf+$180,x
-        lda     .loword(D_82D39F),x
+        lda     .loword(ObjPalBub),x
         sta     wPalBuf+$1a0,x
-        lda     f:D_83FBDE,x
+        lda     f:ObjPalBob,x
         sta     wPalBuf+$1c0,x
         dex
         dex

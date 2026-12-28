@@ -347,7 +347,7 @@ L_85F0F0:
         sta     $03ba
         ldy     #$001e
 @f117:
-        lda     f:D_88F739,x
+        lda     f:ObjPalBoss,x
         sta     wPalBuf+$80,y
         dex
         dex

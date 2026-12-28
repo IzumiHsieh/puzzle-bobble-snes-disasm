@@ -123,7 +123,15 @@ Code in `src/system/cpu_player.asm`.
 - Palettes are 15-bit words, red in the low bits. `wPalBuf` (`$061a`) is the shadow copy.
 - `make rip` draws the one-board scenery to `assets/gfx/backgrounds`. The preview shows the
   scenery layer only, without the frame, HUD or sprites. Two-board art is labeled but not drawn.
-- Still grayscale: sprites and other art.
+- Sprite palettes (colors 128-255): 0-3 at `$88:f7b9` on, 4 `$82:d37f`, 5 Bub `$82:d39f`,
+  6 Bob `$83:fbde`, 7 `$82:d3bf` (not loaded on the Super Drunk stage, which replaces
+  background color `$80`-`$9f` with `$88:f739`).
+- The common sprite sheet (`$82:a634`) loads at VRAM `$6000`. Bub and Bob share frames
+  (`CharFrameSprites`); only the palette differs.
+- Opponents 0-10: `CharArtTbl` (`$85:bea7`) pairs compressed art with a 16-color palette.
+- `make rip` draws these to `assets/gfx/sprites`. Opponent sheets are not assembled into
+  frames yet, and `common_palette*.png` shows the whole sheet in each palette.
+- Still grayscale: other art (menus, title, endings).
 
 ## Sprites
 From static reading.

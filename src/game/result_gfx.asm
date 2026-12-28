@@ -104,7 +104,7 @@ L_80F998:
 @f9b9:
         lda     #$0084
         sta     $c2
-        lda     #.loword(D_848A31)
+        lda     #.loword(OppArt00)
         sta     $c0
         lda     #$007e
         sta     $c6

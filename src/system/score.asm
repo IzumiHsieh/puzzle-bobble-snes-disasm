@@ -523,11 +523,16 @@ D_85BE73:
         .incbin "assets/data/bank_85/85be73.bin", $0000, $0002
 D_85BE75:
         .incbin "assets/data/bank_85/85be73.bin", $0002, $0032
-D_85BEA7:
-        .incbin "assets/data/bank_85/85be73.bin", $0034, $0002
-D_85BEA9:
-        .incbin "assets/data/bank_85/85be73.bin", $0036, $0001
-D_85BEAA:
-        .incbin "assets/data/bank_85/85be73.bin", $0037, $0002
-D_85BEAC:
-        .incbin "assets/data/bank_85/85be73.bin", $0039
+; per opponent: compressed art, palette
+CharArtTbl:
+        .faraddr OppArt00, OppPal00   ; 0
+        .faraddr OppArt01, OppPal01   ; 1
+        .faraddr OppArt02, OppPal02   ; 2
+        .faraddr OppArt03, OppPal03   ; 3
+        .faraddr OppArt04, OppPal04   ; 4
+        .faraddr OppArt05, OppPal05   ; 5
+        .faraddr OppArt06, OppPal06   ; 6
+        .faraddr OppArt07, OppPal07   ; 7
+        .faraddr OppArt08, OppPal08   ; 8
+        .faraddr OppArt09, OppPal09   ; 9
+        .faraddr OppArt10, OppPal10   ; 10

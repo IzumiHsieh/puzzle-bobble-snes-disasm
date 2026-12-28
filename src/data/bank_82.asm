@@ -46,12 +46,16 @@ Gfx_82A634:
         .incbin "assets/gfx/82A634.lz"
 D_82D2FF:
         .incbin "assets/data/bank_82/828000.bin", $52ff, $0080
-D_82D37F:
-        .incbin "assets/data/bank_82/828000.bin", $537f, $0020
-D_82D39F:
-        .incbin "assets/data/bank_82/828000.bin", $539f, $0020
-D_82D3BF:
-        .incbin "assets/data/bank_82/828000.bin", $53bf, $0286
+; palette
+ObjPal4:
+        .incbin "assets/gfx/82D37F.pal"
+; palette
+ObjPalBub:
+        .incbin "assets/gfx/82D39F.pal"
+; palette
+ObjPal7:
+        .incbin "assets/gfx/82D3BF.pal"
+        .incbin "assets/data/bank_82/828000.bin", $53df, $0266
 ; compressed graphics: launcher parts
 ; 1001 bytes, 1536 unpacked. preview: assets/gfx/82D645.png
 Gfx_82D645:
