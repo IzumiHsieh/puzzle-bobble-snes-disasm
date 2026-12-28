@@ -24,49 +24,49 @@ L_80C4A6:
 @c4b8:
 .a16
         lda     #$0100
-        sta     $0ade
+        sta     wBtnRight
         lda     #$0200
-        sta     $0ae0
+        sta     wBtnLeft
         lda     #$0800
-        sta     $0ae2
+        sta     wBtnCenter
         lda     #$0400
-        sta     $0ae4
+        sta     wBtnOutward
         lda     #$0010
-        sta     $0ae6
+        sta     wBtnStepRight
         lda     #$0020
-        sta     $0ae8
+        sta     wBtnStepLeft
         lda     #$8080
-        sta     $0aea
+        sta     wBtnFire
         rts
 @c4e3:
         lda     $0b04
-        sta     $0ade
+        sta     wBtnRight
         lda     $0b06
-        sta     $0ae0
+        sta     wBtnLeft
         lda     $0b08
-        sta     $0ae2
+        sta     wBtnCenter
         lda     $0b0a
-        sta     $0ae4
+        sta     wBtnOutward
         lda     $0b0c
-        sta     $0ae6
+        sta     wBtnStepRight
         lda     $0b0e
-        sta     $0ae8
+        sta     wBtnStepLeft
         lda     $0b10
-        sta     $0aea
+        sta     wBtnFire
         rts
 @c50e:
         lda     $0b12
-        sta     $0ade
+        sta     wBtnRight
         lda     $0b14
-        sta     $0ae0
+        sta     wBtnLeft
         lda     $0b16
-        sta     $0ae2
+        sta     wBtnCenter
         lda     $0b18
-        sta     $0ae4
+        sta     wBtnOutward
         lda     $0b1a
-        sta     $0ae6
+        sta     wBtnStepRight
         lda     $0b1c
-        sta     $0ae8
+        sta     wBtnStepLeft
         lda     $0b1e
-        sta     $0aea
+        sta     wBtnFire
         rts

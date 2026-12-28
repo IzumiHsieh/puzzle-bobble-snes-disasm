@@ -4,7 +4,8 @@ From static reading of the code unless marked *checked*. P2 copies of per-player
 variables are usually at +2.
 
 Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
-[Shooting, popping and falling](#shooting-popping-and-falling) · [RNG](#rng) ·
+[Shooting, popping and falling](#shooting-popping-and-falling) · [Aiming and shooting](#aiming-and-shooting) ·
+[RNG](#rng) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Sprites](#sprites) ·
@@ -48,6 +49,16 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
 - Popping: a group of 3 or more of the same value.
 - Falling: copy the board to `$7f:d400`, flood from the ceiling row clearing every
   occupied cell reached, then drop what is left, one ball per frame.
+
+## Aiming and shooting
+From static reading.
+- `wAimAngle` (`$08ba`) is 4-124, 64 is straight up. Only two places write it: round
+  setup (64) and the steering code in `game_loop.asm`.
+- Steering sums the inputs (up to +-4) but moves only one step, then clamps to 4-124,
+  so even a bad value would be pulled back. The computer player uses the same path.
+- No nearby indexed store or block copy reaching `$08ba` was found.
+- `wPlayerState` 1 means a shot was requested and can wait while launching is blocked.
+  For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
 
 ## RNG
 - `seed = 5*seed + 1` (16 bits, at `$0332`).
@@ -120,10 +131,8 @@ From static reading.
 - `DrawAimGuide` writes dots from sprite 0 with its own index and no bounds check.
 - It then hides slots until the index equals `$c0` (48 sprites). At 49 dots or more the
   test is never met in time and the loop writes `$e000` through memory, seed included.
-- Worst case over angles 4-124, every shot time up to the angle's longest path and every
-  animation phase: **47 dots** at angle 4. Unreachable unless the angle leaves 4-124 or
-  the shot time is impossible.
-- To watch for it: execute breakpoint `$80:9CD2`, condition `Y > $C0`. Not tested.
+- With angles 4-124 the distance cutoff limits it to **47 dots**, whatever the shot time.
+  Since the angle is clamped, this is not reachable.
 
 Not checked closely: menu, ending, pause and round-end sprite code.
 

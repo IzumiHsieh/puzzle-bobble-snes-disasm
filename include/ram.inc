@@ -84,6 +84,16 @@ wSprHiBits             = $0a0a                  ; high table bits being collecte
 wSprLeft               = $0a0c                  ; slots left in this group
 wSprWrapped            = $0a0e                  ; nonzero once the list wrapped
 
+wTurnSpeed             = $0846                  ; added to wTurnAccum each frame
+wTurnAccum             = $084a                  ; overflow = a frame where a held direction turns
+wBtnRight              = $0ade                  ; button mask: turn right while held
+wBtnLeft               = $0ae0                  ; button mask: turn left while held
+wBtnCenter             = $0ae2                  ; button mask: turn toward 64 while held
+wBtnOutward            = $0ae4                  ; button mask: turn away from 64 while held
+wBtnStepRight          = $0ae6                  ; button mask: one step per press
+wBtnStepLeft           = $0ae8                  ; button mask: one step per press
+wBtnFire               = $0aea                  ; button mask
+
 ; bank $7f
 wBgAnimStep            = $7fd184                ; background animation position
 wBgAnimAccum           = $7fd186                ; style 1 only

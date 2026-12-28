@@ -49,6 +49,8 @@ L_809FFF:
 
 ; [ State01_Aim ]  $80A00C
 
+; state 1 = shot requested. it stays here while the launch is blocked (round
+; start, clear in progress...). state 2 is written only when the ball leaves
 State01_Aim:
         lda     #$ffff
         sta     $084e,y
@@ -109,6 +111,7 @@ State01_Aim:
 
 ; [ State02_Flight ]  $80A08F
 
+; only reached from $80A08C, where the shot really happens
 State02_Flight:
         lda     $085e,y
         sec
