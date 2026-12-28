@@ -29,7 +29,10 @@ ROM_PATH := $(ROM_DIR)/puzzle-bobble.sfc
 # created once the ROM data has been extracted
 RIP_STAMP := assets/.ripped
 
-.PHONY: all rip verify clean distclean
+# menu text and font, converted from the editable files in assets/text
+TEXT_STAMP := $(BUILD_DIR)/text/.built
+
+.PHONY: all rip text verify clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -60,6 +63,19 @@ endef
 
 $(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
 
+$(OBJ_DIR)/data.o: $(TEXT_STAMP)
+
+# -----------------------------------------------------------------------------
+# menu text and font
+# -----------------------------------------------------------------------------
+
+text: $(TEXT_STAMP)
+
+$(TEXT_STAMP): $(RIP_STAMP) $(wildcard assets/text/*) tools/build_text.py \
+		tools/text_codec.py $(wildcard tools/text/*)
+	$(PYTHON) tools/build_text.py
+	@touch $@
+
 # -----------------------------------------------------------------------------
 # data extraction
 # -----------------------------------------------------------------------------
@@ -68,7 +84,8 @@ $(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
 rip:
 	$(PYTHON) tools/extract_assets.py
 
-$(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py
+$(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
+		tools/text_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

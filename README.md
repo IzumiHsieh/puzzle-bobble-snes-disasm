@@ -52,6 +52,37 @@ Compressed graphics are listed in `tools/gfx_list.json`, labeled `Gfx_` in
 `assets/gfx` as the stream the build includes (`.lz`) and a grayscale preview
 (`.png`). Editing a preview does not change the build.
 
+## Editing the Menu Text and Font
+
+The build reads two files that `make rip` creates in `assets/text`. Edit them
+and run `make`. Unedited, they give the original ROM.
+
+- `menu_text.txt`: one line per menu message, `offset width|text`. Change the
+  text after the `|`. The width is in 8 pixel columns: most characters take 2,
+  a space and `─ ｨ ｬ` take 1. Shorter text is padded on the right (add spaces
+  on the left to center it). Longer text, or a character the font lacks, stops
+  the build. Buttons are written `{A} {B} {X} {Y} {L} {R} {+}`.
+- `menu_font.png`: one 16x16 cell per character, 16 cells a row, in the order
+  of `tools/text/menu_charmap.txt`; the last cells hold loose tiles such as
+  window frames. Keep the size and use its first four colors (other colors
+  become the nearest one).
+
+Things to know:
+
+- **Back up your edits.** `assets` is not tracked by git, and `make distclean`
+  deletes it.
+- Characters share some of their 8x8 tiles, so changing one can change another;
+  the build prints which. If two cells draw a shared tile differently, it stops.
+- A new character can't be added without code changes: the game loads exactly
+  526 tiles. A new one has to take over the tiles of one you don't need.
+- If the edited font no longer fits its 4155 bytes, the build moves it to the
+  unused end of bank $8E.
+- If `menu_charmap.txt` changes, the old picture may no longer match it. Move
+  `assets/text` away and run `make rip` to get a new one.
+
+The title screen's English text, the tutorial and the in-game HUD are stored
+differently and are not covered.
+
 Each module is one object file. `src/<module>/<module>_main.asm` includes the
 other files in ROM order, so the order matters.
 

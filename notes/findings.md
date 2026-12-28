@@ -245,7 +245,8 @@ positions: both coordinates are masked to 8-pixel steps below 256, so writes sta
 The board (`$7f:d200`) and the code in RAM (`$7f:e800`) are out of reach.
 
 ## Text and fonts
-`make rip` draws these into `assets/gfx/text`.
+`make rip` draws these into `assets/gfx/text`, and writes an editable copy of
+the text and font to `assets/text` that the build reads back (see the README).
 
 - **Menus have no character codes for sentences.** Each message is a stored tilemap
   rectangle (`TextMaps`), listed in `MessageGroupTbl` and drawn by `DrawMessage`.

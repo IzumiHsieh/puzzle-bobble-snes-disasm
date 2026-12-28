@@ -38,14 +38,14 @@ Gfx_89CAB1:
         .incbin "assets/gfx/89CAB1.lz"
 D_89D826:
         .incbin "assets/data/bank_89/898000.bin", $5826, $0060
-; compressed graphics: line-art characters (bit depth unconfirmed)
-; menu font, 2-bit tiles. 4155 bytes, 8416 unpacked. preview: assets/gfx/89D886.png
-Gfx_89D886:
-        .incbin "assets/gfx/89D886.lz"
-; tilemap rectangles: one per character or whole sentence
+; menu font, 2-bit tiles. 8416 bytes unpacked.
+; Gfx_89D886, built from assets/text/menu_font.png
+        .include "build/text/font_slot.inc"
+; tilemap rectangles: one per character or whole sentence. The sentences come
+; from assets/text/menu_text.txt
 TextMaps:
 D_89E8C1:
-        .incbin "assets/data/bank_89/898000.bin", $68c1, $151e
+        .incbin "build/text/text_maps.bin"
 D_89FDDF:
         .incbin "assets/data/bank_89/898000.bin", $7ddf, $0010
 D_89FDEF:
