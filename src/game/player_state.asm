@@ -991,7 +991,7 @@ State16_BossCheck:
 @bossStage:
         lda     wBossHP
         bne     @bossAlive
-        jsl     L_8CF98A
+        jsl     BossClearUpdate         ; board-clear cinematic; ends with FindFloating
         bra     @stayInState
 @bossAlive:
         lda     wBossShots              ; drop after $0AAE >= 8

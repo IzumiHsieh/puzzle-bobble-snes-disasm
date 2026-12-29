@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF98A ]  $8CF98A
+; [ BossClearUpdate ]  $8CF98A
+; Per-frame driver for the board-clear cinematic after a boss dies
+; (State16_BossCheck in player_state.asm).
 
-L_8CF98A:
+BossClearUpdate:
         php
         phb
         phk
@@ -24,10 +26,10 @@ L_8CF98A:
         beq     @ifCountZero
         bra     @return
 @ifCountZero:
-        jsr     L_8CFA0D
+        jsr     BossClearFinish
         bra     @return
 @ifVar0aa0Zero:
-        jsr     L_8CF9A5
+        jsr     BossClearStep
 @return:
         plb
         plp
@@ -35,9 +37,14 @@ L_8CF98A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF9A5 ]  $8CF9A5
+; [ BossClearStep ]  $8CF9A5
+; One cell cleared per frame ($0A9A counts down). Once every cell is gone,
+; this calls FindFloating -- its second call site besides the normal
+; post-shot one in State05_MarkFloating (player_state.asm) -- as a final
+; cleanup pass, since the cinematic cleared cells directly rather than by
+; popping a match.
 
-L_8CF9A5:
+BossClearStep:
         lda     $0a9a
         bpl     @ifVar0a9aPositive
         inc     $0aa0
@@ -80,9 +87,9 @@ D_8CF9EB:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFA0D ]  $8CFA0D
+; [ BossClearFinish ]  $8CFA0D
 
-L_8CFA0D:
+BossClearFinish:
 .a16
         lda     wPlayer
         lsr     a
