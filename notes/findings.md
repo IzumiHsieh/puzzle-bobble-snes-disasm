@@ -672,9 +672,12 @@ Recorder tie-in: the same sweep crosses `$0A6E-$0A96`, and the overlap
 already writes `wDemoMode`-class garbage there (`$FFFF`, checked above). To
 arm the input recorder, the sweep must also write a row word of 2 at
 `$0A86` (`wDemoRecord` = record) and a small pos word at `$0A94`, while
-`$0A6E` stays nonzero. With 6-byte frames the three line up only at stack
-phase SP = 3 (mod 6). That
-triple is the board-search target for the ACE proof of concept.
+`$0A6E` holds exactly 1 - the gate correction in the ACE section rules out
+`$FFFF` (rejected) and 2-14 (the dispatcher resets the pointer). With 6-byte
+frames the three line up only at stack phase SP = 3 (mod 6). That
+triple is the board-search target for the ACE proof of concept. *Checked*
+in `tools/pb_overlap.py`: 50 of 24000 random boards arm at mode == 1
+(primary: seed 3572, fill 0.10, frame 20, low water `$09E7`).
 ## ACE
 None found. Interrupt timing is ruled out (no interrupts). The closest leads are the
 survival stack overlap above and, new here, the recorder × stack overlap combination
@@ -687,9 +690,16 @@ the survival stack overlap writes small integers directly through its variables,
 the recorder then turns joypad input into a repeating RAM write. Verified in the ROM:
 
 - `DemoInputOverride` (`$85:EE70`) is called once per player per frame from
-  `$80:83E0C`, the unconditional joypad refresh. Its only mode gate is `wDemoMode`
-  nonzero, so once the overlap leaves `wDemoMode` at `$FFFF` (seen in the forced
-  run), the recorder path is live in normal play.
+  `$80:83E0C` (and once from `$80:BE0C`), the unconditional joypad refresh
+  (*checked* in the ROM). Its mode gate is `wDemoMode` == 1 exactly (`LDA $0A6E`,
+  `BEQ` out, `DEC`, `BNE` out), not "any nonzero": a swept `$FFFF` is rejected
+  here. The sibling per-frame gate at `$85:EE5B` (`DEC`/`BPL`, called from
+  `$80:9E53`/`$80:9E62`/`$80:A5F2`) accepts only `$0001-$8000`. The demo
+  dispatcher at `$85:E955` selects on `wDemoMode`: 0 off, 1 playback, anything
+  `>= 2` (including `$FFFF`) goes to the record-init at `$85:EA67`, which resets
+  `wDemoInputPtr` to `$0C00`/`$0D00` and clears the record buffers. The stable
+  arming value is therefore a swept row word of exactly 1; 2-14 only pay off if
+  the sweep lands after the dispatcher within the frame (ordering *unchecked*).
 - Nothing writes `$0A86` (the apparent `STZ $0A86` at `$80:87A6` is data inside a
   jump table). Values 1 (playback) and 2 (record) both occur naturally as swept
   column (0-18) or row (-2..15) values.
