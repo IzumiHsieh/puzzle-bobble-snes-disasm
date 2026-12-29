@@ -4,11 +4,10 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
 
 ## 1. ACE hunt
 
-  - [x] Interrupts and tasks (no interrupts are enabled; one stack overlap found)
-  - [x]  Model the scan's 6-byte stack frames to know which slot lands on `$0A94`, `$0A86`, `$0A6E` (done: `tools/pb_overlap.py`)
+- [x] Interrupts and tasks (no interrupts are enabled; one stack overlap found)
   - [ ]  Emulator-check the sim's halt prediction (~33 frames of overlap, SP parked near `$0ABF`, negative `$D7xx` word at `$0AC0`, planner frozen by the BMI at `$85:F6A3`)
   - [ ]  Search boards leaving `wDemoMode` negative, `wDemoRecord` = 2 and `wDemoInputPtr` ≤ $18 at once; the sim shows this aligns only at stack phase SP = 3 (mod 6)
-  - [ ] **Stack overlap follow-up** (`findings.md`, "Stack overlap")
+- [ ] **Stack overlap follow-up** (`findings.md`, "Stack overlap")
   - [x] Spots needed and available (20-30 needed; one board can give 29)
   - [x] Which jumps are reachable (only the cannon driver, `$0AD6`)
   - [ ] Find a board leaving `$0AD6` = 17, `$0AD8` = `$D76C` (faster model of the scan)
@@ -16,8 +15,8 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
   - [ ] Follow the ROM targets for the other `$0AD6` values (13, 15 and 16 are common columns)
   - [ ] Check indexes and pointers in `$0990-$1BFF` that are used for writes
   - [ ] Reproduce from normal play, without editing memory
-  - [ ] **Recorder × stack overlap** (`findings.md`, "Recorder × stack overlap")
-  - [ ] Model the scan's 6-byte stack frames to know which slot lands on `$0A94`, `$0A86`, `$0A6E`
+- [ ] **Recorder × stack overlap** (`findings.md`, "Recorder × stack overlap")
+  - [x] Model the scan's 6-byte stack frames to know which slot lands on `$0A94`, `$0A86`, `$0A6E`
   - [ ] Search boards leaving `wDemoMode` negative, `wDemoRecord` = 2 and `wDemoInputPtr` ≤ $18 at once
   - [ ] In an emulator, confirm the record branch fires in state 9 (button bytes appearing at `$0000`-`$0100`) and frames still advance
   - [ ] Trace SP per frame and time a stack return-address overwrite (`$0080`-style `RTL` into the stream)
