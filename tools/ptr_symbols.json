@@ -49,7 +49,7 @@
  "0x80A3AF": "State03_Resolve",
  "0x80A3FA": "State07_AfterShot",
  "0x80A46B": "State08_NewTopRow",
- "0x80A4AA": "L_80A4AA",
+ "0x80A4AA": "ColorMaskScanSync",
  "0x80A4C7": "State09_BoardScan",
  "0x80A50F": "State10_Attack",
  "0x80A589": "State11_AttackDrop",

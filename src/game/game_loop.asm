@@ -599,9 +599,10 @@ L_80B9E3:
         lda     wSurvivalAutoPlay
         eor     #$0001
         sta     wSurvivalAutoPlay
-        ldx     wPlayer
-        sta     wCpuLevel,x
-        bra     @checkPaused
+        ldx     wPlayer                ; same slot as the human playing: this
+        sta     wCpuLevel,x            ; is not a separate CPU opponent, it's
+        bra     @checkPaused            ; CpuUpdate driving this player's own
+                                        ; shots (see notes/findings.md)
 @toggleGuide:
         lda     wAimGuide
         eor     #$0001

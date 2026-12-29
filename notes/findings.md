@@ -657,6 +657,28 @@ that leaves 17, `$D76C` and a useful row, then suitable bytes at the target.
 With the computer in control the button variables at `$0ADE-$0AEB` are fixed, so
 they cannot be used.
 
+### Terminology: "the scan" and "the planner" are not CPU-vs-player
+
+"The scan" (`color_mask.asm`'s `MaskScanStart`/`MaskScanResume`, player state 9,
+and the synchronous `ColorMaskScanSync` run once per player at round start) is
+generic per-player machinery. Every player goes through it, human-controlled or
+not -- it has no CPU-specific code path and no special knowledge of the planner.
+
+"The planner" (`cpu_player.asm`: `CpuUpdate`, the `TblF78A` states, `CpuSimulateShot`,
+`CpuScoreCell`) runs for whichever player slot has `wCpuLevel` nonzero for that
+slot. In versus mode that is a real second, computer-controlled opponent. In
+survival mode it is usually the *same* slot as the human: the autoplay toggle
+in `game_loop.asm` sets `wCpuLevel,x` with `x = wPlayer`, the human's own
+index, not a different player's. "The CPU player" in the survival repro below
+is this same mechanism reusing the versus-mode opponent code on the human's
+own board, not a separate entity.
+
+So the stack overlap is not "the CPU's scan colliding with the player's scan" --
+there is only one scan per player, never a CPU-only one -- and in survival mode
+specifically it is usually one player's own scan colliding with that same
+player's own autoplay-driven planner, both reading and writing the one private
+stack page and `wBoardVisited` slice that belongs to that player.
+
 ### Why the scan keeps descending
 
 Two ingredients, pinned down by disassembling the routines a simulator of the
