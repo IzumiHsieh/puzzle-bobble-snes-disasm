@@ -28,7 +28,7 @@ MaskScanResume:
         sta     $b8
         lda     $ba
         tcs
-        jmp     L_80D6E2
+        jmp     MaskScanStep
 
 ; ------------------------------------------------------------------------------
 
@@ -71,7 +71,7 @@ MaskScanStart:
         pha
         lda     $be
         pha
-        jsr     L_80D6E2
+        jsr     MaskScanStep
         pla
         pla
         lda     $b8
@@ -98,9 +98,12 @@ L_80D6E1:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D6E2 ]  $80D6E2
+; [ MaskScanStep ]  $80D6E2
 
-L_80D6E2:
+; Frame budget entry: zero the step counter, then visit.  MaskScanResume jumps
+; here, so a resumed scan gets a fresh 96-visit budget while its stack stays
+; parked in the private page.
+MaskScanStep:
         stz     $d8
 
 ; ------------------------------------------------------------------------------
@@ -115,10 +118,10 @@ MaskScanVisit:
         sta     $d8
         lda     $05,s
         inc     a
-        beq     @visitNeighbors
+        beq     @visitNeighbors           ; pos was $ffff: expand WITHOUT marking
         bmi     L_80D6E1
         cmp     #$0010
-        beq     @visitNeighbors
+        beq     @visitNeighbors           ; pos was 16: same unmarked expand
         bcs     L_80D6E1
         lda     $03,s
         bmi     L_80D6E1

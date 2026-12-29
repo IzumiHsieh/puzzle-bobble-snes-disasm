@@ -119,7 +119,7 @@
  "0x80D5D1": "FloodAttached",
  "0x80D66E": "MaskScanResume",
  "0x80D689": "MaskScanStart",
- "0x80D6E2": "L_80D6E2",
+ "0x80D6E2": "MaskScanStep",
  "0x80D6E4": "L_80D6E4",
  "0x80D77D": "LoadLevel",
  "0x80D816": "L_80D816",

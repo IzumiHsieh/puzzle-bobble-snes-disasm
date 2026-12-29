@@ -639,6 +639,42 @@ that leaves 17, `$D76C` and a useful row, then suitable bytes at the target.
 With the computer in control the button variables at `$0ADE-$0AEB` are fixed, so
 they cannot be used.
 
+### Why the scan keeps descending
+
+Two ingredients, pinned down by disassembling the routines a simulator of the
+overlap models (`tools/pb_overlap.py`):
+
+- `FindFloating` copies the whole board over `wBoardVisited` (`$7F:D400`) on
+  every falling-ball frame and then clears the cells attached to the ceiling.
+  Afterwards every empty cell reads 0, which to `MaskScanVisit` means
+  "unvisited": a suspended scan (state 9, flag `$0892` set) refloods the
+  emptied region on the next falling frame and parks its stack deeper. One
+  falling ball per frame paces the descent at about 100-200 bytes per frame.
+  A static board cannot do this: the scan's live depth is bounded by the
+  visited page (14 rows x 16 pos = 224 cells, at most ~2.7 KB even counting
+  the quirks below), short of the ~4.4 KB needed to reach `$0AC0`.
+- `MaskScanVisit` expands WITHOUT marking when pos is `$FFFF` or 16 (the
+  `beq @visitNeighbors` on the incremented pos). These two quirks are the
+  only unbounded-growth primitive in the scan, but on static boards they
+  starve (a handful per activation), so they amplify a reflood rather than
+  create one.
+
+`MaskScanResume` re-enters at the step-counter reset (`stz $D8`), so every
+resumed frame gets a fresh 96-visit budget while the stack stays parked.
+
+With the board-copy convention the sim reproduces the documented end state:
+the scan's live band sweeps `$0AC0` carrying a negative `$D7xx`-class return
+word, `CpuUpdate`'s BMI freezes the planner, and the total descent is
+`$1BFF - $0ABF = 4412` bytes (the measured `$0A6B` after ~33 frames is
+~4500, about 135 bytes per frame either way).
+
+Recorder tie-in: the same sweep crosses `$0A6E-$0A96`, and the overlap
+already writes `wDemoMode`-class garbage there (`$FFFF`, checked above). To
+arm the input recorder, the sweep must also write a row word of 2 at
+`$0A86` (`wDemoRecord` = record) and a small pos word at `$0A94`, while
+`$0A6E` stays nonzero. With 6-byte frames the three line up only at stack
+phase SP = 3 (mod 6). That
+triple is the board-search target for the ACE proof of concept.
 ## ACE
 None found. Interrupt timing is ruled out (no interrupts). The closest leads are the
 survival stack overlap above and, new here, the recorder × stack overlap combination
