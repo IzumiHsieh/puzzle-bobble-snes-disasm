@@ -55,7 +55,7 @@ InitRound:
         sta     wAttackNew,y
         sta     wAttackPending,y
         sta     wForcedShot,y
-        jsr     L_80A4AA
+        jsr     ColorMaskScanSync       ; per-player, not CPU-specific
         jsl     RngNext                 ; RNG advance for FIRST ball
         jsl     RollColor               ; ROLL first ball
         jsl     DemoBallOverride

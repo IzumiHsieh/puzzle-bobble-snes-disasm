@@ -682,9 +682,15 @@ L_80A4A9:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A4AA ]  $80A4AA
+; [ ColorMaskScanSync ]  $80A4AA
+; Runs the color mask scan (color_mask.asm) to completion in one call, with no
+; frame pacing or yield. Called once per player from InitRound (round_init.asm)
+; at round start -- for every player, human or CPU-driven alike. This is not
+; CPU-specific code, and it has nothing to do with the CPU planner
+; (cpu_player.asm): see notes/findings.md on "the scan" vs "the planner".
+; State09_BoardScan below is the frame-paced version used mid-round.
 
-L_80A4AA:
+ColorMaskScanSync:
         phy
         jsl     MaskScanStart
         bcc     @scanFinished
@@ -703,6 +709,8 @@ L_80A4AA:
 ; ------------------------------------------------------------------------------
 
 ; [ State09_BoardScan ]  $80A4C7
+; The frame-paced color mask scan, run as part of every player's normal
+; state machine (human or CPU-driven) -- see ColorMaskScanSync above.
 
 State09_BoardScan:
         phy
