@@ -662,12 +662,25 @@ they cannot be used.
 Two ingredients, pinned down by disassembling the routines a simulator of the
 overlap models (`tools/pb_overlap.py`):
 
-- `FindFloating` copies the whole board over `wBoardVisited` (`$7F:D400`) on
-  every falling-ball frame and then clears the cells attached to the ceiling.
-  Afterwards every empty cell reads 0, which to `MaskScanVisit` means
-  "unvisited": a suspended scan (state 9, flag `$0892` set) refloods the
-  emptied region on the next falling frame and parks its stack deeper. One
-  falling ball per frame paces the descent at about 100-200 bytes per frame.
+- `FindFloating` copies the whole board over `wBoardVisited` (`$7F:D400`) and
+  then clears the cells attached to the ceiling. Afterwards every empty cell
+  reads 0, which to `MaskScanVisit` means "unvisited": a suspended scan
+  (state 9, flag `$0892` set) refloods the emptied region on the next frame
+  and parks its stack deeper. But `FindFloating` itself only runs once per
+  shot that pops something (`State05_MarkFloating`, reached only when
+  `CountMatchGroup` finds 3+ matched cells in `State03_Resolve`) -- a miss
+  calls it zero times, a pop calls it exactly once, however many balls popped
+  (`State04_S04` pops one ball per frame but only reaches `State05` once, at
+  the end; see also its other call site above) -- so by itself this is a
+  one-time reflood, not a per-frame one: good for roughly one extra pass over
+  the board on top of the scan's own, not the sustained descent below.
+  The actual per-frame reflood is `CountMatchGroup`'s own `ClearVisited` call,
+  driven once per frame by the planner's `CpuScoreCell` for as long as it has
+  cells left to score: that is what paces the descent at about 100-200 bytes
+  per frame, for as many frames as the planner spends scoring (see "How deep
+  it goes" below for a real run, and `tools/pb_overlap.py`'s `ff_reset`
+  option, which is a knob for trying different reflood rates in the
+  simulator, not a measured call frequency, for this one as well).
   A static board cannot do this: the scan's live depth is bounded by the
   visited page (14 rows x 16 pos = 224 cells, at most ~2.7 KB even counting
   the quirks below), short of the ~4.4 KB needed to reach `$0AC0`.
