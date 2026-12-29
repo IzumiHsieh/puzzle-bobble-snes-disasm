@@ -45,7 +45,7 @@ MaskScanStart:
         tax
         tsc
         sta     $b8
-        lda     f:D_80D66A,x
+        lda     f:MatchStackBase,x
         tcs
         lda     wRowParity,x
         eor     $be

@@ -51,7 +51,7 @@ CountMatchGroup:
         tsc
         sta     $b8
         ldx     wPlayer
-        lda     f:D_80D66A,x
+        lda     f:MatchStackBase,x
         tcs
         lda     $b0
         and     #$000e

@@ -556,17 +556,31 @@ confirmed.
 - Code in RAM: the two vectors, and an `MVN`+`RTL` stub built at `$7FE800`
   before each use. `wVBlankHook` is never set.
 - `CountMatchGroup`, `FindFloating` and the color mask scan move the stack
-  pointer to a private stack per player (`$1BFF` P1, `$13FF` P2).
+  pointer to a private stack per player (`MatchStackBase`, `$80:D66A`): `$1BFF`
+  for P1, `$13FF` for P2. "P1" here just means `wPlayer` = 0, which is not
+  always the human in seat 1: `ModeDispatch` (`main.asm`) sends 1-player and
+  survival games started by confirming the mode menu with controller 2 down
+  the `wPlayer` = 2 path for the whole game, private stack included -- the
+  usual way to play as Bob instead of Bub without a second human playing.
 - Deepest stack use seen in play, survival, versus and boss states: task 40
   bytes of 128, private stacks about 310 bytes.
 
 ### Stack overlap (survival mode)
 
 The color mask scan (state 9) stops after 96 steps and continues next frame,
-keeping its stack in P1's private page. The computer player's `CountMatchGroup`
-uses the same page and clears the same visited marks. If both run in the same
-frames, the scan is made to revisit cells and goes **deeper every frame**
-(about 100-200 bytes).
+keeping its stack in the current player's private page (`$1BFF` for `wPlayer`
+0, `$13FF` for `wPlayer` 2 -- see "Interrupts, tasks and frames" above; a solo
+game started with controller 2, such as playing as Bob, uses `$13FF` for all
+of this, not `$1BFF`). The computer player's `CountMatchGroup` uses the same
+page and clears the same visited marks. If both run in the same frames, the
+scan is made to revisit cells and goes **deeper every frame** (about 100-200
+bytes).
+
+Static analysis finds no symbol or address literal anywhere in `$0E00`-`$13FF`
+or `$1400`-`$1BFF` (the span below either private stack's base, down to
+`wDemoRecordBuf` at `$0C00`): as far as this disassembly's coverage shows,
+both stacks grow into unclaimed WRAM, for the roadmap's `$0E00`-`$1FFF`
+item.
 
 Normally they never overlap: the planner stops when a ball is fired. The survival
 autoplay code breaks this, because turning it off freezes the planner and turning
