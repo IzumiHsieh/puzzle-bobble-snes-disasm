@@ -12,6 +12,8 @@
 
 ; [ FindFloating ]  $80D53A
 ; flood from ceiling; unvisited balls fall
+; Called from State05_MarkFloating after a normal shot, and once from
+; BossClearStep (boss_clear.asm) after the boss-defeat clear cinematic.
 
 FindFloating:
         php

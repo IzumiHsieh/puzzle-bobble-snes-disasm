@@ -88,7 +88,7 @@
 .global NextDemoCell
 .global ScriptedOverride
 .global DemoInputPtrs
-.global L_8CF98A
+.global BossClearUpdate
 .global L_8CFA53
 .global ResetPauseCode
 .global RecordPauseCode

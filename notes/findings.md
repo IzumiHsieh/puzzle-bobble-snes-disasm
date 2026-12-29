@@ -562,6 +562,10 @@ confirmed.
   survival games started by confirming the mode menu with controller 2 down
   the `wPlayer` = 2 path for the whole game, private stack included -- the
   usual way to play as Bob instead of Bub without a second human playing.
+- `FindFloating` has a second call site besides the normal post-shot one in
+  `State05_MarkFloating`: `BossClearStep` (`$8C:F9A5`, boss_clear.asm), reached
+  from `State16_BossCheck` once a boss dies, calls it once after its
+  cell-by-cell clear cinematic finishes.
 - Deepest stack use seen in play, survival, versus and boss states: task 40
   bytes of 128, private stacks about 310 bytes.
 
