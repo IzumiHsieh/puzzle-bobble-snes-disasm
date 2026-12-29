@@ -20,7 +20,7 @@ FindFloating:
         tsc
         sta     $b8
         ldx     wPlayer
-        lda     f:D_80D66A,x            ; switch to a private stack
+        lda     f:MatchStackBase,x      ; switch to the player's private stack
         tcs
         lda     wPlayer
         tax
@@ -198,5 +198,10 @@ FloodAttached:
 
 D_80D650:
         .incbin "assets/data/bank_80/80d650.bin", $0000, $001a
-D_80D66A:
+; CountMatchGroup, FindFloating and the color mask scan (color_mask.asm) all
+; move S here while they run, and all three share the visited marks at
+; wBoardVisited. P1 = $1bff, P2 = $13ff. Whichever controller started the
+; current game is "P1" here: see ModeDispatch in main.asm for 1-player and
+; survival modes, which can run entirely in the P2 slot
+MatchStackBase:
         .incbin "assets/data/bank_80/80d650.bin", $001a

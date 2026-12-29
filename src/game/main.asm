@@ -223,6 +223,10 @@ L_808019:
 
 ; [ ModeDispatch ]  $8081F9
 ; $B0: 0 one player, 1 two-sided match, 2 survival
+; $B2: nonzero if controller 2 confirmed the mode (ModeMenu). In 1-player and
+; survival modes (wTwoBoards stays 0) this makes the whole game run as
+; wPlayer=2 instead of 0: the 'P2' character, CPU slot, board and private
+; stack are used throughout, not just 'P1' -- the usual way to play as Bob
 
 ModeDispatch:
         lda     $b0
