@@ -2,8 +2,9 @@
 """Simulate the Dance glitch: the planner's CountMatchGroup colliding with the
 colour mask scan on the shared wBoardVisited, frame by frame.
 
-  python3 pb_dance.py PATHS.json BOARD --angle N --ball N --frames N
-                      [--parity 0|1] [--state SCAN.json] [--out-state ...] [--out-visited ...]
+  python3 pb_dance.py PATHS.json BOARD --ball N --frames N
+                      [--from-cell N] [--parity 0|1] [--state SCAN.json]
+                      [--out-state ...] [--out-visited ...]
 
 Each frame reproduces what the survival autoplay glitch does, in the order the
 game runs them (CpuUpdate before PlayerStateDispatch):
@@ -20,10 +21,12 @@ output is transient (re-cleared next frame); the thing that accumulates is the
 stack, reported as depth and as the stack pointer below MatchStackBase ($1BFF
 for player 1).
 
-The planner scores reachable cells in ascending board-word order, as
-CpuScoreCells does; --angle picks the cell scoring starts from (its landing
-cell), --ball is the current ball it drops. Once the cells run out the planner
-stops clearing and the scan just finishes. --state is the scan's parked
+The planner scores reachable cells in ascending board-word order, one per frame,
+as CpuScoreCells does; --from-cell is a 0-based index into that order -- the cell
+the planner resumes scoring on when autoplay is re-enabled, which is what the
+glitch actually controls. The default, 0, scores every reachable cell. --ball is
+the current ball it drops. Once the cells run out the planner stops clearing and
+the scan just finishes. --state is the scan's parked
 recursion stack (pb_scan.py's format); omit it to start the scan fresh with one
 MaskScanStart frame before the glitch frames. See notes/findings.md,
 "The Dance glitch".
@@ -107,11 +110,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('paths')
     ap.add_argument('board')
-    # 4..123: the angles the planner enumerates (CpuEnumerateAngles, 120 of them
-    # spiralling out from 64). Not 124 -- that is the human aim's maximum, which
-    # the planner never reaches, so it is never the cell scoring starts from.
-    ap.add_argument('--angle', type=int, required=True, choices=range(4, 124))
     ap.add_argument('--ball', type=int, required=True, choices=range(1, 9))
+    # the planner scores reachable cells one per frame in ascending board-word
+    # order (CpuScoreCells). --from-cell is a 0-based index into that order: the
+    # cell it resumes on when autoplay flips back on. 0 scores every cell.
+    ap.add_argument('--from-cell', type=int, default=0, metavar='N',
+                    help='0-based index into the scoring order to resume from (default 0: all cells)')
     ap.add_argument('--frames', type=int, required=True)
     ap.add_argument('--parity', type=int, choices=(0, 1), default=0)
     ap.add_argument('--state', help='scan recursion stack to resume from (pb_scan.py state)')
@@ -125,14 +129,19 @@ def main():
     p = a.parity
     BASE = 0x1BFF                                      # player-1 private stack base
 
-    # reachable cells (the ROM's nonzero wCpuAngleByCell), scored in word order
+    # Enumeration finds the distinct reachable cells: it tries angles 4..123
+    # (CpuEnumerateAngles, one angle/frame, not 124) and keeps the cells they
+    # land on. Scoring (CpuScoreCells) then walks those cells one per frame in
+    # ascending board-word order.
     reach = set()
-    for ang in range(4, 124):                           # planner angles 4..123, not 124
+    for ang in range(4, 124):
         _, _, land = pbm.shoot(paths, board_dict, ang, p)
         reach.add(pbs.wordoff(land[0], land[1]))
-    _, _, start_land = pbm.shoot(paths, board_dict, a.angle, p)
-    start_off = pbs.wordoff(start_land[0], start_land[1])
-    candidates = [o for o in sorted(reach) if o >= start_off]
+    order = sorted(reach)                                # the scoring order
+    if not 0 <= a.from_cell <= len(order):
+        ap.error(f'--from-cell must be 0..{len(order)} for this board '
+                 f'({len(order)} reachable cells)')
+    candidates = order[a.from_cell:]                     # resume scoring from this cell
 
     # scan state: resume from --state, or start fresh (one MaskScanStart frame).
     # clobber = {slot: (pos,row)} left by the planner on the shared stack's
@@ -148,8 +157,9 @@ def main():
         clobber = {}
         pbs.step_frame(board_words, visited, scan)     # MaskScanStart parks the stack
 
-    print(f"parity {p}  ball {a.ball}  start angle {a.angle} -> cell {start_land}  "
-          f"{len(candidates)} cells to score")
+    start_cell = pbs.rc(candidates[0], p) if candidates else None
+    print(f"parity {p}  ball {a.ball}  from cell #{a.from_cell} ({start_cell})  "
+          f"{len(candidates)} of {len(order)} reachable cells to score")
     print("frame | planner cell      grp | scan: visits yield  depth   SP     newly  clob")
     for f in range(a.frames):
         if f < len(candidates):

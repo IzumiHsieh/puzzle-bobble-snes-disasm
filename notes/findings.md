@@ -267,6 +267,46 @@ Code in `src/system/cpu_player.asm`.
 - Calls the RNG up to 4 times per shot.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
 
+### Two passes: enumerate angles, then score cells
+
+Picking a shot is two passes over the planner's own state machine (one step per
+frame, see below), and they count different things.
+
+**Pass 1 -- enumerate (`CpuEnumerateAngles`, plan state 1): one angle per frame.**
+`wCpuAngleCounter` (0-119) maps to an angle by `((c >> 1) | $40)`, mirrored with
+`eor #$7f` on odd counters, which spirals out from centre: 64, 63, 65, 62, ...,
+reaching 123 (counter 118) and 4 (counter 119) -- 120 angles, 4..123, never 124.
+Each frame it shoots one angle (`CpuSimulateShot`) to a landing cell and, if that
+cell has no angle yet, records the angle in `wCpuAngleByCell` (`$7ffc00`, indexed
+by cell offset) and appends the cell to `wCpuCellList` (`$7fff00`). Because the
+order is centre-out, the **first** angle to reach a cell -- the most central --
+wins; later angles that land on a taken cell still cost a frame but add nothing.
+The result is the set of **distinct reachable cells**, each tagged with one angle.
+
+**Pass 2 -- score (`CpuScoreCells`, plan state 3): one reachable cell per frame.**
+It walks `wCpuAngleByCell` by cell offset from `wCpuScoreCursor`, skipping empty
+(unreachable) cells for free within the frame, and on each reachable cell scores
+exactly one: `CpuScoreCell` drops the current ball there, runs `CountMatchGroup`
+for the group size, takes the ball back, stores the size in `wCpuScoreByCell`
+(`$7ffe00`), and keeps the best. Then it returns, resuming at the next cell next
+frame. So scoring takes **one frame per distinct reachable cell** -- not per angle,
+and not per board cell.
+
+So one plan is roughly `CpuPlanStart` (1 frame, merged with the first angle) +
+~120 enumeration frames + `CpuScoreReset` (1) + *N* scoring frames (*N* = distinct
+reachable cells) + `CpuPlanChoose` (1), then the driver aims and fires.
+
+*Checked* in Snes9x (CPU driving an injected board): enumeration ran one angle per
+frame up to counter 119 with `wCpuCellsFound` climbing then plateauing at the
+distinct-cell count, and scoring then ran one reachable cell per frame (e.g. 10
+reachable cells took 10 scoring frames).
+
+This is why the Dance glitch is paced **per reachable cell, not per angle**: pass 2
+is the one that calls `CountMatchGroup`, so each scored cell is one `ClearVisited`
+plus one re-mark of the shared `wBoardVisited`. Resuming the planner mid-pass-2
+(the autoplay toggle) advances it one cell -- one clobber -- per frame. `pb_dance.py`
+takes the starting cell for that reason, not an angle.
+
 ### The planner is not a player state
 
 Choosing the shot is **not** a step in the [player state machine](#player-state-machine).
@@ -874,7 +914,7 @@ In `tools/tas`.
 | `pb_solver.py` | landing cell for every angle on a board |
 | `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle |
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
-| `pb_dance.py` | the Dance glitch over N frames: planner clears + marks the visited, then the scan runs, repeatedly; shows the stack descending (checked in Snes9x) |
+| `pb_dance.py` | the Dance glitch over N frames: each frame the planner scores one reachable cell (clears + marks the visited) then the scan runs; `--from-cell` is the cell it resumes scoring on (0 = all); shows the stack descending (checked in Snes9x) |
 | `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
