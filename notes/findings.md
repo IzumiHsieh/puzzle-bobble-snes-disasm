@@ -569,6 +569,65 @@ confirmed.
 - Deepest stack use seen in play, survival, versus and boss states: task 40
   bytes of 128, private stacks about 310 bytes.
 
+### Three flood fills share one private stack
+
+The board has three separate flood fills, each with its own copy of the
+recursion -- they are not one shared routine with parameters:
+
+| | Color mask scan | `CountMatchGroup` | `FindFloating` |
+|---|---|---|---|
+| recursive body | `MaskScanVisit` (`color_mask.asm`) | `MatchVisit` (`match.asm`) | `FloodAttached` (`floating.asm`) |
+| starts from | row 11, below the board | the cell in `$B0` | 8 positions along the ceiling row |
+| spreads through | empty cells | cells of the same value as `$B2` | any occupied cell |
+| produces | color bitmask in `$B4` | group size in `$B4` (3+ pops) | see below |
+| `wBoardVisited` first | cleared | cleared (`ClearVisited`) | filled with a copy of the board |
+| can pause? | **yes** | no | no |
+
+All three are the same hex-grid DFS: six neighbours per cell (left `pos-2`,
+right `pos+2`, then the four diagonals at `pos±1` with `row±1`), each visited
+by a real `jsr` to the body, so the recursion lives on the 65816 stack.
+
+`FindFloating` uses the visited marks in reverse. `FindFloating` itself copies
+the whole board over `wBoardVisited` first (every ball marked), then
+`FloodAttached` *clears* the mark of each occupied cell it reaches from the
+ceiling; whatever stays marked afterwards is floating and falls.
+
+All three switch the stack pointer onto the player's private page before they
+start and restore the caller's on the way out:
+
+```
+        tsc
+        sta     $b8                     ; save the caller's SP
+        lda     f:MatchStackBase,x      ; $1BFF for P1, $13FF for P2
+        tcs                             ; run on the private page
+        ...
+        lda     $b8
+        tcs                             ; restore the caller's SP
+```
+
+Each recursive frame is **6 bytes**, lowest address (most recently pushed) to
+highest: return address (`$01,s`), row (`$03,s`), pos (`$05,s`). A neighbour is
+entered by pushing its pos then its row then `jsr`; the first call (from
+`MaskScanStart`, `CountMatchGroup` or the ceiling loop) pushes pos then row the
+same way. So a dump of the private page is a repeating `[retaddr][row][pos]`
+pattern, one triple per pending level, innermost next to the live SP.
+
+Frames are popped as each branch returns, so depth rises and falls during a
+run; it does not only grow. Sharing the page is safe precisely because
+`CountMatchGroup` and `FindFloating` finish in one call and leave nothing
+behind. The mask scan is the exception: `MaskScanVisit` yields after 96 visits
+(`$D8` budget) with its pending frames still on the page, to resume next frame
+(see below). That is the only one of the three whose frames outlive the call,
+and the only reason the page is ever occupied when another of the three starts.
+
+Watching the depth on an emulator: the mask scan's saved SP lives at `$BA`
+(direct page) while a resume is in flight, and the player state machine keeps
+the per-player copy that survives between frames at `$089E` (P1) / `$08A0`
+(P2) -- `State09_BoardScan` reloads `$BA` from it before each `MaskScanResume`
+and stores it back after each yield. Depth in bytes is `MatchStackBase` minus
+that SP (`$1BFF - SP` for P1, `$13FF - SP` for P2); the pending frames occupy
+`SP+1` up to the base.
+
 ### Stack overlap (survival mode)
 
 The color mask scan (state 9) stops after 96 steps and continues next frame,
