@@ -140,7 +140,7 @@ MatchVisit:
         jsr     MatchVisit
         pla
         pla
-        lda     $05,s                   ; neighbor: up-left
+        lda     $05,s                   ; neighbor: up-left (pos-1, row-1)
         dec     a
         pha
         lda     $05,s
@@ -149,7 +149,7 @@ MatchVisit:
         jsr     MatchVisit
         pla
         pla
-        lda     $05,s                   ; neighbor: down-left
+        lda     $05,s                   ; neighbor: up-right (pos+1, row-1)
         inc     a
         pha
         lda     $05,s
@@ -158,7 +158,7 @@ MatchVisit:
         jsr     MatchVisit
         pla
         pla
-        lda     $05,s                   ; neighbor: up-right
+        lda     $05,s                   ; neighbor: down-left (pos-1, row+1)
         dec     a
         pha
         lda     $05,s
@@ -167,7 +167,7 @@ MatchVisit:
         jsr     MatchVisit
         pla
         pla
-        lda     $05,s                   ; neighbor: down-right
+        lda     $05,s                   ; neighbor: down-right (pos+1, row+1)
         inc     a
         pha
         lda     $05,s

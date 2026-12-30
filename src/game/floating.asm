@@ -161,7 +161,7 @@ FloodAttached:
         lda     $05,s
         dec     a
         pha
-        jsr     FloodAttached           ; up-left
+        jsr     FloodAttached           ; up-left (pos-1, row-1)
         pla
         pla
         lda     $05,s
@@ -170,7 +170,7 @@ FloodAttached:
         lda     $05,s
         dec     a
         pha
-        jsr     FloodAttached           ; down-left
+        jsr     FloodAttached           ; up-right (pos+1, row-1)
         pla
         pla
         lda     $05,s
@@ -179,7 +179,7 @@ FloodAttached:
         lda     $05,s
         inc     a
         pha
-        jsr     FloodAttached           ; up-right
+        jsr     FloodAttached           ; down-left (pos-1, row+1)
         pla
         pla
         lda     $05,s
@@ -188,7 +188,7 @@ FloodAttached:
         lda     $05,s
         inc     a
         pha
-        jsr     FloodAttached           ; down-right
+        jsr     FloodAttached           ; down-right (pos+1, row+1)
         pla
         pla
 @done:
