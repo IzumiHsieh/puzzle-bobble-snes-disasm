@@ -301,6 +301,23 @@ frame up to counter 119 with `wCpuCellsFound` climbing then plateauing at the
 distinct-cell count, and scoring then ran one reachable cell per frame (e.g. 10
 reachable cells took 10 scoring frames).
 
+**The buffers** sit at the top of WRAM:
+
+| Buffer | Address | Size | Holds |
+|---|---|---|---|
+| `wCpuAngleByCell` | `$7FFC00` | 512 B | one angle per cell offset (`+$100` for player 2); the dedup + scoring table |
+| `wCpuScoreByCell` | `$7FFE00` | 256 B | the group size scored at each cell |
+| `wCpuCellList` | `$7FFF00` | 256 B | the compact list of distinct reachable cells |
+
+`wCpuCellList` is the last 256 bytes of WRAM, and the append in
+`CpuEnumerateAngles` (`sta wCpuCellList,x` / `inx` / `inx`) has **no bounds
+check**. It still cannot overflow: the landing cell is masked `and #$00fe` into
+one of 128 slots and each slot is listed only once, so at most 128 two-byte
+entries land in exactly the 256 bytes available -- safe by construction, not by a
+check. (The list is only read by the unused two-ball lookahead, plan states 6/7;
+the live scoring walks `wCpuAngleByCell` instead, so in normal play the list is
+built every shot and never read.)
+
 This is why the Dance glitch is paced **per reachable cell, not per angle**: pass 2
 is the one that calls `CountMatchGroup`, so each scored cell is one `ClearVisited`
 plus one re-mark of the shared `wBoardVisited`. Resuming the planner mid-pass-2
@@ -732,6 +749,18 @@ The overlap lasts one frame per cell left to score. Stack depth is visible in
   `$FFFF`, and the player stays stuck in state 9 while the game loop runs.
 
 #### How deep it goes, and what it reaches
+
+A **spot** is a *hittable cell*: a distinct cell some angle can land the ball on
+-- one entry of the planner's reachable-cell list (see "Two passes" above). The
+descent runs one frame per spot, so its length is set by the **number of hittable
+cells per shot, which is a property of the board's shape, not its fullness**. Both
+extremes are poor: a full board hides everything behind one front row, and an
+empty board reaches only the ceiling row. *Checked* in Snes9x / the simulator: the
+survival starting board (five full rows) has just **7** spots and drives the stack
+pointer only to `$1653`, and an empty board has ~8; a sparse board with scattered
+overhangs catches shots at many depths, and a hill-climb over connected boards
+reached **29** spots, descending to `$0C69` (~23 stack entries, ~140 bytes, per
+spot). So fuller is worse, and a good Dance board is sparse and craggy, not big.
 
 One spot scored is one frame of overlap. **20-30 spots are enough** to pass
 `$0AD6`. A search over connected boards found a layout with 29 spots on a single
