@@ -218,24 +218,8 @@ last "next" ball is the first word of round 19's list.
 In the two-player demo `wBallCount` starts at 69 for both players, because empty cells are
 counted too. The boards have 37 and 25 balls.
 
-**Tutorial.** The backgrounds and sprites are moved 64 pixels to the left to make room for
-the window. It clears the board in 4 shots, then keeps firing without aiming until it loses.
-The picture is an arcade lever and button, not a joypad. Titled あそび方, "how to play":
-
-| No. | Text | Meaning |
-|---|---|---|
-| 1 | レバーで撃ち出す方向をきめて | Choose the direction with the lever |
-| 2 | ボタンで発射だ! | Fire with the button! |
-| 3 | 同じ色が3つ以上くっつくと消えるよ | 3 or more of a color together disappear |
-| 4 | (ちょっとうれしいかな) | (That feels kind of nice) |
-| 5 | 同時にたくさん消したり | Clear many at once |
-| 6 | まとめて落とすと高得点!! | or drop a bunch for a high score!! |
-| 7 | (もっとうれしいかも) | (That may feel even nicer) |
-| 8 | 全てのバブルを消したら | Clear all the bubbles |
-| 9 | ラウンドクリア!! | and the round is clear!! |
-| 10 | しかし!バブルがラインを超えちゃうと・・・ | But if the bubbles cross the line... |
-| 11 | (ががーん) | (Oh no) |
-| 12 | ゲーム オーバー! | Game over! |
+**Tutorial.** Its screen layout and the how-to-play message text are in
+[`presentation.md`](presentation.md#endings-credits-and-tutorial-text).
 
 **Unused input recorder.** `wDemoRecord` (`$0a86`) is read by the demo code, but no code
 that sets it was found; it is 0 in normal play. It works in `wDemoMode` 2-5:
