@@ -704,8 +704,15 @@ phantom edge columns the stagger creates (the 8th cell on a 7-wide odd row, and
 the mirror below column 0), where no real ball sits. A seam cell jumps straight
 to `@visitNeighbors`, skipping the `wBoardVisited` mark, the `wBoard` read and
 any colour harvest: the flood passes through it to stay connected along the
-edge. Because it is never marked, nothing stops it being re-entered -- that is
-the unbounded-growth primitive noted under "Why the scan keeps descending".
+edge. It carries no visited mark, but that alone does not make it grow without
+bound: a seam cell is reachable from only three in-range cells -- its same-row
+neighbour and the two diagonals (`(−1,r)` from `(1,r)`, `(0,r−1)`, `(0,r+1)`;
+`(15,r)` from `(13,r)`, `(14,r−1)`, `(14,r+1)`) -- and those are ordinary cells
+that do get marked. So on a static board a seam cell is entered at most three
+times and then its parents stop feeding it; the seam adds a bounded handful of
+frames, not unbounded depth. The sustained cross-frame growth under "Why the
+scan keeps descending" comes from reflooding clearing the real cells' marks,
+not from the seam.
 
 `@visitNeighbors` pushes the six hex neighbours, each as `(pos', row')` then a
 `jsr`, and each child re-runs the whole gauntlet above:
@@ -862,10 +869,13 @@ overlap models (`tools/pb_overlap.py`):
   the quirks below), short of the ~4.4 KB needed to reach `$0AC0`.
 - `MaskScanVisit` expands WITHOUT marking when raw pos is `$FFFF` (-1) or 15
   (the `beq @visitNeighbors` fires on the incremented pos, `pos+1` = 0 or 16;
-  see "Scan coordinates and edges"). These two quirks are the
-  only unbounded-growth primitive in the scan, but on static boards they
-  starve (a handful per activation), so they amplify a reflood rather than
-  create one.
+  see "Scan coordinates and edges"). These seam cells carry no visited mark,
+  but that alone does not grow the stack without bound: each is reachable from
+  only three in-range, markable cells (its same-row neighbour and the two
+  diagonals), so each is entered at most three times and then starves. They
+  add a bounded handful of frames -- enough to amplify a reflood, never to
+  create unbounded growth on their own. The sustained descent is the reflood
+  below.
 
 `MaskScanResume` re-enters at the step-counter reset (`stz $D8`), so every
 resumed frame gets a fresh 96-visit budget while the stack stays parked.
