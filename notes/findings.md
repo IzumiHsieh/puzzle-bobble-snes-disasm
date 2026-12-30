@@ -439,7 +439,8 @@ scan keeps descending" comes from reflooding clearing the real cells' marks,
 not from the seam.
 
 `@visitNeighbors` pushes the six hex neighbours, each as `(pos', row')` then a
-`jsr`, and each child re-runs the whole gauntlet above:
+`jsr`, and each child re-runs the whole gauntlet above. This table is in visit
+order -- the code recurses into them top to bottom:
 
 | neighbour | `(pos, row)` |
 |---|---|
@@ -450,9 +451,16 @@ not from the seam.
 | down-left | `(pos−1, row+1)` |
 | down-right | `(pos+1, row+1)` |
 
-`MatchVisit` and `FloodAttached` use the identical offsets and the identical
-index math; they differ only in the `wBoard`/`wBoardVisited` test in the middle
-(see the table above).
+`MatchVisit` and `FloodAttached` use the identical offsets in the identical
+order and the identical index math; they differ only in the
+`wBoard`/`wBoardVisited` test in the middle (see the table above).
+
+The 96-visit budget (`$D8`) is charged at the very top of `MaskScanVisit`,
+before any of the bounds tests, so **every call costs one unit the moment it is
+entered** -- an out-of-bounds cell, a quirk cell, an already-visited cell, an
+empty cell and an occupied cell all consume a unit alike; the counter measures
+call attempts, not cells usefully reached. The only call that does not spend a
+unit is the one that finds the budget already full, which yields instead.
 
 ### Stack overlap (survival mode)
 
