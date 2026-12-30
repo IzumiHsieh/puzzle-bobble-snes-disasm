@@ -667,7 +667,7 @@ Indirect jumps in the game, and whether the overlap can steer them:
 | `CpuPlanStateTbl` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
 | `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
 | `wVBlankHook` | `$038C` | out of reach |
-| `Tbl88A1` | masked | safe |
+| `BallPhaseTbl` | masked | safe |
 
 `jsr (CpuDriveStateTbl,x)` with `$0AD6` =
 

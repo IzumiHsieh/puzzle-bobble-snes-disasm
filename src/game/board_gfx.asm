@@ -473,7 +473,7 @@ RedrawCell:
         tya
         tsb     $081a
         jsr     L_808779
-        jsr     L_80882C
+        jsr     BlitBall
         plp
         rtl
 
@@ -587,11 +587,15 @@ L_8087B9:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80882C ]  $80882C
+; [ BlitBall ]  $80882C
 
-; draws one bubble into the 256-color playfield buffer in bank $7f
+; Draws one bubble into the 256-color playfield buffer in bank $7f. Picks a
+; sub-tile phase (0-3) from (b2 & 6) and dispatches to BallPhaseTbl; the phase
+; shifts the mask ($c8) and source ($cc) pointers into the ball graphic
+; (D_8383A2) by 0/-4/-8/-12 bytes. $b4 sign selects the graphic set, $b6 the
+; tile-list offset ($7fd000,x). Each phase blits via its own unrolled loop
+; (BallPhase0Blit..3Blit), writing AND-mask then OR-source into two buffers.
 BlitBall:
-L_80882C:
         php
         phb
         shorta
@@ -650,7 +654,7 @@ L_80882C:
         lda     $b2
         and     #$0006
         tax
-        jsr     (.loword(Tbl88A1),x)
+        jsr     (.loword(BallPhaseTbl),x)
         plb
         plp
         rts
