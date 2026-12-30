@@ -137,8 +137,9 @@ Notes:
   fire mid-animation.
 - The CPU planner plugs into this same machine at state 1 (it writes
   `wCpuPlanState = $FFFF` when it fires) and is cleared again at 16, so autoplay
-  drives the ordinary fire path rather than a parallel one -- see "Computer
-  player" and the terminology note under "Interrupts, tasks and frames".
+  drives the ordinary fire path rather than a parallel one -- see
+  [The planner is not a player state](#the-planner-is-not-a-player-state) under
+  "Computer player".
 
 ## Codes entered while paused
 
@@ -257,6 +258,55 @@ Code in `src/system/cpu_player.asm`.
   of an aim error of -3 or +1.
 - Calls the RNG up to 4 times per shot.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
+
+### The planner is not a player state
+
+Choosing the shot is **not** a step in the [player state machine](#player-state-machine).
+It is a separate pair of machines in `cpu_player.asm`, each with its own state
+variable, driven by `CpuUpdate` once per frame:
+
+- `wCpuPlanState` -- the planner (`CpuDriveStateTbl`'s sibling table `TblF78A`:
+  `CpuEnumerateAngles`, `CpuScoreCells`, ...). Decides *which* angle to shoot.
+- `wCpuDriveState` -- the cannon driver (`CpuDriveStateTbl`: `CpuDriveStart`,
+  `CpuDriveWait`, `CpuDriveWaitExtra`, `CpuDriveSteer`, `CpuDriveFire`).
+  *Executes* the chosen angle.
+
+`CpuUpdate` is called from `game_loop.asm` **before** `PlayerStateDispatch`, and
+after the real pad has been read:
+
+```
+CpuUpdate:
+        ldx     wCpuPlanState
+        bmi     @skip                   ; planner frozen? skip the plan step
+        jsr     (.loword(TblF78A),x)    ; one planner step
+@skip:
+        jsr     CpuDriveCannon          ; one driver step
+```
+
+The driver's only output is **fake joypad input**: `CpuDriveSteer` holds left or
+right (`$0200`/`$0100` into `wJoyHeld`) until `wAimAngle` reaches the planned
+`wCpuAimAngle`, then `CpuDriveFire` presses B (`$8000` into `wJoyPress`). Because
+this runs before `PlayerStateDispatch`, the player machine then reads those bits
+and cannot tell a CPU shot from a human one -- the fire press turns its state
+0 -> 1 through the same `game_loop` path a human uses.
+
+The two machines are tied together at three points:
+
+- `wCpuAimReady` couples planner -> driver: the driver steers and fires only
+  once the planner has set it.
+- `State01_Aim` writes `wCpuPlanState = $FFFF` when a CPU player launches. That
+  is the negative value `CpuUpdate`'s `bmi` tests, so the planner stops thinking
+  while the ball is in flight and resolving.
+- `State16_BossCheck` clears `wCpuPlanState` back to 0, waking the planner for
+  the next shot.
+
+So one CPU shot is: planner picks an angle -> driver steers and fires via the
+fake pad -> player machine goes `0 -> 1 Aim` and freezes the planner at launch
+-> the shot plays out through player states 2..12 -> state 16 resets the planner.
+Toggling survival autoplay freezes/resumes `wCpuPlanState` mid-plan, which is
+what lets the planner's scoring step overlap the paced board scan (state 9) on
+the shared private stack -- see "Stack overlap" under
+[Interrupts, tasks and frames](#interrupts-tasks-and-frames).
 
 ## Demos and tutorial
 Code in `src/system/tutorial.asm`, `src/system/demo_input.asm` and
@@ -594,13 +644,13 @@ Indirect jumps in the game, and whether the overlap can steer them:
 
 | Jump | Index | Result |
 |---|---|---|
-| `TblF6E5` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
+| `CpuDriveStateTbl` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
 | `TblF78A` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
 | `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
 | `wVBlankHook` | `$038C` | out of reach |
 | `Tbl88A1` | masked | safe |
 
-`jsr (TblF6E5,x)` with `$0AD6` =
+`jsr (CpuDriveStateTbl,x)` with `$0AD6` =
 
 - **9: jumps to `$85:0000`, RAM.** Direct page, all zeros: `BRK`, freeze.
 - **12: jumps to `$85:0ADC`, RAM.** Every path ends in `BRK`.
