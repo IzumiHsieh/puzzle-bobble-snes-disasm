@@ -115,7 +115,7 @@ CpuUpdate:
 
 ; [ CpuDriveCannon ]  $85F6C8
 
-; clears the pad and presses buttons for the computer (TblF6E5, index $0ad6)
+; clears the pad and presses buttons for the computer (CpuDriveStateTbl, index $0ad6)
 CpuDriveCannon:
         lda     #$efff
         trb     wJoyPress
@@ -127,23 +127,25 @@ CpuDriveCannon:
         lda     wCpuDriveState
         asl     a
         tax
-        jsr     (.loword(TblF6E5),x)
+        jsr     (.loword(CpuDriveStateTbl),x)
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; $85F6E5: pointer table (TblF6E5_0-4 and one more), decoded from the ROM by "make rip"
+; $85F6E5: cannon-driver state table (CpuDriveStart, Wait, WaitExtra, Steer,
+; Fire; a 6th entry repeats Fire), indexed by wCpuDriveState. Decoded from the
+; ROM by "make rip"
 
-TblF6E5:
+CpuDriveStateTbl:
 .include "assets/ptr/tblf6e5.inc"
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF6E5_0 ]  $85F6F1
+; [ CpuDriveStart ]  $85F6F1
 
 ; start: calm board, wait param 0 frames. danger: go to step 2
-TblF6E5_0:
+CpuDriveStart:
 .a16
         lda     wCpuDanger
         bne     @ifCpuDangerNonZero
@@ -159,10 +161,10 @@ TblF6E5_0:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF6E5_1 ]  $85F70A
+; [ CpuDriveWait ]  $85F70A
 
 ; count down the delay
-TblF6E5_1:
+CpuDriveWait:
         dec     wCpuDelay
         beq     @join
         bmi     @join
@@ -172,10 +174,10 @@ TblF6E5_1:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF6E5_2 ]  $85F715
+; [ CpuDriveWaitExtra ]  $85F715
 
 ; calm: with chance param 3 / 16 wait param 1 more frames. danger: param 2
-TblF6E5_2:
+CpuDriveWaitExtra:
         lda     wCpuDanger
         bne     @ifCpuDangerNonZero
         lda     #$0003
@@ -199,10 +201,10 @@ TblF6E5_2:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF6E5_3 ]  $85F743
+; [ CpuDriveSteer ]  $85F743
 
 ; turn toward the target $0ad2 while waiting; continue when $0ad4 says ready
-TblF6E5_3:
+CpuDriveSteer:
         lda     wCpuDelay
         dec     a
         bpl     @skipIfCountPositive
@@ -235,10 +237,10 @@ TblF6E5_3:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF6E5_4 ]  $85F77D
+; [ CpuDriveFire ]  $85F77D
 
 ; press B (fire)
-TblF6E5_4:
+CpuDriveFire:
         stz     wCpuAimReady
         lda     #$8000
         tsb     wJoyPress
