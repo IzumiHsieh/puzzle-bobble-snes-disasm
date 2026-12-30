@@ -28,15 +28,23 @@ recursion stack (pb_scan.py's format); omit it to start the scan fresh with one
 MaskScanStart frame before the glitch frames. See notes/findings.md,
 "The Dance glitch".
 
-Checked frame-by-frame against the ROM in Snes9x: the visited array, the stack
-pointer (the descent) and the deep stack frames match exactly. One caveat it
-does NOT model: CountMatchGroup runs on the same private stack, so each frame it
-also overwrites the few shallowest frames (nearest MatchStackBase, up to its own
-flood depth) of the parked scan stack with its own abandoned frames. That is
+CountMatchGroup runs on the same private stack, so each frame it also
+overwrites the few shallowest frames (nearest MatchStackBase, up to its own
+flood depth) of the parked scan stack with its own abandoned frames. The tool
+models this: the scan's own recursion drives execution (visited, descent), and
+the planner's stack image is overlaid on those shallow slots for the reported
+stack -- so the final stack is the actual clobbered memory. The clobber is
 confined to the oldest/high-address end and never touches the descent, the
-marks, or the deep frames heading for the ACE target -- but the stack contents
-this tool reports for those top few frames are the scan's own, not the ROM's
-clobbered bytes.
+marks, or the deep frames heading for the ACE target.
+
+Checked frame-by-frame against the ROM in Snes9x. While the planner is feeding
+the glitch every frame (the stack descending toward the ACE target) the visited
+array, the stack pointer and every stack frame -- deep and clobbered alike --
+match exactly. The one thing this does not reproduce: if you stop scoring and
+let the scan drain all the way out, the ROM eventually unwinds back into the
+clobbered seed frames and executes the planner's leftover return addresses --
+the ACE path itself -- which finishes the drain a frame sooner than this static
+model. That only shows up in the final drain, never during active glitching.
 """
 import argparse, json, os, importlib.util, sys
 
@@ -51,7 +59,48 @@ def _load(name):
 
 
 pbm = _load('pb_match')   # shoot(), match_group(), load()
-pbs = _load('pb_scan')    # load_board(), step_frame(), wordoff(), rc()
+pbs = _load('pb_scan')    # load_board(), step_frame(), wordoff(), rc(), CHILD
+
+
+def planner_stack_image(board_words, land, ball, ceiling=0):
+    """The frames CountMatchGroup leaves on the shared private stack.
+
+    CountMatchGroup resets S to MatchStackBase and runs MatchVisit (match.asm),
+    which floods the connected same-colour group from the candidate cell. As it
+    recurses it writes [retaddr, row, pos] frames down from the base; when it
+    returns those bytes stay, overwriting the scan's shallowest parked frames.
+    Simulating that DFS and keeping the last value written at each stack slot
+    gives the image it leaves. Returns {slot: (pos, row)}, slot 0 nearest the
+    base (outermost), one entry per stack level MatchVisit reached.
+
+    MatchVisit has no quirk cells; its bounds are pos 0..14, row ceiling..13,
+    and it only descends into same-colour, not-yet-visited cells.
+    """
+    pw = list(board_words)
+    pw[pbs.wordoff(land[0], land[1]) >> 1] = ball     # CpuScoreCell places the ball
+    seen, mem = set(), {}
+    st = [[land[1], land[0], -1]]                      # [pos, row, ci]; land is (row, pos)
+    while st:
+        top = st[-1]
+        pos, row, ci = top
+        depth = len(st) - 1
+        if ci == -1:
+            mem[depth] = (pos, row)                   # this frame's bytes at its slot
+            leaf = True
+            if 0 <= pos <= 14 and ceiling <= row < 14:
+                off = pbs.wordoff(row, pos)
+                if pw[off >> 1] == ball and off not in seen:
+                    seen.add(off); leaf = False
+            if leaf:
+                st.pop()
+            else:
+                top[2] = 0
+        elif ci >= 6:
+            st.pop()
+        else:
+            top[2] = ci + 1
+            st.append([pos + pbs.CHILD[ci][0], row + pbs.CHILD[ci][1], -1])
+    return mem
 
 
 def main():
@@ -82,19 +131,23 @@ def main():
     start_off = pbs.wordoff(start_land[0], start_land[1])
     candidates = [o for o in sorted(reach) if o >= start_off]
 
-    # scan state: resume from --state, or start fresh (one MaskScanStart frame)
+    # scan state: resume from --state, or start fresh (one MaskScanStart frame).
+    # clobber = {slot: (pos,row)} left by the planner on the shared stack's
+    # shallowest frames; it persists until the scan unwinds past those slots.
     visited = bytearray(256)
     if a.state:
         scan = json.load(open(a.state))
         scan.setdefault('mask', [])
         scan.setdefault('parity', p)
+        clobber = {int(k): tuple(v) for k, v in scan.get('clobber', {}).items()}
     else:
         scan = {'stack': [[(p ^ 11) & 1, 11, -1]], 'mask': [], 'parity': p}
+        clobber = {}
         pbs.step_frame(board_words, visited, scan)     # MaskScanStart parks the stack
 
     print(f"parity {p}  ball {a.ball}  start angle {a.angle} -> cell {start_land}  "
           f"{len(candidates)} cells to score")
-    print("frame | planner cell      grp | scan: visits yield  depth   SP     newly")
+    print("frame | planner cell      grp | scan: visits yield  depth   SP     newly  clob")
     for f in range(a.frames):
         if f < len(candidates):
             off = candidates[f]
@@ -104,18 +157,34 @@ def main():
             visited = bytearray(256)                   # ClearVisited
             for (r, h) in group:
                 visited[pbs.wordoff(r, h)] = 1          # CountMatchGroup marks the group
+            for slot, pr in planner_stack_image(board_words, land, a.ball).items():
+                clobber[slot] = pr                      # ...and overwrites shallow scan frames
             cell_s, grp_s = str(land), len(group)
         else:
-            cell_s, grp_s = '(scoring done)', 0         # planner idle: no clear, visited carries
+            cell_s, grp_s = '(scoring done)', 0         # planner idle: no clear, no clobber
 
         info = pbs.step_frame(board_words, visited, scan)
         depth = info['depth']
         sp = BASE - 6 * depth
+        nclob = sum(1 for s in clobber if s < depth)
         print(f"{f:5} | {cell_s:15} {grp_s:3} |  {info['bodies']:4}  {info['outcome']:8} "
-              f"{depth:4}  ${sp:04X}  {info['newly_marked']:4}")
+              f"{depth:4}  ${sp:04X}  {info['newly_marked']:4}  {nclob:4}")
         if info['outcome'] == 'complete':
             print("scan completed"); break
 
+    # reported stack: the scan's own frames with the planner's clobber overlaid
+    # on the shallow (near-base) slots -- this is the actual stack memory.
+    reported = [list(fr) for fr in scan['stack']]
+    for slot, (pos, row) in clobber.items():
+        if slot < len(reported):
+            reported[slot][0], reported[slot][1] = pos, row
+    print(f"\nfinal stack: {len(reported)} frames, "
+          f"{sum(1 for s in clobber if s < len(reported))} clobbered by the planner "
+          f"(nearest the base). innermost first:")
+    for pos, row, ci in reversed(reported):
+        print(f"   ({row:2},{pos:3})  ci={ci}")
+
+    scan['clobber'] = {str(k): list(v) for k, v in clobber.items()}
     if a.out_state:
         json.dump(scan, open(a.out_state, 'w'))
     if a.out_visited:
