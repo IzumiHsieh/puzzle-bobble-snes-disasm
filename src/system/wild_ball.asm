@@ -93,7 +93,8 @@ CountForWildBall:
         bne     @checkColor
         sta     $0a5a
         lda     wSurvivalDropShots
-        dec     a                       ; every 256 removed balls: one shot fewer between drops (min 2)
+        dec     a                       ; every 256 removed balls: one less. only a result of 0
+                                        ; is reset to 2, so it goes 4, 3, 2, 1, 2, 1, ...
         cmp     #$0001
         bcs     @storeDropShots
         lda     #$0002

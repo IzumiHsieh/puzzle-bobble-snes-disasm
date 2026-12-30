@@ -43,6 +43,8 @@ L_80AAE0:
 
 ; [ ReloadDropCountdown ]  $80AB10
 ; $08D2 = $08B2 + $0B38 normally, $08B2 + $0A46 in survival
+; on a ceiling drop this runs before the board scan, so $08B2 is still the color
+; count from before the shot that caused the drop
 
 ReloadDropCountdown:
         lda     wSurvival
@@ -55,7 +57,7 @@ ReloadDropCountdown:
 @survival:
         lda     wColorCountBonus,y
         clc
-        adc     wSurvivalDropShots      ; survival: shots between drops
+        adc     wSurvivalDropShots      ; survival: added to the color count
         sta     wDropCountdown,y
         rts
 
