@@ -766,6 +766,13 @@ the spot count sets how *many* frames descend, but the depth *per* frame (~23
 stack entries, ~140 bytes) is board-dependent too, so two boards with the same
 spot count can end at different depths.
 
+That variance is large enough that **spot count is the wrong thing to maximise**;
+`pb_hittable.py --search --score depth` optimises the descent itself. It easily
+finds connected boards that reach `$0AC0` -- e.g. a 23-spot parity-1 board (fewer
+spots than the 31 above) whose descent crosses `$0AC0` at its 16th scored spot,
+with spots to spare. (The simulator keeps going past `$0AC0`; the real descent
+stops there as the planner self-disables, so that is the meaningful milestone.)
+
 One spot scored is one frame of overlap. **20-30 spots are enough** to pass
 `$0AD6`. `pb_hittable.py --search` finds connected boards with 29-31 spots;
 changing boards while the planner is frozen during its 120 test shots could
