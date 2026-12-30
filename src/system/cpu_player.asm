@@ -17,6 +17,34 @@ CpuCharacterTbl:
 
 ; ------------------------------------------------------------------------------
 
+; $0ac6/$0ac8/$0acc/$0ace are generic planner scratch (like $b0/$b2
+; elsewhere in this file): the same four addresses are reused with a
+; different meaning in each plan state. Rather than one name that would be
+; wrong everywhere but one state, each state gets its own aliases below,
+; defined once and used at every point that state (or whatever sets up for
+; it) touches them.
+
+; aliases for CpuEnumerateAngles (plan 1) and whatever resets for it
+; (CpuInit, TblF78A_0)
+wCpuAngleCounter   = $0ac6             ; raw angle-enum counter, 0-119
+wCpuCellsFound     = $0ac8             ; distinct landing cells found so far
+wCpuAnglesThisPass = $0acc             ; always 1 on entry: one angle/frame
+wCpuCellListPos    = $0ace             ; write index into wCpuCellList
+
+; aliases for CpuScoreCells (plan 3) and whatever resets for it (TblF78A_2),
+; and for TblF78A_4, which reads the result afterward
+wCpuScoreCursor    = $0ac6             ; index into wCpuAngleByCell/wCpuScoreByCell
+wCpuBestScore      = $0ac8
+wCpuImprovedCount  = $0acc             ; times the best score improved this pass
+
+; aliases for CpuScorePairsSetup/CpuScorePairs (plans 6/7, apparently unused)
+wCpuPairIndexA     = $0ac6             ; index into wCpuCellList: current ball's cell
+wCpuPairIndexB     = $0ac8             ; index into wCpuCellList: next ball's cell
+wCpuBestPairScore  = $0acc
+wCpuCellListEnd    = $0ace             ; read-only here: set by CpuEnumerateAngles
+
+; ------------------------------------------------------------------------------
+
 ; [ CpuInit ]  $85F655
 
 CpuInit:
@@ -36,11 +64,11 @@ CpuInit:
         stz     wCpuPlanState
         stz     $0ac2
         stz     wCpuDanger
-        stz     $0ac6
-        stz     $0ac8
+        stz     wCpuAngleCounter
+        stz     wCpuCellsFound
         stz     wCpuChosenAngle
-        stz     $0acc
-        stz     $0ace
+        stz     wCpuAnglesThisPass
+        stz     wCpuCellListPos
         stz     $0ad0
         stz     wCpuAimAngle
         stz     wCpuAimReady
@@ -235,58 +263,59 @@ TblF78A_0:
         lda     #$ffff
         sta     wCpuAimReady
         stz     wCpuDriveState
-        stz     $0ac6
-        stz     $0ac8
+        stz     wCpuAngleCounter
+        stz     wCpuCellsFound
         jsr     CpuClearAngles
-        stz     $0ace
+        stz     wCpuCellListPos
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_1 ]  $85F7B6
+; [ CpuEnumerateAngles ]  $85F7B6
 
 ; plan 1: one angle per frame, 64,63,65,62... (4-123). keep the most central angle
-; for each landing cell; list the cells at $7fff00
-TblF78A_1:
+; for each landing cell; list the cells at $7fff00. re-dispatches itself (see
+; wCpuPlanState below) until wCpuAngleCounter reaches 120.
+CpuEnumerateAngles:
         lda     #$0001
-        sta     $0acc
-@countLoop:
-        lda     $0ac6
+        sta     wCpuAnglesThisPass
+@evalAngle:
+        lda     wCpuAngleCounter        ; raw 0-119 counter -> angle
         lsr     a
         ora     #$0040
-        bcc     @skipIfVar0ac6CarryClear
-        eor     #$007f
-@skipIfVar0ac6CarryClear:
-        sta     $b0
+        bcc     @evenCounter            ; even: angle is already correct
+        eor     #$007f                  ; odd: mirror to the other side
+@evenCounter:
+        sta     $b0                     ; $b0 = this frame's angle, arg to CpuSimulateShot
         jsr     CpuSimulateShot
-        lda     $b2
+        lda     $b2                     ; $b2 = landing cell CpuSimulateShot found
         and     #$00fe
         tax
         lda     wCpuAngleByCell,x
-        bne     @skipIfCpuAngleByCellNonZero
+        bne     @alreadyKnownCell       ; this cell already has a (more central) angle
         lda     $b0
-        sta     wCpuAngleByCell,x
+        sta     wCpuAngleByCell,x       ; first angle to reach this cell: record it
         sta     wCpuChosenAngle
-        inc     $0ac8
+        inc     wCpuCellsFound
         txa
-        ldx     $0ace
-        sta     wCpuCellList,x
+        ldx     wCpuCellListPos
+        sta     wCpuCellList,x          ; append the cell to the reachable-cell list
         inx
         inx
-        stx     $0ace
-@skipIfCpuAngleByCellNonZero:
-        lda     $0ac6
+        stx     wCpuCellListPos
+@alreadyKnownCell:
+        lda     wCpuAngleCounter
         inc     a
-        cmp     #$0078
-        bcs     @ifCountAtLeast120
-        sta     $0ac6
-        dec     $0acc
-        bne     @countLoop
+        cmp     #$0078                  ; 120: every angle tried?
+        bcs     @doneEnumerating
+        sta     wCpuAngleCounter
+        dec     wCpuAnglesThisPass
+        bne     @evalAngle              ; never taken: wCpuAnglesThisPass went 1 -> 0
         lda     #$0002
-        sta     wCpuPlanState
+        sta     wCpuPlanState           ; more angles left: run this state again next frame
         rts
-@ifCountAtLeast120:
+@doneEnumerating:
         lda     #$0004
-        sta     wCpuPlanState
+        sta     wCpuPlanState           ; enumeration complete: advance to TblF78A_2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -296,23 +325,23 @@ TblF78A_1:
 ; plan 2: reset best score, default angle 64
 TblF78A_2:
         lda     #$0040
-        stz     $0ac6
-        stz     $0ac8
+        stz     wCpuScoreCursor
+        stz     wCpuBestScore
         sta     wCpuChosenAngle
-        stz     $0acc
+        stz     wCpuImprovedCount
         lda     #$0006
         sta     wCpuPlanState
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_3 ]  $85F827
+; [ CpuScoreCells ]  $85F827
 
 ; plan 3: one reachable cell per frame: score the current ball there ($7ffe00).
-; falling balls and the next ball are ignored. $0acc = times the best improved
-TblF78A_3:
+; falling balls and the next ball are ignored.
+CpuScoreCells:
 .i16
-        ldx     $0ac6
+        ldx     wCpuScoreCursor
 @loop:
         cpx     #$0100
         beq     @ifXIsx100
@@ -326,7 +355,7 @@ TblF78A_3:
         sta     wCpuPlanState
         rts
 @ifCpuAngleByCellNonZero:
-        stx     $0ac6
+        stx     wCpuScoreCursor
         stx     $b0
         ldy     wPlayer
         lda     wCurBall,y
@@ -337,17 +366,17 @@ TblF78A_3:
         sta     wCpuScoreByCell,x
         cmp     #$0002
         bcc     @join
-        cmp     $0ac8
+        cmp     wCpuBestScore
         bcc     @join
         beq     @join
-        sta     $0ac8
+        sta     wCpuBestScore
         lda     wCpuAngleByCell,x
         sta     wCpuChosenAngle
-        inc     $0acc
+        inc     wCpuImprovedCount
 @join:
         inx
         inx
-        stx     $0ac6
+        stx     wCpuScoreCursor
         lda     #$0006
         sta     wCpuPlanState
         rts
@@ -362,7 +391,7 @@ TblF78A_3:
 TblF78A_4:
         lda     wCpuDanger
         bne     @ifCpuDangerNonZero
-        lda     $0acc
+        lda     wCpuImprovedCount
         beq     @ifVar0accZero
         dec     a
         bne     @ifCountNonZero
@@ -383,7 +412,7 @@ TblF78A_4:
         sta     wCpuPlanState
         rts
 @ifCpuDangerNonZero:
-        lda     $0acc
+        lda     wCpuImprovedCount
         beq     @ifVar0accZero2
         dec     a
         bne     @ifCountNonZero2
@@ -439,22 +468,22 @@ TblF78A_9:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_6 ]  $85F8FC
+; [ CpuScorePairsSetup ]  $85F8FC
 
 ; plans 6 and 7: score pairs (current ball, then next ball).
 ; apparently UNUSED: nothing found that sets $0ac0 = $0c
-TblF78A_6:
-        stz     $0ac6
-        stz     $0ac8
-        stz     $0acc
+CpuScorePairsSetup:
+        stz     wCpuPairIndexA
+        stz     wCpuPairIndexB
+        stz     wCpuBestPairScore
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_7 ]  $85F905
+; [ CpuScorePairs ]  $85F905
 
-TblF78A_7:
+CpuScorePairs:
         ldy     wPlayer
-        ldx     $0ac6
+        ldx     wCpuPairIndexA
         lda     wCpuCellList,x
         tax
         lda     wCpuScoreByCell,x
@@ -466,7 +495,7 @@ TblF78A_7:
         lda     wCurBall,y
         sta     $b6
         stx     $b8
-        ldx     $0ac8
+        ldx     wCpuPairIndexB
         lda     wCpuCellList,x
         tax
         lda     wCpuAngleByCell,x
@@ -479,25 +508,25 @@ TblF78A_7:
         pei     ($b8)
         jsr     CpuScorePair
         plx
-        cmp     $0acc
+        cmp     wCpuBestPairScore
         beq     @join
         bcc     @join
-        sta     $0acc
+        sta     wCpuBestPairScore
         lda     wCpuAngleByCell,x
         sta     wCpuChosenAngle
 @join:
-        ldx     $0ac6
+        ldx     wCpuPairIndexA
         inx
         inx
-        stx     $0ac6
-        cpx     $0ace
+        stx     wCpuPairIndexA
+        cpx     wCpuCellListEnd
         bne     @skipIfXIsNotVar0ace
-        stz     $0ac6
-        ldx     $0ac8
+        stz     wCpuPairIndexA
+        ldx     wCpuPairIndexB
         inx
         inx
-        stx     $0ac8
-        cpx     $0ace
+        stx     wCpuPairIndexB
+        cpx     wCpuCellListEnd
         beq     @ifXIsVar0ace
 @skipIfXIsNotVar0ace:
         lda     #$000e
