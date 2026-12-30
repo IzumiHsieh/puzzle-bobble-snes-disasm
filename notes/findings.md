@@ -592,8 +592,9 @@ an occupied cell it ORs that ball's colour into `$B4` and returns without
 pushing any neighbours -- a ball is a leaf: visited and harvested, never
 expanded. A wall/border cell (negative `wBoard`) is a leaf too, with no colour
 recorded. Only empty cells reach `@visitNeighbors` and push the six neighbour
-frames, plus the two quirk nodes (`pos` = `$FFFF` or 16) that expand without
-marking. So the scan walks the open-space region and records the colour of
+frames, plus the two quirk nodes (raw `pos` = `$FFFF`/-1 or 15, which the
+check sees as `pos+1` = 0 or 16) that expand without marking -- see
+"Scan coordinates and edges" below. So the scan walks the open-space region and records the colour of
 each ball on its boundary without passing *through* it; a ball fully enclosed
 behind others of a different colour is never reached, which is why it never
 shows up in the mask.
@@ -663,6 +664,64 @@ the per-player copy that survives between frames at `$089E` (P1) / `$08A0`
 and stores it back after each yield. Depth in bytes is `MatchStackBase` minus
 that SP (`$1BFF - SP` for P1, `$13FF - SP` for P2); the pending frames occupy
 `SP+1` up to the base.
+
+### Scan coordinates and edges
+
+Each frame carries `(row, pos)`. `MaskScanVisit` turns them into a board word
+offset with
+
+```
+        lda     $03,s           ; row
+        asl a  asl a  asl a  asl a   ; row * 16
+        ora     $05,s           ; | pos
+        ora     $b0             ; | player page ($0000 P1, $0100 P2)
+        and     #$01fe          ; keep bits 1-8, drop bit 0 (parity)
+```
+
+so the word is `((row << 4) | pos | page) & $1FE`. The page is 16 bytes (8
+words) per row; `$b0` is the per-player board stride. Dropping bit 0 is the
+hex-grid trick: `pos` and `pos±1` fold onto the same word, so `pos` is not a
+plain column -- it steps by **2** between same-row neighbours and by **1** on
+the diagonals, and even/odd `pos` are the two staggered hex rows.
+
+`pos` is bounds-checked on `pos+1` (hence the "incremented pos" in the notes):
+
+| `pos` | `pos+1` | outcome |
+|---|---|---|
+| ≤ −2 | negative | **stop** (`L_80D6E1`, bare `rts`) |
+| −1 (`$FFFF`) | 0 | **quirk**: expand without marking |
+| 0 … 14 | 1 … 15 | normal: mark, read `wBoard`, maybe recurse |
+| 15 | 16 | **quirk**: expand without marking |
+| ≥ 16 | > 16 | **stop** |
+
+`row` is checked directly: `bmi` stops `row` < 0, `cmp #$000e`/`bcs` stops
+`row` ≥ 14, so rows 0-13 proceed.
+
+So the edges are not clamped per-direction; they fall out of these two tests
+applied to every cell. There is a **hard wall** at `row ∉ [0,13]` and
+`pos ∉ [−1,15]`, and a **permeable one-column seam** at `pos` −1 and 15 -- the
+phantom edge columns the stagger creates (the 8th cell on a 7-wide odd row, and
+the mirror below column 0), where no real ball sits. A seam cell jumps straight
+to `@visitNeighbors`, skipping the `wBoardVisited` mark, the `wBoard` read and
+any colour harvest: the flood passes through it to stay connected along the
+edge. Because it is never marked, nothing stops it being re-entered -- that is
+the unbounded-growth primitive noted under "Why the scan keeps descending".
+
+`@visitNeighbors` pushes the six hex neighbours, each as `(pos', row')` then a
+`jsr`, and each child re-runs the whole gauntlet above:
+
+| neighbour | `(pos, row)` |
+|---|---|
+| left | `(pos−2, row)` |
+| right | `(pos+2, row)` |
+| up-left | `(pos−1, row−1)` |
+| up-right | `(pos+1, row−1)` |
+| down-left | `(pos−1, row+1)` |
+| down-right | `(pos+1, row+1)` |
+
+`MatchVisit` and `FloodAttached` use the identical offsets and the identical
+index math; they differ only in the `wBoard`/`wBoardVisited` test in the middle
+(see the table above).
 
 ### Stack overlap (survival mode)
 
@@ -801,8 +860,9 @@ overlap models (`tools/pb_overlap.py`):
   A static board cannot do this: the scan's live depth is bounded by the
   visited page (14 rows x 16 pos = 224 cells, at most ~2.7 KB even counting
   the quirks below), short of the ~4.4 KB needed to reach `$0AC0`.
-- `MaskScanVisit` expands WITHOUT marking when pos is `$FFFF` or 16 (the
-  `beq @visitNeighbors` on the incremented pos). These two quirks are the
+- `MaskScanVisit` expands WITHOUT marking when raw pos is `$FFFF` (-1) or 15
+  (the `beq @visitNeighbors` fires on the incremented pos, `pos+1` = 0 or 16;
+  see "Scan coordinates and edges"). These two quirks are the
   only unbounded-growth primitive in the scan, but on static boards they
   starve (a handful per activation), so they amplify a reflood rather than
   create one.
