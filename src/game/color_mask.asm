@@ -82,7 +82,7 @@ MaskScanStart:
         rtl
 
 ; Suspends the scan until a later frame: its stack stays in the player's private
-; page. CountMatchGroup uses the same page (see notes/findings.md, "Stack overlap").
+; page. CountMatchGroup uses the same page (see notes/findings.md, "The Dance glitch").
 MaskScanYield:
         tsc
         sta     $ba
