@@ -10,27 +10,35 @@
 
 ; ------------------------------------------------------------------------------
 
-; $8088A1: pointer table (Tbl88A1_0-3), decoded from the ROM by "make rip"
+; $8088A1: the four sub-tile phases of BlitBall (board_gfx.asm), indexed by
+; (b2 & 6). Each entry shifts the mask ($c8) and source ($cc) pointers back by
+; 0/-4/-8/-12 bytes for its phase, then runs that phase's unrolled masked blit
+; twice. Decoded from the ROM by "make rip"
 
-Tbl88A1:
+BallPhaseTbl:
 .include "assets/ptr/tbl88a1.inc"
 
 ; ------------------------------------------------------------------------------
 
-; [ Tbl88A1_0 ]  $8088A9
+; [ BallPhase0 ]  $8088A9
+; phase 0: no pointer shift; blit via BallPhase0Blit (twice)
 
-Tbl88A1_0:
+BallPhase0:
 .a16
 .i16
         tyx
-        jsr     L_8088B0
-        jsr     L_8088B0
+        jsr     BallPhase0Blit
+        jsr     BallPhase0Blit
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8088B0 ]  $8088B0
+; [ BallPhase0Blit ]  $8088B0
+; Unrolled masked blit for phase 0. Reads a destination tile-pointer pair
+; ($7fd000,x and $7fd080,x), then for each word of the tile does
+; dest AND mask ([$c8]) OR source ([$cc]) and writes it to both buffers
+; ($c0 and $c4). BallPhase1Blit..3Blit are the same for the other phases.
 
-L_8088B0:
+BallPhase0Blit:
         lda     $7fd000,x
         sta     $c0
         lda     $7fd080,x
@@ -648,9 +656,10 @@ L_8088B0:
 
 ; ------------------------------------------------------------------------------
 
-; [ Tbl88A1_1 ]  $808CC4
+; [ BallPhase1 ]  $808CC4
+; phase 1: mask/source back 4 bytes; blit via BallPhase1Blit (twice)
 
-Tbl88A1_1:
+BallPhase1:
         tyx
         lda     $c8
         clc
@@ -660,14 +669,15 @@ Tbl88A1_1:
         clc
         adc     #$fffc
         sta     $cc
-        jsr     L_808CDB
-        jsr     L_808CDB
+        jsr     BallPhase1Blit
+        jsr     BallPhase1Blit
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808CDB ]  $808CDB
+; [ BallPhase1Blit ]  $808CDB
+; phase-1 unrolled masked blit (see BallPhase0Blit)
 
-L_808CDB:
+BallPhase1Blit:
         lda     $7fd000,x
         sta     $c0
         lda     $7fd080,x
@@ -1349,9 +1359,10 @@ L_808CDB:
 
 ; ------------------------------------------------------------------------------
 
-; [ Tbl88A1_2 ]  $80916F
+; [ BallPhase2 ]  $80916F
+; phase 2: mask/source back 8 bytes; blit via BallPhase2Blit (twice)
 
-Tbl88A1_2:
+BallPhase2:
         tyx
         lda     $c8
         clc
@@ -1361,14 +1372,15 @@ Tbl88A1_2:
         clc
         adc     #$fff8
         sta     $cc
-        jsr     L_809186
-        jsr     L_809186
+        jsr     BallPhase2Blit
+        jsr     BallPhase2Blit
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809186 ]  $809186
+; [ BallPhase2Blit ]  $809186
+; phase-2 unrolled masked blit (see BallPhase0Blit)
 
-L_809186:
+BallPhase2Blit:
         lda     $7fd000,x
         sta     $c0
         lda     $7fd080,x
@@ -2050,9 +2062,10 @@ L_809186:
 
 ; ------------------------------------------------------------------------------
 
-; [ Tbl88A1_3 ]  $80961A
+; [ BallPhase3 ]  $80961A
+; phase 3: mask/source back 12 bytes; blit via BallPhase3Blit (twice)
 
-Tbl88A1_3:
+BallPhase3:
         tyx
         lda     $c8
         clc
@@ -2062,14 +2075,15 @@ Tbl88A1_3:
         clc
         adc     #$fff4
         sta     $cc
-        jsr     L_809631
-        jsr     L_809631
+        jsr     BallPhase3Blit
+        jsr     BallPhase3Blit
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809631 ]  $809631
+; [ BallPhase3Blit ]  $809631
+; phase-3 unrolled masked blit (see BallPhase0Blit)
 
-L_809631:
+BallPhase3Blit:
         lda     $7fd000,x
         sta     $c0
         lda     $7fd080,x
