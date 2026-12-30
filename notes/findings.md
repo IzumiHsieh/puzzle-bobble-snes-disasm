@@ -5,6 +5,7 @@ variables are usually at +2.
 
 Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Shooting, popping and falling](#shooting-popping-and-falling) · [Aiming and shooting](#aiming-and-shooting) ·
+[Player state machine](#player-state-machine) ·
 [RNG](#rng) · [Ball color](#ball-color-from-the-rng) ·
 [Balls from below](#balls-dropped-from-below) ·
 [Levels and passwords](#levels-and-passwords) · [Stage end](#stage-end) ·
@@ -64,6 +65,80 @@ From static reading.
 - No nearby indexed store or block copy reaching `$08ba` was found.
 - `wPlayerState` 1 means a shot was requested and can wait while launching is blocked.
   For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
+
+## Player state machine
+
+Each board is driven by a small state machine in `src/game/player_state.asm`,
+one instance per player. `PlayerStateDispatch` runs once per player per frame
+(`y = wPlayer`, so 0 or 2 -- the two boards step independently):
+
+```
+        ldy     wPlayer
+        lda     wPlayerState,y          ; $0852,y
+        asl     a
+        tax
+        jsr     (.loword(PlayerStateTbl),x)
+```
+
+Each handler does one frame's slice of work and writes `wPlayerState,y` to pick
+the next frame's state. A step that takes time -- the ball in flight, the board
+scan, removing a group -- just leaves the state unchanged and returns, so it is
+re-entered next frame until it finishes. The removal states deliberately
+process **one ball per frame** (saving a board offset in `wBallsToDrop` or
+`$0896` and resuming there), which is why a big clear cascades instead of
+vanishing at once.
+
+Entry: round init sets state 0. In `game_loop.asm` pressing fire while the
+state is 0 bumps it to 1; a scripted/forced shot sets `wForcedShot`, which
+state 0 turns into a jump to state 1.
+
+The normal shot, with no match, runs:
+
+```
+0 Idle -> 1 Aim -> 2 Flight -> 3 Resolve -> 7 AfterShot -> 9 BoardScan
+       -> 10 Attack -> (11) -> 12 NextBall -> 16 BossCheck -> 0
+```
+
+A matching shot inserts the pop/drop states between 3 and 7:
+
+```
+3 Resolve -> 4 (pop matched) -> 5 MarkFloating -> 6 DropFloating -> 7 AfterShot
+```
+
+| # | Name | Does | Goes to |
+|---|---|---|---|
+| 0 | Idle | resting between shots; snapshots the pending attack | 1 on fire/forced, else 0 |
+| 1 | Aim | shot requested; waits out round-start / clear-wait blocks, then computes launch velocity from the aim angle | 2 launched, else back to 0 |
+| 2 | Flight | moves the ball each frame, bounces off the side walls; on arrival places it and checks the landing neighbour for a special | 3 normal · 14 special · 13/14/7 wild |
+| 3 | Resolve | `CountMatchGroup` from the landing cell | 4 if group >= 3, else 7 |
+| 4 | (pop) | removes the matched cells one per frame, spawning falling sprites | 5 |
+| 5 | MarkFloating | `FindFloating` marks the now-detached balls | 6 |
+| 6 | DropFloating | drops the marked balls one per frame, awards the fall bonus | 7 |
+| 7 | AfterShot | clears flags; counts down and drops the ceiling a row; in survival/2P queues a new top row | 8 or 9 |
+| 8 | NewTopRow | fills the new top row, one ball per frame, right to left | 9 |
+| 9 | BoardScan | the frame-paced reachable-colour mask scan (feeds the next colour roll) | 10 |
+| 10 | Attack | works out how many balls to send the opponent, sets up the drop | runs into 11 |
+| 11 | AttackDrop | drops attack balls from below, one per frame | 11 more · 12 · 16 boss |
+| 12 | NextBall | next ball becomes current, rolls a new next ball, resets the shot position | 16, or 15 if survival emptied the board |
+| 13 | RemoveChain | wild ball: removes every ball of the first neighbour's colour, one per frame | 5 |
+| 14 | (special wait) | waits for the special effect to finish, then a match check from the landing cell | 5 |
+| 15 | SurvivalRefill | survival empty-board refill: ~120-frame wait, then refills rows 0-3 one cell per frame | 16 |
+| 16 | BossCheck | boss-stage housekeeping and attack/drop timing; clears the CPU plan state | 0, or boss handling |
+
+Notes:
+
+- The board scan runs on **every** shot (state 9, between resolving and
+  attacking), which is what keeps `wColorMask` current for the colour roll in
+  "Ball color from the RNG" -- the scan is not a side feature, it is a step of
+  the normal loop.
+- States 4, 6, 8, 11, 13 and 15 are the per-frame loops described above.
+- `wHoldLossCheck` is set to `$FFFF` in Aim and cleared in the post-shot
+  states, gating the "balls crossed the line -> game over" check so it does not
+  fire mid-animation.
+- The CPU planner plugs into this same machine at state 1 (it writes
+  `wCpuPlanState = $FFFF` when it fires) and is cleared again at 16, so autoplay
+  drives the ordinary fire path rather than a parallel one -- see "Computer
+  player" and the terminology note under "Interrupts, tasks and frames".
 
 ## Codes entered while paused
 
