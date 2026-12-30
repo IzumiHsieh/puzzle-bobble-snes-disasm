@@ -237,6 +237,14 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 
 ## Survival mode
 - Third menu option; `$0a48` is nonzero.
+- Starting board: `LoadLevel` sees survival set and jumps into `FillRandomRows`
+  (`$80:d86f`). With one board and no demo it rolls cell `$25` (37) down to 0 --
+  five rows of 8+7+8+7+8 = 38 balls -- one `RollColorFixedMask` each (mask forced
+  to `$ff`, so the byteswap formula above over all 8 colors). Cell `Y` is written
+  to board byte offset `(Y//15)*$20 + (Y%15)*2` (table `$80:da83`), so the RNG is
+  consumed in that cell order. This is *not* the refill formula below. *Checked*
+  in Snes9x: `pb_survboard.py` reproduced the board byte-for-byte for the real
+  seed and for 10 forced seeds. Script: `tools/tas/pb_survboard.py`.
 - `wBallCount` is the number of balls + 1 (added at round start; *checked* in play).
 - A count of 1 therefore means an empty board: `SurvivalRefillCheck` starts
   `State15_SurvivalRefill`, which writes 30 random balls into rows 0-3.
@@ -867,6 +875,7 @@ In `tools/tas`.
 | `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle |
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
 | `pb_dance.py` | the Dance glitch over N frames: planner clears + marks the visited, then the scan runs, repeatedly; shows the stack descending (checked in Snes9x) |
+| `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
