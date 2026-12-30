@@ -580,12 +580,44 @@ order -- the code recurses into them top to bottom:
 order and the identical index math; they differ only in the
 `wBoard`/`wBoardVisited` test in the middle (see the table above).
 
+All six offsets preserve `(pos + row) mod 2`: the `±2` horizontal moves keep it,
+and each diagonal changes `pos` and `row` by 1 apiece, so their sum's parity is
+unchanged. The flood therefore never leaves the lattice it starts on -- cells of
+one `(pos+row)` parity never reach the other. That is why the seed is
+parity-dependent. `MaskScanStart` fixes the seed row at 11 but derives its pos
+from the board parity:
+
+```
+        lda     #$000b          ; row = 11
+        lda     wRowParity,x
+        eor     $be
+        and     #$0001
+        sta     $bc             ; pos = (wRowParity ^ 11) & 1
+```
+
+That lands the seed in the `(pos+row) ≡ wRowParity` class -- the lattice the real
+cells occupy (their pos parity is the same `(wRowParity ^ row) & 1`). `wRowParity`
+flips every time the ceiling drops a row and the stagger shifts, and the seed
+flips with it, so the scan always walks the real-cell lattice rather than the
+phantom half-cell positions between them.
+
 The 96-visit budget (`$D8`) is charged at the very top of `MaskScanVisit`,
 before any of the bounds tests, so **every call costs one unit the moment it is
 entered** -- an out-of-bounds cell, a quirk cell, an already-visited cell, an
 empty cell and an occupied cell all consume a unit alike; the counter measures
 call attempts, not cells usefully reached. The only call that does not spend a
 unit is the one that finds the budget already full, which yields instead.
+
+Counting exactly: `$D8` resets to 0, and a call runs its body only while the
+incremented value stays below 96, so the calls that set `$D8` to 1..95 execute
+and the 96th call yields -- **95 visits per frame**, on every frame but the last
+(which finishes early). This bounds *calls*, not stack growth. The stack rises on
+a descent and falls on every `rts`, so the depth parked at a yield is just the
+DFS depth of that 96th cell; what the parked stack gains from one frame to the
+next is `depth(this yield) − depth(last yield)`, set by how those 95 visits split
+between descending and backtracking -- board- and reflood-dependent, not `95/6`.
+In the Dance glitch it runs well above a sixth of the budget: `($1BFF − $0A6B)/33
+≈ 136` bytes, about **22-23 cells per frame**, not 16.
 
 ### The Dance glitch (survival mode)
 
