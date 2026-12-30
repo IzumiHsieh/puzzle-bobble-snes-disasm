@@ -865,6 +865,7 @@ In `tools/tas`.
 | `pb_paths.py` | export path tables from your ROM |
 | `pb_solver.py` | landing cell for every angle on a board |
 | `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle |
+| `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
