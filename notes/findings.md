@@ -758,14 +758,18 @@ extremes are poor: a full board hides everything behind one front row, and an
 empty board reaches only the ceiling row. *Checked* in Snes9x / the simulator: the
 survival starting board (five full rows) has just **7** spots and drives the stack
 pointer only to `$1653`, and an empty board has ~8; a sparse board with scattered
-overhangs catches shots at many depths, and a hill-climb over connected boards
-reached **29** spots, descending to `$0C69` (~23 stack entries, ~140 bytes, per
-spot). So fuller is worse, and a good Dance board is sparse and craggy, not big.
+overhangs catches shots at many depths, and `tools/tas/pb_hittable.py`'s search
+reached **31** spots on a connected board (parity 1), whose Dance descent lands
+the stack pointer at `$0B6D` -- only ~173 bytes (~29 frames) short of `$0AC0`.
+So fuller is worse, and a good Dance board is sparse and craggy, not big. Note
+the spot count sets how *many* frames descend, but the depth *per* frame (~23
+stack entries, ~140 bytes) is board-dependent too, so two boards with the same
+spot count can end at different depths.
 
 One spot scored is one frame of overlap. **20-30 spots are enough** to pass
-`$0AD6`. A search over connected boards found a layout with 29 spots on a single
-board; changing boards while the planner is frozen during its 120 test shots
-could collect up to 97.
+`$0AD6`. `pb_hittable.py --search` finds connected boards with 29-31 spots;
+changing boards while the planner is frozen during its 120 test shots could
+collect up to 97.
 
 The descent stops around `$0990`: once the stack passes `wCpuPlanState` (`$0AC0`)
 it always holds a return address (`$D7xx`, negative) there, so the planner stops
@@ -945,6 +949,7 @@ In `tools/tas`.
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
 | `pb_dance.py` | the Dance glitch over N frames: each frame the planner scores one reachable cell (clears + marks the visited) then the scan runs; `--from-cell` is the cell it resumes scoring on (0 = all); shows the stack descending (checked in Snes9x) |
 | `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
+| `pb_hittable.py` | count a board's hittable cells (Dance spots), or search for a connected board with the most |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
