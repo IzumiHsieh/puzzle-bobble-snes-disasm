@@ -107,7 +107,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('paths')
     ap.add_argument('board')
-    ap.add_argument('--angle', type=int, required=True, choices=range(4, 125))
+    # 4..123: the angles the planner enumerates (CpuEnumerateAngles, 120 of them
+    # spiralling out from 64). Not 124 -- that is the human aim's maximum, which
+    # the planner never reaches, so it is never the cell scoring starts from.
+    ap.add_argument('--angle', type=int, required=True, choices=range(4, 124))
     ap.add_argument('--ball', type=int, required=True, choices=range(1, 9))
     ap.add_argument('--frames', type=int, required=True)
     ap.add_argument('--parity', type=int, choices=(0, 1), default=0)
@@ -124,7 +127,7 @@ def main():
 
     # reachable cells (the ROM's nonzero wCpuAngleByCell), scored in word order
     reach = set()
-    for ang in range(4, 125):
+    for ang in range(4, 124):                           # planner angles 4..123, not 124
         _, _, land = pbm.shoot(paths, board_dict, ang, p)
         reach.add(pbs.wordoff(land[0], land[1]))
     _, _, start_land = pbm.shoot(paths, board_dict, a.angle, p)
