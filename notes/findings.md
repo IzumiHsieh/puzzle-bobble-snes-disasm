@@ -305,7 +305,7 @@ fake pad -> player machine goes `0 -> 1 Aim` and freezes the planner at launch
 -> the shot plays out through player states 2..12 -> state 16 resets the planner.
 Toggling survival autoplay freezes/resumes `wCpuPlanState` mid-plan, which is
 what lets the planner's scoring step overlap the paced board scan (state 9) on
-the shared private stack -- see "Stack overlap" under
+the shared private stack -- see "The Dance glitch" under
 [Interrupts, tasks and frames](#interrupts-tasks-and-frames).
 
 ## Demos and tutorial
@@ -360,7 +360,7 @@ with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
 *Checked* in Snes9x on round 19: with 2 set in memory as the demo starts, input was
 recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
 The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
-See [ACE](#ace) for a way to combine this with the stack overlap.
+See [ACE](#ace) for a way to combine this with the Dance glitch.
 
 ## Presentation and assets
 
@@ -587,7 +587,13 @@ empty cell and an occupied cell all consume a unit alike; the counter measures
 call attempts, not cells usefully reached. The only call that does not spend a
 unit is the one that finds the budget already full, which yields instead.
 
-### Stack overlap (survival mode)
+### The Dance glitch (survival mode)
+
+Earlier notes called this the *stack overlap*; it is renamed because, as
+**What actually couples them** below explains, the shared `wBoardVisited` array
+-- not the shared stack -- is what drives it. The name reflects the trigger
+instead: a set sequence of survival-autoplay toggles, the "dance" in the repro
+below.
 
 The color mask scan (state 9) stops after 96 steps and continues next frame,
 keeping its stack in the current player's private page (`$1BFF` for `wPlayer`
@@ -710,7 +716,7 @@ index, not a different player's. "The CPU player" in the survival repro below
 is this same mechanism reusing the versus-mode opponent code on the human's
 own board, not a separate entity.
 
-So the stack overlap is not "the CPU's scan colliding with the player's scan" --
+So the Dance glitch is not "the CPU's scan colliding with the player's scan" --
 there is only one scan per player, never a CPU-only one -- and in survival mode
 specifically it is usually one player's own scan colliding with that same
 player's own autoplay-driven planner, both reading and writing the one private
@@ -774,13 +780,13 @@ in `tools/pb_overlap.py`: 50 of 24000 random boards arm at mode == 1
 (primary: seed 3572, fill 0.10, frame 20, low water `$09E7`).
 ## ACE
 None found. Interrupt timing is ruled out (no interrupts). The closest leads are the
-survival stack overlap above and, new here, the recorder × stack overlap combination
+survival Dance glitch above and, new here, the recorder × Dance glitch combination
 below. What is left to check is listed in `roadmap.md`.
 
-### Recorder × stack overlap: a write primitive from the overlap
+### Recorder × the Dance glitch: a write primitive from it
 
 The leftover input recorder (`wDemoRecord`, `$0A86`) has no code that sets it, but
-the survival stack overlap writes small integers directly through its variables, and
+the survival Dance glitch writes small integers directly through its variables, and
 the recorder then turns joypad input into a repeating RAM write. Verified in the ROM:
 
 - `DemoInputOverride` (`$85:EE70`) is called once per player per frame from
