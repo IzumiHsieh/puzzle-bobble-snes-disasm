@@ -598,6 +598,25 @@ page and clears the same visited marks. If both run in the same frames, the
 scan is made to revisit cells and goes **deeper every frame** (about 100-200
 bytes).
 
+**What actually couples them.** The two share two things -- the private stack
+page and the `wBoardVisited` slice -- but only the second drives the descent.
+`CountMatchGroup` resets `S` to the page top, runs to completion and restores
+the caller's `S`, so its own stack use is self-cleaning and leaves nothing
+parked: a single-frame flood on the shared page is harmless by itself. The
+damage is that it calls `ClearVisited`, wiping the visited marks the suspended
+scan depends on. `CpuUpdate` (hence the planner's `CountMatchGroup`) runs near
+the top of the frame, *before* `PlayerStateDispatch`, so each frame the marks
+are cleared first and then `State09_BoardScan` resumes, finds every cell
+unvisited again, refloods the region, and -- because `MaskScanResume` restores
+its parked SP without reloading `MatchStackBase` -- parks deeper than it was.
+So the coupling that matters is the shared visited array plus the scan's
+non-resetting resume, not the shared stack. The planner clears only while in
+its scoring phase (`CpuScoreCells`, one reachable cell per frame): `CpuScoreCell`
+drops the ball into each candidate, calls `CountMatchGroup` whatever the result,
+and removes it, so the clear is unconditional per candidate, not gated on a pop.
+Enumeration (`CpuEnumerateAngles`) never touches `wBoardVisited`, which is why
+step 2 below must freeze the planner specifically during the scoring of cells.
+
 Static analysis finds no symbol or address literal anywhere in `$0E00`-`$13FF`
 or `$1400`-`$1BFF` (the span below either private stack's base, down to
 `wDemoRecordBuf` at `$0C00`): as far as this disassembly's coverage shows,
