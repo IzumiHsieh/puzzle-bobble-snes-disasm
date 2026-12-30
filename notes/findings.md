@@ -265,7 +265,7 @@ Choosing the shot is **not** a step in the [player state machine](#player-state-
 It is a separate pair of machines in `cpu_player.asm`, each with its own state
 variable, driven by `CpuUpdate` once per frame:
 
-- `wCpuPlanState` -- the planner (`CpuDriveStateTbl`'s sibling table `TblF78A`:
+- `wCpuPlanState` -- the planner (`CpuDriveStateTbl`'s sibling table `CpuPlanStateTbl`:
   `CpuEnumerateAngles`, `CpuScoreCells`, ...). Decides *which* angle to shoot.
 - `wCpuDriveState` -- the cannon driver (`CpuDriveStateTbl`: `CpuDriveStart`,
   `CpuDriveWait`, `CpuDriveWaitExtra`, `CpuDriveSteer`, `CpuDriveFire`).
@@ -278,7 +278,7 @@ after the real pad has been read:
 CpuUpdate:
         ldx     wCpuPlanState
         bmi     @skip                   ; planner frozen? skip the plan step
-        jsr     (.loword(TblF78A),x)    ; one planner step
+        jsr     (.loword(CpuPlanStateTbl),x)    ; one planner step
 @skip:
         jsr     CpuDriveCannon          ; one driver step
 ```
@@ -312,7 +312,7 @@ the shared private stack -- see "Stack overlap" under
 Code in `src/system/tutorial.asm`, `src/system/demo_input.asm` and
 `src/demo/demo_script.asm`. The loop, the messages and the lists were *checked* in Snes9x.
 
-**Attract loop** (`L_808019`): title, tutorial, one demo, records, and again. The demo is
+**Attract loop** (`AttractLoop`): title, tutorial, one demo, records, and again. The demo is
 the next of the four each time (`wAttractStep`). Start goes back to the title.
 
 | `wDemoMode` | Demo | Ends |
@@ -537,7 +537,7 @@ the diagonals, and even/odd `pos` are the two staggered hex rows.
 
 | `pos` | `pos+1` | outcome |
 |---|---|---|
-| ≤ −2 | negative | **stop** (`L_80D6E1`, bare `rts`) |
+| ≤ −2 | negative | **stop** (`MaskScanStop`, bare `rts`) |
 | −1 (`$FFFF`) | 0 | **quirk**: expand without marking |
 | 0 … 14 | 1 … 15 | normal: mark, read `wBoard`, maybe recurse |
 | 15 | 16 | **quirk**: expand without marking |
@@ -664,7 +664,7 @@ Indirect jumps in the game, and whether the overlap can steer them:
 | Jump | Index | Result |
 |---|---|---|
 | `CpuDriveStateTbl` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
-| `TblF78A` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
+| `CpuPlanStateTbl` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
 | `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
 | `wVBlankHook` | `$038C` | out of reach |
 | `Tbl88A1` | masked | safe |
@@ -701,7 +701,7 @@ and the synchronous `ColorMaskScanSync` run once per player at round start) is
 generic per-player machinery. Every player goes through it, human-controlled or
 not -- it has no CPU-specific code path and no special knowledge of the planner.
 
-"The planner" (`cpu_player.asm`: `CpuUpdate`, the `TblF78A` states, `CpuSimulateShot`,
+"The planner" (`cpu_player.asm`: `CpuUpdate`, the `CpuPlanStateTbl` states, `CpuSimulateShot`,
 `CpuScoreCell`) runs for whichever player slot has `wCpuLevel` nonzero for that
 slot. In versus mode that is a real second, computer-controlled opponent. In
 survival mode it is usually the *same* slot as the human: the autoplay toggle

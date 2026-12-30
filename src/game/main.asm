@@ -30,7 +30,7 @@ L_808004:
 
 ; attract loop: title, tutorial, one of four demos in turn, ranking, and again.
 ; Start returns to the title. $b0 = 0 after the title if nobody pressed Start
-L_808019:
+AttractLoop:
         jsl     L_8F9DF9
         lda     $b0
         beq     @startTutorial
@@ -188,7 +188,7 @@ L_808019:
         jsl     QueueSound
         lda     #$ffff
         sta     $b0
-        jmp     L_808019
+        jmp     AttractLoop
 @playerStart:
         stz     wDemoMode
         stz     $b4
@@ -286,4 +286,4 @@ ModeDispatch:
         jsl     L_80B85A
         jmp     L_808004
 @ifTmpB0NonZero3:
-        jmp     L_808019
+        jmp     AttractLoop

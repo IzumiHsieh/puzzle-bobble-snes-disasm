@@ -93,7 +93,9 @@ MaskScanYield:
         sec
         rtl
 
-L_80D6E1:
+; MaskScanVisit jumps here to drop a cell that is out of bounds (pos <= -2 or
+; >= 16, row < 0 or >= 14): a bare return, no mark, no colour, no recursion.
+MaskScanStop:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -127,14 +129,14 @@ MaskScanVisit:
         lda     $05,s
         inc     a
         beq     @visitNeighbors           ; pos was $ffff: expand WITHOUT marking
-        bmi     L_80D6E1
+        bmi     MaskScanStop
         cmp     #$0010
         beq     @visitNeighbors           ; pos was 16: same unmarked expand
-        bcs     L_80D6E1
+        bcs     MaskScanStop
         lda     $03,s
-        bmi     L_80D6E1
+        bmi     MaskScanStop
         cmp     #$000e
-        bcs     L_80D6E1
+        bcs     MaskScanStop
         asl     a
         asl     a
         asl     a

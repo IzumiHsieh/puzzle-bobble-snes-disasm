@@ -25,14 +25,14 @@ CpuCharacterTbl:
 ; it) touches them.
 
 ; aliases for CpuEnumerateAngles (plan 1) and whatever resets for it
-; (CpuInit, TblF78A_0)
+; (CpuInit, CpuPlanStart)
 wCpuAngleCounter   = $0ac6             ; raw angle-enum counter, 0-119
 wCpuCellsFound     = $0ac8             ; distinct landing cells found so far
 wCpuAnglesThisPass = $0acc             ; always 1 on entry: one angle/frame
 wCpuCellListPos    = $0ace             ; write index into wCpuCellList
 
-; aliases for CpuScoreCells (plan 3) and whatever resets for it (TblF78A_2),
-; and for TblF78A_4, which reads the result afterward
+; aliases for CpuScoreCells (plan 3) and whatever resets for it (CpuScoreReset),
+; and for CpuPlanChoose, which reads the result afterward
 wCpuScoreCursor    = $0ac6             ; index into wCpuAngleByCell/wCpuScoreByCell
 wCpuBestScore      = $0ac8
 wCpuImprovedCount  = $0acc             ; times the best score improved this pass
@@ -84,7 +84,7 @@ CpuInit:
 
 ; [ CpuUpdate ]  $85F6A3
 
-; per frame. one planner step (TblF78A, index $0ac0 / 2), then drive the cannon.
+; per frame. one planner step (CpuPlanStateTbl, index $0ac0 / 2), then drive the cannon.
 ; static reading throughout this file
 CpuUpdate:
         phx
@@ -101,7 +101,7 @@ CpuUpdate:
         beq     @return
         ldx     wCpuPlanState
         bmi     @skipIfCpuPlanStateNegative
-        jsr     (.loword(TblF78A),x)
+        jsr     (.loword(CpuPlanStateTbl),x)
 @skipIfCpuPlanStateNegative:
         jsr     CpuDriveCannon
 @return:
@@ -249,17 +249,20 @@ CpuDriveFire:
 
 ; ------------------------------------------------------------------------------
 
-; $85F78A: pointer table (TblF78A_0-9), decoded from the ROM by "make rip"
+; $85F78A: planner state table, indexed by wCpuPlanState (a *2 byte offset).
+; Order: CpuPlanStart, CpuEnumerateAngles, CpuScoreReset, CpuScoreCells,
+; CpuPlanChoose, (a filler entry), CpuScorePairsSetup, CpuScorePairs,
+; CpuAimJitter, CpuPlanIdle. Decoded from the ROM by "make rip"
 
-TblF78A:
+CpuPlanStateTbl:
 .include "assets/ptr/tblf78a.inc"
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_0 ]  $85F79E
+; [ CpuPlanStart ]  $85F79E
 
 ; plan 0: danger flag $0ac4 = any ball in row 6. clear the angle table $7ffc00
-TblF78A_0:
+CpuPlanStart:
 .a16
         jsr     CpuCheckDanger
         lda     #$ffff
@@ -317,15 +320,15 @@ CpuEnumerateAngles:
         rts
 @doneEnumerating:
         lda     #$0004
-        sta     wCpuPlanState           ; enumeration complete: advance to TblF78A_2
+        sta     wCpuPlanState           ; enumeration complete: advance to CpuScoreReset
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_2 ]  $85F811
+; [ CpuScoreReset ]  $85F811
 
 ; plan 2: reset best score, default angle 64
-TblF78A_2:
+CpuScoreReset:
         lda     #$0040
         stz     wCpuScoreCursor
         stz     wCpuBestScore
@@ -385,12 +388,12 @@ CpuScoreCells:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_4 ]  $85F87B
+; [ CpuPlanChoose ]  $85F87B
 
 ; plan 4: choose. no match: highest cell. one improvement: keep it. several:
 ; calm: chance param 5 / 16 first popping cell in priority order, else best score
 ; danger: best score
-TblF78A_4:
+CpuPlanChoose:
         lda     wCpuDanger
         bne     @ifCpuDangerNonZero
         lda     wCpuImprovedCount
@@ -431,10 +434,10 @@ TblF78A_4:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_8 ]  $85F8BF
+; [ CpuAimJitter ]  $85F8BF
 
 ; plan 8: with chance param 7 / 16 add -3 or +1 to the angle. clamp 4-124
-TblF78A_8:
+CpuAimJitter:
         lda     #$0007
         jsr     CpuRollChance
         lda     #$0000
@@ -463,9 +466,9 @@ TblF78A_8:
 
 ; ------------------------------------------------------------------------------
 
-; [ TblF78A_9 ]  $85F8FB
+; [ CpuPlanIdle ]  $85F8FB
 
-TblF78A_9:
+CpuPlanIdle:
         rts
 
 ; ------------------------------------------------------------------------------
