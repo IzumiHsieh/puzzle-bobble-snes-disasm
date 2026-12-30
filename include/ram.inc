@@ -61,7 +61,7 @@ wGlintTimer            = $09d8
 wGlintCell             = $09e0
 wPasswordValue         = $09f8
 wEffectScript          = $0a3c
-wSurvivalDropShots     = $0a46                  ; shots between drops
+wSurvivalDropShots     = $0a46                  ; shots between drops = this + wColorCountBonus
 wSurvival              = $0a48                  ; 0 = off
 wColorRemoved          = $0a4a                  ; 48 of one color gives a wild ball
 wWildBallPending       = $0a5e

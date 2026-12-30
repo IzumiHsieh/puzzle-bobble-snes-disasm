@@ -253,8 +253,33 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   ends at 31 and no stage clear starts. One ball left on the ceiling does not refill.
 - The count can't reach 0, so clearing the board does not start a stage clear.
 - New top rows are random from all 8 colors.
-- `$0a46` is the number of shots between drops; countdown in `$08d2`.
+- Shots between ceiling drops = colors in the mask (`$08b2`, 1-8) + `$0a46`; countdown in
+  `$08d2`. Every shot counts, popping or not. See "Ceiling drop interval" below.
 - 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`).
+
+### Ceiling drop interval
+*Checked* in Snes9x: 200 random shots with 17 drops all matched the countdown rule; the
+`$0a46` changes were checked from each of the values 4, 3, 2 and 1.
+
+- `$0a46` starts at 4. The menu writes 5, but round init (`$85:e8cc`) overwrites it.
+- State 7 takes 1 from the countdown on every shot. At 0 the ceiling drops and
+  `ReloadDropCountdown` (`$80:ab10`) sets it to `$08b2 + $0a46`. The ceiling shakes
+  while it is below 3.
+- The reload runs before the board scan (state 9), so it uses the color count from
+  before the shot that caused the drop. Colors that shot exposes or removes only
+  count at a later reload.
+- `$0a46` changes in two places. Neither touches the current countdown:
+
+| event | `$0a46` |
+|---|---|
+| every 256 removed balls (`CountForWildBall`, count at `$0a5a`) | 4 → 3 → 2 → 1 → 2 → 1 ... |
+| empty board (`SurvivalRefillCheck`) | 4, 3, 2 or 1 → 2 |
+
+- The first only resets a result of 0 to 2, so it does reach 1 and then alternates.
+  The shortest interval is 2 shots: one color, with `$0a46` at 1.
+- The refill does not rescan the board or reset the count at `$0a5a`.
+- Balls a wild ball removes directly (state 13) do not add to `$0a5a` or to the
+  per-color counts. Balls that fall as a result do.
 
 ## Computer player
 Code in `src/system/cpu_player.asm`.
