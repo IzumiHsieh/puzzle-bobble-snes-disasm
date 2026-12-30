@@ -587,10 +587,46 @@ All three are the same hex-grid DFS: six neighbours per cell (left `pos-2`,
 right `pos+2`, then the four diagonals at `pos±1` with `row±1`), each visited
 by a real `jsr` to the body, so the recursion lives on the 65816 stack.
 
-`FindFloating` uses the visited marks in reverse. `FindFloating` itself copies
-the whole board over `wBoardVisited` first (every ball marked), then
-`FloodAttached` *clears* the mark of each occupied cell it reaches from the
-ceiling; whatever stays marked afterwards is floating and falls.
+The mask scan only *recurses through* empty cells. When `MaskScanVisit` reaches
+an occupied cell it ORs that ball's colour into `$B4` and returns without
+pushing any neighbours -- a ball is a leaf: visited and harvested, never
+expanded. A wall/border cell (negative `wBoard`) is a leaf too, with no colour
+recorded. Only empty cells reach `@visitNeighbors` and push the six neighbour
+frames, plus the two quirk nodes (`pos` = `$FFFF` or 16) that expand without
+marking. So the scan walks the open-space region and records the colour of
+each ball on its boundary without passing *through* it; a ball fully enclosed
+behind others of a different colour is never reached, which is why it never
+shows up in the mask.
+
+`FindFloating` uses `wBoardVisited` the other way round -- not as visited flags
+but as a work copy of the board that is also the output. `FindFloating` copies
+the whole board over `wBoardVisited` first, so every ball starts nonzero
+("assumed floating") and every empty cell 0. Then `FloodAttached` floods from
+the ceiling through occupied cells and, at each ball it reaches, writes 0 back:
+
+```
+        lda     .loword(wBoard),x
+        beq     @done                   ; empty: can't flood through it, stop
+        lda     .loword(wBoardVisited),x
+        beq     @done                   ; already 0: stop (visited, or was empty)
+        lda     #$0000
+        sta     .loword(wBoardVisited),x ; reached from the ceiling -> clear it
+```
+
+Writing 0 does two jobs at once: it is the "already visited, don't recurse
+again" guard (the second `beq` above), and it permanently records "this ball is
+attached, i.e. *not* floating". When the flood finishes, the cells **still
+nonzero** in `wBoardVisited` are exactly the balls it never reached --
+disconnected from the ceiling, i.e. floating -- and the caller reads them
+straight back (`player_state.asm`: `lda f:wBoardVisited,x ; still marked =
+floating`). Seeding with the board is what makes the result self-contained:
+the leftovers *are* the floating set, with no cross-referencing. Note the
+polarity is opposite to the mask scan, where `wBoardVisited` starts cleared and
+nonzero means "visited"; here nonzero means "not yet proven attached", and the
+routine is a process of elimination. (The empty-cell `wBoard` check is partly
+redundant with the `wBoardVisited` one at flood start, since an empty cell is 0
+in both, but the two checks keep "stop at empty" and "stop if already cleared"
+as separate meanings.)
 
 All three switch the stack pointer onto the player's private page before they
 start and restore the caller's on the way out:

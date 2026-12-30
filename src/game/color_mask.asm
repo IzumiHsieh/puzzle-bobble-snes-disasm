@@ -110,7 +110,9 @@ MaskScanStep:
 
 ; [ MaskScanVisit ]  $80D6E4
 ; Recursive hex-grid flood through empty cells, OR-ing the colour of each
-; occupied neighbour into $B4. One of three near-identical flood fills that
+; occupied neighbour into $B4. Only empty cells recurse; a ball is a leaf
+; (harvested, not expanded), so an enclosed ball never reaches the mask. One
+; of three near-identical flood fills that
 ; share this private stack page and wBoardVisited (MatchVisit, FloodAttached
 ; are the others); the only one that can yield mid-recursion. Each frame is
 ; 6 bytes: return addr, row ($03,s), pos ($05,s). See notes/findings.md,
