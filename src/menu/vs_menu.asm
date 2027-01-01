@@ -93,7 +93,7 @@ L_8FE3DF:
         lda     #$2000
 @join2:
         sta     $b4
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     $051a
         clc
         adc     #$0006
@@ -112,7 +112,7 @@ L_8FE3DF:
         lda     #$2000
 @join4:
         sta     $b4
-        jsr     L_8F969E
+        jsr     DrawMessage
 @return:
         rts
 
@@ -137,7 +137,7 @@ L_8FE456:
         sta     $b0
         lda     $051e
         sta     $b2
-        lda     $096c
+        lda     wTotalDraws
         sta     $b4
         jsl     CalcPercent
         lda     $b2
@@ -152,7 +152,7 @@ L_8FE456:
         sta     $b0
         lda     $051c
         sta     $b2
-        lda     $096c
+        lda     wTotalDraws
         sta     $b4
         jsl     CalcPercent
         lda     $b2
@@ -163,7 +163,7 @@ L_8FE456:
         jsl     BinToBcd
         lda     $b2
         sta     $04ec
-        lda     $096c
+        lda     wTotalDraws
         sta     $b0
         jsl     BinToBcd
         lda     $b2
@@ -178,7 +178,7 @@ L_8FE456:
         sta     $b6
         lda     #$048c
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     $04ec
         sta     $b0
         lda     #$0002
@@ -189,7 +189,7 @@ L_8FE456:
         sta     $b6
         lda     #$04ac
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     wTotalWins
         sta     $b0
         lda     #$0001
@@ -200,7 +200,7 @@ L_8FE456:
         sta     $b6
         lda     #$03c4
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     wTotalWins+2
         sta     $b0
         lda     #$0001
@@ -211,7 +211,7 @@ L_8FE456:
         sta     $b6
         lda     #$03cc
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     $04ee
         sta     $b0
         lda     #$0001
@@ -222,7 +222,7 @@ L_8FE456:
         sta     $b6
         lda     #$03d4
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     wTotalWins+2
         sta     $b0
         lda     #$0001
@@ -233,7 +233,7 @@ L_8FE456:
         sta     $b6
         lda     #$03e4
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     wTotalWins
         sta     $b0
         lda     #$0001
@@ -244,7 +244,7 @@ L_8FE456:
         sta     $b6
         lda     #$03ec
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         lda     $04ee
         sta     $b0
         lda     #$0001
@@ -255,7 +255,7 @@ L_8FE456:
         sta     $b6
         lda     #$03f4
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 
 ; ------------------------------------------------------------------------------
@@ -283,7 +283,7 @@ L_8FE5B1:
         sta     $b0
         lda     #$2010
         sta     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         jsr     L_8FE38E
 @return:
         rts
@@ -518,7 +518,7 @@ L_8FE770:
         inc     $04e6
         inc     $04e6
 @skipIfTmpB4NonZero:
-        jsr     L_8F9904
+        jsr     LoadMenuScreen
         shorta
         lda     #$52
         sta     hBG1SC
@@ -628,9 +628,9 @@ L_8FE770:
         stz     $b6
         lda     $04f0
         sta     $c4
-        lda     #.loword(D_89CA89)
+        lda     #.loword(MenuPatternMap)
         sta     $c0
-        lda     #^D_89CA89
+        lda     #^MenuPatternMap
         sta     $c2
         jsl     CopyTileRectBg2
         lda     $04f0
@@ -693,7 +693,7 @@ L_8FE770:
         stz     $04da
         lda     $051a
         beq     @skipIfVar051aZero
-        jsr     L_8F97B2
+        jsr     DrawMenuBackground
         lda     $04de
         ora     $04e2
         bne     @ifVar04deNonZero
@@ -709,7 +709,7 @@ L_8FE770:
         sta     $b4
         stz     $b6
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         inx
         cpx     #$0006

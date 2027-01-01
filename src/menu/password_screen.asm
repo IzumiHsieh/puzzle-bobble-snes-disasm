@@ -54,7 +54,7 @@ L_8FB5EE:
         adc     #$0194
         sta     $c0
         phx
-        jsr     L_8F96E7
+        jsr     DrawGlyph
         plx
         inx
         inx
@@ -81,7 +81,7 @@ L_8FB62B:
         sta     $b0
         lda     #$2010
         sta     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         lda     #$0086
         sta     $c0
         stz     $b0
@@ -95,7 +95,7 @@ L_8FB62B:
         lda     #$2010
         sta     $b4
 @join2:
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         lda     #$0005
         sta     $b0
         stz     $b2
@@ -115,7 +115,7 @@ L_8FB62B:
         lda     $04ee
         sta     $b6
 @skipIfVar04f0Zero:
-        jsr     L_8F969E
+        jsr     DrawMessage
         rts
 
 ; ------------------------------------------------------------------------------
@@ -161,7 +161,7 @@ PasswordScreen:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         pla
         cmp     #$0006
         bne     @loop
@@ -336,13 +336,13 @@ PasswordScreen:
         sta     $c0
         stz     $b0
         stz     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         lda     #$0005
         sta     $b0
         stz     $b2
         stz     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         jsl     WaitFrame
         jsl     WaitFrame
         inc     $04ee
@@ -364,7 +364,7 @@ PasswordScreen:
         sta     $b4
         lda     $04ee
         sta     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     #$0078
         sta     $04f0
         lda     $04ee
@@ -546,7 +546,7 @@ PasswordScreen:
         lda     f:D_8F869B,x
         bra     @join8
 @join7:
-        lda     f:D_8F8671,x
+        lda     f:BubCursorAnim,x
 @join8:
         bne     @ifTbl8F8671NonZero
         stz     $04e6
@@ -561,7 +561,7 @@ PasswordScreen:
         lda     f:D_8F869D,x
         bra     @join10
 @join9:
-        lda     f:D_8F8673,x
+        lda     f:BubCursorAnim+2,x
 @join10:
         sta     $04e4
 @join11:

@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FAC52 ]  $8FAC52
+; [ BuildButtonMap ]  $8FAC52
+; fills wButtonMap of both players from wButtonSettings
 
-L_8FAC52:
+BuildButtonMap:
 .a16
 .i16
         lda     #$0000
@@ -28,52 +29,52 @@ L_8FAC52:
         stz     $b2
 @loop2:
         ldx     $b0
-        lda     $0b20,x
+        lda     wButtonSettings,x
         beq     @skipIfVar0b20Zero
         ldx     $b2
         dec     a
         bne     @ifCountNonZero
-        lda     f:D_8FA76D
+        lda     f:PadMasks
         sta     wButtonMap,x
-        lda     f:D_8FA76F
+        lda     f:PadMasks+2
         sta     wButtonMap+2,x
-        lda     f:D_8FA771
+        lda     f:PadMasks+4
         sta     wButtonMap+4,x
-        lda     f:D_8FA773
+        lda     f:PadMasks+6
         sta     wButtonMap+6,x
         bra     @skipIfVar0b20Zero
 @ifCountNonZero:
-        lda     f:D_8FA76D
+        lda     f:PadMasks
         sta     wButtonMap+8,x
-        lda     f:D_8FA76F
+        lda     f:PadMasks+2
         sta     wButtonMap+10,x
 @skipIfVar0b20Zero:
         ldx     $b0
-        lda     $0b22,x
+        lda     wButtonSettings+2,x
         beq     @skipIfVar0b22Zero
         ldx     $b2
         dec     a
         bne     @ifCountNonZero2
-        lda     f:D_8FA775
+        lda     f:ShoulderMasks
         ora     wButtonMap,x
         sta     wButtonMap,x
-        lda     f:D_8FA777
+        lda     f:ShoulderMasks+2
         ora     wButtonMap+2,x
         sta     wButtonMap+2,x
         bra     @skipIfVar0b22Zero
 @ifCountNonZero2:
         dec     a
         bne     @ifCountNonZero3
-        lda     f:D_8FA775
+        lda     f:ShoulderMasks
         ora     wButtonMap+8,x
         sta     wButtonMap+8,x
-        lda     f:D_8FA777
+        lda     f:ShoulderMasks+2
         ora     wButtonMap+10,x
         sta     wButtonMap+10,x
         bra     @skipIfVar0b22Zero
 @ifCountNonZero3:
-        lda     f:D_8FA775
-        ora     f:D_8FA777
+        lda     f:ShoulderMasks
+        ora     f:ShoulderMasks+2
         ora     wButtonMap+12,x
         sta     wButtonMap+12,x
 @skipIfVar0b22Zero:
@@ -84,18 +85,18 @@ L_8FAC52:
         ldy     #$0000
 @loop3:
         ldx     $b0
-        lda     $0b20,x
+        lda     wButtonSettings,x
         beq     @skipIfVar0b20Zero2
         dec     a
         asl     a
         tax
-        lda     f:D_8FA763,x
+        lda     f:ButtonMapOffsets,x
         clc
         adc     $b2
         pha
         phy
         plx
-        lda     f:D_8FA779,x
+        lda     f:ButtonMasks,x
         plx
         ora     wButtonMap,x
         sta     wButtonMap,x
@@ -117,7 +118,12 @@ L_8FAC52:
 @return:
         rts
 
-L_8FAD32:
+; ------------------------------------------------------------------------------
+
+; [ LeaveOptions ]  $8FAD32
+; the end of OptionsScreen: stores the button map and the options
+
+LeaveOptions:
         lda     #$000c
         sta     $b6
         lda     #$0009
@@ -134,15 +140,18 @@ L_8FAD32:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsr     L_8FAC52
-        jsr     L_8FA781
+        jsr     BuildButtonMap
+        jsr     StoreOptions
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FAD60 ]  $8FAD60
+; [ OptionsScreen ]  $8FAD60
+; the options ($b4 = 0) or the button settings ($b4 = 1). the button settings return to
+; the options. $0538-$053d are the choices on the screen: game level, strength of the
+; computer, match length. $0540 is the sound mode, which the screen neither shows nor changes
 
-L_8FAD60:
+OptionsScreen:
         jsl     WaitFrame
         jsl     WaitFrame
         lda     #$0005
@@ -165,16 +174,16 @@ L_8FAD60:
         sta     $052a
         asl     a
         tax
-        lda     f:D_8FA6F9,x
+        lda     f:OptionsLastMessage,x
         sta     $052c
-        lda     f:D_8FA6FD,x
+        lda     f:OptionsBoxShapeTbl,x
         sta     $052e
-        lda     f:D_8FA701,x
+        lda     f:OptionsItems,x
         sta     $0530
         sta     $0532
-        lda     f:D_8FA705,x
+        lda     f:OptionsBoxPosTbl,x
         sta     $0536
-        lda     f:D_8FA709,x
+        lda     f:OptionsCursorYTbl,x
         sta     $0534
         lda     $052a
         beq     @skipIfVar052aZero
@@ -216,28 +225,28 @@ L_8FAD60:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         pla
         cmp     $052c
         bne     @loop
-        jsr     L_8FA892
+        jsr     DrawOptionsBox
         lda     #$000f
         sta     wINIDISP
         bra     @join
 @loop2:
         jsl     WaitFrame
 @join:
-        jsr     L_8FA7B3
-        jsr     L_8FA892
-        jsr     L_8FA8BD
-        jsr     L_8FA99A
+        jsr     DrawOptionsSprites
+        jsr     DrawOptionsBox
+        jsr     DrawOptionValues
+        jsr     HandleOptionsInput
         lda     $b4
         bne     @ifTmpB4NonZero
-        jmp     L_8FAD32
+        jmp     LeaveOptions
 @ifTmpB4NonZero:
         dec     a
         bne     @ifCountNonZero
-        jsr     L_8FA781
+        jsr     StoreOptions
         lda     #$000c
         sta     $b6
         lda     #$0009
@@ -249,16 +258,18 @@ L_8FAD60:
         jsl     WaitFrame
         dex
         bne     @countLoop
-        jsr     L_8FAD60
-        jmp     L_8FAD60
+        jsr     OptionsScreen
+        jmp     OptionsScreen
 @ifCountNonZero:
         jmp     @loop2
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FAE6B ]  $8FAE6B
+; [ CheckBcd ]  $8FAE6B
+; $b0 = 0 if it is a BCD number, $ffff if not.
+; bug: it also rejects the digit 9
 
-L_8FAE6B:
+CheckBcd:
         lda     $b0
         and     #$000f
         cmp     #$0009
@@ -284,85 +295,86 @@ L_8FAE6B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FAE9B ]  $8FAE9B
+; [ CheckSavedData ]  $8FAE9B
+; $b0 = 0 if all settings and records in RAM are possible values
 
-L_8FAE9B:
+CheckSavedData:
         stz     $b0
-        lda     $0b40
+        lda     wBestStage
         cmp     #$0065
         bcc     @ifVar0b40Below101
         jmp     @join3
 @ifVar0b40Below101:
-        lda     $0b42
+        lda     wBestScoreLo
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         sta     $be
-        lda     $0b44
+        lda     wBestScoreHi
         sta     $b0
-        jsr     L_8FAE6B
-        lda     $b0
-        ora     $be
-        sta     $be
-        lda     $0b46
-        sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b4c
+        lda     wBestComWins
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b48
+        lda     wBestVsWins
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b4e
+        lda     wBestComLosses
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b4a
+        lda     wBestVsLosses
+        sta     $b0
+        jsr     CheckBcd
+        lda     $b0
+        ora     $be
+        sta     $be
+        lda     wBestComDraws
         cmp     #$0064
         bcc     @ifVar0b4aBelow100
         jmp     @join3
 @ifVar0b4aBelow100:
-        lda     $0b50
+        lda     wBestVsDraws
         cmp     #$0064
         bcc     @ifVar0b50Below100
         jmp     @join3
 @ifVar0b50Below100:
-        lda     $0b52
+        lda     wBestSurvival
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b54
+        lda     wBestSurvivalLo
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         sta     $be
-        lda     $0b56
+        lda     wBestSurvivalHi
         sta     $b0
-        jsr     L_8FAE6B
+        jsr     CheckBcd
         lda     $b0
         ora     $be
         bne     @join3
         ldx     #$0000
 @loop:
-        lda     $0b20,x
-        cmp     f:D_8FA735,x
+        lda     wButtonSettings,x
+        cmp     f:ButtonChoices,x
         bcs     @join3
-        lda     $0b2c,x
-        cmp     f:D_8FA735,x
+        lda     wButtonSettings+12,x
+        cmp     f:ButtonChoices,x
         bcs     @join3
         inx
         inx
@@ -401,15 +413,18 @@ L_8FAE9B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FAF97 ]  $8FAF97
+; [ InitSavedData ]  $8FAF97
+; at power-on and reset: resets all settings and records if one of them is not valid.
+; they survive a reset otherwise. because of the bug in CheckBcd, a single digit 9 in a
+; record is enough to lose everything
 
-L_8FAF97:
-        jsr     L_8FAE9B
+InitSavedData:
+        jsr     CheckSavedData
         lda     $b0
         beq     @skipIfTmpB0Zero
         ldx     #$0000
 @loop:
-        lda     f:D_8FA743,x
+        lda     f:DefaultOptions,x
         sta     wDropSetting,x
         inx
         inx
@@ -417,35 +432,35 @@ L_8FAF97:
         bne     @loop
         ldx     #$0000
 @loop2:
-        lda     f:D_8FA74B,x
-        sta     $0b20,x
+        lda     f:DefaultButtons,x
+        sta     wButtonSettings,x
         inx
         inx
         cpx     #$0018
         bne     @loop2
         lda     #$000a
-        sta     $0b40
+        sta     wBestStage
         lda     #$0000
-        sta     $0b42
+        sta     wBestScoreLo
         lda     #$0030
-        sta     $0b44
+        sta     wBestScoreHi
         lda     #$0000
-        sta     $0b46
-        sta     $0b4c
+        sta     wBestComWins
+        sta     wBestVsWins
         lda     #$0000
-        sta     $0b48
-        sta     $0b4e
+        sta     wBestComLosses
+        sta     wBestVsLosses
         lda     #$0000
-        sta     $0b4a
-        sta     $0b50
+        sta     wBestComDraws
+        sta     wBestVsDraws
         lda     #$0050
-        sta     $0b52
+        sta     wBestSurvival
         lda     #$0000
-        sta     $0b54
+        sta     wBestSurvivalLo
         lda     #$0003
-        sta     $0b56
+        sta     wBestSurvivalHi
 @skipIfTmpB0Zero:
-        jsr     L_8FAC52
+        jsr     BuildButtonMap
         lda     #$00fd
         sec
         sbc     wSoundMode

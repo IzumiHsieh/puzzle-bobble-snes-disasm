@@ -30,9 +30,9 @@ IntroBobPal:
 ; 44 bytes, 64 unpacked. preview: assets/gfx/89CA5D.png
 Gfx_89CA5D:
         .incbin "assets/gfx/89CA5D.lz"
-D_89CA89:
+MenuPatternMap:
         .incbin "assets/data/bank_89/898000.bin", $4a89, $0020
-D_89CAA9:
+MenuPatternPal:
         .incbin "assets/data/bank_89/898000.bin", $4aa9, $0008
 ; compressed graphics: title text and dragons
 ; 3445 bytes, 5120 unpacked. preview: assets/gfx/89CAB1.png
@@ -46,9 +46,8 @@ TitleSpritePals:
 ; tilemap rectangles: one per character or whole sentence. The sentences come
 ; from assets/text/menu_text.txt
 TextMaps:
-D_89E8C1:
         .incbin "build/text/text_maps.bin"
-D_89FDDF:
+MenuTextPal:
         .incbin "assets/data/bank_89/898000.bin", $7ddf, $0010
 D_89FDEF:
         .incbin "assets/data/bank_89/898000.bin", $7def

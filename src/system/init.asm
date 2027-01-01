@@ -64,7 +64,7 @@ Init:
         dey
         bpl     @countLoop4
 @skipIfCountNegative:
-        jsl     L_8FAF97
+        jsl     InitSavedData
         lda     #$4040
         sta     a:$00ac
         lda     #$4040

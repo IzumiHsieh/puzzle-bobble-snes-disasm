@@ -266,16 +266,14 @@ D_8F90DA:
         .incbin "assets/data/bank_8f/8f90da.bin", $0000, $0216
 ; offset in TextMaps of the digits 0-9
 DigitGlyphTbl:
-D_8F92F0:
         .incbin "assets/data/bank_8f/8f90da.bin", $0216, $0014
 ; offset in TextMaps of each password character: 0-31 kana, 32 blank circle
 GlyphTbl:
-D_8F9304:
         .incbin "assets/data/bank_8f/8f90da.bin", $022a, $0374
 ; 11 lists of message records. record: screen position, then pointers to
 ; {width, height, offset in TextMaps}
 MessageGroupTbl:
-D_8F9678:
         .incbin "assets/data/bank_8f/8f90da.bin", $059e, $0016
-D_8F968E:
+; shapes of the speech bubble: width, height, tilemap address
+MenuBoxTbl:
         .incbin "assets/data/bank_8f/8f90da.bin", $05b4

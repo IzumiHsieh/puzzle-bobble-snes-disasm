@@ -652,15 +652,22 @@ TitleScreen:
 
 ; $8FA415-$8FA458 (68 bytes)
 
-D_8FA415:
+; tables of ModeMenu, one word for each of its pages: mode select, one player, two players.
+; number of the last text line
+ModeLastMessage:
         .incbin "assets/data/bank_8f/8fa415.bin", $0000, $0006
-D_8FA41B:
+; shape of the speech bubble
+ModeBoxShape:
         .incbin "assets/data/bank_8f/8fa415.bin", $0006, $0006
-D_8FA421:
+; number of choices
+ModeItems:
         .incbin "assets/data/bank_8f/8fa415.bin", $000c, $0006
-D_8FA427:
+; x of Bub
+ModeCursorX:
         .incbin "assets/data/bank_8f/8fa415.bin", $0012, $0006
-D_8FA42D:
+; lists of the speech bubble positions
+ModeBoxPosTbl:
         .incbin "assets/data/bank_8f/8fa415.bin", $0018, $0006
-D_8FA433:
+; lists of the y of Bub. the six lists follow
+ModeCursorYTbl:
         .incbin "assets/data/bank_8f/8fa415.bin", $001e
