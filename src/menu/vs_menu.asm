@@ -3,7 +3,7 @@
 ; +----------------------------------------------------------------------------+
 ; | file: vs_menu.asm                                                          |
 ; |                                                                            |
-; | description: VS character select and match result (tentative)              |
+; | description: VS. screen before a match, and the result after it            |
 ; +----------------------------------------------------------------------------+
 
 .segment "menu_code"

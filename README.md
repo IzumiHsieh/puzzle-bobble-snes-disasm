@@ -11,7 +11,7 @@ ROM, so no ROM data is distributed. The layout follows <https://github.com/every
 | You want to | Read |
 |---|---|
 | make a ROM hack | [`docs/hacking`](docs/hacking/README.md), and [an example](#hacks) |
-| know how the game plays | [board and balls](docs/gameplay/board.md), [rounds and modes](docs/gameplay/rounds.md), [random numbers](docs/gameplay/rng.md), [computer player](docs/gameplay/computer-player.md) |
+| know how the game plays | [board and balls](docs/gameplay/board.md), [rounds and modes](docs/gameplay/rounds.md), [versus mode](docs/gameplay/versus.md), [random numbers](docs/gameplay/rng.md), [computer player](docs/gameplay/computer-player.md) |
 | know how things are stored | [graphics](docs/assets/graphics.md), [text and endings](docs/assets/text.md), [sound](docs/assets/sound.md) |
 | make a TAS | [scripts](tools/tas/README.md), [the Dance glitch and ACE](docs/glitches/dance.md), [its flood fills in detail](docs/glitches/flood-fills.md), [the open bus bug](docs/glitches/open-bus.md) |
 | read the code | [ROM map](docs/internals/rom-map.md), [engine](docs/internals/engine.md), [naming rules](docs/hacking/code.md) |

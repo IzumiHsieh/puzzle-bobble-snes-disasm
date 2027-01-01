@@ -13,12 +13,47 @@ Tested with 700 plans on random boards, with every level and difficulty.
   fixed list (rows 9 and 10 first) that pops.
 - In "danger" (a ball in row 6) it always takes the best score instead of the first popping
   cell, and uses a shorter delay.
-- Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
-  of an aim error of -3 or +1.
+- Difficulty: `$0b3a` (0-2) and the opponent pick waiting times and the chance of an aim error.
+  See [speed and mistakes](#speed-and-mistakes).
 - Calls the RNG up to 4 times per shot, usually 2.
 - A two-ball lookahead (planner states 6 and 7) is not used.
 - `CpuAddFalling` is not called either. It removes the group from a copy of the board and counts
   what would fall. With it the computer would have known about falling balls.
+
+## Speed and mistakes
+
+The option 敵のつよさ (`wDifficulty`: 0 weak, 1 normal, 2 strong) and the opponent choose 8 numbers
+from `CpuParamTbl`. The [opponents](versus.md#against-the-computer) are 1 to 10.
+
+**Speed.** The computer waits, and thinks at the same time. Thinking alone takes at least about 130
+frames (see below), so the shorter waiting times make no difference. Frames from the moment when it could
+shoot until it does, the middle one of about 20 to 30 shots each:
+
+| Opponent | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| weak | 232 | 192 | 186 | 201 | 157 | 147 | 145 | 139 | 145 | 144 |
+| normal | 178 | 176 | 146 | 161 | 146 | 141 | 146 | 153 | 138 | 142 |
+| strong | 147 | 144 | 148 | 142 | 150 | 141 | 142 | 145 | 140 | 142 |
+
+So from opponent 5 on, and for all of them with "strong", the speed is the same: two to three
+seconds for each shot. What makes the later ones better is that they aim well.
+
+**Mistakes.** The chance, out of 16, that it aims 3 steps too far to the left or 1 to the right:
+
+| Opponent | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| weak | 9 | 7 | 7 | 6 | 5 | 4 | 3 | 3 | 1 | 2 |
+| normal | 5 | 4 | 5 | 3 | 3 | 2 | 1 | 1 | 0 | 0 |
+| strong | 3 | 3 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+
+**A worse choice.** The chance, out of 16, that it takes the first cell that pops instead of the best
+one. This does not depend on the option:
+
+| Opponent | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | 7 | 4 | 8 | 2 | 1 | 3 | 5 | 2 | 1 | 4 |
+
+The chances come from the table and the code. The times were measured in Snes9x.
 
 ## Two passes: enumerate angles, then score cells
 

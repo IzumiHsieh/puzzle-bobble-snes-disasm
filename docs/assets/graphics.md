@@ -61,7 +61,7 @@ the wait listed under [Stage end](../gameplay/rounds.md#stage-end). The speed is
   still there (`DrawFallingBalls`, `DrawPops`, `DrawBoardSprites`), but only jump to the new ones
   (not checked).
 - **The hurry warning** (`HurryScript`) starts after 300 frames without a shot, then counts
-  down from 5 (about 310 more frames) and shoots. In a match between two players handicaps 2 to 5
+  down from 5 (about 340 more frames) and shoots. In a match between two players handicaps 2 to 5
   shorten the wait by 30, 90, 160 and 240 frames.
 
 ### Aim guide

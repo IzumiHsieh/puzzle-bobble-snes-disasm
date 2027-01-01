@@ -43,7 +43,7 @@ something.
 - In round 100 the ceiling does not come down. Super Drunk sends bubbles from below instead.
 - The setting stays after a reset, as long as the saved options are valid.
 - The strength of the computer (敵のつよさ) is a separate option and has no effect here. Survival has
-  [its own rule](#ceiling-drop-interval), and so do matches.
+  [its own rule](#ceiling-drop-interval), and so does [versus mode](versus.md#the-ceiling).
 - Tested with 389 drops in the original levels, with all three settings. All came at the shot in the
   table. 8 colors were not checked, and neither was 1 color with game level 1.
 
