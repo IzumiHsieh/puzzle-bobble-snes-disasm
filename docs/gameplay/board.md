@@ -61,3 +61,18 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
 - `wPlayerState` 1 means a shot was requested. It is handled in the same frame: the ball leaves
   (state 2), or, while launching is blocked, the state goes back to 0 and the press is lost.
   For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
+
+## HURRY UP
+
+If you wait too long, the ball is shot for you. This works the same in all modes, also for the
+computer:
+
+- After 300 frames the character gets impatient and HURRY UP appears. Then a countdown goes from 5
+  to 1, and the ball leaves. All of it takes 644 frames, almost 11 seconds.
+- Time only counts while you can shoot, so not while a ball is flying, bubbles fall or the ceiling
+  comes down. It starts again with each shot. It does not run before the round starts, or
+  after a clear.
+- Between two players, a [handicap](versus.md#hurry-up) makes the first part shorter.
+- The code is `UpdateLauncherAnim` with `HurryScript` (`launcher_anim.asm`), and the forced shot is
+  `wForcedShot`.
+- Measured in Snes9x in one-player rounds, against Super Drunk, in survival and in versus mode.

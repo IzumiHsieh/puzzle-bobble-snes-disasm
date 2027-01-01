@@ -40,6 +40,7 @@ something.
 - At a drop, the game counts the colors before it looks at what the last shot changed. If that
   shot removes a color, the color still counts once more.
 - The ceiling shakes when one or two shots are left.
+- The time limit for a shot does not depend on it. It is the same in [all modes](board.md#hurry-up).
 - In round 100 the ceiling does not come down. Super Drunk sends bubbles from below instead.
 - The setting stays after a reset, as long as the saved options are valid.
 - The strength of the computer (敵のつよさ) is a separate option and has no effect here. Survival has
@@ -103,6 +104,7 @@ something.
 - New top rows are random from all 8 colors.
 - Shots between ceiling drops = colors in the mask (`$08b2`, 1-8) + `$0a46`; countdown in
   `$08d2`. Every shot counts, popping or not. See "Ceiling drop interval" below.
+- There is a time limit for each shot, as in [all modes](board.md#hurry-up).
 - 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`) as the next ball.
 
 ### Ceiling drop interval
