@@ -7,18 +7,22 @@ glitch/ACE work. Same conventions: from static reading of the code unless
 marked *checked*.
 
 ## Graphics and palettes
+*Checked* in Snes9x for every one-player background: video memory, colors and sprite palettes are
+as described, and the pictures made by `make rip` are the same as the screen outside the board.
+
 - Screen setup is Mode 1. Compressed art (`DecompressGfx`) unpacks in 32-byte blocks: one
   4-bit tile, or two 2-bit tiles.
 - Round backgrounds are a 2-bit layer: art at VRAM `$05e0`, a raw 32x28 tilemap (the game
   adds `$bb` to each nonzero entry, which gives the tile number) and 32 colors from color 0.
+  Colors 28-31 are then replaced by `$82:9b63`, the same for all backgrounds.
 - Tables at `$80:c55f`-`$80:c91f` (`round_bg.asm`) hold a one-board and a two-board pointer
   for each of 16 backgrounds. Background 12 is the gears (rounds 51-57), 15 is survival.
 - Palettes are 15-bit words, red in the low bits. `wPalBuf` (`$061a`) is the shadow copy.
 - `make rip` draws the one-board scenery to `assets/gfx/backgrounds`. The preview shows the
   scenery layer only, without the frame, HUD or sprites. Two-board art is labeled but not drawn.
 - Sprite palettes (colors 128-255): 0-3 at `$88:f7b9` on, 4 `$82:d37f`, 5 Bub `$82:d39f`,
-  6 Bob `$83:fbde`, 7 `$82:d3bf` (not loaded on the Super Drunk stage, which replaces
-  background color `$80`-`$9f` with `$88:f739`).
+  6 Bob `$83:fbde`, 7 `$82:d3bf`. On the Super Drunk stage 7 is not loaded, his own colors
+  (`BossPal`) replace those of the other player, and background colors 64-79 come from `$88:f739`.
 - The common sprite sheet (`$82:a634`) loads at VRAM `$6000`. Bub and Bob share frames
   (`CharFrameSprites`); only the palette differs.
 - Opponents 0-10: `CharArtTbl` (`$85:bea7`) pairs compressed art with a 16-color palette.
@@ -26,8 +30,63 @@ marked *checked*.
   (`opponentNN_frames0/1.png`), and `common_palette*.png` shows the whole sheet in each palette.
 - Still grayscale: other art (menus, title, endings).
 
+## Moving backgrounds
+The scenery moves in rounds 16-22, 51-57 and 93-99 (`BackgroundAnim`, `warning.asm`). No picture is
+redrawn: only the vertical scroll position `wBgAnimStep` changes, which `PlayfieldVBlank` copies
+into the HDMA tables for BG2 and BG3. *Checked* in Snes9x.
+
+**Gears and chains** (rounds 51-57, style 2). The tilemap is 256 lines high and holds the same
+scenery four times, 64 lines each, with the gears and chains a little further on in each. Every 10
+frames the map jumps by 64 lines, so beams and walls seem to stand still while gears and chains
+turn. A cycle takes 40 frames. At any moment the four rows of gears on the screen show four
+different steps. After a clear, the game waits for step 0.
+
+**Bubbles** (16-22) **and night sky** (93-99, both style 1). The scenery scrolls up. The speed
+starts at almost 0, grows for 2048 frames (34 seconds) to 2 lines per frame, falls again for 2048,
+and so on. After a clear it scrolls on at 2 lines per frame until it is back at position 0. That is
+the wait listed in [`findings.md`](findings.md#stage-end).
+
+### The open bus bug
+The speed is computed with `and $7f00`, which reads memory at `$80:7f00`. `and #$7f00` was surely
+meant. Nothing is mapped there, so the result is whatever was last on the data bus (open bus). That
+is the `$7f` from the instruction itself, twice: `$7f7f`, which happens to work almost like the
+right constant. The background gains about one line more in 500 frames.
+
+| Emulator | Value | |
+|---|---|---|
+| bsnes | `$7f7f`, rarely something else | *checked* with a build that logs the read |
+| ares, Mesen 2, Mednafen Faust, MiSTer core | the same expected | from their source |
+| Snes9x | always `$7f7f` | *checked* |
+| Snes9x 2002 and 2005 (handheld versions) | always `$7f7f` | from their source |
+| ZSNES (current port to C) | 0 | from its source |
+
+*Rarely something else*: HDMA sets the split screen on every line. If it runs between the last byte
+of the instruction and the read, its last byte is what stays on the bus. In bsnes that
+happened in 9 of 17498 frames (`$0707`, `$077f`, `$017f`). Snes9x does not do this for the kinds
+of HDMA that the game uses.
+
+What the value changes, as frames of waiting after a clear at a given time (computed with the
+formula of the game, which was *checked* on 1680 frames):
+
+| Cleared after | `$7f7f` | `$7f00` (meant) | 0 |
+|---|---|---|---|
+| 5 seconds (300 frames) | 107 | 107 | 128 |
+| 10 seconds | 41 | 41 | 127 |
+| 20 seconds | 34 | 35 | 126 |
+| 30 seconds | 106 | 108 | 125 |
+
+- With 0 the background practically stands still, and the wait is nearly always the longest one.
+- One disturbed read costs at most 2 lines. In the first 30 seconds about 40% of them
+  change the wait, by a frame or so. The RNG advances during the wait, so the next round
+  then has other random balls.
+- So a TAS of these rounds can lose sync between Snes9x and bsnes, although rarely.
+- It cannot crash the game or damage anything: the value is used for this scroll only.
+
+**Real hardware** was not tested. The console is known to keep the last value on the bus
+([SNESdev wiki](https://snes.nesdev.org/wiki/Open_bus)), for about two frames, so `$7f7f` is
+expected, with the same rare HDMA effect. A cartridge or flash cartridge can influence open bus.
+
 ## Sprites
-From static reading.
 - Shadow sprite memory: `wOamBuf` `$0112`-`$0311` (128 sprites, 4 bytes each), high
   table `$0312`-`$0331`. The RNG seed at `$0332` follows directly.
 - **Slot allocator** (`src/system/oam.asm`), used for falling balls and effects:
@@ -40,7 +99,7 @@ From static reading.
   `CharFrameSprites`, sometimes 2 more from `CharExtraSprites`, each a position word and
   a tile/attribute word. Player 2 is mirrored.
 - Launcher, held balls and glint also use fixed slots.
-- **A popped bubble** leaves two things behind: the burst (`SpawnPop`, 17 frames) and the
+- **A popped bubble** leaves two things behind: the burst (`SpawnPop`, 16 frames, *checked*) and the
   monster that was inside (`SpawnBallSprite`), which hops up and falls out of the board. Each
   color has its own monster with 4 pictures (`MonsterTiles`).
 - **Two sets of drawing code.** `wAltSprites` is set when a round starts and never cleared in
@@ -48,22 +107,26 @@ From static reading.
   `sprite_alt.asm`, which uses the slot allocator. The older versions with fixed slots are
   still there (`DrawFallingBalls`, `DrawPops`, `DrawBoardSprites`), but only jump to the new ones.
 - **The hurry warning** (`HurryScript`) starts after 300 frames without a shot, then counts
-  down from 5 (about 310 more frames) and shoots. *Checked* in Snes9x. In a match between two players a handicap shortens the wait by 30,
-  90, 160 or 240 frames.
+  down from 5 (about 310 more frames) and shoots. In a match between two players handicaps 2 to 5
+  shorten the wait by 30, 90, 160 and 240 frames. *Checked* in Snes9x.
 
 ### Aim guide
-- `DrawAimGuide` writes dots from sprite 0 with its own index and no bounds check.
+- The game draws it with `DrawAimGuideAlt`, which takes its sprites from the slot allocator. It
+  never shows more than 47 dots (*checked* for every angle).
+- The older version in `DrawAimGuide` is not used. It writes dots from sprite 0 with its own index
+  and no bounds check.
 - It then hides slots until the index equals `$c0` (48 sprites). At 49 dots or more the
   test is never met in time and the loop writes `$e000` through memory, seed included.
-- With angles 4-124 the distance cutoff limits it to **47 dots**, whatever the shot time.
-  Since the angle is clamped, this is not reachable.
+- With angles 4-124 the distance cutoff limits it to 47 dots too, so even there this would not
+  be reachable.
 
 ### Character frames
 - Each dragon or opponent is drawn as two layers, each with its own frame number and
   animation script (4 bytes per step: frame, duration; `$ffff` ends, other negative
   words jump).
 - The result screen loads Bub art (`OppArt00`) to VRAM `$6500`, over tiles `$50`-`$8f`.
-  Win frames (15-22, 43-57) and lose frames (13-14, 34-41) are meant for that art. Drawn
+  Win frames (15-22, 43-57) and lose frames (13-14, 34-41) of `CharFrameSprites` are meant for that
+  art (*checked*). Drawn
   with the gameplay sheet they show stray squares.
 - Opponents have their own two frame tables (`$85:dda4`), with art at tile `$180`.
 - Both builders write fixed sprite slots, so neither can overflow sprite memory.
@@ -116,18 +179,20 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
 - **Ceiling drop** (`ScrollBoardMap`): a row of bubbles is 12 lines high, but a tilemap only
   moves by 8. So the map moves down by 16 lines, and a scroll offset per tile column (mode 4)
   takes 4, 8 and 12 lines back. On every fourth drop the map stays and the offset goes back to 0.
+  *Checked* in Snes9x.
 - **Box**: the top bar and floor are 4-bit tiles (`BgHudTilesTbl`) placed by `BoxMapTbl`.
   The side pillars are 256-color tiles (`BgTiles1000Tbl`) placed by `PillarMapTbl`, mirrored
   for the right side. Each background has its own.
 - **Launcher wheel**: background tiles (`LauncherTiles`), 24 tilemap frames (`WheelMaps`).
-  It repeats every 48 angle steps.
+  It repeats every 48 angle steps (*checked*).
 - **Arrow**: 11 sprites of 8x8 (`ArrowTiles`, `ArrowOffsetTbl`, `ArrowPosTbl`), one frame
-  for every second angle and its mirror image.
+  for each distance from the middle (0-60), mirrored for the other side. *Checked* in Snes9x.
 
 The drawing code (`BlitBall` and the address math before it) is safe against odd
 positions: both coordinates are masked to 8-pixel steps below 256, so writes stay inside
 `$7f:0000-c1ff` (the canvas itself ends at `$8fff`) and the copy buffer at `$7f:c800-cc7f`.
-The board (`$7f:d200`) and the code in RAM (`$7f:e800`) are out of reach.
+The board (`$7f:d200`) and the code in RAM (`$7f:e800`) are out of reach. *Checked* with 400 calls
+at random positions.
 
 ## Text and fonts
 `make rip` draws these into `assets/gfx/text`, and writes an editable copy of
@@ -150,8 +215,8 @@ Password characters (code = row x 8 + column, as on the entry screen):
 | `$10` | ち chi | つ tsu | て te | と to | な na | に ni | ぬ nu | ね ne |
 | `$18` | の no | は ha | ひ hi | ふ fu | へ he | ほ ho | ま ma | み mi |
 
-Other values in the entry: `$20` blank circle. The cursor (`$04d8`) also has `$21` back,
-`$22` done and `$23` cancel.
+Other values in the entry: `$20` blank circle. The cursor (`$04d8`) also has `$20` forward, `$21`
+back, `$22` done and `$23` cancel.
 
 *Checked* in Snes9x: 44 passwords made by `pb_password.py` loaded the right round and
 total deaths.
@@ -162,12 +227,12 @@ Two endings share the credits (`ScrollCredits`):
 
 - **Story** (`StoryEnding`): clearing round 100. Picture scenes (rectangles listed in
   `EndingPanels`), credits, "GOOD NIGHT", results.
-- **Versus** (`VersusEnding`): beating all ten computer opponents. Credits over a night
+- **Versus** (`VersusEnding`): beating the tenth computer opponent. Credits over a night
   sky. Then a house on a hill rises into view, its lights go out, and `TheEndText` appears.
 
 "CONGRATULATIONS" and "GOOD NIGHT" are not stored as strings.
 
-The story ending is a list of 9 scenes. `$04d4` is the scene and `$04d2` the frame in it. The
+The story ending is a list of 9 scenes (*checked*, with their lengths). `$04d4` is the scene and `$04d2` the frame in it. The
 credits scroll from scene 2 on.
 
 | Scene | Routine | Frames | Contents |
@@ -211,7 +276,7 @@ last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
   height, and screen row of each message.
 
 **Tutorial.** The backgrounds and sprites are moved 64 pixels to the left to make room for
-the window. It clears the board in 4 shots, then keeps firing without aiming until it loses.
+the window. It clears the board in 4 shots, then keeps firing straight up until it loses (*checked*).
 The picture is an arcade lever and button, not a joypad. Titled あそび方, "how to play":
 
 | No. | Text | Meaning |
@@ -265,7 +330,7 @@ place of the moon. "You must be quite a rascal yourself" is a stock villain's li
 Japanese period dramas.
 
 The rest of the bank is filled with a piece of text from the source of the sound data
-(`LeftoverSourceText`).
+(`LeftoverSourceText`). Bank `$8b` ends with another one.
 
 ## Leftover debug code
 
@@ -310,7 +375,7 @@ full subsystem (input format, overrides, the unused recorder) is under
 
 `QueueSound` (`$85:b8bb`) takes three values from `$b0`, `$b4` and `$b6` and puts
 them in an 8-entry queue (a request is dropped if the next entry is still in
-use). `UpdateSound` (`$85:b8ed`) sends one entry when the sound chip has
+use, *checked*). `UpdateSound` (`$85:b8ed`) sends one entry when the sound chip has
 acknowledged the last one: `$b0` to `$2140`, `$b4` to `$2142`, `$b6` to `$2143`,
 and a toggling bit to `$2141`. It also counts down a delayed effect
 (`$0830` frames, effect `$0832`).
@@ -333,6 +398,7 @@ With `$b0` of `$f0` or more it is a command to the driver:
 | `$fd`, `$fc` | set a flag from bit 0 (sent by the settings screens) |
 | `$fb`, `$fa` | write, read audio RAM |
 | `$f9`, `$f8` | write, read a DSP register |
+| `$f4` | main volume: `$b4` left, `$b6` right, 0 to `$7f`. Sent at the start with `$7f` for both (*checked* by measuring the output) |
 | `$f0`-`$f3` | fade slot 0-3: `$b4` is the duration, `$b6` the target |
 
 ### Data
@@ -348,7 +414,7 @@ ended by a zero length and a start address.
 | `SoundData4` | `$8c:e4b0` | per round | replaces bank A (bank B) |
 
 `ReloadSoundBank` picks bank B in one-player rounds 3, 12, 16, 28, 33, 43, 49,
-57, 68, 73, 78, 87, 93 and 98 (bit table `SoundBankBRounds`).
+57, 68, 73, 78, 87, 93 and 98 (bit table `SoundBankBRounds`). *Checked* in Snes9x on all rounds.
 
 ### Leftover sound tests
 
@@ -390,7 +456,7 @@ the developers used. The meanings in the last column are our reading of them:
 
 Its Bub and Bob pictures (`MenuBubTiles`, 4 KB) are not used by anything else.
 
-The rest of bank `$8b` is not padding but **text**: 15 lines of assembler source with the bytes
+The rest of bank `$8b` (`LeftoverSourceLines`) is not padding but **text**: 15 lines of assembler source with the bytes
 for `$d3c8`-`$d43f`, where sequences are in audio RAM. They do not match the sequences of the game.
 
 **The older program**
@@ -435,22 +501,27 @@ a byte stream:
 
 ### What the numbers are
 
-From the places that request them. Effects use slot 9 and music uses slot 0.
+From the places that request them, and *checked* in Snes9x for 3, 5-7, 9, 10, 12, 17, 20-23 and the
+music of one player, Super Drunk and survival. Effects use slot 9 and music uses slot 0.
 
 | Number | Used for |
 |---|---|
 | 3 | shooting (`State01_Aim`) |
-| 5 | in flight (`State02_Flight`) |
-| 6 | popping a group, and water |
+| 4 | the line is crossed with two players (`LoseSequenceTwoPlayers`) |
+| 5 | bouncing off a side wall (`State02_Flight`) |
+| 6 | popping a group |
+| 7 | balls fall |
+| 8 | balls rise from below |
 | 9 | ceiling shaking before it comes down (`warning.asm`) |
 | 10 | ceiling coming down |
-| 15, 16 | voice: "Ready" (round sign), "Go" (just before the first shot) |
-| 11, 12 | menus |
+| 15, 16 | voice: "Ready" (round sign), "Go" (just before the first shot, and when balls rise from below) |
+| 11, 12 | menus; also a moment after a pop (11) and after a fall (12) |
 | 17 | losing |
+| 18 | the hurry countdown |
 | 20 | pause |
 | 21, 22, 23 | fire, thunder, water |
 | 25 | looping effect in the ending |
-| 26 | Super Drunk stage (`boss.asm`) |
+| 26 | Super Drunk falls (`boss.asm`) |
 | 32 | music: one-player stages |
 | 33 | stage clear |
 | 34, 36 | continue and versus menu screens |
@@ -459,6 +530,7 @@ From the places that request them. Effects use slot 9 and music uses slot 0.
 | 38 | music: two players |
 | 39 | music: Super Drunk |
 | 40 | music: survival |
+| 1, 2, 13, 14, 19, 24, 27-31 | nothing requests them |
 
 1-3, 23-24 and 26-31 are identical sequences. 13 sets its volume to 0, so it is
 silent.

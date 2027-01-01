@@ -14,10 +14,13 @@
 
 ; style in wBackgroundStyle (from the round background table). after a clear,
 ; sets wClearWait = $8000 when the animation is done:
-;  0: at once. 1: counter wBgAnimStep += 2 until it wraps (up to ~127 frames).
+;  0: at once. 1: counter wBgAnimStep += 2 until it wraps (up to 128 frames).
 ;  2+: wBgAnimStep = $00,$40,$80,$c0, 10 frames each (40-frame cycle). any frame
 ;      of step 0 ends the wait, so it is 0-30 frames: (4-step/$40)*10 - wBgAnimCount
 ;      when the step is not 0. only rounds 51-57 (gears) use this style.
+; the step is the scroll position of the scenery. style 1 scrolls it, with changing speed.
+; style 2 (gears): the map holds four steps of the animation, 64 lines each.
+; see "Moving backgrounds" in notes/presentation.md, also for the bug
 ; no RNG calls here (the glint still calls it during the wait).
 ; timed in Snes9x: see "Stage end" in notes/findings.md
 BackgroundAnim:
@@ -42,7 +45,7 @@ BackgroundAnim:
         bpl     @addAccum
         eor     #$ffff
 @addAccum:
-        and     $7f00                   ; bug: #$7f00 was surely meant. reads open bus, $7f7f
+        and     $7f00                   ; bug: #$7f00 was surely meant. reads open bus
         lsr     a
         lsr     a
         lsr     a

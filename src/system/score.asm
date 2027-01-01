@@ -11,8 +11,7 @@
 ; ------------------------------------------------------------------------------
 
 ; [ ResetSound ]  $85BA4A
-; brings slots 0-3 to full volume at once (commands $f0-$f3) and stops slot 0. what command $f4
-; does is not known
+; main volume to full ($f4), slots 0-3 to full volume at once ($f0-$f3), and stops slot 0
 
 ResetSound:
         php

@@ -28,6 +28,7 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
 - [x] Check the claims in `findings.md` that come only from reading the code. What was run is
       marked *checked*. Claims that something is never used or never written cannot be proven
       this way
+- [x] The same for `presentation.md`
 
 ## 4. ROM hacking (optional)
 

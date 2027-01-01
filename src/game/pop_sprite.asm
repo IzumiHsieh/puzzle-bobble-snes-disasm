@@ -105,7 +105,7 @@ SpawnPop:
 ; ------------------------------------------------------------------------------
 
 ; [ UpdatePops ]  $80E0E8
-; counts the timers. a pop lasts 17 frames
+; counts the timers. a pop is shown for 16 frames
 
 UpdatePops:
         php
