@@ -24,11 +24,12 @@ def roll(seed, mask):                                     # $80:DBCF
     v = ((v << 8) | (v >> 8)) & 0xFFFF
     return colors[((v ^ seed) >> 2) % len(colors)]
 
-def reachable_mask(board):                                # $80:D689
+def reachable_mask(board):                                # $80:D689, parity 0
     mask, seen, todo = 0, set(), [(11, 1)]
     while todo:
         r, h = cell = todo.pop()
-        if cell in seen or not (0 <= r < 14 and 0 <= h < 15):
+        # the scan also passes through one column outside each wall
+        if cell in seen or not (0 <= r < 14 and -1 <= h <= 15):
             continue
         seen.add(cell)
         v = board.get(cell)

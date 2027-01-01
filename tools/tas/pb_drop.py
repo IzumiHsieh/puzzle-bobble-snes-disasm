@@ -18,7 +18,8 @@ $7F:D300), or a text board as used by pb_solver.py.
           gaps then follow from player 1's glint, instead of --gap.
 --gap     RNG calls between one ball and the next, one value or a comma list.
           Default 2 for Super Drunk (vblank + the empty P2 glint) and 1 for
-          two players. A glint pick on a board with balls adds one.
+          two players. A glint pick on a board with balls adds one, so with two
+          players the default is right in fewer than half of the attacks.
 """
 import argparse
 

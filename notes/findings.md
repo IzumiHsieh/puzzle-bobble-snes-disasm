@@ -18,6 +18,7 @@ Graphics, sprites, playfield tiles, text and fonts, endings and credits, the
 title screen and sound are in [`presentation.md`](presentation.md).
 
 ## Board
+*Checked* in Snes9x with the shots below and 150 ceiling drops.
 - P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
 - A position `pos` (0-14) counts half-ball widths within a row.
   Address = board + `16*row + 2*(pos >> 1)`.
@@ -43,28 +44,43 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
 - **Fire** clears itself and nine cells: two beside it, four in the row above and
   three two rows above. None below.
 - **Thunder** clears along its row. Bit 6 of `$08be` picks the side (aim left sends
-  it right). `$08be` follows the aim angle but is never 64.
+  it right). `$08be` follows the aim angle but skips 64, so a shot straight up uses the side
+  aimed at before. At the start of a round it is 64, and then thunder goes left.
 - **Water** recolors to the rarest color on the board (ties: lowest number).
 - **Wild shot** (value 9 or more): removes every ball matching its first neighbor,
-  or sets off that neighbor if it is special.
+  or sets off that neighbor if it is special. The second case has a bug: `LandWildBall` sets
+  state 14, to wait for the effect, and then overwrites it with 7. So nothing falls afterwards
+  and balls can stay hanging in the air. It cannot happen in a normal game: only survival gives
+  wild shots, and its boards have no special balls.
+- Points: 1000 for hitting a special ball, 800 for each ball that fire or thunder removes,
+  500 for each ball that water recolors. The special ball itself gives nothing more.
+- *Checked* in Snes9x: about 900 shots at special balls and 700 wild shots on random boards gave
+  the predicted board, ball count and score.
 - Effect scripts are at `$85:e7ab`-`$85:e86a`.
 
 ## Shooting, popping and falling
 - No live collision. The landing cell comes from paths in bank `$81`, chosen by angle
   and parity: the first occupied cell on the list decides where the ball stops.
 - Popping: a group of 3 or more of the same value.
+- A ball that stays in row 11 loses the round. One that lands there and pops does not.
+  With two players, an empty board wins.
+- Each bounce off a side wall gives 50 points.
 - Falling: copy the board to `$7f:d400`, flood from the ceiling row clearing every
   occupied cell reached, then drop what is left, one ball per frame.
+- *Checked* in Snes9x: for 1500 shots on random boards, landing cell, flight time, board,
+  ball count, score, color mask and order of the states were all as predicted.
 
 ## Aiming and shooting
-From static reading.
+The limits and the single step were *checked* in Snes9x with random input, and with impossible
+values written to `wAimAngle`.
 - `wAimAngle` (`$08ba`) is 4-124, 64 is straight up. Only two places write it: round
   setup (64) and the steering code in `game_loop.asm`.
 - Steering sums the inputs (up to +-4) but moves only one step, then clamps to 4-124,
   so even a bad value would be pulled back. The computer player uses the same path.
 - No nearby indexed store or block copy reaching `$08ba` was found.
-- `wPlayerState` 1 means a shot was requested and can wait while launching is blocked.
-  For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
+- `wPlayerState` 1 means a shot was requested. It is handled in the same frame: the ball leaves
+  (state 2), or, while launching is blocked, the state goes back to 0 and the press is lost
+  (*checked*). For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
 
 ## Player state machine
 
@@ -108,8 +124,8 @@ A matching shot inserts the pop/drop states between 3 and 7:
 | # | Name | Does | Goes to |
 |---|---|---|---|
 | 0 | Idle | resting between shots; snapshots the pending attack | 1 on fire/forced, else 0 |
-| 1 | Aim | shot requested; waits out round-start / clear-wait blocks, then computes launch velocity from the aim angle | 2 launched, else back to 0 |
-| 2 | Flight | moves the ball each frame, bounces off the side walls; on arrival places it and checks the landing neighbour for a special | 3 normal · 14 special · 13/14/7 wild |
+| 1 | Aim | shot requested; drops the request during the round start and the clear wait, otherwise computes launch velocity from the aim angle | 2 launched, else back to 0 |
+| 2 | Flight | moves the ball each frame, bounces off the side walls; on arrival places it and checks the landing neighbour for a special | 3 normal · 14 special · 13/7 wild |
 | 3 | Resolve | `CountMatchGroup` from the landing cell | 4 if group >= 3, else 7 |
 | 4 | (pop) | removes the matched cells one per frame, spawning falling sprites | 5 |
 | 5 | MarkFloating | `FindFloating` marks the now-detached balls | 6 |
@@ -162,6 +178,9 @@ is 7 presses with the 8th entry still empty, so it must be the first thing
 pressed after pausing.
 
 ## RNG
+*Checked* in Snes9x: `pb_rng.py` gave the right seed on every frame of 300 runs of 120 frames,
+each with a pause.
+
 - `seed = 5*seed + 1` (16 bits, at `$0332`).
 - One call per video frame in `VBlank_Update` (`$85:843e`), paused or not
   (*checked* by log).
@@ -186,7 +205,8 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   - in play: colors of the balls reachable from below (flood fill from the bottom);
   - level loading: the level's mask byte;
   - boss stage (`wBossFlag`): forced to `$7f` (no black);
-  - a mask of 0 becomes `$ff`.
+  - a mask of 0 becomes `$ff`. In play the scan never stores 0: if it reaches no ball, as on an
+    empty board, the old mask stays (*checked*).
 - When the RNG is advanced:
   - level cells with nibble 9: `RngNext`, then roll, one cell at a time in load order;
   - first two balls of a round: `RngNext` before each roll;
@@ -195,6 +215,9 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   same formula with a fixed mask (`$ff`, `$7f` on the boss stage, or from `$80:dcd8`
   by CPU level in a two-player game against the computer).
 - Balls dropped from below do not use this formula (next section).
+- *Checked* in Snes9x: the start of all 100 rounds with four seeds each (`pb_round.py`), 400 next
+  balls in play, and 555 new top rows in survival, with two players and against every computer
+  level.
 
 ## Balls dropped from below
 `DropBallFromBelow` (`$80:a8bc`), one ball per frame. Script: `tools/tas/pb_drop.py`.
@@ -213,6 +236,9 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 - Two players: the sender's pending count `$08ee` gives the size (only when the snapshot
   in `$08f2` is 2 or more). 14 or more: 7 balls in lanes 6 down to 0, and 14 is taken
   off. Otherwise `count // 2` balls in random lanes, and the odd ball stays pending.
+  *Checked* in Snes9x: number, lanes, colors, cells and what stays pending, in 500 cases, 417 of them with balls.
+  `pb_drop.py --versus` needs the right gaps for that: with the default of 1, fewer than half
+  of the attacks were right, because the glint of both boards adds calls.
 - How an attack is counted, in half balls: 2 for each popped bubble, minus a cost
   (`PopAttackCost`), plus a number for each bubble that falls (`FallAttackGain`). So 3 popped
   bubbles send nothing at a cost of 6.
@@ -225,6 +251,8 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   | Handicap 4 | 6 | 2 | 2 |
   | Handicap 5 | 6 | 2 | 0 |
   | Against the computer | 6 | 3 | 5 down to 2, by opponent |
+
+  *Checked* in Snes9x: 1000 shots at every handicap and against every computer level.
 
 ## Points
 One board only, *checked* in Snes9x.
@@ -270,11 +298,20 @@ One board only, *checked* in Snes9x.
 ## Stage end
 - Clear (not survival): `wBallCount` = 0, background wait (`BackgroundAnim`), then
   `wClearTimer`.
-- Loss: a ball below the limit sets `$0994`.
-- Background wait by style: 0 none; 1 up to ~127 frames (rounds 16-22, 93-99);
-  2 up to 30 frames (rounds 51-57, gears). The gears cycle is 40 frames, but any of
-  the 10 frames of step 0 is accepted, which gives the roughly 30-frame rule. Not yet
-  timed in an emulator.
+- Loss: a ball in row 11 sets `$0994` (`CheckBoardLost`).
+- Background wait by style, *checked* in Snes9x on all rounds. `step` is `wBgAnimStep`, `count`
+  the low byte of `wBgAnimCount`, both when the wait starts:
+
+  | Style | Rounds | Frames |
+  |---|---|---|
+  | 0 | the others | 1 |
+  | 1 | 16-22, 93-99 | `(256 - (step & $fe)) / 2`, so 1 to 128 |
+  | 2 | 51-57 (gears) | 1 if `step` is 0, otherwise `(4 - step / $40) * 10 - count + 1`, so 2 to 31 |
+
+- Bug: in style 1 the code has `and $7f00`, which reads an address, where `and #$7f00` was
+  surely meant. Nothing is mapped there, so the value is what was last on the bus, `$7f7f`
+  (*checked* in Snes9x). That is nearly the same constant: the background moves very slightly
+  faster now and then. An emulator that returns something else would get other waits.
 
 ## Survival mode
 - Third menu option; `$0a48` is nonzero.
@@ -293,10 +330,11 @@ One board only, *checked* in Snes9x.
   (the unused slot of a 7-ball row takes a frame too), each `(seed & 7) + 1`. The count
   ends at 31 and no stage clear starts. One ball left on the ceiling does not refill.
 - The count can't reach 0, so clearing the board does not start a stage clear.
-- New top rows are random from all 8 colors.
+- New top rows are random from all 8 colors (*checked*).
 - Shots between ceiling drops = colors in the mask (`$08b2`, 1-8) + `$0a46`; countdown in
   `$08d2`. Every shot counts, popping or not. See "Ceiling drop interval" below.
-- 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`).
+- 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`) as the next ball.
+  *Checked*, with the two counts below, in 300 shots.
 
 ### Ceiling drop interval
 *Checked* in Snes9x: 200 random shots with 17 drops all matched the countdown rule; the
@@ -324,13 +362,20 @@ One board only, *checked* in Snes9x.
 
 ## Computer player
 Code in `src/system/cpu_player.asm`.
+*Checked* in Snes9x: 700 plans on random boards, with every level and difficulty. Angles, scores,
+choice and aim error were all as described here.
+
 - Tries angles 4-123, one per frame, then scores each reachable cell by the size of
   the color group there. No falling balls, next ball or attack size.
-- In "danger" (a ball in row 6) it prefers the best score over the first popping
-  shot, and uses a shorter delay.
+- No pair or match anywhere: it aims for the highest cell. Otherwise it goes through the cells
+  from the top and remembers each new best score of 2 or more. If that happened only once, it
+  takes that cell. If more often, it takes the best score, or sometimes the first cell of a
+  fixed list (rows 9 and 10 first) that pops.
+- In "danger" (a ball in row 6) it always takes the best score instead of the first popping
+  cell, and uses a shorter delay.
 - Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
   of an aim error of -3 or +1.
-- Calls the RNG up to 4 times per shot.
+- Calls the RNG up to 4 times per shot, usually 2.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
 - `CpuAddFalling` is not called either. It removes the group from a copy of the board and counts
   what would fall. With it the computer would have known about falling balls.
@@ -356,7 +401,7 @@ It walks `wCpuAngleByCell` by cell offset from `wCpuScoreCursor`, skipping empty
 (unreachable) cells for free within the frame, and on each reachable cell scores
 exactly one: `CpuScoreCell` drops the current ball there, runs `CountMatchGroup`
 for the group size, takes the ball back, stores the size in `wCpuScoreByCell`
-(`$7ffe00`), and keeps the best. Then it returns, resuming at the next cell next
+(`$7ffe00`), plus 8 if the group pops, and keeps the best. Then it returns, resuming at the next cell next
 frame. So scoring takes **one frame per distinct reachable cell** -- not per angle,
 and not per board cell.
 
@@ -374,7 +419,7 @@ reachable cells took 10 scoring frames).
 | Buffer | Address | Size | Holds |
 |---|---|---|---|
 | `wCpuAngleByCell` | `$7FFC00` | 256 B | one angle per cell offset; the dedup + scoring table. Both players use the same one |
-| `wCpuScoreByCell` | `$7FFE00` | 256 B | the group size scored at each cell |
+| `wCpuScoreByCell` | `$7FFE00` | 256 B | the score of each cell: group size, plus 8 if it pops |
 | `wCpuCellList` | `$7FFF00` | 256 B | the compact list of distinct reachable cells |
 
 `wCpuCellList` is the last 256 bytes of WRAM, and the append in
@@ -519,8 +564,8 @@ plain address has a purpose that is not known yet.
 | `$0aaa` | boss flag, also excludes black |
 | `$0aac`, `$0aae`, `$0ab0` | boss health, shot count, hit count |
 
-NMI and IRQ jump through `$00a8` and `$00ac`; the handlers' entry points are not
-confirmed.
+NMI and IRQ jump through `$00a8` and `$00ac`, but neither is ever enabled: see
+[Interrupts, tasks and frames](#interrupts-tasks-and-frames).
 
 ## Settings and records after a reset
 
@@ -546,7 +591,7 @@ command `$fd` or `$fc`. The options screen neither shows it nor lets the player 
   more frame; nothing is transferred halfway. The RNG advances once per pass, so
   lag frames do not advance it.
 - **One task** (the game) is ever started (`StartTask`, `WaitFrame`).
-- `BRK` and `ABORT` jump to an endless loop; `COP` returns.
+- `BRK` and `ABORT` jump to an endless loop; `COP` returns (`BRK` and `COP` *checked*).
 - Code in RAM: the two vectors, and an `MVN`+`RTL` stub built at `$7FE800`
   before each use. The game never sets `wVBlankHook`, but [ACE](#ace) does.
 - `CountMatchGroup`, `FindFloating` and the color mask scan move the stack
@@ -755,7 +800,8 @@ unit is the one that finds the budget already full, which yields instead.
 Counting exactly: `$D8` resets to 0, and a call runs its body only while the
 incremented value stays below 96, so the calls that set `$D8` to 1..95 execute
 and the 96th call yields -- **95 visits per frame**, on every frame but the last
-(which finishes early). This bounds *calls*, not stack growth. The stack rises on
+(which finishes early). *Checked* in 250 scans, which took 4 to 10 frames. This bounds *calls*,
+not stack growth. The stack rises on
 a descent and falls on every `rts`, so the depth parked at a yield is just the
 DFS depth of that 96th cell; what the parked stack gains from one frame to the
 next is `depth(this yield) − depth(last yield)`, set by how those 95 visits split
@@ -893,14 +939,14 @@ In `tools/tas`.
 | Script | Use |
 |---|---|
 | `pb_paths.py` | export path tables from your ROM |
-| `pb_solver.py` | landing cell for every angle on a board |
-| `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle |
+| `pb_solver.py` | landing cell for every angle on a board, and what pops and falls (checked in Snes9x) |
+| `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle (checked in Snes9x) |
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
 | `pb_dance.py` | the Dance glitch for a board and the cell a ball is fired at: the planner rates the cells of the board before the shot, the scan runs on the board after it. Either player's stack; shows the stack going down and what is left in the demo variables (checked in Snes9x) |
 | `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
 | `pb_recorder.py` | find a board where one shot with the Dance glitch turns on the input recorder, or try every shot on a board (checked in Snes9x) |
 | `pb_levels.py` | export level data from your ROM |
-| `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
-| `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
-| `pb_drop.py` | balls dropped from below (Super Drunk checked in Snes9x, two players not) |
+| `pb_round.py` | level layout and first balls from a seed (checked in Snes9x, all rounds) |
+| `pb_rng.py` | seed prediction across frames and pauses (checked in Snes9x) |
+| `pb_drop.py` | balls dropped from below (checked in Snes9x; two players need the right `--gap`) |
 | `pb_password.py` | decode and encode passwords, in kana or romaji (checked in Snes9x) |
