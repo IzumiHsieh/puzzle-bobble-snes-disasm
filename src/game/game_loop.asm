@@ -606,7 +606,7 @@ PlayRound:
         ldx     wPlayer                ; same slot as the human playing: this
         sta     wCpuLevel,x            ; is not a separate CPU opponent, it's
         bra     @checkPaused            ; CpuUpdate driving this player's own
-                                        ; shots (see notes/findings.md, "The Dance glitch")
+                                        ; shots (see docs/glitches/dance.md)
 @toggleGuide:
         lda     wAimGuide
         eor     #$0001

@@ -1,0 +1,33 @@
+# Code
+
+The [ROM map](../internals/rom-map.md) says which file has what. Each module (`game`, `system`, `demo`,
+`menu`, `data`) is one object file. `src/<module>/<module>_main.asm` includes its files in ROM order, so
+the order matters.
+
+## Names
+
+- A number in a name, as in `Gfx_8ADFAD`, is the address in the original ROM. To rename
+  something, replace it everywhere under `src`, `include`, `assets/ptr` and
+  `tools/ptr_symbols.json`.
+- `@scanLoop` and the like are local labels. In the main gameplay files they were
+  named from what the code does. Elsewhere they were generated from the branches
+  that reach them, so read those as a description of control flow:
+  - `@loop`, `@countLoop`, `@wait`: the top of a loop.
+  - `@ifX`: reached by branching when X is true.
+  - `@skipIfX`: also reached by falling through, so X skips the lines above.
+  - `@join`: several different paths meet here.
+- `longa`, `shorta`, `longi`, `shorti`, `longai` and `shortai` are single
+  `rep` / `sep` instructions that also set the assembler's register sizes.
+- Hardware registers start with `h`, RAM variables with `w`.
+
+## Moving code
+
+Labels, branches, jump tables and most data references are symbolic, so code
+can move. Two things to know first:
+
+- [`unresolved-pointers.txt`](../internals/unresolved-pointers.txt) lists immediate values that are
+  still plain numbers. Some are ROM pointers. Pointers stored inside the extracted data are not
+  symbolic either. Test well after moving anything.
+- A bank only has room to grow if it ends in `$ff` padding, which is trimmed
+  during extraction. Otherwise the linker reports an overflow, and something
+  has to move to another bank.

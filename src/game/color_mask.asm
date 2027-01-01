@@ -82,7 +82,7 @@ MaskScanStart:
         rtl
 
 ; Suspends the scan until a later frame: its stack stays in the player's private
-; page. CountMatchGroup uses the same page (see notes/findings.md, "The Dance glitch").
+; page. CountMatchGroup uses the same page (see docs/glitches/dance.md).
 MaskScanYield:
         tsc
         sta     $ba
@@ -117,7 +117,7 @@ MaskScanStep:
 ; of three near-identical flood fills that
 ; share this private stack page and wBoardVisited (MatchVisit, FloodAttached
 ; are the others); the only one that can yield mid-recursion. Each frame is
-; 6 bytes: return addr, row ($03,s), pos ($05,s). See notes/findings.md,
+; 6 bytes: return addr, row ($03,s), pos ($05,s). See docs/glitches/flood-fills.md,
 ; "Three flood fills share one private stack".
 
 MaskScanVisit:

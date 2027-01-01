@@ -6,7 +6,7 @@
                          [--seed S] [--restarts R] [--iters N] [--max-rows R]
                          [--pointer N,N,...] [--out board.bin]
 
-The game has an input recorder that nothing turns on (notes/findings.md, "Demos and
+The game has an input recorder that nothing turns on (docs/gameplay/rounds.md, "Demos and
 tutorial"). In the Dance glitch the stack of the color mask scan grows down over its
 variables, and the recorder runs if it leaves:
 
@@ -37,7 +37,7 @@ of wDemoInputPtr.
 
 This uses a single board. The list can also be built from several boards along the way,
 which takes fewer shots: see "Building the list from several boards" in
-notes/findings.md. The published ACE run does that.
+docs/glitches/dance.md. The published ACE run does that.
 
 The timing is given as --from-cell and --scan-frames of pb_dance.py, which does the
 simulation. A board found here still has to be built in the game.

@@ -17,7 +17,7 @@ exactly one such frame:
 Feed --out-state / --out-visited back in as --state / --visited to step frame by
 frame. With no --state it starts fresh (MaskScanStart): clears the visited
 slice and seeds the flood at row 11, pos (wRowParity ^ 11) & 1 -- see
-notes/findings.md, "Scan coordinates and edges" for why the seed parity tracks
+docs/glitches/flood-fills.md, "Scan coordinates and edges" for why the seed parity tracks
 the board.
 
 STATE.json records the stack as a list of [pos, row, ci] frames (ci = next

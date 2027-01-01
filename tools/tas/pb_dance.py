@@ -37,7 +37,7 @@ with controller 2). The simulation ends with the frame in which the stack reache
 $0AEB. The button masks and the planner's variables are there and below, so after that
 frame the game misbehaves or freezes. To get past them and into the demo variables, the
 stack has to do it all in that one frame. The values it leaves there are shown at the
-end (see notes/findings.md, "The Dance glitch" and "ACE").
+end (see docs/glitches/dance.md).
 
 Not simulated: a ceiling drop or new row caused by the shot, and special balls.
 
