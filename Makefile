@@ -63,9 +63,10 @@ $(ROM_PATH): $(CFG_FILE) $(OBJ_FILES)
 verify: $(ROM_PATH)
 	$(PYTHON) tools/verify.py $(ROM_PATH)
 
-# edit the levels in the web browser
-editor: $(RIP_STAMP)
-	$(PYTHON) tools/level_editor.py
+# edit the levels of the sunset hack in the web browser. for the ones in the assets folder, run
+# tools/level_editor.py instead
+editor:
+	$(PYTHON) hack/editor.py
 
 # the example hack, see hack/README.md. needs the ROM in the vanilla directory
 sunset:

@@ -529,7 +529,7 @@ $('build').onclick = async () => {
   try {
     const answer = await ask('/build', {});
     bad = !answer.ok;
-    text = bad ? 'The build stopped. The reason is below.' : 'Built build/rom/puzzle-bobble.sfc';
+    text = bad ? 'The build stopped. The reason is below.' : 'Built ' + answer.rom;
     $('output').textContent = answer.output;
     $('output').hidden = !bad;
     if (bad) $('output').scrollTop = $('output').scrollHeight;

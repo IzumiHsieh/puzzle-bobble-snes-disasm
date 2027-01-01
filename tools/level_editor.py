@@ -20,8 +20,10 @@ from layout_codec import WHEEL
 from level_codec import COLORS, LevelError, decode, encode, warnings
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+# hack/editor.py changes these for the hack
 LEVELS = 'assets/levels/levels.json'
-PICTURES = 'assets/graphics'
+ASSETS = 'assets'
+BUILD, ROM = ['make'], 'build/rom/puzzle-bobble.sfc'
 PICTURE_NAMES = re.compile(r'(bubbles|backgrounds/bg\d\d|boxes/frame\d\d|boxes/launcher'
                            r'|sprites/arrow|hud/signs)\.png')
 DEFAULT_PORT = 8642
@@ -44,15 +46,25 @@ def normal(levels):
     return decode(encode(levels))
 
 
+def parse(data):
+    """All levels from the contents of the file."""
+    return json.loads(data.decode('utf-8-sig'))
+
+
+def dump(levels):
+    """The contents of the file for all levels."""
+    return (json.dumps(levels, indent=1) + '\n').encode()
+
+
 def read_levels():
     with open(LEVELS, 'rb') as f:
         data = f.read()
-    return normal(json.loads(data.decode('utf-8-sig'))), version(data)
+    return normal(parse(data)), version(data)
 
 
 def wheel():
     """Tiles of the launcher's wheel when it points straight up: (tile, flips, x, y)"""
-    with open('assets/data/bank_83/838000.bin', 'rb') as f:
+    with open(ASSETS + '/data/bank_83/838000.bin', 'rb') as f:
         f.seek(0x1002 + 28 * 8)
         data = f.read(28)
     result = []
@@ -72,7 +84,7 @@ def save(request):
             current = version(f.read())
         if current != request['version'] and not request.get('overwrite'):
             return 409, {'error': 'The file was changed by another program.'}
-        data = (json.dumps(levels, indent=1) + '\n').encode()
+        data = dump(levels)
         # never leave half a file behind
         with open(LEVELS + '.new', 'wb') as f:
             f.write(data)
@@ -85,11 +97,12 @@ def build():
     env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL')}
     with lock:
         try:
-            run = subprocess.run(['make'], env=env, stdout=subprocess.PIPE,
+            run = subprocess.run(BUILD, env=env, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, timeout=600)
         except (OSError, subprocess.TimeoutExpired) as e:
             return 200, {'ok': False, 'output': str(e)}
-    return 200, {'ok': run.returncode == 0, 'output': run.stdout.decode('utf-8', 'replace')[-6000:]}
+    return 200, {'ok': run.returncode == 0, 'rom': ROM,
+                 'output': run.stdout.decode('utf-8', 'replace')[-6000:]}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -128,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
                                          'wheel': wheel(), 'colors': COLORS})
             picture = self.path[len('/pictures/'):] if self.path.startswith('/pictures/') else ''
             if PICTURE_NAMES.fullmatch(picture):
-                with open('%s/%s' % (PICTURES, picture), 'rb') as f:
+                with open('%s/graphics/%s' % (ASSETS, picture), 'rb') as f:
                     return self.answer(200, f.read(), 'image/png')
         except (OSError, ValueError, TypeError, LevelError) as e:
             return self.answer(500, {'error': '%s: %s' % (LEVELS, e)
