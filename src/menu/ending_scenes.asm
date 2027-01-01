@@ -502,7 +502,7 @@ DrawEndingLauncher:
         plb
         longa
         ldx     $04dc
-        lda     f:D_80AC5A,x
+        lda     f:ArrowOffsetTbl,x
         clc
         adc     #.loword(ArrowTiles)
         sta     wVramDmaSrc
@@ -523,7 +523,7 @@ DrawEndingLauncher:
         ldx     $04e0
         ldy     #$0000
 @loop:
-        lda     f:D_80AD5A,x
+        lda     f:ArrowPosTbl,x
         clc
         adc     #$3858
         sta     wOamBuf+$100,y
@@ -553,46 +553,46 @@ DrawEndingLauncher:
         ldy     $04e4
         ldx     #$0318
         clc
-        lda     .loword(D_839002),y
+        lda     .loword(WheelMaps),y
         adc     #$2f17
         sta     $7fb004,x
-        lda     .loword(D_839004),y
+        lda     .loword(WheelMaps+2),y
         adc     #$2f17
         sta     $7fb042,x
-        lda     .loword(D_839006),y
+        lda     .loword(WheelMaps+4),y
         adc     #$2f17
         sta     $7fb044,x
-        lda     .loword(D_839008),y
+        lda     .loword(WheelMaps+6),y
         adc     #$2f17
         sta     $7fb080,x
-        lda     .loword(D_83900A),y
+        lda     .loword(WheelMaps+8),y
         adc     #$2f17
         sta     $7fb082,x
-        lda     .loword(D_83900C),y
+        lda     .loword(WheelMaps+10),y
         adc     #$2f17
         sta     $7fb084,x
-        lda     .loword(D_83900E),y
+        lda     .loword(WheelMaps+12),y
         adc     #$2f17
         sta     $7fb00a,x
-        lda     .loword(D_839010),y
+        lda     .loword(WheelMaps+14),y
         adc     #$2f17
         sta     $7fb00c,x
-        lda     .loword(D_839012),y
+        lda     .loword(WheelMaps+16),y
         adc     #$2f17
         sta     $7fb04a,x
-        lda     .loword(D_839014),y
+        lda     .loword(WheelMaps+18),y
         adc     #$2f17
         sta     $7fb04c,x
-        lda     .loword(D_839016),y
+        lda     .loword(WheelMaps+20),y
         adc     #$2f17
         sta     $7fb04e,x
-        lda     .loword(D_839018),y
+        lda     .loword(WheelMaps+22),y
         adc     #$2f17
         sta     $7fb08a,x
-        lda     .loword(D_83901A),y
+        lda     .loword(WheelMaps+24),y
         adc     #$2f17
         sta     $7fb08c,x
-        lda     .loword(D_83901C),y
+        lda     .loword(WheelMaps+26),y
         adc     #$2f17
         sta     $7fb08e,x
         plb

@@ -12,11 +12,12 @@
 
 ; $80C539-$80C99E (1126 bytes)
 
-D_80C539:
+; music of a normal round, a match, round 100 and survival
+RoundMusic:
         .incbin "assets/data/bank_80/80c539.bin", $0000, $0008
 ; one word per block of rounds: background number + 1
 ; blocks: rounds 1-8, then seven rounds each (9-15, 16-22, ... 93-99)
-D_80C541:
+RoundBackgroundTbl:
         .incbin "assets/data/bank_80/80c539.bin", $0008, $001e
 ; compressed tiles of the box (top bar and floor), loaded at VRAM $0960.
 ; per background: one board, two boards
@@ -57,9 +58,7 @@ BgPalColor32Tbl:
         .faraddr BgPal_86E949, BgPal_86888B   ; bg 15
 ; tilemaps of the box, one pointer per background: one board, two boards
 BoxMapTbl:
-D_80C61F:
         .incbin "assets/data/bank_80/80c539.bin", $00e6, $0002
-D_80C621:
         .incbin "assets/data/bank_80/80c539.bin", $00e8, $005e
 ; compressed tiles. per background: one board, two boards
 BgTiles1140Tbl:
@@ -79,9 +78,11 @@ BgTiles1140Tbl:
         .faraddr BgTiles_889B07, BgTiles_889B07   ; bg 13
         .faraddr BgTiles_87E2F1, BgTiles_889B07   ; bg 14
         .faraddr BgTiles_86EA31, BgTiles_889B07   ; bg 15
-D_80C6DF:
+; tilemaps of the ceiling that comes down: 12x2 tiles of solid ceiling, then 12x2 tiles with
+; its lower edge. one pointer per background:
+; one board, two boards
+CeilingMapTbl:
         .incbin "assets/data/bank_80/80c539.bin", $01a6, $0002
-D_80C6E1:
         .incbin "assets/data/bank_80/80c539.bin", $01a8, $005e
 ; compressed tiles. per background: one board, two boards
 ; (the side pillars of the box, 256-color tiles)
@@ -122,9 +123,7 @@ BgPalColor0Tbl:
         .faraddr BgPal_86E9D1, BgPal_868997   ; bg 15
 ; 17-row tilemaps of a side pillar, one pointer per background: one board, two boards
 PillarMapTbl:
-D_80C7FF:
         .incbin "assets/data/bank_80/80c539.bin", $02c6, $0002
-D_80C801:
         .incbin "assets/data/bank_80/80c539.bin", $02c8, $005e
 ; 2-bit tiles of the scenery, loaded at VRAM $05e0. per background: one board, two boards
 BgSceneTilesTbl:
@@ -182,14 +181,15 @@ BgSceneMapTbl:
         .faraddr BgMap_848311, BgMap_828495   ; bg 15
 ; one word per background. bits 0-1 = wBackgroundStyle
 ; style 1: rounds 16-22 and 93-99. style 2: rounds 51-57. others: 0
-D_80C97F:
+BackgroundStyleTbl:
         .incbin "assets/data/bank_80/80c539.bin", $0446
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C99F ]  $80C99F
+; [ LoadRoundBackground ]  $80C99F
+; picks the background for the round or mode, and loads its graphics, colors and tilemaps
 
-L_80C99F:
+LoadRoundBackground:
         php
         phb
         phk
@@ -232,7 +232,7 @@ L_80C99F:
         tya
         asl     a
         tay
-        lda     .loword(D_80C541),y
+        lda     .loword(RoundBackgroundTbl),y
         dec     a
 @join:
         sta     $b0
@@ -241,7 +241,7 @@ L_80C99F:
         adc     $b0
         adc     $b0
         tay
-        lda     .loword(D_80C97F),y
+        lda     .loword(BackgroundStyleTbl),y
         pha
         and     #$0003
         sta     wBackgroundStyle
@@ -250,7 +250,7 @@ L_80C99F:
         xba
         asl     a
         asl     a
-        sta     $08d8
+        sta     wPillarFlip
         lda     $b0
         asl     a
         adc     $b0
@@ -279,7 +279,7 @@ L_80C99F:
         sta     $cc
         lda     .loword(BgTiles1140Tbl+2),y
         sta     $ce
-        jsr     L_80CAB6
+        jsr     LoadPlayfieldGfx
         ply
         lda     .loword(BgPalColor32Tbl),y
         sta     $c0
@@ -293,41 +293,40 @@ L_80C99F:
         sta     $c8
         lda     .loword(BgScenePalTbl+2),y
         sta     $ca
-        jsr     L_80CCC5
+        jsr     LoadRoundPalettes
         ply
-        lda     .loword(D_80C61F),y
+        lda     .loword(BoxMapTbl),y
         sta     $c0
-        lda     .loword(D_80C621),y
+        lda     .loword(BoxMapTbl+2),y
         sta     $c2
-        lda     .loword(D_80C7FF),y
+        lda     .loword(PillarMapTbl),y
         sta     $c4
-        lda     .loword(D_80C801),y
+        lda     .loword(PillarMapTbl+2),y
         sta     $c6
         lda     .loword(BgSceneMapTbl),y
         sta     $c8
         lda     .loword(BgSceneMapTbl+2),y
         sta     $ca
         jsl     L_80EE70
-        lda     .loword(D_80C6DF),y
-        sta     $08da
-        lda     .loword(D_80C6E1),y
-        sta     $08dc
-        stz     $08de
-        stz     $08e0
+        lda     .loword(CeilingMapTbl),y
+        sta     wCeilingMap
+        lda     .loword(CeilingMapTbl+2),y
+        sta     wCeilingMap+2
+        stz     wCeilingMapRow
+        stz     wCeilingMapRow+2
         stz     wCeilingRow
         stz     wCeilingRow+2
-        jsr     L_80CD28
+        jsr     LoadPlayfieldMaps
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CAB6 ]  $80CAB6
+; [ LoadPlayfieldGfx ]  $80CAB6
 
 ; decompresses the graphics of the round into video memory
 LoadPlayfieldGfx:
-L_80CAB6:
         php
         phb
         longa
@@ -345,7 +344,7 @@ L_80CAB6:
         ldx     #$89a2
         ldy     #$0330
         lda     #$0040
-        jsr     L_80CC0B
+        jsr     CopyWordsToVram
         shorta
         lda     #$82
         pha
@@ -354,7 +353,7 @@ L_80CAB6:
         ldx     #$d3df
         ldy     #$01a0
         lda     #$0e60
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     #$82
         pha
@@ -363,7 +362,7 @@ L_80CAB6:
         ldx     #$8bb5
         ldy     #$0260
         lda     #$0380
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $c2
         pha
@@ -372,7 +371,7 @@ L_80CAB6:
         ldx     $c0
         ldy     #$0500
         lda     #$0960
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $c6
         pha
@@ -381,7 +380,7 @@ L_80CAB6:
         ldx     $c4
         ldy     #$0140
         lda     #$1000
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $ca
         pha
@@ -390,7 +389,7 @@ L_80CAB6:
         ldx     $c8
         ldy     #$0380
         lda     #$05e0
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $ce
         pha
@@ -399,7 +398,7 @@ L_80CAB6:
         ldx     $cc
         ldy     #$0180
         lda     #$1140
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         plb
         plp
         rts
@@ -414,7 +413,7 @@ L_80CAB6:
         ldx     #$89a2
         ldy     #$0330
         lda     #$0040
-        jsr     L_80CC0B
+        jsr     CopyWordsToVram
         shorta
         lda     #$82
         pha
@@ -423,7 +422,7 @@ L_80CAB6:
         ldx     #$d3df
         ldy     #$0180
         lda     #$0c00
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     #$82
         pha
@@ -432,7 +431,7 @@ L_80CAB6:
         ldx     #$fe7c
         ldy     #$0040
         lda     #$0ca0
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     #$83
         pha
@@ -441,7 +440,7 @@ L_80CAB6:
         ldx     #$eae2
         ldy     #$0080
         lda     #$0e40
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     #$82
         pha
@@ -450,7 +449,7 @@ L_80CAB6:
         ldx     #$8bb5
         ldy     #$0258
         lda     #$0380
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $c2
         pha
@@ -459,7 +458,7 @@ L_80CAB6:
         ldx     $c0
         ldy     #$0380
         lda     #$0880
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $c6
         pha
@@ -468,7 +467,7 @@ L_80CAB6:
         ldx     $c4
         ldy     #$00c0
         lda     #$0d80
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     $ca
         pha
@@ -477,7 +476,7 @@ L_80CAB6:
         ldx     $c8
         ldy     #$02a0
         lda     #$05e0
-        jsr     L_80CC1A
+        jsr     UnpackToVramKeep
         shorta
         lda     #$83
         pha
@@ -486,16 +485,17 @@ L_80CAB6:
         ldx     #$8000
         ldy     #$0140
         lda     #$0ec0
-        jsr     L_80CC81
+        jsr     UnpackVersusGfx
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CC0B ]  $80CC0B
+; [ CopyWordsToVram ]  $80CC0B
+; copies Y words from X (in the current data bank) to VRAM address A
 
-L_80CC0B:
+CopyWordsToVram:
         sta     hVMADDL
 @countLoop:
         lda     a:$0000,x
@@ -508,9 +508,10 @@ L_80CC0B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CC1A ]  $80CC1A
+; [ UnpackToVramKeep ]  $80CC1A
+; the same as UnpackToVram, but keeps $c0-$cf
 
-L_80CC1A:
+UnpackToVramKeep:
         sta     hVMADDL
         pei     ($c0)
         pei     ($c2)
@@ -567,9 +568,10 @@ L_80CC1A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CC81 ]  $80CC81
+; [ UnpackVersusGfx ]  $80CC81
+; unpacks graphics of the versus display (vs_hud.asm) from X to $7f:f400. keeps $c0-$cf
 
-L_80CC81:
+UnpackVersusGfx:
         pei     ($c0)
         pei     ($c2)
         pei     ($c4)
@@ -612,11 +614,10 @@ L_80CC81:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CCC5 ]  $80CCC5
+; [ LoadRoundPalettes ]  $80CCC5
 
 ; colors of the round, copied to wPalBuf
 LoadRoundPalettes:
-L_80CCC5:
         php
         phb
         shorta
@@ -627,7 +628,7 @@ L_80CCC5:
         ldx     $c4
         ldy     #$0000
         lda     #$0030
-        jsr     L_80CD17
+        jsr     CopyPaletteWords
         shorta
         lda     $c2
         pha
@@ -636,7 +637,7 @@ L_80CCC5:
         ldx     $c0
         ldy     #$0040
         lda     #$0020
-        jsr     L_80CD17
+        jsr     CopyPaletteWords
         shorta
         lda     $ca
         pha
@@ -645,7 +646,7 @@ L_80CCC5:
         ldx     $c8
         ldy     #$0000
         lda     #$0020
-        jsr     L_80CD17
+        jsr     CopyPaletteWords
         shorta
         lda     #$82
         pha
@@ -654,16 +655,17 @@ L_80CCC5:
         ldx     #$9b63
         ldy     #$0038
         lda     #$0004
-        jsr     L_80CD17
+        jsr     CopyPaletteWords
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CD17 ]  $80CD17
+; [ CopyPaletteWords ]  $80CD17
+; copies A colors from X (in the current data bank) to wPalBuf + Y
 
-L_80CD17:
+CopyPaletteWords:
         sta     $b0
 @countLoop:
         lda     a:$0000,x
@@ -678,11 +680,10 @@ L_80CD17:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CD28 ]  $80CD28
+; [ LoadPlayfieldMaps ]  $80CD28
 
 ; builds the tilemaps of the box and the scenery
 LoadPlayfieldMaps:
-L_80CD28:
         php
         phb
         longa
@@ -702,14 +703,14 @@ L_80CD28:
         sta     $b0
         ldy     #$0020
         lda     #$5c60
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         lda     $c0
         clc
         adc     #$0040
         tax
         ldy     #$0060
         lda     #$5fa0
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         lda     $c0
         clc
         adc     #$0100
@@ -717,7 +718,7 @@ L_80CD28:
         ldx     #$0040
         lda     #$00a0
         sta     $b2
-        jsr     L_80CE1C
+        jsr     CopyBoxFloor
         shorta
         lda     $c6
         pha
@@ -729,7 +730,7 @@ L_80CD28:
         sta     $b0
         lda     #$0220
         sta     $b2
-        jsr     L_80CE46
+        jsr     DrawPillars1
         shorta
         lda     $ca
         pha
@@ -740,7 +741,7 @@ L_80CD28:
         sta     $b0
         ldy     #$0400
         lda     #$5800
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         plb
         plp
         rts
@@ -757,14 +758,14 @@ L_80CD28:
         sta     $b0
         ldy     #$0020
         lda     #$5c60
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         lda     $c0
         clc
         adc     #$0040
         tax
         ldy     #$0060
         lda     #$5fa0
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         lda     $c0
         clc
         adc     #$0100
@@ -772,7 +773,7 @@ L_80CD28:
         ldx     #$0040
         lda     #$00a0
         sta     $b2
-        jsr     L_80CE1C
+        jsr     CopyBoxFloor
         shorta
         lda     $c6
         pha
@@ -784,7 +785,7 @@ L_80CD28:
         sta     $b0
         lda     #$0220
         sta     $b2
-        jsr     L_80CE68
+        jsr     DrawPillars2
         shorta
         lda     $ca
         pha
@@ -795,16 +796,18 @@ L_80CD28:
         sta     $b0
         ldy     #$0400
         lda     #$5800
-        jsr     L_80CEAC
+        jsr     CopyMapToVram
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CE1C ]  $80CE1C
+; [ CopyBoxFloor ]  $80CE1C
+; copies $b2 words of the floor of the box, where the launcher stands, to the buffer at
+; $7f:b800, adding $b0. PlayfieldVBlank sends it, because the wheel in it turns
 
-L_80CE1C:
+CopyBoxFloor:
         lda     a:$0000,y
         beq     @skipIfVar0000Zero
         clc
@@ -816,15 +819,15 @@ L_80CE1C:
         iny
         iny
         dec     $b2
-        bne     L_80CE1C
+        bne     CopyBoxFloor
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CE31 ]  $80CE31
-; the same as L_80CE1C for the buffer at $7f:b000. not called by anything
+; [ UnusedCopyBoxFloor ]  $80CE31
+; the same as CopyBoxFloor for the buffer at $7f:b000. not called by anything
 
-L_80CE31:
+UnusedCopyBoxFloor:
 .a16
 .i16
         lda     a:$0000,y
@@ -838,16 +841,17 @@ L_80CE31:
         iny
         iny
         dec     $b2
-        bne     L_80CE31
+        bne     UnusedCopyBoxFloor
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CE46 ]  $80CE46
+; [ DrawPillars1 ]  $80CE46
+; draws the side pillars for one board: the left one, and its mirror image
 
-L_80CE46:
+DrawPillars1:
 .a16
-        jsr     L_80CE92
+        jsr     ClearPillarRows
         clc
 @countLoop:
         lda     a:$0000,y
@@ -855,7 +859,7 @@ L_80CE46:
         adc     $b0
 @skipIfVar0000Zero:
         sta     $7fb012,x
-        eor     $08d8
+        eor     wPillarFlip
         sta     $7fb02c,x
         txa
         adc     #$0040
@@ -868,10 +872,11 @@ L_80CE46:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CE68 ]  $80CE68
+; [ DrawPillars2 ]  $80CE68
+; the same for two boards
 
-L_80CE68:
-        jsr     L_80CE92
+DrawPillars2:
+        jsr     ClearPillarRows
         clc
 @countLoop:
         lda     a:$0000,y
@@ -880,7 +885,7 @@ L_80CE68:
 @skipIfVar0000Zero:
         sta     $7fb002,x
         sta     $7fb022,x
-        eor     $08d8
+        eor     wPillarFlip
         sta     $7fb01c,x
         sta     $7fb03c,x
         txa
@@ -894,9 +899,10 @@ L_80CE68:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CE92 ]  $80CE92
+; [ ClearPillarRows ]  $80CE92
+; clears $b2 words of the buffer and makes $b2 the number of rows
 
-L_80CE92:
+ClearPillarRows:
         phx
         pei     ($b2)
         lda     #$0000
@@ -918,9 +924,11 @@ L_80CE92:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CEAC ]  $80CEAC
+; [ CopyMapToVram ]  $80CEAC
+; copies Y tilemap words from X (in the current data bank) to VRAM address A, adding $b0 to
+; each one that is not 0
 
-L_80CEAC:
+CopyMapToVram:
         sta     hVMADDL
 @countLoop:
         lda     a:$0000,x

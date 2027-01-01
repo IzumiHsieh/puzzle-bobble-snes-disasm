@@ -65,7 +65,7 @@ BossClearStep:
         lda     #$0000
         sta     f:wBoard,x
         stx     $b4
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         lda     #$0001
         sta     $b4
         jsl     L_80E099
@@ -104,7 +104,7 @@ BossClearFinish:
         lda     #$0000
         sta     f:wBoard,x
         stx     $b4
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         pla
         sta     $b4
         jsl     L_80DD2B

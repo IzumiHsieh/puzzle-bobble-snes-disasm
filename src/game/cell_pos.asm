@@ -12,22 +12,25 @@
 
 ; $80A836-$80A855 (32 bytes)
 
-D_80A836:
+; multiples of 12, for columns and rows
+CellPositions:
         .incbin "assets/data/bank_80/80a836.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A856 ]  $80A856
+; [ GetCellPositionFar ]  $80A856
 
-L_80A856:
-        jsr     L_80A85A
+GetCellPositionFar:
+        jsr     GetCellPosition
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A85A ]  $80A85A
+; [ GetCellPosition ]  $80A85A
+; position of cell $b4 in the picture of the board: x in $b0, y in $b2. cells are 12 pixels
+; apart, and every other row is 6 to the right. Y = player
 
-L_80A85A:
+GetCellPosition:
 .a16
         lda     $b4
         and     #$00f0
@@ -35,12 +38,12 @@ L_80A85A:
         lsr     a
         lsr     a
         tax
-        lda     f:D_80A836,x
+        lda     f:CellPositions,x
         sta     $b2
         lda     $b4
         and     #$000e
         tax
-        lda     f:D_80A836,x
+        lda     f:CellPositions,x
         sta     $b0
         lda     $b4
         and     #$0010
@@ -60,9 +63,10 @@ L_80A85A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A88D ]  $80A88D
+; [ CountBits ]  $80A88D
+; number of bits set in the low byte of A
 
-L_80A88D:
+CountBits:
 .i16
         phy
         ldy     #$0000

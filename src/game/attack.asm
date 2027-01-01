@@ -113,7 +113,7 @@ DropBallFromBelow:
         ldx     $b4
         sta     f:wBoard,x              ; write dropped ball: A=color, X=cell
         pha
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         sta     $b4
         jsl     L_80DD7D

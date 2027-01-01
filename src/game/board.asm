@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809CEC ]  $809CEC
+; [ ClearBoards ]  $809CEC
+; empties the boards of both players
 
-L_809CEC:
+ClearBoards:
         php
         phb
         shorta

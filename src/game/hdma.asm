@@ -10,42 +10,41 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809AC5 ]  $809AC5
+; [ SetupPlayfieldHdmaFar ]  $809AC5
 
-L_809AC5:
-        jsr     L_809AC9
+SetupPlayfieldHdmaFar:
+        jsr     SetupPlayfieldHdma
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809AC9 ]  $809AC9
+; [ SetupPlayfieldHdma ]  $809AC9
 
 ; per-scanline tables. lines 32-165 use video mode 4, where BG1 is a
 ; 256-color picture of the board that the game draws itself
 SetupPlayfieldHdma:
-L_809AC9:
         php
         longai
         ldx     #$003e
 @countLoop:
-        lda     f:D_809BAB,x
-        sta     $7fd100,x
-        lda     f:D_809BB8,x
-        sta     $7fd140,x
+        lda     f:HdmaBg2Scroll,x
+        sta     wHdmaBg2Scroll,x
+        lda     f:HdmaBg3Scroll,x
+        sta     wHdmaBg3Scroll,x
         dex
         dex
         bpl     @countLoop
-        lda     #.loword(D_809B62)
+        lda     #.loword(HdmaMainScreen)
         sta     hA1TL2
-        lda     #.loword(D_809B6B)
+        lda     #.loword(HdmaModeAndMaps)
         sta     hA1TL3
-        lda     #.loword(D_809B80)
+        lda     #.loword(HdmaMapsAndTiles)
         sta     hA1TL4
-        lda     #.loword(D_809B95)
+        lda     #.loword(HdmaBg1Scroll)
         sta     hA1TL5
-        lda     #$d100
+        lda     #.loword(wHdmaBg2Scroll)
         sta     hA1TL6
-        lda     #$d140
+        lda     #.loword(wHdmaBg3Scroll)
         sta     hA1TL7
         shorta
         lda     #$00
@@ -90,15 +89,21 @@ L_809AC9:
 
 ; $809B62-$809BC4 (99 bytes)
 
-D_809B62:
+; tables for the split screen: number of lines, then the register values.
+; $212c (layers on the screen)
+HdmaMainScreen:
         .incbin "assets/data/bank_80/809b62.bin", $0000, $0009
-D_809B6B:
+; $2105-$2108 (mode, mosaic, tilemaps of BG1 and BG2)
+HdmaModeAndMaps:
         .incbin "assets/data/bank_80/809b62.bin", $0009, $0015
-D_809B80:
+; $2109-$210c (tilemaps of BG3 and BG4, tiles)
+HdmaMapsAndTiles:
         .incbin "assets/data/bank_80/809b62.bin", $001e, $0015
-D_809B95:
+; $210e, $2110 and $2112 (vertical scroll of BG1 to BG3). the last two are copied to RAM,
+; where PlayfieldVBlank adds the moving background
+HdmaBg1Scroll:
         .incbin "assets/data/bank_80/809b62.bin", $0033, $0016
-D_809BAB:
+HdmaBg2Scroll:
         .incbin "assets/data/bank_80/809b62.bin", $0049, $000d
-D_809BB8:
+HdmaBg3Scroll:
         .incbin "assets/data/bank_80/809b62.bin", $0056

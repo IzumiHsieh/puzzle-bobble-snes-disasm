@@ -10,9 +10,9 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D86E ]  $80D86E
+; [ FillRandomRowsFar ]  $80D86E
 
-L_80D86E:
+FillRandomRowsFar:
         php
 
 ; ------------------------------------------------------------------------------
@@ -30,10 +30,10 @@ L_80D870:
         ldy     #$0025
         jsl     InitDemoBoards
 @cellLoop:
-        jsr     L_80D88A
+        jsr     PlaceRandomCell
         dey
         bmi     @done
-        jsr     L_80D88A
+        jsr     PlaceRandomCell
         dey
         bpl     @cellLoop
 @done:
@@ -43,9 +43,11 @@ L_80D870:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D88A ]  $80D88A
+; [ PlaceRandomCell ]  $80D88A
+; puts a random ball in cell number Y, for both players if there are two boards (the board
+; of player 2 is drawn mirrored)
 
-L_80D88A:
+PlaceRandomCell:
         lda     wTwoBoards
         bne     @twoBoards
         jmp     @oneBoard
@@ -62,20 +64,20 @@ L_80D88A:
         phx
         phx
         phx
-        lda     .loword(D_80DA83),x
+        lda     .loword(LevelCellOffset),x
         tax
         lda     $b4
         sta     f:wBoard,x
         plx
-        lda     .loword(D_80DB29),x
+        lda     .loword(LevelCellOffset2),x
         tax
         lda     $b6
         sta     f:wBoard,x
         plx
         stz     wPlayer
-        lda     .loword(D_80D937),x
+        lda     .loword(LevelCellX),x
         sta     $b0
-        lda     .loword(D_80D9DD),x
+        lda     .loword(LevelCellY),x
         sta     $b2
         phy
         pei     ($b6)
@@ -83,7 +85,7 @@ L_80D88A:
         pla
         sta     $b4
         phb
-        jsl     L_808622
+        jsl     SendCell
         plb
         ply
         plx
@@ -91,14 +93,14 @@ L_80D88A:
         sta     wPlayer
         lda     #$0054
         sec
-        sbc     .loword(D_80D937),x
+        sbc     .loword(LevelCellX),x
         sta     $b0
-        lda     .loword(D_80D9DD),x
+        lda     .loword(LevelCellY),x
         sta     $b2
         phy
         jsl     RedrawCell
         phb
-        jsl     L_808622
+        jsl     SendCell
         plb
         ply
         rts
@@ -114,19 +116,19 @@ L_80D88A:
         lda     wPlayer
         lsr     a
         xba
-        ora     .loword(D_80DA83),x
+        ora     .loword(LevelCellOffset),x
         tax
         lda     $b4
         sta     f:wBoard,x
         plx
-        lda     .loword(D_80D937),x
+        lda     .loword(LevelCellX),x
         sta     $b0
-        lda     .loword(D_80D9DD),x
+        lda     .loword(LevelCellY),x
         sta     $b2
         phy
         jsl     RedrawCell
         phb
-        jsl     L_808622
+        jsl     SendCell
         plb
         ply
         rts
@@ -135,11 +137,13 @@ L_80D88A:
 
 ; $80D937-$80DBCE (664 bytes)
 
-D_80D937:
+; position of each of the 83 cells of a level in the picture (x, y), and its offset in the
+; board of player 1 and, mirrored, in that of player 2
+LevelCellX:
         .incbin "assets/data/bank_80/80d937.bin", $0000, $00a6
-D_80D9DD:
+LevelCellY:
         .incbin "assets/data/bank_80/80d937.bin", $00a6, $00a6
-D_80DA83:
+LevelCellOffset:
         .incbin "assets/data/bank_80/80d937.bin", $014c, $00a6
-D_80DB29:
+LevelCellOffset2:
         .incbin "assets/data/bank_80/80d937.bin", $01f2

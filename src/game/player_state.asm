@@ -177,7 +177,7 @@ State02_Flight:
 @arrived:
         lda     wShotCell,y
         sta     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         jsl     L_80FC17
         lda     wCurBall,y
         cmp     #$0009                  ; normal colors vs special shot ball
@@ -216,7 +216,7 @@ State02_Flight:
         ldx     $089a,y
         stx     $b4
         pha
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         phy
         jsl     StartSpecialEffect
@@ -276,7 +276,7 @@ LandWildBall:
         ldx     $089a,y
         stx     $b4
         pha
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         phy
         jsl     StartSpecialEffect
@@ -484,7 +484,7 @@ State13_RemoveChain:
         lda     #$0000
         sta     f:wBoard,x
         stx     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         sta     $b4
         jsl     L_80E099
@@ -617,7 +617,7 @@ State07_AfterShot:
         jsr     L_80AAE0
         phy
         jsl     CeilingDrop
-        jsl     L_80829A
+        jsl     ScrollBoardDown
         ply
         lda     wSurvival               ; survival and 2P: add a new top row
         bne     @addTopRow
@@ -650,7 +650,7 @@ State08_NewTopRow:
         lda     wBallsToDrop,y
         pha
         sta     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         lda     $03,s
         sta     $b4
         phy
@@ -701,7 +701,7 @@ ColorMaskScanSync:
         ply
         lda     $b4
         sta     wColorMask,y
-        jsr     L_80A88D
+        jsr     CountBits
         sta     wColorCountBonus,y
         jsr     L_80AAE0
         rts
@@ -738,7 +738,7 @@ State09_BoardScan:
         lda     $b4
         beq     @maskStored
         sta     wColorMask,y
-        jsr     L_80A88D
+        jsr     CountBits
         sta     wColorCountBonus,y
 @maskStored:
         lda     wDropCountdown,y
@@ -957,7 +957,7 @@ State15_SurvivalRefill:
         pha
         lda     wBallsToDrop,y
         sta     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         sta     $b4
         jsl     RedrawCell
@@ -1067,7 +1067,7 @@ State04_S04:
         lda     #$0000
         sta     f:wBoard,x
         stx     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         sta     $b4
         jsl     CountForWildBall
@@ -1154,7 +1154,7 @@ State06_DropFloating:
         lda     #$0000
         sta     f:wBoard,x              ; remove from board
         stx     $b4
-        jsr     L_80A85A
+        jsr     GetCellPosition
         pla
         sta     $b4
         jsl     CountForWildBall        ; count toward wild ball

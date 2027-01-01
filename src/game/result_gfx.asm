@@ -172,7 +172,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -184,7 +184,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -196,7 +196,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -208,7 +208,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -220,7 +220,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -232,7 +232,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -244,7 +244,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x
@@ -256,7 +256,7 @@ L_80FA16:
         sta     $7e8000,x
         lda     f:D_88A8C9,x
         sta     $7e8010,x
-        lda     .loword(D_8383A2),y
+        lda     .loword(BallMask),y
         eor     #$ffff
         sta     $7e8020,x
         sta     $7e8030,x

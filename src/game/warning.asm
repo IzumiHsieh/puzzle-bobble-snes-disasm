@@ -107,9 +107,10 @@ BackgroundAnim:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D243 ]  $80D243
+; [ UpdateCeilingShake ]  $80D243
+; see CeilingShakeWarning
 
-L_80D243:
+UpdateCeilingShake:
         php
         longai
         ldy     wPlayer

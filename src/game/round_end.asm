@@ -208,7 +208,7 @@ L_80F344:
         bne     @ifVar09ecNonZero
         sta     f:wBoard,x
         stx     $b4
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         pla
         sta     $b4
         jsl     L_80E099
@@ -222,7 +222,7 @@ L_80F344:
         sta     f:wBoard,x
         pha
         stx     $b4
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         pla
         sta     $b4
         jsl     RedrawCell

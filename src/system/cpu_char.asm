@@ -339,7 +339,7 @@ OppDraw:
         sta     $c4
         lda     $0930,y
         beq     @ifVar0930Zero
-        lda     $08fa,y
+        lda     wWheelStep,y
         bra     @join
 @ifVar0930Zero:
         lda     $0938,y

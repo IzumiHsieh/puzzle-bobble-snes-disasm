@@ -473,12 +473,12 @@ StoryEnding:
         jsl     LoadPalette
         lda     #$0660
         sta     $b0
-        lda     #.loword(D_8389A2)
+        lda     #.loword(LauncherTiles)
         sta     $c0
         lda     #$3180
         sta     $c4
         shorta
-        lda     #^D_8389A2
+        lda     #^LauncherTiles
         sta     $c2
         longa
         jsl     CopyToVram

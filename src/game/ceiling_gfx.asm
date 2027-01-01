@@ -10,15 +10,17 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D035 ]  $80D035
+; [ DrawCeiling ]  $80D035
+; draws two more rows of ceiling above the board, only in one-player rounds: the lower edge
+; the first time, solid ceiling after that
 
-L_80D035:
+DrawCeiling:
         php
         phb
         phk
         plb
         shorta
-        lda     $08dc
+        lda     wCeilingMap+2
         pha
         plb
         longai
@@ -27,19 +29,19 @@ L_80D035:
         lda     wTwoBoards
         bne     L_80D032
         ldy     wPlayer
-        lda     $08de,y
+        lda     wCeilingMapRow,y
         clc
         bne     @ifVar08deNonZero
         lda     #$0030
-        adc     $08da
+        adc     wCeilingMap
         bra     @join
 @ifVar08deNonZero:
-        lda     $08da
+        lda     wCeilingMap
 @join:
         pha
-        lda     $08de,y
+        lda     wCeilingMapRow,y
         inc     a
-        sta     $08de,y
+        sta     wCeilingMapRow,y
         pla
         tay
         lda     a:$0000,y
