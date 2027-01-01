@@ -7,7 +7,7 @@
 ; defined in "game"
 .global L_80862F
 .global RedrawCell
-.global D_809E82
+.global BallSpriteTiles
 .global L_80A856
 .global D_80AC5A
 .global D_80AD5A

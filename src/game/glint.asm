@@ -391,7 +391,7 @@ L_80FDEC:
         bcs     L_80FE32
         asl     a
         tax
-        lda     f:D_809E82,x
+        lda     f:BallSpriteTiles,x
         ora     #$3000
         sta     $b2
         lda     #$0080

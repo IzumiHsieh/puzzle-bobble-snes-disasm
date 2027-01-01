@@ -819,7 +819,7 @@ L_80BDE5:
         jsl     PredictShot
         jsl     L_80CEC0
         jsl     PlayerStateDispatch
-        jsl     L_809EA2
+        jsl     DrawHeldBalls
         lda     wStartCountdown
         bne     @noWarning
         lda     wClearWait
