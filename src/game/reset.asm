@@ -23,7 +23,36 @@ Reset:
 
 ; ------------------------------------------------------------------------------
 
-; $80FF0D-$80FFAF (163 bytes, trailing $ff padding is trimmed)
+; $80FF0D-$80FF67 (91 bytes, $ff padding)
 
-D_80FF0D:
-        .incbin "assets/data/bank_80/80ff0d.bin"
+        .incbin "assets/data/bank_80/80ff0d.bin", $0000, $005b
+
+; ------------------------------------------------------------------------------
+
+; [ InterruptReturn ]  $80FF68
+; cop, and brk in emulation mode: nothing to do
+
+InterruptReturn:
+        rti
+
+; ------------------------------------------------------------------------------
+
+; [ AbortHang ]  $80FF69
+; abort: stops the game
+
+AbortHang:
+        bra     AbortHang
+
+; ------------------------------------------------------------------------------
+
+; [ BrkHang ]  $80FF6B
+; brk in native mode, so in the running game: stops the game
+
+BrkHang:
+        bra     BrkHang
+
+; ------------------------------------------------------------------------------
+
+; $80FF6D-$80FFAF (67 bytes, $ff padding, then $aa $bb)
+
+        .incbin "assets/data/bank_80/80ff0d.bin", $0060

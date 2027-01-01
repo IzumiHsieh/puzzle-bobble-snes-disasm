@@ -821,10 +821,25 @@ L_80CE1C:
 
 ; ------------------------------------------------------------------------------
 
-; $80CE31-$80CE45 (21 bytes)
+; [ L_80CE31 ]  $80CE31
+; the same as L_80CE1C for the buffer at $7f:b000. not called by anything
 
-D_80CE31:
-        .incbin "assets/data/bank_80/80ce31.bin"
+L_80CE31:
+.a16
+.i16
+        lda     a:$0000,y
+        beq     @skip
+        clc
+        adc     $b0
+@skip:
+        sta     $7fb000,x
+        inx
+        inx
+        iny
+        iny
+        dec     $b2
+        bne     L_80CE31
+        rts
 
 ; ------------------------------------------------------------------------------
 

@@ -114,10 +114,18 @@ SpriteSlotSmallFar:
 
 ; ------------------------------------------------------------------------------
 
-; $85DEFA-$85DF01 (8 bytes)
+; [ SpriteSlotLargeFar ]  $85DEFA
+; not called by anything
 
-D_85DEFA:
-        .incbin "assets/data/bank_85/85defa.bin"
+SpriteSlotLargeFar:
+.a16
+.i16
+        phb
+        phk
+        plb
+        jsr     SpriteSlotLarge
+        plb
+        rtl
 
 ; ------------------------------------------------------------------------------
 

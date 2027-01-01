@@ -1,20 +1,9 @@
 Parts of the code banks that the listing does not cover and that no listed instruction
-references directly. They may be data reached through pointers, or code that was never traced.
+references directly. All of them were checked: none is code.
 
-808000-808003      4 bytes
-80C022-80C053     50 bytes
-80CE31-80CE45     21 bytes
-80EFC6-80EFE7     34 bytes
-80FE56-80FEFF    170 bytes
-80FF0D-80FFAF    163 bytes
-80FFB0-80FFDF     48 bytes
-8584EA-8587F0    775 bytes
-8588E8-858923     60 bytes
-85894E-85899C     79 bytes
-8589C5-858B0F    331 bytes
-85DEFA-85DF01      8 bytes
-85FA02-85FA33     50 bytes
-85FA63-85FAC3     97 bytes
-8CFAF0-8CFB94    165 bytes
-8FEADC-8FEB0F     52 bytes
-8FF359-8FFFFF   3239 bytes
+80FE56-80FEFF    170 bytes  padding ($ff)
+80FF0D-80FF67     91 bytes  padding ($ff)
+80FF6D-80FFAF     67 bytes  padding ($ff), then $aa $bb at the end
+80FFB0-80FFDF     48 bytes  SNES header
+8584EA-8584F9     16 bytes  8 words, purpose unknown
+8FEADC-8FEB0F     52 bytes  table of small words, purpose unknown

@@ -244,10 +244,30 @@ L_80EFA4:
 
 ; ------------------------------------------------------------------------------
 
-; $80EFC6-$80EFE7 (34 bytes)
+; [ L_80EFC6 ]  $80EFC6
+; draws message 6, which nothing else uses. not called by anything
 
-D_80EFC6:
-        .incbin "assets/data/bank_80/80efc6.bin"
+L_80EFC6:
+.a16
+.i16
+        php
+        phb
+        phk
+        plb
+        longai
+        lda     wDemoMode
+        bne     @return
+        lda     #$ffff
+        sta     wMessageActive
+        sta     $098a
+        stz     $be
+        ldy     #$0246
+        lda     #$0006
+        jsr     L_80F0AC
+@return:
+        plb
+        plp
+        rtl
 
 ; ------------------------------------------------------------------------------
 

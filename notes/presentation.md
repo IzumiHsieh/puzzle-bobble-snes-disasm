@@ -190,6 +190,36 @@ The picture is an arcade lever and button, not a joypad. Titled あそび方, "h
 | 11 | (ががーん) | (Oh no) |
 | 12 | ゲーム オーバー! | Game over! |
 
+## Copy protection
+
+The first thing the game does after the hardware setup is `CheckCopier` (`$8f:f359`). The
+cartridge has no save memory, but the copiers of the time usually did. If a byte at `$70:0000`
+keeps what is written to it, the game shows a warning that the "game pak" is not designed for
+the console, and stops until reset. To see it, set the save memory size in a copy of the ROM:
+file offsets `$7fd6` = 2 and `$7fd8` = 3.
+
+After the warning text comes `HiddenMessage` (`$8f:f460`), in romanized Japanese, which the game
+never shows. It scolds whoever is copying the game and jokes that anyone reading it must be up
+to no good too, then apologizes in case they were not copying. It asks children not to copy
+games, and ends by thanking everyone who bought this one.
+
+The rest of the bank is filled with a piece of text from the source of the sound data
+(`LeftoverSourceText`).
+
+## Leftover debug code
+
+None of this is called:
+
+- `CheckTaskStacks` (`$85:89c5`) checks a mark at the end of each task's stack. If one was
+  overwritten, it writes `TASK_ERR` and the task number on the screen and stops the game. The
+  marks themselves are still set at boot. It would not have noticed the Dance glitch: the
+  private stacks start below the marks and grow away from them.
+- `DrawSpriteGroup` (`$85:84fa`) draws a group of sprites, optionally mirrored.
+- `CpuChooseBestScore` (`$85:fa02`) is another way for the computer player to choose its shot.
+- `LoadStageSpritePal` (`$8c:faf0`) loads one of three extra palettes, chosen by round.
+- `DrawBallCounters` (`$80:c022`) writes the ball count at the top of the screen.
+- The sound test is described under [Sound](#leftover-sound-test).
+
 ## Attract demos
 
 The attract loop replays three normal rounds -- 19, 17 and 12 -- as one-player

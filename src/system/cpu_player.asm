@@ -622,10 +622,36 @@ CpuAimFirstPop:
 
 ; ------------------------------------------------------------------------------
 
-; $85FA02-$85FA33 (50 bytes)
+; [ CpuChooseBestScore ]  $85FA02
+; another way to choose the shot, not called by anything: takes the angle of the
+; cell with the highest score, and of equal cells the one latest in the list
 
-D_85FA02:
-        .incbin "assets/data/bank_85/85fa02.bin"
+CpuChooseBestScore:
+.a16
+.i16
+        jsr     CpuGetPriorityList
+        lda     #$0040
+        sta     wCpuChosenAngle
+        stz     $b0
+@loop:
+        lda     [$c0]
+        and     #$00ff
+        cmp     #$00ff
+        beq     @return
+        tax
+        lda     f:wCpuAngleByCell,x
+        beq     @next
+        lda     f:wCpuScoreByCell,x
+        cmp     $b0
+        bcc     @next
+        sta     $b0
+        lda     f:wCpuAngleByCell,x
+        sta     wCpuChosenAngle
+@next:
+        inc     $c0
+        bra     @loop
+@return:
+        rts
 
 ; ------------------------------------------------------------------------------
 
@@ -668,10 +694,89 @@ CpuClearAngles:
 
 ; ------------------------------------------------------------------------------
 
-; $85FA63-$85FAC3 (97 bytes)
+; [ CpuClearBoardCopy ]  $85FA63
+; clears the board copy at $7f:fd00. not called by anything, like the next two
 
-D_85FA63:
-        .incbin "assets/data/bank_85/85fa63.bin"
+CpuClearBoardCopy:
+.a16
+.i16
+        php
+        longai
+        lda     #$0000
+        ldx     #$00fe
+@countLoop:
+        sta     $7ffd00,x
+        dex
+        dex
+        bpl     @countLoop
+        plp
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ CpuSaveBoard ]  $85FA76
+; copies the board of the player to $7f:fd00
+
+CpuSaveBoard:
+        php
+        phb
+        shorta
+        lda     #$7f
+        pha
+        plb
+        longai
+        lda     f:wPlayer
+        lsr     a
+        inc     a
+        xba
+        dec     a
+        dec     a
+        tay
+        ldx     #$00fe
+@countLoop:
+        lda     .loword(wBoard),y
+        sta     $7ffd00,x
+        dey
+        dey
+        dex
+        dex
+        bpl     @countLoop
+        plb
+        plp
+        rts
+
+; ------------------------------------------------------------------------------
+
+; [ CpuRestoreBoard ]  $85FA9D
+; copies it back
+
+CpuRestoreBoard:
+        php
+        phb
+        shorta
+        lda     #$7f
+        pha
+        plb
+        longai
+        lda     f:wPlayer
+        lsr     a
+        inc     a
+        xba
+        dec     a
+        dec     a
+        tay
+        ldx     #$00fe
+@countLoop:
+        lda     $7ffd00,x
+        sta     .loword(wBoard),y
+        dey
+        dey
+        dex
+        dex
+        bpl     @countLoop
+        plb
+        plp
+        rts
 
 ; ------------------------------------------------------------------------------
 

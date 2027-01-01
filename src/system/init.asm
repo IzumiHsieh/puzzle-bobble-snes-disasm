@@ -158,7 +158,7 @@ Init:
         sta     $c2
         jsl     UploadSoundData
         jsl     L_85BA4A
-        jsr     L_85899D
+        jsr     InitTaskStackMarks
         shorta
         lda     #$09
         sta     hBGMODE

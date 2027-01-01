@@ -570,10 +570,3 @@ L_8FF281:
         jsl     LoadPalette
 @skipIfVar04daHasBits0007:
         jmp     @loop
-
-; ------------------------------------------------------------------------------
-
-; $8FF359-$8FFFFF (3239 bytes, trailing $ff padding is trimmed)
-
-D_8FF359:
-        .incbin "assets/data/bank_8f/8ff359.bin"

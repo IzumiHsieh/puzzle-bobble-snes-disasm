@@ -96,6 +96,8 @@
 ; defined in "menu"
 .global L_8F8000
 .global DrawAsciiString
+.global LoadAsciiFont
+.global CheckCopier
 .global L_8F80A6
 .global DecompressGfx
 .global L_8F9A9C
@@ -389,3 +391,4 @@
 .global D_8F9DC1
 .global D_8F9DCC
 .global D_8F9DE5
+.global UnusedStagePals
