@@ -1,7 +1,7 @@
 # Roadmap
 
 Tick items off as they are done. Details of finished work go in `findings.md`.
-Everything planned so far is done.
+Parts 1 to 4 are done.
 
 ## 1. ACE hunt: done
 
@@ -38,3 +38,20 @@ Everything planned so far is done.
 - [x] Build edited samples back into the ROM
 - [x] Build edited music back into the ROM
 - [x] Editable tutorial text
+
+## 5. An example ROM hack
+
+A small finished hack that shows what the tools can do, in its own branch. Working title: the
+sunset hack.
+
+- [ ] Backgrounds: an evening sky with the sun going down behind hills. A first version for round 1
+      was tried and works. The idea is that it gets darker from one background to the next
+- [ ] Orange dragons: Bub in orange, and a color for Bob that goes with it
+- [ ] Boxes, signs and bubbles in matching colors
+- [ ] A set of our own levels
+- [ ] Our own music for the one-player rounds
+- [ ] Play it from start to end, and write down what was hard to do with the tools
+
+The branch must not contain data from the original ROM. New pictures, levels and music can go in
+as files. Changes to original art, like the orange dragons, go in as a script that edits the files
+in `assets` after `make rip`.
