@@ -10,51 +10,54 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F5E9 ]  $80F5E9
+; [ DrawBoardSprites ]  $80F5E9
+; draws the balls of rows 11 to 13 as sprites, because the board picture ends above them.
+; wAltSprites is always set during a game, so only the routine in sprite_alt.asm is used
 
-L_80F5E9:
+DrawBoardSprites:
         php
         phb
         phk
         plb
         longai
-        lda     $0a02
+        lda     wAltSprites
         beq     @ifVar0a02Zero
         plb
         plp
-        jml     L_85E223
+        jml     DrawBoardSpritesAlt
 @ifVar0a02Zero:
         ldy     wTwoBoards
-        lda     .loword(D_80F5DD),y
+        lda     .loword(BoardSpriteEnd),y
         asl     a
         asl     a
         sta     $be
-        lda     .loword(D_80F5D9),y
+        lda     .loword(BoardSpriteFirst),y
         asl     a
         asl     a
         sta     $c0
         tya
         beq     @skipIfTbl80F5D9Zero
         stz     wPlayer
-        jsr     L_80F620
+        jsr     DrawBoardSprites1
         lda     #$0002
         sta     wPlayer
 @skipIfTbl80F5D9Zero:
-        jsr     L_80F620
+        jsr     DrawBoardSprites1
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F620 ]  $80F620
+; [ DrawBoardSprites1 ]  $80F620
+; one board
 
-L_80F620:
+DrawBoardSprites1:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80F5E1),y
+        lda     .loword(BoardSpritePos),y
         sta     $b0
         ldy     wPlayer
         lda     wShakeOffset,y
@@ -96,18 +99,19 @@ L_80F620:
 @join:
         pla
         sta     $b0
-        jsr     L_80F686
+        jsr     DrawBoardSpriteRow
         pla
         sta     $b0
-        jsr     L_80F686
+        jsr     DrawBoardSpriteRow
         pla
         sta     $b0
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F686 ]  $80F686
+; [ DrawBoardSpriteRow ]  $80F686
+; one row. balls with bit 15 set are gray
 
-L_80F686:
+DrawBoardSpriteRow:
         lda     #$0008
         sta     $b2
         ldy     $c0

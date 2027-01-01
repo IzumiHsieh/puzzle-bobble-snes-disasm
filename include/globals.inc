@@ -13,16 +13,10 @@
 .global ArrowPosTbl
 .global CountMatchGroup
 .global FindFloating
-.global L_80DD2B
-.global D_80DFD8
-.global D_80DFDA
-.global D_80DFDC
-.global D_80DFDE
-.global D_80E018
-.global D_80E01A
-.global D_80E01C
-.global D_80E01E
-.global L_80E099
+.global SpawnFallingBall
+.global PopPositions
+.global PopFrames
+.global SpawnPop
 .global L_80F0A8
 ; defined in "system"
 .global Init
@@ -47,9 +41,9 @@
 .global SpriteSlotSmallFar
 .global SpriteSlotCustomFar
 .global L_85DF95
-.global L_85E09D
-.global L_85E0CE
-.global L_85E223
+.global DrawFallingBallsAlt
+.global DrawPopsAlt
+.global DrawBoardSpritesAlt
 .global L_85E2F9
 .global StartSpecialEffect
 .global RunSpecialEffect
@@ -119,9 +113,9 @@
 .global D_828F57
 .global D_828F59
 .global Gfx_829B6B
-.global D_82A19F
+.global ResultTextPal
 .global Gfx_82A1BF
-.global D_82A614
+.global DrawTextPal
 .global Gfx_82A634
 .global FallingMonsterPals
 .global ObjPal4
@@ -150,8 +144,7 @@
 .global Gfx_86B38D
 .global BubbleSkyMap
 .global BubbleSkyPal
-.global D_88A8B9
-.global D_88A8C9
+.global BallTiles
 .global ObjPalBoss
 .global ObjPal0
 .global ObjPal1

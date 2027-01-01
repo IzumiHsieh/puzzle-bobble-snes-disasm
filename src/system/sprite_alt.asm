@@ -162,24 +162,24 @@ L_85DF95:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E09D ]  $85E09D
+; [ DrawFallingBallsAlt ]  $85E09D
 
-L_85E09D:
+DrawFallingBallsAlt:
         php
         phb
         phk
         plb
         longai
-        ldx     $099a
+        ldx     wFallLast
 @countLoop:
-        lda     $7ff100,x
+        lda     wFallSpeed,x
         beq     @skipIfVar7ff100Zero
         ldy     wSprOffset
-        lda     $7ff200,x
+        lda     wFallTile,x
         sta     wOamBuf+2,y
-        lda     $7fd700,x
+        lda     wFallY,x
         and     #$ff00
-        ora     $7fd600,x
+        ora     wFallX,x
         sta     wOamBuf,y
         jsr     SpriteSlotLarge
 @skipIfVar7ff100Zero:
@@ -192,18 +192,18 @@ L_85E09D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E0CE ]  $85E0CE
+; [ DrawPopsAlt ]  $85E0CE
 
-L_85E0CE:
+DrawPopsAlt:
         php
         phb
         phk
         plb
         longai
-        ldx     $09a0
+        ldx     wPopLast
 @loop:
         phx
-        lda     $7fd800,x
+        lda     wPopTimer,x
         bne     @ifVar7fd800NonZero
         jmp     @skipIfVar7fd800Zero
 @ifVar7fd800NonZero:
@@ -215,14 +215,14 @@ L_85E0CE:
         asl     a
         asl     a
         sta     $b6
-        lda     $7fdb00,x
+        lda     wPopY,x
         and     #$ff00
-        ora     $7fda00,x
+        ora     wPopX,x
         sta     $b0
-        lda     $7fd900,x
+        lda     wPopTile,x
         and     #$fffe
         sta     $b2
-        lda     $7fd900,x
+        lda     wPopTile,x
         and     #$0001
         xba
         lsr     a
@@ -247,11 +247,11 @@ L_85E0CE:
 @ifTmpB4Zero:
         ldy     wSprOffset
         clc
-        lda     f:D_80DFD8,x
+        lda     f:PopPositions,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E018,x
+        lda     f:PopFrames,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
@@ -259,41 +259,41 @@ L_85E0CE:
 @ifCountZero:
         ldy     wSprOffset
         clc
-        lda     f:D_80DFD8,x
+        lda     f:PopPositions,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E018,x
+        lda     f:PopFrames,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDA,x
+        lda     f:PopPositions+2,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01A,x
+        lda     f:PopFrames+2,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDC,x
+        lda     f:PopPositions+4,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01C,x
+        lda     f:PopFrames+4,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDE,x
+        lda     f:PopPositions+6,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01E,x
+        lda     f:PopFrames+6,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
@@ -301,41 +301,41 @@ L_85E0CE:
 @join:
         ldy     wSprOffset
         clc
-        lda     f:D_80DFD8,x
+        lda     f:PopPositions,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E018,x
+        lda     f:PopFrames,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDA,x
+        lda     f:PopPositions+2,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01A,x
+        lda     f:PopFrames+2,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotSmall
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDC,x
+        lda     f:PopPositions+4,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01C,x
+        lda     f:PopFrames+4,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotSmall
         ldy     wSprOffset
         clc
-        lda     f:D_80DFDE,x
+        lda     f:PopPositions+6,x
         adc     $b0
         sta     wOamBuf,y
         clc
-        lda     f:D_80E01E,x
+        lda     f:PopFrames+6,x
         adc     $b2
         sta     wOamBuf+2,y
         jsr     SpriteSlotLarge
@@ -352,9 +352,9 @@ L_85E0CE:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E223 ]  $85E223
+; [ DrawBoardSpritesAlt ]  $85E223
 
-L_85E223:
+DrawBoardSpritesAlt:
         php
         phb
         phk

@@ -22,7 +22,7 @@ L_8CF06A:
         longai
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         lda     wDropSetting
         cmp     #$0005
         bne     @ifDropSettingIsNot5
@@ -88,7 +88,7 @@ L_8CF0D4:
         longai
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         lda     $0a60
         pha
         inc     a

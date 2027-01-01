@@ -40,7 +40,7 @@ ClearBoards:
 CeilingDrop:
         php
         phb
-        jsl     L_80FC5E
+        jsl     MoveEffectsDown
         shorta
         longi
         ldy     wPlayer

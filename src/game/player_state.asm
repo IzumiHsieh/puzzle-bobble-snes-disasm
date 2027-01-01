@@ -84,9 +84,9 @@ State01_Aim:
         jsl     QueueSound
         inc     wBossShots              ; shots since last boss drop
         lda     #$0002
-        jsl     L_80EA3D
-        jsl     L_80EDBE
-        jsl     L_80EDD8
+        jsl     StartCharacterAnim
+        jsl     StartTubeAnim
+        jsl     ResetHurry
         lda     wShotTime,y
         lsr     a
         sta     wFlightFrames,y
@@ -178,7 +178,7 @@ State02_Flight:
         lda     wShotCell,y
         sta     $b4
         jsr     GetCellPosition
-        jsl     L_80FC17
+        jsl     SetLandingSpot
         lda     wCurBall,y
         cmp     #$0009                  ; normal colors vs special shot ball
         bcc     @normalBall
@@ -195,7 +195,7 @@ State02_Flight:
         ldx     wShotCell,y
         lda     wCurBall,y
         sta     f:wBoard,x
-        jsl     L_80FC30
+        jsl     StartLandingFlash
         jsr     CountColors             ; count colors before any special fires
         lda     #$0001
         sta     $b6
@@ -263,7 +263,7 @@ State02_Flight:
 
 LandWildBall:
         sta     $b4
-        jsl     L_80E099
+        jsl     SpawnPop
         lda     #$e600
         sta     wShotY,y
         jsr     CountColors
@@ -487,7 +487,7 @@ State13_RemoveChain:
         jsr     GetCellPosition
         pla
         sta     $b4
-        jsl     L_80E099
+        jsl     SpawnPop
         jsl     SpawnBallSprite
         stz     $b4
         phy
@@ -856,7 +856,7 @@ State12_NextBall:
         lda     wClearTimer
         bne     @advanceQueue
         lda     #$0000
-        jsl     L_80EA3D
+        jsl     StartCharacterAnim
 @advanceQueue:
         lda     wNextBall,y
         sta     wCurBall,y              ; next ball becomes current ($086E -> $0862)
@@ -1071,7 +1071,7 @@ State04_S04:
         pla
         sta     $b4
         jsl     CountForWildBall
-        jsl     L_80E099
+        jsl     SpawnPop
         jsl     SpawnBallSprite
         stz     $b4
         phy
@@ -1158,7 +1158,7 @@ State06_DropFloating:
         pla
         sta     $b4
         jsl     CountForWildBall        ; count toward wild ball
-        jsl     L_80DD2B
+        jsl     SpawnFallingBall
         stz     $b4
         phy
         tyx

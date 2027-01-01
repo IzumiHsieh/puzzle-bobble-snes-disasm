@@ -189,5 +189,5 @@ RollColorFixedMask:
 
 D_80DCD8:
         .incbin "assets/data/bank_80/80dcd8.bin", $0000, $000a
-D_80DCE2:
+BallScreenX:
         .incbin "assets/data/bank_80/80dcd8.bin", $000a

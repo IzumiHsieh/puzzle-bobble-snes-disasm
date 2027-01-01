@@ -18,7 +18,7 @@
 DrawAimGuide:
         php
         longai
-        lda     $0a02
+        lda     wAltSprites
         beq     @ifVar0a02Zero
         plp
         jml     L_85DF95

@@ -40,6 +40,16 @@ From static reading.
   `CharFrameSprites`, sometimes 2 more from `CharExtraSprites`, each a position word and
   a tile/attribute word. Player 2 is mirrored.
 - Launcher, held balls and glint also use fixed slots.
+- **A popped bubble** leaves two things behind: the burst (`SpawnPop`, 17 frames) and the
+  monster that was inside (`SpawnBallSprite`), which hops up and falls out of the board. Each
+  color has its own monster with 4 pictures (`MonsterTiles`).
+- **Two sets of drawing code.** `wAltSprites` is set when a round starts and never cleared in
+  the game, so the falling balls, bursts, aim guide and low rows are always drawn by
+  `sprite_alt.asm`, which uses the slot allocator. The older versions with fixed slots are
+  still there (`DrawFallingBalls`, `DrawPops`, `DrawBoardSprites`), but only jump to the new ones.
+- **The hurry warning** (`HurryScript`) starts after 300 frames without a shot, then counts
+  down from 5 (about 310 more frames) and shoots. *Checked* in Snes9x. In a match between two players a handicap shortens the wait by 30,
+  90, 160 or 240 frames.
 
 ### Aim guide
 - `DrawAimGuide` writes dots from sprite 0 with its own index and no bounds check.

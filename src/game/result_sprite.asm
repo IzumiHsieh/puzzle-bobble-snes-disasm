@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F6D9 ]  $80F6D9
+; [ DrawResultTexts ]  $80F6D9
+; draws WIN, LOSE or DRAW on both boards, at wResultX, wResultY
 
-L_80F6D9:
+DrawResultTexts:
         php
         phb
         phk
@@ -23,36 +24,36 @@ L_80F6D9:
         beq     @ifRoundResultIs3
         cmp     #$0001
         beq     @ifAIs1
-        lda     #.loword(D_80F865)
+        lda     #.loword(WinTextSprites)
         sta     $c0
-        lda     #.loword(D_80F819)
+        lda     #.loword(LoseTextSprites)
         sta     $c4
         bra     @join
 @ifAIs1:
-        lda     #.loword(D_80F819)
+        lda     #.loword(LoseTextSprites)
         sta     $c0
-        lda     #.loword(D_80F865)
+        lda     #.loword(WinTextSprites)
         sta     $c4
         bra     @join
 @ifRoundResultIs3:
-        lda     #.loword(D_80F8C1)
+        lda     #.loword(DrawTextSprites)
         sta     $c0
         sta     $c4
 @join:
-        lda     $09f0
+        lda     wResultX
         sta     $d0
         and     #$00ff
         sta     $b0
-        lda     $09f4
+        lda     wResultY
         and     #$00ff
         xba
         ora     $b0
         sta     $b0
-        lda     $09f2
+        lda     wResultX+2
         sta     $d4
         and     #$00ff
         sta     $b4
-        lda     $09f6
+        lda     wResultY+2
         and     #$00ff
         xba
         ora     $b4
@@ -60,16 +61,17 @@ L_80F6D9:
         lda     #$36a0
         sta     $b2
         sta     $b6
-        jsr     L_80F742
+        jsr     DrawResultText
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F742 ]  $80F742
+; [ DrawResultText ]  $80F742
+; draws the letters in groups of 4 sprites that share a byte of the high table
 
-L_80F742:
+DrawResultText:
         pei     ($c0)
         pei     ($b0)
         pei     ($b2)
@@ -91,7 +93,7 @@ L_80F742:
         dec     a
         asl     a
         tax
-        lda     .loword(D_80F8FD),x
+        lda     .loword(ResultTextSlots),x
         pha
         asl     a
         asl     a
@@ -194,11 +196,12 @@ L_80F742:
 
 ; $80F819-$80F910 (248 bytes)
 
-D_80F819:
+; sprites of the letters: position, tile. $ffff changes the sprite size, or ends it
+LoseTextSprites:
         .incbin "assets/data/bank_80/80f819.bin", $0000, $004c
-D_80F865:
+WinTextSprites:
         .incbin "assets/data/bank_80/80f819.bin", $004c, $005c
-D_80F8C1:
+DrawTextSprites:
         .incbin "assets/data/bank_80/80f819.bin", $00a8, $003c
-D_80F8FD:
+ResultTextSlots:
         .incbin "assets/data/bank_80/80f819.bin", $00e4

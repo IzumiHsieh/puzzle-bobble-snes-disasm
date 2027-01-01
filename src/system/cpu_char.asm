@@ -21,9 +21,9 @@ LoadOppArt:
         plb
         longai
         lda     #$3a00
-        sta     $0902
+        sta     wCharPalette
         lda     #$3c00
-        sta     $0904
+        sta     wCharPalette+2
         ldx     #$0000
         lda     wCpuChar,x
         bne     @ifCpuCharNonZero
@@ -39,8 +39,8 @@ LoadOppArt:
         txa
         eor     #$0002
         tay
-        lda     $0902,y
-        sta     $0902,x
+        lda     wCharPalette,y
+        sta     wCharPalette,x
         lda     $b0
         asl     a
         adc     $b0
@@ -144,23 +144,23 @@ L_85BFA4:
         sta     $b0
         lda     .loword(D_85DDD0),x
         sta     $b2
-        lda     $0924,y
+        lda     wCharTimer,y
         dec     a
         bne     @skipIfVar0924IsNot1
-        lda     $091c,y
+        lda     wCharScript,y
 @loop:
         tax
         lda     a:$0000,x
         bpl     @ifVar0000Positive
-        lda     $0906
+        lda     wResultAnim
         beq     @ifVar0906Zero
         lda     a:$0000,x
         inc     a
         beq     @skipIfCountZero
         dec     a
-        sta     $0908,y
+        sta     wResultCharLoop,y
 @skipIfCountZero:
-        lda     $0908,y
+        lda     wResultCharLoop,y
         bra     @loop
 @ifVar0906Zero:
         lda     a:$0000,x
@@ -169,60 +169,60 @@ L_85BFA4:
         eor     #$ffff
         clc
         adc     #$0005
-        sta     $0910,y
+        sta     wCharFrameShown,y
         inx
         inx
         lda     a:$0000,x
         bra     @join2
 @ifCountZero:
-        lda     $0920,y
+        lda     wCharImpatient,y
         bne     @ifVar0920NonZero
         lda     $b0
         bra     @join
 @ifVar0920NonZero:
         lda     $b2
 @join:
-        sta     $091c,y
+        sta     wCharScript,y
         bra     @loop
 @ifVar0000Positive:
         pha
         lda     #$0000
-        sta     $0910,y
+        sta     wCharFrameShown,y
         pla
 @join2:
-        sta     $0928,y
+        sta     wCharFrame,y
         txa
         clc
         adc     #$0004
-        sta     $091c,y
+        sta     wCharScript,y
         lda     a:$0002,x
 @skipIfVar0924IsNot1:
-        sta     $0924,y
-        lda     $0934,y
+        sta     wCharTimer,y
+        lda     wWheelTimer,y
         dec     a
         bne     @skipIfVar0934IsNot1
-        lda     $092c,y
+        lda     wWheelScript,y
 @loop2:
         tax
         lda     a:$0000,x
         bpl     @ifVar0000Positive2
-        lda     $0906
+        lda     wResultAnim
         beq     @ifVar0906Zero2
-        lda     $090c,y
+        lda     wResultWheelLoop,y
         bra     @loop2
 @ifVar0906Zero2:
         lda     $b4
-        sta     $092c,y
+        sta     wWheelScript,y
         bra     @loop2
 @ifVar0000Positive2:
-        sta     $0938,y
+        sta     wWheelCharFrame,y
         txa
         clc
         adc     #$0004
-        sta     $092c,y
+        sta     wWheelScript,y
         lda     a:$0002,x
 @skipIfVar0934IsNot1:
-        sta     $0934,y
+        sta     wWheelTimer,y
         plb
         plp
         rtl
@@ -245,20 +245,20 @@ OppStartResultAnim:
         tax
         pla
         lda     .loword(D_85DE1C),x
-        sta     $092c,y
-        sta     $090c,y
+        sta     wWheelScript,y
+        sta     wResultWheelLoop,y
         lda     .loword(D_85DE20),x
-        sta     $091c,y
-        sta     $0908,y
+        sta     wCharScript,y
+        sta     wResultCharLoop,y
         lda     #$0000
-        sta     $0930,y
-        sta     $0920,y
+        sta     wWheelTurning,y
+        sta     wCharImpatient,y
         lda     #$0001
-        sta     $0934,y
-        sta     $0938,y
-        sta     $0924,y
-        sta     $0928,y
-        sta     $0910,y
+        sta     wWheelTimer,y
+        sta     wWheelCharFrame,y
+        sta     wCharTimer,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -280,14 +280,14 @@ L_85C096:
         tax
         pla
         lda     .loword(D_85DDCE),x
-        sta     $091c,y
+        sta     wCharScript,y
         pla
         and     #$0001
-        sta     $0920,y
+        sta     wCharImpatient,y
         lda     #$0001
-        sta     $0924,y
-        sta     $0928,y
-        sta     $0910,y
+        sta     wCharTimer,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ L_85C0BE:
         phk
         plb
         lda     $b0
-        sta     $0930,y
+        sta     wWheelTurning,y
         beq     @return
         lda     wCpuChar,y
         dec     a
@@ -307,9 +307,9 @@ L_85C0BE:
         asl     a
         tax
         lda     .loword(D_85DDCC),x
-        sta     $092c,y
+        sta     wWheelScript,y
         lda     #$0001
-        sta     $0934,y
+        sta     wWheelTimer,y
 @return:
         rtl
 
@@ -337,12 +337,12 @@ OppDraw:
         sta     $c0
         lda     .loword(D_85DDA6),x
         sta     $c4
-        lda     $0930,y
+        lda     wWheelTurning,y
         beq     @ifVar0930Zero
         lda     wWheelStep,y
         bra     @join
 @ifVar0930Zero:
-        lda     $0938,y
+        lda     wWheelCharFrame,y
 @join:
         sta     $ba
         stz     $bc
@@ -354,11 +354,11 @@ OppDraw:
         ldy     wPlayer
         lda     .loword(D_85C2C8),y
         sta     $b2
-        lda     $0928,y
+        lda     wCharFrame,y
         sta     $ba
         inc     $bc
         jsr     BuildOppSprites
-        lda     $0906
+        lda     wResultAnim
         beq     @return
         lda     #$a808
         sta     $b0
@@ -379,7 +379,7 @@ OppDraw:
         lda     #.loword(D_85C7E2)
 @join2:
         sta     $c0
-        lda     $0928,y
+        lda     wCharFrame,y
         cmp     #$000f
         bcs     @join3
         sbc     #$000b

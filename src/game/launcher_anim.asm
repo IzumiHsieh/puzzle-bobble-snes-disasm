@@ -10,78 +10,81 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EAA9 ]  $80EAA9
+; [ InitLauncherAnim ]  $80EAA9
 
-L_80EAA9:
+InitLauncherAnim:
         php
         phb
         phk
         plb
         longai
         ldy     #$0000
-        jsr     L_80EABD
+        jsr     InitLauncherAnim1
         iny
         iny
-        jsr     L_80EABD
+        jsr     InitLauncherAnim1
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EABD ]  $80EABD
+; [ InitLauncherAnim1 ]  $80EABD
 
-L_80EABD:
-        lda     #.loword(D_80ED66)
-        sta     $093c,y
+InitLauncherAnim1:
+        lda     #.loword(TubeStandScript)
+        sta     wTubeScript,y
         lda     #$0001
-        sta     $0940,y
+        sta     wTubeTimer,y
         lda     #$0000
-        sta     $0944,y
-        lda     #.loword(D_80ED7E)
-        sta     $0948,y
+        sta     wTubeFrame,y
+        lda     #.loword(HurryScript)
+        sta     wHurryScript,y
         lda     #$0001
-        sta     $094c,y
+        sta     wHurryTimer,y
         lda     #$0000
-        sta     $0950,y
+        sta     wHurryFrame,y
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EAE2 ]  $80EAE2
+; [ UpdateLauncherAnim ]  $80EAE2
+; runs two scripts: the blowing tube, and the warning to hurry up. the second one waits 300
+; frames (see GetHurryDelay), then counts down from 5 with a sound, and then shoots.
+; $fffe plays the sound, $fffd shoots, $fffc makes the character impatient
 
-L_80EAE2:
+UpdateLauncherAnim:
         php
         phb
         phk
         plb
         ldy     wPlayer
-        lda     $0940,y
+        lda     wTubeTimer,y
         dec     a
         bne     @skipIfVar0940IsNot1
-        lda     $093c,y
+        lda     wTubeScript,y
 @loop:
         tax
         lda     a:$0000,x
         bpl     @ifVar0000Positive
-        lda     #.loword(D_80ED66)
-        sta     $093c,y
+        lda     #.loword(TubeStandScript)
+        sta     wTubeScript,y
         bra     @loop
 @ifVar0000Positive:
-        sta     $0944,y
+        sta     wTubeFrame,y
         txa
         clc
         adc     #$0004
-        sta     $093c,y
+        sta     wTubeScript,y
         lda     a:$0002,x
 @skipIfVar0940IsNot1:
-        sta     $0940,y
+        sta     wTubeTimer,y
         lda     wPlayerState,y
         bne     @return
-        lda     $094c,y
+        lda     wHurryTimer,y
         dec     a
         bpl     @skipIfCountPositive
-        lda     $0948,y
+        lda     wHurryScript,y
 @loop2:
         tax
 @loop3:
@@ -109,25 +112,25 @@ L_80EAE2:
         cmp     #$fffc
         bne     @ifAIsNotxFFFC
         lda     #$0001
-        jsl     L_80EA3D
+        jsl     StartCharacterAnim
         inx
         inx
         bra     @loop3
 @ifAIsNotxFFFC:
         cmp     #$0000
         bpl     @ifANotUnder0
-        lda     #.loword(D_80ED7E)
-        sta     $0948,y
+        lda     #.loword(HurryScript)
+        sta     wHurryScript,y
         bra     @loop2
 @ifANotUnder0:
-        sta     $0950,y
+        sta     wHurryFrame,y
         txa
         clc
         adc     #$0004
-        sta     $0948,y
-        jsr     L_80EDF6
+        sta     wHurryScript,y
+        jsr     GetHurryDelay
 @skipIfCountPositive:
-        sta     $094c,y
+        sta     wHurryTimer,y
 @return:
         plb
         plp
@@ -137,14 +140,15 @@ L_80EAE2:
 
 ; $80EB7C-$80EB83 (8 bytes)
 
-D_80EB7C:
+LauncherScreenX:
         .incbin "assets/data/bank_80/80eb7c.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EB84 ]  $80EB84
+; [ DrawLauncherAnim ]  $80EB84
+; draws the blowing tube and the warning with the countdown
 
-L_80EB84:
+DrawLauncherAnim:
         php
         phb
         phk
@@ -154,14 +158,14 @@ L_80EB84:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80EAA1),y
+        lda     .loword(LauncherSlots),y
         sta     $c4
         pha
         lsr     a
         lsr     a
         tax
         ldy     wPlayer
-        lda     $0944,y
+        lda     wTubeFrame,y
         dec     a
         and     #$0002
         bne     @ifCountHasBits0002
@@ -177,17 +181,17 @@ L_80EB84:
         lda     #$3800
         sta     $b2
         ldy     wPlayer
-        lda     $0944,y
+        lda     wTubeFrame,y
         dec     a
         asl     a
         asl     a
         asl     a
-        adc     #.loword(D_80ECBA)
+        adc     #.loword(TubeSprites)
         sta     $ba
         stz     $bc
         lda     #$0002
         sta     $be
-        jsr     L_80EC3F
+        jsr     DrawLauncherSprites
         pla
         asl     a
         asl     a
@@ -196,7 +200,7 @@ L_80EB84:
         tya
         and     wTwoBoards
         beq     @join2
-        lda     $0944,y
+        lda     wTubeFrame,y
         dec     a
         and     #$0002
         beq     @join2
@@ -210,40 +214,41 @@ L_80EB84:
         lda     #$9bf8
         sta     $b0
         ldy     wPlayer
-        lda     $0902,y
+        lda     wCharPalette,y
         sta     $b2
-        lda     $0950,y
+        lda     wHurryFrame,y
         asl     a
         asl     a
-        adc     #.loword(D_80ED4A)
+        adc     #.loword(HurryNumberSprites)
         sta     $ba
         lda     #$0001
         sta     $be
-        jsr     L_80EC3F
+        jsr     DrawLauncherSprites
         lda     #$9bf8
         sta     $b0
         ldy     wPlayer
-        lda     $0902,y
+        lda     wCharPalette,y
         sta     $b2
-        lda     $0950,y
+        lda     wHurryFrame,y
         asl     a
         asl     a
         asl     a
         asl     a
-        adc     #.loword(D_80ECDA)
+        adc     #.loword(HurrySprites)
         sta     $ba
         lda     #$0004
         sta     $be
-        jsr     L_80EC3F
+        jsr     DrawLauncherSprites
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EC3F ]  $80EC3F
+; [ DrawLauncherSprites ]  $80EC3F
+; draws $be sprites from [$ba]. mirrored for player 2, except the warning ($c8 nonzero)
 
-L_80EC3F:
+DrawLauncherSprites:
         lda     wTwoBoards
         and     wPlayer
         bne     @ifTwoBoardsHasMaskPlayer
@@ -277,7 +282,7 @@ L_80EC3F:
         asl     a
         ora     wPlayer
         tax
-        lda     .loword(D_80EB7C),x
+        lda     .loword(LauncherScreenX),x
         adc     $b0
         sta     $b0
         lda     $c4
@@ -317,24 +322,25 @@ L_80EC3F:
 
 ; $80ECBA-$80EDBD (260 bytes)
 
-D_80ECBA:
+TubeSprites:
         .incbin "assets/data/bank_80/80ecba.bin", $0000, $0020
-D_80ECDA:
+HurrySprites:
         .incbin "assets/data/bank_80/80ecba.bin", $0020, $0070
-D_80ED4A:
+HurryNumberSprites:
         .incbin "assets/data/bank_80/80ecba.bin", $0090, $001c
-D_80ED66:
+TubeStandScript:
         .incbin "assets/data/bank_80/80ecba.bin", $00ac, $0006
-D_80ED6C:
+TubeBlowScript:
         .incbin "assets/data/bank_80/80ecba.bin", $00b2, $0012
-D_80ED7E:
+HurryScript:
         .incbin "assets/data/bank_80/80ecba.bin", $00c4
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EDBE ]  $80EDBE
+; [ StartTubeAnim ]  $80EDBE
+; the tube blows out the ball
 
-L_80EDBE:
+StartTubeAnim:
         phy
         php
         phb
@@ -342,10 +348,10 @@ L_80EDBE:
         plb
         longai
         ldy     wPlayer
-        lda     #.loword(D_80ED6C)
-        sta     $093c,y
+        lda     #.loword(TubeBlowScript)
+        sta     wTubeScript,y
         lda     #$0001
-        sta     $0940,y
+        sta     wTubeTimer,y
         plb
         plp
         ply
@@ -353,9 +359,10 @@ L_80EDBE:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EDD8 ]  $80EDD8
+; [ ResetHurry ]  $80EDD8
+; starts waiting for the warning again
 
-L_80EDD8:
+ResetHurry:
         phy
         php
         phb
@@ -363,12 +370,12 @@ L_80EDD8:
         plb
         longai
         ldy     wPlayer
-        lda     #.loword(D_80ED7E)
-        sta     $0948,y
+        lda     #.loword(HurryScript)
+        sta     wHurryScript,y
         lda     #$0001
-        sta     $094c,y
+        sta     wHurryTimer,y
         dec     a
-        sta     $0950,y
+        sta     wHurryFrame,y
         plb
         plp
         ply
@@ -376,9 +383,10 @@ L_80EDD8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EDF6 ]  $80EDF6
+; [ GetHurryDelay ]  $80EDF6
+; the time until the warning: less for a higher handicap, with two human players
 
-L_80EDF6:
+GetHurryDelay:
         lda     a:$0002,x
         cmp     #$012c
         bne     @return
@@ -395,7 +403,7 @@ L_80EDF6:
         asl     a
         phx
         tax
-        lda     f:D_80EE22,x
+        lda     f:HandicapHurryTimes,x
         plx
         clc
         adc     a:$0002,x
