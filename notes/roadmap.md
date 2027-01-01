@@ -34,4 +34,4 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
 
 - [ ] Build edited sprites and backgrounds back into the ROM
 - [ ] Build edited music and samples back into the ROM
-- [ ] Editable tutorial text
+- [x] Editable tutorial text

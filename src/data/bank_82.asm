@@ -59,12 +59,11 @@ Gfx_82D645:
 ; palette of the lever and button
 TutorialObjPal:
         .incbin "assets/data/bank_82/828000.bin", $5a2e, $0020
-; compressed graphics: line-art characters (bit depth unconfirmed)
-; tutorial text, 2-bit tiles. 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
-Gfx_82DA4E:
-        .incbin "assets/gfx/82DA4E.lz"
-TutorialMaps:
-        .incbin "assets/data/bank_82/828000.bin", $6e75, $04be
+; compressed graphics: tutorial text, 2-bit tiles. 5159 bytes, 5280 unpacked. preview: assets/gfx/82DA4E.png
+; Gfx_82DA4E, built from assets/text/tutorial.png
+        .include "build/tutorial/font_slot.inc"
+; TutorialMaps: tilemaps of the messages, the title and the window
+        .include "build/tutorial/maps_slot.inc"
 ; colors 1-3 of the tutorial text
 TutorialTextPal:
         .incbin "assets/data/bank_82/828000.bin", $7333, $0006

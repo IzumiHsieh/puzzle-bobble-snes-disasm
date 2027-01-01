@@ -266,7 +266,7 @@ last line has to be drawn by row 119 (the original: 113). *Checked* in Snes9x.
 `DrawAsciiString`. `@` is the copyright sign.
 
 **How-to-play text**: Japanese, drawn like the menu messages, with its own font at
-`$82:da4e`.
+`$82:da4e`. It can be edited (see the README).
 
 - `TutorialScript` (`$8c:f0fe`): pairs of message number and frames; 0 is blank; a
   negative number ends it.

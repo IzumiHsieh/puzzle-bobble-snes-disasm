@@ -31,6 +31,8 @@ RIP_STAMP := assets/.ripped
 
 # menu text and font, converted from the editable files in assets/text
 TEXT_STAMP := $(BUILD_DIR)/text/.built
+# how-to-play text, converted from the editable files in assets/text
+TUTORIAL_STAMP := $(BUILD_DIR)/tutorial/.built
 # levels, converted from assets/levels
 LEVEL_DATA := $(BUILD_DIR)/levels/level_data.bin
 # credits, converted from assets/credits
@@ -38,7 +40,7 @@ CREDITS_STAMP := $(BUILD_DIR)/credits/.built
 # title screen, converted from assets/title
 TITLE_STAMP := $(BUILD_DIR)/title/.built
 
-.PHONY: all rip text levels credits title verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -76,6 +78,7 @@ $(foreach M,$(MODULES),$(eval $(call MAKE_MODULE,$(M))))
 $(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA) $(CREDITS_STAMP)
 $(OBJ_DIR)/menu.o: $(CREDITS_STAMP) $(TITLE_STAMP)
 $(OBJ_DIR)/data.o: $(TITLE_STAMP)
+$(OBJ_DIR)/data.o $(OBJ_DIR)/system.o $(OBJ_DIR)/demo.o: $(TUTORIAL_STAMP)
 
 # -----------------------------------------------------------------------------
 # menu text and font
@@ -83,9 +86,20 @@ $(OBJ_DIR)/data.o: $(TITLE_STAMP)
 
 text: $(TEXT_STAMP)
 
-$(TEXT_STAMP): $(RIP_STAMP) $(wildcard assets/text/*) tools/build_text.py \
+$(TEXT_STAMP): $(RIP_STAMP) $(wildcard assets/text/menu_*) tools/build_text.py \
 		tools/text_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/build_text.py
+	@touch $@
+
+# -----------------------------------------------------------------------------
+# how-to-play text
+# -----------------------------------------------------------------------------
+
+tutorial: $(TUTORIAL_STAMP)
+
+$(TUTORIAL_STAMP): $(RIP_STAMP) $(wildcard assets/text/tutorial.*) tools/build_tutorial.py \
+		tools/tutorial_codec.py tools/text_codec.py
+	$(PYTHON) tools/build_tutorial.py
 	@touch $@
 
 # -----------------------------------------------------------------------------
@@ -128,7 +142,8 @@ rip:
 
 $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
 		tools/text_codec.py tools/level_codec.py \
-		tools/seq.py tools/sound.py tools/spc_export.py tools/credits_codec.py tools/title_codec.py $(wildcard tools/text/*)
+		tools/seq.py tools/sound.py tools/spc_export.py tools/credits_codec.py tools/title_codec.py \
+		tools/tutorial_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

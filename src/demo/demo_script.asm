@@ -13,9 +13,9 @@
 ; $8CF0FE-$8CF20D (272 bytes)
 
 ; tutorial messages: message number (0 = none), frames. a negative number ends
-; the script and leaves the last message up
+; the script and leaves the last message up. built from assets/text/tutorial.txt
 TutorialScript:
-        .incbin "assets/data/bank_8c/8cf0fe.bin", $0000, $005e
+        .incbin "build/tutorial/script.bin", $0000, $005e
 ; tutorial input: frames, buttons held (joypad bits). ends like TutorialScript
 TutorialInput:
         .incbin "assets/data/bank_8c/8cf0fe.bin", $005e
