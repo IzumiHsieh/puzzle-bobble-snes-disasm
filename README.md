@@ -10,7 +10,7 @@ ROM, so no ROM data is distributed. The layout follows <https://github.com/every
 
 | You want to | Read |
 |---|---|
-| make a ROM hack | [`docs/hacking`](docs/hacking/README.md) |
+| make a ROM hack | [`docs/hacking`](docs/hacking/README.md), and [an example](#example-the-sunset-hack) |
 | know how the game plays | [board and balls](docs/gameplay/board.md), [rounds and modes](docs/gameplay/rounds.md), [random numbers](docs/gameplay/rng.md), [computer player](docs/gameplay/computer-player.md) |
 | know how things are stored | [graphics](docs/assets/graphics.md), [text and endings](docs/assets/text.md), [sound](docs/assets/sound.md) |
 | make a TAS | [scripts](tools/tas/README.md), [the Dance glitch and ACE](docs/glitches/dance.md), [its flood fills in detail](docs/glitches/flood-fills.md), [the open bus bug](docs/glitches/open-bus.md) |
@@ -50,6 +50,21 @@ with a list of the regions that differ if it is another version.
 
 `build/rom` also gets a map, a label file and a `.dbg` file for debuggers.
 `build/lst` has listings with the assembled bytes.
+
+## Example: the sunset hack
+
+The branch [`sunset-hack`](https://github.com/IzumiHsieh/puzzle-bobble-snes-disasm/tree/sunset-hack)
+has a ROM hack made with these tools, where the sun goes down as the rounds go on. It is still
+being worked on. To build it:
+
+```
+git checkout sunset-hack
+make sunset
+```
+
+The result is `build/rom/sunset.sfc`. It needs the same programs as above and the original ROM in
+`vanilla`. Your `assets` folder is not changed. `git checkout main` brings you back. What the hack
+changes and how is in `hack/README.md` of that branch.
 
 ## Folders
 
