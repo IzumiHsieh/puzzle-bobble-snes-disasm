@@ -1,0 +1,12 @@
+# The English text of the title screen: row column|text
+# Three lines, in this order: the blinking prompt, then two fixed lines.
+# Rows 0-27, columns 0-31. ASCII, plus ©.
+
+21 11|PUSH START
+24  4|© TAITO CORPORATION 1995
+25  6|ALL RIGHTS RESERVED
+
+# scroll: does the background move, on or off
+# intro_color: what is around the logo while it appears
+scroll|off
+intro_color|633984

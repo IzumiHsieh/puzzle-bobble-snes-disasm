@@ -82,6 +82,7 @@ Things to know:
 - Instruments 06 and 07 are a little flat. `fine_tune(49)` and `fine_tune(64)` correct that. 07 is the
   bass. With `transpose(7)`, a `c3` in the text sounds as C2.
 - For more music than the game has, use a number that it never asks for: 1, 2, 13, 14, 19, 24 or 27 to
-  31. All 8 tracks work if the code starts it in the music slot, as `hacks/sunset` does with 31.
+  31. `assets/sound/round_music.txt` says which music plays in which mode, and it can start another
+  one in a later round, for example `51|31`.
 - There is no echo: the chip has no memory left for it.
 - Older versions of these tools wrote `assets/sound/sequences`. You can delete that folder.

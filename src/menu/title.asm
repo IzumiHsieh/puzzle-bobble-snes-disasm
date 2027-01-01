@@ -385,7 +385,7 @@ TitleScreen:
         sta     $b0
         lda     #$0012
         sta     $b2
-        lda     #$4a54
+        lda     #TitleIntroColor
         sta     $b4
         jsl     FadePaletteToColor
         shorta
@@ -644,8 +644,12 @@ TitleScreen:
         jsl     CopyTileRectBg2
 @skipIfVar04d2HasBits000F:
         dec     $04d2
+.if TitleScroll
         inc     wBG2HOFS
         dec     wBG2VOFS
+.else
+        .res    6, $ea                  ; nop, so that nothing moves
+.endif
         jmp     @loop2
 
 ; ------------------------------------------------------------------------------
@@ -667,7 +671,19 @@ ModeCursorX:
         .incbin "assets/data/bank_8f/8fa415.bin", $0012, $0006
 ; lists of the speech bubble positions
 ModeBoxPosTbl:
-        .incbin "assets/data/bank_8f/8fa415.bin", $0018, $0006
-; lists of the y of Bub. the six lists follow
+        .addr   ModeBoxPos1, ModeBoxPos2, ModeBoxPos3
+; lists of the y of Bub
 ModeCursorYTbl:
-        .incbin "assets/data/bank_8f/8fa415.bin", $001e
+        .addr   ModeCursorY1, ModeCursorY2, ModeCursorY3
+ModeBoxPos1:
+        .incbin "assets/data/bank_8f/8fa415.bin", $0024, $0008
+ModeBoxPos2:
+        .incbin "assets/data/bank_8f/8fa415.bin", $002c, $0004
+ModeBoxPos3:
+        .incbin "assets/data/bank_8f/8fa415.bin", $0030, $0004
+ModeCursorY1:
+        .incbin "assets/data/bank_8f/8fa415.bin", $0034, $0008
+ModeCursorY2:
+        .incbin "assets/data/bank_8f/8fa415.bin", $003c, $0004
+ModeCursorY3:
+        .incbin "assets/data/bank_8f/8fa415.bin", $0040

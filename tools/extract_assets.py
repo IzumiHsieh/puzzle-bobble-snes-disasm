@@ -12,6 +12,7 @@ import os
 import sys
 
 from level_codec import to_json
+from round_music import text_file as round_music_text
 from seq import COUNT, MUSIC, file_name, title, to_text as sequence_text
 from sound import boot_ram, samples as sound_samples, wav
 from spc_export import spc_file
@@ -184,6 +185,7 @@ def main():
         write_new('assets/sound/samples/%s.wav' % name, wav(pcm, rate, loop))
     write_new('assets/sound/samples/samples.txt', samples_text(streams))
 
+    write_new('assets/sound/round_music.txt', round_music_text(rom[0x4539:0x4541]).encode())
     aram = boot_ram(streams)
     for n in range(1, COUNT + 1):
         # music and effects to edit: the build reads these back

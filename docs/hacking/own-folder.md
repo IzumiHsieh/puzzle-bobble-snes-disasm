@@ -48,8 +48,28 @@ it. It can import everything in `tools`.
 That is the way to change original art, for example its colors: the script has only your changes,
 and not the art itself.
 
-It can also change `src` there. For a few lines, that is better than a copy of the whole file,
-because later changes in the project still reach the hack. `hacks/sunset/change_code.py` does that.
+## Changing the code
+
+Do not edit `src` itself for a hack: that is the original game, and every hack starts from it. Copy
+the file to the same place in your folder and edit the copy:
+
+```
+mkdir -p hacks/mine/src/game
+cp src/game/game_loop.asm hacks/mine/src/game/
+make hack HACK=mine
+```
+
+Only your hack gets the change. `make` and `make verify` still build the original game, and other
+hacks do not see it. If you already edited `src`, move the file to your folder and run
+`git checkout src`.
+
+- First look if an asset file already has what you need. `assets/title/title.txt` can stop the
+  background of the title, and `assets/sound/round_music.txt` can change the music in later
+  rounds.
+- The copy does not get later changes of the project to the same file. Compare them after an
+  update.
+- If code gets longer or shorter, everything behind it moves, and some tables do not follow. So
+  read [moving code](code.md#moving-code) first.
 
 ## Publishing
 

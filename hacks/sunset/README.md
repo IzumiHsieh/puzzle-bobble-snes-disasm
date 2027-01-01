@@ -35,14 +35,16 @@ shots in `demos.json` miss.
 | Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
 | First light | Super Drunk | `39_music_super_drunk.txt` |
 | The sun that never sets | survival | `40_music_survival.txt` |
-| Home before dark | a round is clear | `33_stage_clear.txt` |
 
-They are new and use the original instruments. The title, the menus, versus mode and the ending
+The short tune after a round is new too (`33_stage_clear.txt`). It is for drums and a small band, in
+another key, because one with the flute and the piano sounded like more of the round music.
+
+All of them use the original instruments. The title, the menus, versus mode and the ending
 still have the original music. To listen without playing, build the hack and open the files with
 the same names in `build/hacks/sunset/build/sound/spc`.
 
-The original game has one piece for all rounds. Number 31 is one that it never plays, and a small
-change to the code (`change_code.py` and `src/system/round_music.asm`) starts it from round 51 on.
+The original game has one piece for all rounds. Number 31 is one that it never plays, and
+`assets/sound/round_music.txt` starts it in round 51.
 
 ## Title screen
 
@@ -50,8 +52,8 @@ The sun goes down into the sea behind the logo, with a balloon and the lighthous
 The light on the water, the stars and the birds move. The letters and the cloud of the logo have
 new colors, and so do the drawings of Bub and Bob before the title.
 
-`draw_title.py` draws the background. `recolor.py` changes the colors, and `change_code.py` stops
-the scrolling.
+`draw_title.py` draws the background, and `recolor.py` changes the colors. `title.txt` stops the
+scrolling.
 
 ## The story in the backgrounds
 
@@ -88,7 +90,7 @@ the scrolling.
 - `demos.json` has the balls and buttons for the demos of rounds 12, 17 and 19. They were recorded
   with the [recorder](../../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
   the game. `demos.py` puts them in.
-- `change_code.py` changes a few places in the source code, for the music and the title.
+- There are no changes to the code. All of it is in assets, and in scripts that change assets.
 - `hack.py` runs the scripts when the hack is built.
 
 ## What was hard to do with the tools

@@ -14,7 +14,7 @@
 
 ; music of a normal round, a match, round 100 and survival
 RoundMusic:
-        .incbin "assets/data/bank_80/80c539.bin", $0000, $0008
+        ROUND_MUSIC_TABLE               ; from assets/sound/round_music.txt
 ; one word per block of rounds: background number + 1
 ; blocks: rounds 1-8, then seven rounds each (9-15, 16-22, ... 93-99)
 RoundBackgroundTbl:

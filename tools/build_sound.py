@@ -5,6 +5,7 @@ import glob
 import os
 import sys
 
+import round_music
 import seq
 from sample_codec import (NAMES, ROOMS, build_streams, convert, original_instruments,
                           play_rate, replace_sequences)
@@ -76,6 +77,12 @@ def main():
     streams = [first[:0x5f58], second[:0x64b0], first[0x5f58:0x75f8], second[0x64b0:0x706a]]
     for stream, room in zip(streams, ROOMS):
         assert len(stream) == room
+    path = 'assets/sound/round_music.txt'
+    try:
+        write('round_music.inc', round_music.include_file(
+            *round_music.parse(read(path).decode('utf-8'))).encode())
+    except (round_music.RoundMusicError, OSError, UnicodeDecodeError) as e:
+        sys.exit('%s: %s' % (path, e))
     new_music = edit_music(streams)
     try:
         samples, instruments, changed, notes = convert(

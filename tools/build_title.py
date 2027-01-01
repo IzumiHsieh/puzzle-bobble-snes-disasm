@@ -44,7 +44,7 @@ def main():
         background = read_background(read(path), decompress(read('assets/gfx/8ADFAD.lz')),
                                      stars[:0x1000], stars[0x1000:])
         path = 'assets/title/title.txt'
-        lines = parse_text(read(path).decode('utf-8'))
+        lines, settings = parse_text(read(path).decode('utf-8'))
     except (TitleError, TextError, OSError, UnicodeDecodeError) as e:
         sys.exit('%s: %s' % (path, e))
 
@@ -80,6 +80,8 @@ def main():
     else:
         defines += ('TitleBackArt = Gfx_8ADFAD\nTitleBackMaps = TitleStarMaps\n'
                     'TitleBackPals = TitleStarPals\n')
+    defines += 'TitleScroll = %d\nTitleIntroColor = $%04x\n' % (
+        settings['scroll'], settings['intro_color'])
     defines += 'TitleBackTiles = %d\nTitleBackSize = $%04x\n' % (size // 32, size)
     original = [menu[a - 0x9C5E:menu.index(b'\0', a - 0x9C5E)] for _, _, a in STRINGS]
     texts = [text.encode('ascii') for _, _, text in lines]

@@ -12,6 +12,7 @@
 .include "hardware.inc"
 .include "ram.inc"
 .include "globals.inc"
+.include "build/sound/round_music.inc"
 
 ; ------------------------------------------------------------------------------
 
@@ -35,3 +36,4 @@
 .include "vs_hud.asm"
 .include "cpu_player.asm"
 .include "sound_restart.asm"
+.include "round_music.asm"
