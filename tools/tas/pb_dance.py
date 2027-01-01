@@ -1,55 +1,50 @@
 #!/usr/bin/env python3
-"""Simulate the Dance glitch: the planner's CountMatchGroup colliding with the
-colour mask scan on the shared wBoardVisited, frame by frame.
+"""Simulate the Dance glitch in survival mode, frame by frame.
 
-  python3 pb_dance.py PATHS.json BOARD --ball N --frames N
-                      [--from-cell N] [--parity 0|1] [--state SCAN.json]
-                      [--out-state ...] [--out-visited ...]
+  python3 pb_dance.py PATHS.json BOARD --ball N (--cell ROW,POS | --angle N)
+                      [--player 1|2] [--parity 0|1] [--from-cell N]
+                      [--scan-frames N] [--cells "R,P R,P ..."] [--frames N]
+                      [--show-stack] [--out-state FILE] [--out-visited FILE]
 
-Each frame reproduces what the survival autoplay glitch does, in the order the
-game runs them (CpuUpdate before PlayerStateDispatch):
+BOARD is the board BEFORE the shot, and --cell (or --angle) is where the ball is
+fired. Both are needed, because the two halves of the glitch use different boards:
 
-  1. the planner scores one candidate cell: it clears the whole wBoardVisited
-     slice (ClearVisited) and floods the connected same-colour group from that
-     cell (CountMatchGroup), leaving only that group marked;
-  2. the colour mask scan then runs one 96-visit frame (MaskScanResume) over
-     that visited array, its recursion stack persisting from last frame.
+  - the planner's list of cells comes from the board before the shot. It tests its
+    angles, is frozen by turning autoplay off, and keeps that list;
+  - the color mask scan runs on the board after the shot, with the ball in place
+    (and with any balls it popped or dropped gone).
 
-Because the visited marks are wiped every frame, the parked scan refloods and
-its stack descends -- the multi-KB growth of the glitch. The scan's visited
-output is transient (re-cleared next frame); the thing that accumulates is the
-stack, reported as depth and as the stack pointer below MatchStackBase ($1BFF
-for player 1).
+Each frame then does what the game does, in the same order:
 
-The planner scores reachable cells in ascending board-word order, one per frame,
-as CpuScoreCells does; --from-cell is a 0-based index into that order -- the cell
-the planner resumes scoring on when autoplay is re-enabled, which is what the
-glitch actually controls. The default, 0, scores every reachable cell. --ball is
-the current ball it drops. Once the cells run out the planner stops clearing and
-the scan just finishes. --state is the scan's parked
-recursion stack (pb_scan.py's format); omit it to start the scan fresh with one
-MaskScanStart frame before the glitch frames. See notes/findings.md,
-"The Dance glitch".
+  1. the planner rates the next cell on its list (CpuScoreCell). It puts the ball
+     there, clears wBoardVisited and marks the connected group (CountMatchGroup),
+     then writes 0 to the cell. A ball that was already in the cell is erased, so
+     the board can change during the glitch;
+  2. the scan resumes for 96 visits. Its marks are gone, so it floods the board
+     again and its stack goes deeper.
 
-CountMatchGroup runs on the same private stack, so each frame it also
-overwrites the few shallowest frames (nearest MatchStackBase, up to its own
-flood depth) of the parked scan stack with its own abandoned frames. The tool
-models this: the scan's own recursion drives execution (visited, descent), and
-the planner's stack image is overlaid on those shallow slots for the reported
-stack -- so the final stack is the actual clobbered memory. The clobber is
-confined to the oldest/high-address end and never touches the descent, the
-marks, or the deep frames heading for the ACE target.
+The planner rates cells in ascending board-word order. --from-cell is the index of
+the first one it rates with the scan running; the cells before it are taken as rated
+before the shot. --scan-frames is how many frames the scan runs before the planner
+comes back (default 1).
 
-Checked frame-by-frame against the ROM in Snes9x. While the planner is feeding
-the glitch every frame (the stack descending toward the ACE target) the visited
-array, the stack pointer and every stack frame -- deep and clobbered alike --
-match exactly. The one thing this does not reproduce: if you stop scoring and
-let the scan drain all the way out, the ROM eventually unwinds back into the
-clobbered seed frames and executes the planner's leftover return addresses --
-the ACE path itself -- which finishes the drain a frame sooner than this static
-model. That only shows up in the final drain, never during active glitching.
+--cells replaces the planner's list. Use it when the list was built from more than
+one board: turning autoplay off in the middle of the 120 test shots keeps the
+partial list, and the rest can be tested on later boards.
+
+The stack is player 1's ($1BFF down) or player 2's ($13FF down, a solo game started
+with controller 2). The simulation ends with the frame in which the stack reaches
+$0AEB. The button masks and the planner's variables are there and below, so after that
+frame the game misbehaves or freezes. To get past them and into the demo variables, the
+stack has to do it all in that one frame. The values it leaves there are shown at the
+end (see notes/findings.md, "The Dance glitch" and "ACE").
+
+Not simulated: a ceiling drop or new row caused by the shot, and special balls.
+
+PATHS.json is from pb_paths.py. BOARD is a 256-byte dump of $7F:D200 or a text grid,
+as in pb_solver.py. ROW is 0-13 from the top, POS is 0-14 in half balls.
 """
-import argparse, json, os, importlib.util, sys
+import argparse, json, os, importlib.util
 
 _D = os.path.dirname(os.path.abspath(__file__))
 
@@ -61,147 +56,228 @@ def _load(name):
     return m
 
 
-pbm = _load('pb_match')   # shoot(), match_group(), load()
+pbm = _load('pb_match')   # shoot(), match_group(), neighbours()
 pbs = _load('pb_scan')    # load_board(), step_frame(), wordoff(), rc(), CHILD
 
+BASE = {1: 0x1BFF, 2: 0x13FF}             # MatchStackBase
+LIMIT = 0x0AEB                            # the button masks and the planner's variables are here and below
+# return address pushed by each of the six calls in MaskScanVisit
+RETADDR = (0xD738, 0xD745, 0xD752, 0xD75F, 0xD76C, 0xD779)
 
-def planner_stack_image(board_words, land, ball, ceiling=0):
-    """The frames CountMatchGroup leaves on the shared private stack.
 
-    CountMatchGroup resets S to MatchStackBase and runs MatchVisit (match.asm),
-    which floods the connected same-colour group from the candidate cell. As it
-    recurses it writes [retaddr, row, pos] frames down from the base; when it
-    returns those bytes stay, overwriting the scan's shallowest parked frames.
-    Simulating that DFS and keeping the last value written at each stack slot
-    gives the image it leaves. Returns {slot: (pos, row)}, slot 0 nearest the
-    base (outermost), one entry per stack level MatchVisit reached.
+def variables(player):
+    """The variables that matter for ACE, by address."""
+    return [('wDemoInputPtr', 0x0A94 + 2 * (player - 1)), ('wDemoRecord', 0x0A86),
+            ('wStartHeld', 0x0A72), ('wDemoMode', 0x0A6E)]
 
-    MatchVisit has no quirk cells; its bounds are pos 0..14, row ceiling..13,
-    and it only descends into same-colour, not-yet-visited cells.
-    """
-    pw = list(board_words)
-    pw[pbs.wordoff(land[0], land[1]) >> 1] = ball     # CpuScoreCell places the ball
+
+def reachable(paths, board, p):
+    """The planner's list: {word offset: angle} of the cells that angles 4-123 reach."""
+    cells = {}
+    for ang in range(4, 124):
+        _, _, land = pbm.shoot(paths, board, ang, p)
+        cells.setdefault(pbs.wordoff(*land), ang)
+    return cells
+
+
+def after_shot(board, land, ball):
+    """The board once the ball has landed, popped its group and dropped the rest.
+    board is {(row, pos): value}. Returns (new board, popped, fallen)."""
+    new = dict(board)
+    new[land] = ball
+    group = pbm.match_group(new, land, ball, 0)
+    if len(group) < 3:
+        return new, 0, 0
+    for c in group:
+        del new[c]
+    held, todo = set(), [c for c in new if c[0] == 0]
+    while todo:
+        c = todo.pop()
+        if c not in held:
+            held.add(c)
+            todo += [n for n in pbm.neighbours(c) if n in new]
+    fallen = len(new) - len(held)
+    return {c: v for c, v in new.items() if c in held}, len(group), fallen
+
+
+def planner_stack_image(words, off, ball, p):
+    """The frames CountMatchGroup leaves on the shared stack: {level: (pos, row, None)}.
+
+    It starts from the top of the stack, so it overwrites the scan's outermost frames.
+    Those are only read again if the scan unwinds all the way."""
+    row, pos = pbs.rc(off, p)
     seen, mem = set(), {}
-    st = [[land[1], land[0], -1]]                      # [pos, row, ci]; land is (row, pos)
+    st = [[pos, row, -1]]
     while st:
         top = st[-1]
         pos, row, ci = top
-        depth = len(st) - 1
         if ci == -1:
-            mem[depth] = (pos, row)                   # this frame's bytes at its slot
-            leaf = True
-            if 0 <= pos <= 14 and ceiling <= row < 14:
-                off = pbs.wordoff(row, pos)
-                if pw[off >> 1] == ball and off not in seen:
-                    seen.add(off); leaf = False
-            if leaf:
+            mem[len(st) - 1] = (pos, row, None)
+            o = pbs.wordoff(row, pos) if 0 <= pos <= 14 and 0 <= row < 14 else None
+            if o is None or words[o >> 1] != ball or o in seen:
                 st.pop()
             else:
+                seen.add(o)
                 top[2] = 0
         elif ci >= 6:
             st.pop()
         else:
             top[2] = ci + 1
             st.append([pos + pbs.CHILD[ci][0], row + pbs.CHILD[ci][1], -1])
-    return mem
+    return mem, seen
+
+
+class Dance:
+    """words: the board after the shot, as 128 words. It is modified.
+    cells: the word offsets the planner will rate, in order."""
+
+    def __init__(self, words, cells, ball, p, player=1, scan_frames=1):
+        self.words, self.cells, self.ball, self.p = words, list(cells), ball, p
+        self.base = BASE[player]
+        self.visited = bytearray(256)
+        start = ((p ^ pbs.SEED_ROW) & 1, pbs.SEED_ROW)
+        self.scan = {'stack': [[*start, -1]], 'mask': [], 'parity': p}
+        self.mem = {0: (*start, None)}
+        self.index = 0
+        self.ended = None
+        for _ in range(scan_frames):              # MaskScanStart, then plain resumes
+            info = pbs.step_frame(words, self.visited, self.scan, self.mem)
+            if info['outcome'] == 'complete':
+                self.ended = 'the scan finished before the planner came back'
+                break
+
+    def depth(self):
+        """Levels written so far, the deepest the stack has been."""
+        return max(self.mem) + 1
+
+    def lowest(self):
+        """Lowest address written so far."""
+        return self.base - 6 * self.depth() + 1
+
+    def step(self):
+        """One frame. Returns (cell offset or None, group size, erased a ball, scan info)."""
+        off, group, erased = None, 0, False
+        if self.index < len(self.cells):
+            off = self.cells[self.index]
+            self.index += 1
+            erased = self.words[off >> 1] != 0
+            self.words[off >> 1] = self.ball
+            image, marks = planner_stack_image(self.words, off, self.ball, self.p)
+            self.words[off >> 1] = 0
+            self.mem.update(image)
+            self.visited[:] = bytes(256)
+            for o in marks:
+                self.visited[o] = 1
+            group = len(marks)
+        info = pbs.step_frame(self.words, self.visited, self.scan, self.mem)
+        if self.lowest() <= LIMIT:
+            self.ended = 'the stack has overwritten variables the game is using'
+        elif info['outcome'] == 'complete':
+            self.ended = 'the scan finished'
+        return off, group, erased, info
+
+    def word(self, addr):
+        """(value, kind, level) the stack left at an even address, or None."""
+        level, part = divmod(self.base - 1 - addr, 6)
+        if level not in self.mem:
+            return None
+        pos, row, ci = self.mem[level]
+        if part == 0:
+            return pos, 'pos', level
+        if part == 2:
+            return row, 'row', level
+        return (RETADDR[ci] if ci is not None else None), 'return address', level
 
 
 def main():
+    def cell(s):
+        row, pos = (int(x) for x in s.split(','))
+        return row, pos
+
     ap = argparse.ArgumentParser()
     ap.add_argument('paths')
-    ap.add_argument('board')
-    ap.add_argument('--ball', type=int, required=True, choices=range(1, 9))
-    # the planner scores reachable cells one per frame in ascending board-word
-    # order (CpuScoreCells). --from-cell is a 0-based index into that order: the
-    # cell it resumes on when autoplay flips back on. 0 scores every cell.
-    ap.add_argument('--from-cell', type=int, default=0, metavar='N',
-                    help='0-based index into the scoring order to resume from (default 0: all cells)')
-    ap.add_argument('--frames', type=int, required=True)
+    ap.add_argument('board', help='the board before the shot')
+    ap.add_argument('--ball', type=int, required=True, choices=range(1, 9), help='the ball that is fired')
+    shot = ap.add_mutually_exclusive_group(required=True)
+    shot.add_argument('--cell', type=cell, metavar='ROW,POS', help='cell the ball lands on')
+    shot.add_argument('--angle', type=int, choices=range(4, 125), metavar='4-124', help='angle it is fired at')
+    ap.add_argument('--player', type=int, choices=(1, 2), default=1, help='whose stack (default 1)')
     ap.add_argument('--parity', type=int, choices=(0, 1), default=0)
-    ap.add_argument('--state', help='scan recursion stack to resume from (pb_scan.py state)')
-    ap.add_argument('--out-state')
+    ap.add_argument('--from-cell', type=int, default=0, metavar='N',
+                    help='index of the first cell rated with the scan running (default 0)')
+    ap.add_argument('--scan-frames', type=int, default=1, metavar='N',
+                    help='frames the scan runs before the planner comes back (default 1)')
+    ap.add_argument('--cells', type=lambda s: [cell(c) for c in s.split()], metavar='"R,P R,P ..."',
+                    help="the planner's list, if it was not built from BOARD alone")
+    ap.add_argument('--frames', type=int, help='stop after N frames (default: when the cells run out)')
+    ap.add_argument('--show-stack', action='store_true', help='print the final stack')
+    ap.add_argument('--out-state', help='write the scan state, in pb_scan.py format')
     ap.add_argument('--out-visited')
     a = ap.parse_args()
+    if a.scan_frames < 1:
+        ap.error('--scan-frames must be at least 1')
 
     paths = json.load(open(a.paths))['paths']
-    board_dict = pbm.load(a.board, a.parity)          # {(row,pos): colour} for the planner
-    board_words = pbs.load_board(a.board, a.parity)    # word array for the scan
     p = a.parity
-    BASE = 0x1BFF                                      # player-1 private stack base
+    words = pbs.load_board(a.board, p)
+    before = {pbs.rc(2 * i, p): w for i, w in enumerate(words) if w}
 
-    # Enumeration finds the distinct reachable cells: it tries angles 4..123
-    # (CpuEnumerateAngles, one angle/frame, not 124) and keeps the cells they
-    # land on. Scoring (CpuScoreCells) then walks those cells one per frame in
-    # ascending board-word order.
-    reach = set()
-    for ang in range(4, 124):
-        _, _, land = pbm.shoot(paths, board_dict, ang, p)
-        reach.add(pbs.wordoff(land[0], land[1]))
-    order = sorted(reach)                                # the scoring order
-    if not 0 <= a.from_cell <= len(order):
-        ap.error(f'--from-cell must be 0..{len(order)} for this board '
-                 f'({len(order)} reachable cells)')
-    candidates = order[a.from_cell:]                     # resume scoring from this cell
-
-    # scan state: resume from --state, or start fresh (one MaskScanStart frame).
-    # clobber = {slot: (pos,row)} left by the planner on the shared stack's
-    # shallowest frames; it persists until the scan unwinds past those slots.
-    visited = bytearray(256)
-    if a.state:
-        scan = json.load(open(a.state))
-        scan.setdefault('mask', [])
-        scan.setdefault('parity', p)
-        clobber = {int(k): tuple(v) for k, v in scan.get('clobber', {}).items()}
+    reach = reachable(paths, before, p)
+    if a.angle is not None:
+        land = tuple(pbm.shoot(paths, before, a.angle, p)[2])
+        angle = a.angle
     else:
-        scan = {'stack': [[(p ^ 11) & 1, 11, -1]], 'mask': [], 'parity': p}
-        clobber = {}
-        pbs.step_frame(board_words, visited, scan)     # MaskScanStart parks the stack
+        land = a.cell
+        angle = reach.get(pbs.wordoff(*land)) if pbs.rc(pbs.wordoff(*land), p) == land else None
+        if angle is None:
+            ap.error(f'no angle reaches {land}. Reachable: '
+                     + ' '.join('%d,%d' % pbs.rc(o, p) for o in sorted(reach)))
+    for c in a.cells or []:
+        if not (0 <= c[0] < 14 and 0 <= c[1] < 15 and pbs.rc(pbs.wordoff(*c), p) == c):
+            ap.error(f'--cells: {c} is not a cell of this board (check --parity)')
+    order = sorted({pbs.wordoff(*c) for c in a.cells} if a.cells else reach)
+    if not 0 <= a.from_cell < len(order):
+        ap.error(f'--from-cell must be 0-{len(order) - 1}: the list has {len(order)} cells')
 
-    start_cell = pbs.rc(candidates[0], p) if candidates else None
-    print(f"parity {p}  ball {a.ball}  from cell #{a.from_cell} ({start_cell})  "
-          f"{len(candidates)} of {len(order)} reachable cells to score")
-    print("frame | planner cell      grp | scan: visits yield  depth   SP     newly  clob")
-    for f in range(a.frames):
-        if f < len(candidates):
-            off = candidates[f]
-            land = pbs.rc(off, p)
-            placed = dict(board_dict); placed[land] = a.ball
-            group = pbm.match_group(placed, land, a.ball, 0)
-            visited = bytearray(256)                   # ClearVisited
-            for (r, h) in group:
-                visited[pbs.wordoff(r, h)] = 1          # CountMatchGroup marks the group
-            for slot, pr in planner_stack_image(board_words, land, a.ball).items():
-                clobber[slot] = pr                      # ...and overwrites shallow scan frames
-            cell_s, grp_s = str(land), len(group)
-        else:
-            cell_s, grp_s = '(scoring done)', 0         # planner idle: no clear, no clobber
+    after, popped, fallen = after_shot(before, land, a.ball)
+    words = [0] * 128
+    for c, v in after.items():
+        words[pbs.wordoff(*c) >> 1] = v
+    what = f'pops {popped}, {fallen} fall' if popped else 'sticks'
+    print(f'player {a.player}  parity {p}  ball {a.ball} at angle {angle} lands on {land}: {what}')
+    print(f'planner: {len(order)} cells{" (given)" if a.cells else " from the board before the shot"}, '
+          f'{len(order) - a.from_cell} to rate')
 
-        info = pbs.step_frame(board_words, visited, scan)
-        depth = info['depth']
-        sp = BASE - 6 * depth
-        nclob = sum(1 for s in clobber if s < depth)
-        print(f"{f:5} | {cell_s:15} {grp_s:3} |  {info['bodies']:4}  {info['outcome']:8} "
-              f"{depth:4}  ${sp:04X}  {info['newly_marked']:4}  {nclob:4}")
-        if info['outcome'] == 'complete':
-            print("scan completed"); break
+    d = Dance(words, order[a.from_cell:], a.ball, p, a.player, a.scan_frames)
+    print(f'scan: {a.scan_frames} frame(s) alone, {len(d.scan["stack"])} levels deep\n')
+    print('frame  planner cell  group   scan      levels    SP')
+    f = 0
+    while not d.ended and (f < a.frames if a.frames is not None else d.index < len(d.cells)):
+        off, group, erased, info = d.step()
+        name = '%d,%d' % pbs.rc(off, p) if off is not None else '(done)'
+        print(f'{f:5}  {name:12}  {group:5}   {info["outcome"]:8}  {info["depth"]:6}   '
+              f'${d.base - 6 * info["depth"]:04X}{"   erased a ball" if erased else ""}')
+        f += 1
+    print(f'\nended: {d.ended or "no cells left to rate" if d.index >= len(d.cells) else d.ended or "frame limit"}')
+    print(f'lowest address written: ${d.lowest():04X} ({d.depth()} levels)')
 
-    # reported stack: the scan's own frames with the planner's clobber overlaid
-    # on the shallow (near-base) slots -- this is the actual stack memory.
-    reported = [list(fr) for fr in scan['stack']]
-    for slot, (pos, row) in clobber.items():
-        if slot < len(reported):
-            reported[slot][0], reported[slot][1] = pos, row
-    print(f"\nfinal stack: {len(reported)} frames, "
-          f"{sum(1 for s in clobber if s < len(reported))} clobbered by the planner "
-          f"(nearest the base). innermost first:")
-    for pos, row, ci in reversed(reported):
-        print(f"   ({row:2},{pos:3})  ci={ci}")
+    found = [(n, addr, d.word(addr)) for n, addr in variables(a.player)]
+    if any(w for _, _, w in found):
+        print('\nleft in the demo variables:')
+        for n, addr, w in found:
+            if w:
+                v = '?' if w[0] is None else f'${w[0]:04X}' if w[0] > 255 else str(w[0])
+                print(f'  {n:14} ${addr:04X} = {v:6} ({w[1]}, level {w[2]})')
 
-    scan['clobber'] = {str(k): list(v) for k, v in clobber.items()}
+    if a.show_stack:
+        print('\nstack, innermost first (ci = next neighbor to visit):')
+        for level in range(len(d.scan['stack']) - 1, -1, -1):
+            pos, row, _ = d.mem[level]
+            print(f'  {level:4}  ({row:2},{pos:3})  ci={d.scan["stack"][level][2]}')
     if a.out_state:
-        json.dump(scan, open(a.out_state, 'w'))
+        json.dump(d.scan, open(a.out_state, 'w'))
     if a.out_visited:
-        open(a.out_visited, 'wb').write(bytes(visited))
+        open(a.out_visited, 'wb').write(bytes(d.visited))
 
 
 if __name__ == '__main__':

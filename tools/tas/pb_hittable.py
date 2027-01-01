@@ -4,22 +4,26 @@
   python3 pb_hittable.py PATHS.json BOARD [--parity 0|1]        # report one board
   python3 pb_hittable.py PATHS.json --search [--score spots|depth]
                          [--iters N] [--restarts R] [--seed S] [--max-rows R]
-                         [--parity 0|1] [--out board.bin]
+                         [--parity 0|1] [--player 1|2] [--out board.bin]
 
 A "hittable cell" (a *spot*) is a distinct cell some aiming angle can land the
 ball on -- one entry of the planner's reachable-cell list (wCpuAngleByCell /
-wCpuCellList; see notes/findings.md, "Two passes"). The planner scores one spot
-per frame, and in the Dance glitch each scored spot is one more frame the colour
-mask scan descends the shared stack, so **the spot count is what paces the
-descent toward the ACE target `$0AC0`** -- not the size or fullness of the board.
-A full board (the survival start has 7 spots) or an empty one (~8) are both poor;
-a sparse, craggy board catches shots at many depths and has far more.
+wCpuCellList; see notes/findings.md, "Two passes"). The planner rates one spot
+per frame, and in the Dance glitch each rated spot is one more frame the color
+mask scan goes deeper, so **the spot count is what paces the descent** -- not the
+size or fullness of the board. A full board (the survival start has 7 spots) or an
+empty one (~8) are both poor; a sparse, craggy board catches shots at many depths
+and has far more.
 
-Count mode prints the spot count and a grid with the hittable cells marked.
-Search mode hill-climbs (simulated annealing) over connected boards -- after each
-toggle it drops any cell no longer attached to the ceiling, exactly as the game
-does -- and writes the best board found as a 256-byte wBoard dump that pb_dance
-and the other tools read.
+The depth also depends on the shot that is fired: the spots come from the board
+before it, and the scan runs on the board after it (see pb_dance.py). So depth is
+given for a board and a shot. The ball is taken to stick without popping anything.
+
+Count mode prints the spot count, the shot that goes deepest, and a grid with the
+hittable cells marked. Search mode hill-climbs (simulated annealing) over connected
+boards -- after each toggle it drops any cell no longer attached to the ceiling,
+exactly as the game does -- and, for depth, over the shot too. It writes the best
+board found as a 256-byte wBoard dump that pb_dance and the other tools read.
 
 BOARD is a 256-byte dump of $7F:D200, or a text grid as used by pb_scan.py.
 """
@@ -37,6 +41,7 @@ def _load(name):
 
 pbm = _load('pb_match')   # shoot()
 pbs = _load('pb_scan')    # wordoff(), rc()
+pbd = _load('pb_dance')   # Dance, BASE, LIMIT
 
 NEIGHBOURS = [(-1, -1), (-1, 1), (0, -2), (0, 2), (1, -1), (1, 1)]   # hex 6-neighbourhood
 ROWS = 14                                                            # playfield rows 0..13
@@ -52,40 +57,26 @@ def hittable(occ, paths, p):
     return spots
 
 
-def dance_depth(occ, paths, p):
-    """Deepest stack the Dance glitch reaches on this board (occupancy only).
+def dance_depth(occ, spots, shot, p, player):
+    """Levels the Dance glitch puts on the stack, for a board and the cell the ball
+    lands on (a word offset from spots). Colors do not matter as long as nothing pops,
+    so every ball gets a value that is not the fired ball's.
 
-    Runs the glitch like pb_dance: each reachable cell scored in turn clears the
-    visited slice and the parked scan refloods it a little deeper. The depth is
-    independent of colour -- the match-group marks land on occupied cells, which
-    are scan leaves -- so this scores occupancy alone (checked: all-same, random
-    and absent-ball colourings give the same depth). Returns the max frame depth
-    (stack pointer = $1BFF - 6*depth).
-
-    This does NOT model the real planner self-disable: once the stack passes
-    wCpuPlanState ($0AC0) the game overwrites it with a (usually negative) stack
-    value and CpuUpdate stops calling the planner, so the real descent halts
-    around there (see findings "How deep it goes"). A returned depth past ~735
-    ($0AC0) therefore means "reaches the ACE target with margin", not a literal
-    final SP -- which is exactly the condition a Dance board wants.
-    """
-    spots = sorted(hittable(occ, paths, p))
+    The simulation stops with the frame that reaches pbd.LIMIT, as in pb_dance.py. That
+    frame can still go far past it, which is how the demo variables are reached."""
     words = [0] * 128
-    for (r, h) in occ:
-        words[pbs.wordoff(r, h) >> 1] = 3
-    visited = bytearray(256)
-    scan = {'stack': [[(p ^ 11) & 1, 11, -1]], 'mask': [], 'parity': p}
-    pbs.step_frame(words, visited, scan)                # MaskScanStart parks the stack
-    maxd = 0
-    for f in range(len(spots) + 40):
-        if f < len(spots):
-            visited = bytearray(256)                    # ClearVisited
-            visited[spots[f]] = 1                       # size-1 match group (colour-free)
-        info = pbs.step_frame(words, visited, scan)
-        maxd = max(maxd, info['depth'])
-        if info['outcome'] == 'complete':
-            break
-    return maxd
+    for c in occ:
+        words[pbs.wordoff(*c) >> 1] = 3
+    words[shot >> 1] = 1
+    d = pbd.Dance(words, sorted(spots), 1, p, player)
+    while not d.ended and d.index < len(d.cells):
+        d.step()
+    return d.depth()
+
+
+def usable(spots):
+    """The spots that do not lose the round (row 11 and below is past the line)."""
+    return sorted(o for o in spots if o >> 4 <= 10)
 
 
 def attached(occ):
@@ -143,13 +134,15 @@ def grid(occ, p, spots=None):
 
 
 def search(paths, p, iters, restarts, seed, max_rows, objective, hot):
-    """Simulated annealing for a connected board that maximises `objective(occ)`.
+    """Simulated annealing for a connected board that maximises `objective(occ, pick)`.
 
-    `objective` returns the score to maximise (spot count or dance depth); `hot`
-    is the starting temperature, scaled to the objective's range.
+    `objective` returns the score to maximise (spot count or dance depth); `pick`, from
+    0 to 1, chooses the shot among the board's spots. `hot` is the starting temperature,
+    scaled to the objective's range. Returns (board, pick, score).
     """
     rng = random.Random(seed)
     sites = [(r, h) for r in range(max_rows) for h in range(15) if h % 2 == (r ^ p) & 1]
+    best_pick = 0
     best_occ, best_n = set(), -1
     for _ in range(restarts):
         occ = set()
@@ -158,7 +151,8 @@ def search(paths, p, iters, restarts, seed, max_rows, objective, hot):
                 if h % 2 == (r ^ p) & 1 and rng.random() < 0.15:
                     occ.add((r, h))
         occ = attached(occ)
-        cur = objective(occ) if occ else 0
+        pick = rng.random()
+        cur = objective(occ, pick) if occ else 0
         for it in range(iters):
             temp = hot * (1 - it / iters) + 1e-3          # cooling schedule
             cand = set(occ)
@@ -168,12 +162,13 @@ def search(paths, p, iters, restarts, seed, max_rows, objective, hot):
             cand = attached(cand)                          # drop floaters, like the game
             if not cand:
                 continue
-            n = objective(cand)
+            new = rng.random() if rng.random() < 0.3 else pick
+            n = objective(cand, new)
             if n >= cur or rng.random() < math.exp((n - cur) / temp):
-                occ, cur = cand, n
+                occ, pick, cur = cand, new, n
             if cur > best_n:
-                best_occ, best_n = set(occ), cur
-    return best_occ, best_n
+                best_occ, best_pick, best_n = set(occ), pick, cur
+    return best_occ, best_pick, best_n
 
 
 def main():
@@ -182,6 +177,8 @@ def main():
     ap.add_argument('paths')
     ap.add_argument('board', nargs='?', help='board to count (omit with --search)')
     ap.add_argument('--parity', type=int, choices=(0, 1), default=0)
+    ap.add_argument('--player', type=int, choices=(1, 2), default=1,
+                    help='whose stack, for the depth (default 1)')
     ap.add_argument('--search', action='store_true', help='search for a maximal board')
     ap.add_argument('--score', choices=('spots', 'depth'), default='spots',
                     help="what to maximise: hittable-cell count, or Dance descent depth")
@@ -193,24 +190,41 @@ def main():
     a = ap.parse_args()
     paths = json.load(open(a.paths))['paths']
     p = a.parity
-    BASE, TARGET = 0x1BFF, 0x0AC0                        # stack base, ACE target
+    mode = 0x0A6E                                        # wDemoMode, what ACE has to reach
 
-    def report(occ):
+    def shot_of(spots, pick):
+        u = usable(spots)
+        return u[min(int(pick * len(u)), len(u) - 1)] if u else None
+
+    def depth_of(occ, pick):
         spots = hittable(occ, paths, p)
-        depth = dance_depth(occ, paths, p)
-        sp = BASE - 6 * depth
-        note = 'crosses $0AC0' if sp <= TARGET else f'{sp - TARGET} short of $0AC0'
-        print(f'{len(spots)} hittable cells, {len(occ)} balls, '
-              f'Dance depth {depth} (SP ${sp:04X}, {note}), parity {p}')
+        shot = shot_of(spots, pick)
+        return dance_depth(occ, spots, shot, p, a.player) if shot is not None else 0
+
+    def report(occ, pick=None):
+        spots = hittable(occ, paths, p)
+        print(f'{len(spots)} hittable cells, {len(occ)} balls, parity {p}')
+        shots = usable(spots) if pick is None else [shot_of(spots, pick)]
+        if shots and shots[0] is not None:
+            depth, shot = max((dance_depth(occ, spots, o, p, a.player), -o) for o in shots)
+            low = pbd.BASE[a.player] - 6 * depth + 1
+            if low <= mode:
+                note = 'reaches wDemoMode'
+            elif low <= pbd.LIMIT:
+                note = f'stops between ${pbd.LIMIT:04X} and wDemoMode'
+            else:
+                note = f'{low - pbd.LIMIT} bytes above ${pbd.LIMIT:04X}'
+            print(f'deepest Dance, player {a.player}: fire at %d,%d: {depth} levels, '
+                  f'down to ${low:04X} ({note})' % pbs.rc(-shot, p))
         print(grid(occ, p, spots))
 
     if a.search:
-        objective = ((lambda occ: dance_depth(occ, paths, p)) if a.score == 'depth'
-                     else (lambda occ: len(hittable(occ, paths, p))))
+        objective = (depth_of if a.score == 'depth'
+                     else (lambda occ, pick: len(hittable(occ, paths, p))))
         hot = 40.0 if a.score == 'depth' else 1.5        # temperature for the score's range
-        occ, n = search(paths, p, a.iters, a.restarts, a.seed, a.max_rows, objective, hot)
+        occ, pick, n = search(paths, p, a.iters, a.restarts, a.seed, a.max_rows, objective, hot)
         print(f'best by {a.score}:')
-        report(occ)
+        report(occ, pick if a.score == 'depth' else None)
         if a.out:
             open(a.out, 'wb').write(to_bytes(occ, p, random.Random(a.seed)))
             print(f'-> {a.out}')

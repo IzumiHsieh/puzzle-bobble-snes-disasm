@@ -92,8 +92,12 @@ def enter(pos, row, board, visited, mask):
     return 'stop'
 
 
-def step_frame(board, visited, state):
-    """Advance the scan by one 96-visit frame. Mutates visited and state."""
+def step_frame(board, visited, state, mem=None):
+    """Advance the scan by one 96-visit frame. Mutates visited and state.
+
+    mem, if given, records what is written to the stack: {level: (pos, row, ci)},
+    ci being the child whose call pushed it. Entries stay after the call returns,
+    like the bytes in RAM."""
     stack = state['stack']
     mask = set(state['mask'])
     budget = bodies = 0
@@ -118,6 +122,8 @@ def step_frame(board, visited, state):
             cp, cr = pos + CHILD[ci][0], row + CHILD[ci][1]
             top[2] = ci + 1              # parent resumes at the next child after this returns
             stack.append([cp, cr, -1])   # dispatch child ci (push its args; jsr)
+            if mem is not None:
+                mem[len(stack) - 1] = (cp, cr, ci)
     state['stack'] = stack
     state['mask'] = sorted(mask)
     marked_after = sum(1 for i in range(0, 256, 2) if visited[i] or visited[i + 1])
