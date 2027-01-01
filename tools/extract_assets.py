@@ -13,6 +13,7 @@ from spc_export import spc_file
 from title_codec import logo_png, text_file as title_text
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
+from graphics_codec import RomData, pictures
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 from text_codec import font_sheet, text_file
 from tutorial_codec import Tutorial, sheet as tutorial_sheet, text_file as tutorial_text
@@ -116,6 +117,10 @@ def main():
     # round backgrounds in color, put together from the tables the game uses
     for index in range(16):
         write_new('assets/gfx/backgrounds/bg%02d.png' % index, background_png(rom, index))
+
+    # sprites, bubbles and backgrounds to edit: the build reads these back
+    for name, png in pictures(RomData(rom)):
+        write_new('assets/graphics/%s.png' % name, png)
 
     # the things on the board
     write_new('assets/gfx/playfield/bubbles.png', bubbles_png(rom))

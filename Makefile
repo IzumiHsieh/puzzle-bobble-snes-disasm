@@ -39,8 +39,10 @@ LEVEL_DATA := $(BUILD_DIR)/levels/level_data.bin
 CREDITS_STAMP := $(BUILD_DIR)/credits/.built
 # title screen, converted from assets/title
 TITLE_STAMP := $(BUILD_DIR)/title/.built
+# sprites, bubbles and backgrounds, converted from assets/graphics
+GRAPHICS_STAMP := $(BUILD_DIR)/graphics/.built
 
-.PHONY: all rip text tutorial levels credits title verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title graphics verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -79,6 +81,7 @@ $(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA) $(CREDITS_STAMP)
 $(OBJ_DIR)/menu.o: $(CREDITS_STAMP) $(TITLE_STAMP)
 $(OBJ_DIR)/data.o: $(TITLE_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/system.o $(OBJ_DIR)/demo.o: $(TUTORIAL_STAMP)
+$(OBJ_DIR)/data.o $(OBJ_DIR)/game.o $(OBJ_DIR)/menu.o: $(GRAPHICS_STAMP)
 
 # -----------------------------------------------------------------------------
 # menu text and font
@@ -133,6 +136,17 @@ $(TITLE_STAMP): $(RIP_STAMP) $(wildcard assets/title/*) tools/build_title.py \
 	@touch $@
 
 # -----------------------------------------------------------------------------
+# graphics
+# -----------------------------------------------------------------------------
+
+graphics: $(GRAPHICS_STAMP)
+
+$(GRAPHICS_STAMP): $(RIP_STAMP) $(wildcard assets/graphics/*.png assets/graphics/*/*.png) \
+		tools/build_graphics.py tools/graphics_codec.py tools/text_codec.py
+	$(PYTHON) tools/build_graphics.py
+	@touch $@
+
+# -----------------------------------------------------------------------------
 # data extraction
 # -----------------------------------------------------------------------------
 
@@ -143,7 +157,7 @@ rip:
 $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
 		tools/text_codec.py tools/level_codec.py \
 		tools/seq.py tools/sound.py tools/spc_export.py tools/credits_codec.py tools/title_codec.py \
-		tools/tutorial_codec.py $(wildcard tools/text/*)
+		tools/tutorial_codec.py tools/graphics_codec.py $(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 
 # -----------------------------------------------------------------------------

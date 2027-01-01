@@ -14,8 +14,7 @@
 
 ; compressed graphics: speech bubble of the menus
 ; 62 bytes, 192 unpacked. preview: assets/gfx/8E8000.png
-Gfx_8E8000:
-        .incbin "assets/gfx/8E8000.lz"
+        packed_gfx Gfx_8E8000, "8E8000"
 ; its tilemaps, see MenuBoxTbl
 MenuBoxMaps:
         .incbin "assets/data/bank_8e/8e8000.bin", $003e, $0378
@@ -29,16 +28,14 @@ TitleLogoPalette:
         .incbin "build/title/logo_palette.bin"
 ; compressed graphics: outline art
 ; 3641 bytes, 3744 unpacked. preview: assets/gfx/8EA253.png
-Gfx_8EA253:
-        .incbin "assets/gfx/8EA253.lz"
+        packed_gfx Gfx_8EA253, "8EA253"
 CurtainMap:
         .incbin "assets/data/bank_8e/8e8000.bin", $308c, $0700
 CurtainPal:
         .incbin "assets/data/bank_8e/8e8000.bin", $378c, $0020
 ; compressed graphics: scenery
 ; 941 bytes, 1632 unpacked. preview: assets/gfx/8EB7AC.png
-Gfx_8EB7AC:
-        .incbin "assets/gfx/8EB7AC.lz"
+        packed_gfx Gfx_8EB7AC, "8EB7AC"
 NightHouseMap:
         .incbin "assets/data/bank_8e/8e8000.bin", $3b59, $0150
 NightStarsMap:
@@ -56,3 +53,6 @@ NightHouseDarkPal:
         .include "build/title/overflow.inc"
 ; tutorial text that no longer fits bank $82
         .include "build/tutorial/overflow.inc"
+; and edited graphics
+GfxSlot_end_8E:
+        .incbin "build/graphics/end_8E.bin"

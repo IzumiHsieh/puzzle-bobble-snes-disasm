@@ -14,8 +14,7 @@
 
 ; compressed graphics: character portraits
 ; 18408 bytes, 22720 unpacked. preview: assets/gfx/8D8000.png
-Gfx_8D8000:
-        .incbin "assets/gfx/8D8000.lz"
+        packed_gfx Gfx_8D8000, "8D8000"
 ; tilemaps of the portraits, 32 pictures of 8x8 tiles
 PortraitMaps:
         .incbin "assets/data/bank_8d/8d8000.bin", $47e8, $1000
@@ -24,8 +23,7 @@ PortraitPals:
         .incbin "assets/data/bank_8d/8d8000.bin", $57e8, $0180
 ; compressed graphics: characters and large lettering
 ; 4935 bytes, 7168 unpacked. preview: assets/gfx/8DD968.png
-Gfx_8DD968:
-        .incbin "assets/gfx/8DD968.lz"
+        packed_gfx Gfx_8DD968, "8DD968"
 DustPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6caf, $000a
 EndingBubPal:
@@ -42,22 +40,19 @@ BookMonsterPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6d5d, $0020
 ; compressed graphics: font
 ; 1414 bytes, 1536 unpacked. preview: assets/gfx/8DED7D.png
-Gfx_8DED7D:
-        .incbin "assets/gfx/8DED7D.lz"
+        packed_gfx Gfx_8DED7D, "8DED7D"
 AsciiFontPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7303, $0008
 CreditsTextPals:
         .incbin "assets/data/bank_8d/8d8000.bin", $730b, $0018
 ; compressed graphics: "VS." lettering
 ; 357 bytes, 1024 unpacked. preview: assets/gfx/8DF323.png
-Gfx_8DF323:
-        .incbin "assets/gfx/8DF323.lz"
+        packed_gfx Gfx_8DF323, "8DF323"
 VersusLetteringPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7488, $0020
 ; compressed graphics: large lettering
 ; 1369 bytes, 1600 unpacked. preview: assets/gfx/8DF4A8.png
-Gfx_8DF4A8:
-        .incbin "assets/gfx/8DF4A8.lz"
+        packed_gfx Gfx_8DF4A8, "8DF4A8"
 ContinueMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a01, $0048
 GoodNightMap:
@@ -66,3 +61,6 @@ GameOverMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a95, $0090
 LetteringPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7b25
+; unused space, holds edited graphics that outgrow their place
+GfxSlot_end_8D:
+        .incbin "build/graphics/end_8D.bin"

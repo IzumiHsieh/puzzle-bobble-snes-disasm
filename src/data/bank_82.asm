@@ -12,12 +12,11 @@
 
 ; $828000-$82FFFF (32768 bytes, trailing $ff padding is trimmed)
 
-BgTiles_828000:
-        .incbin "assets/gfx/828000.lz"
+        packed_gfx BgTiles_828000, "828000"
 BgMap_828495:
-        .incbin "assets/gfx/828495.map"
+        .incbin "build/graphics/828495.bin"
 BgPal_828B95:
-        .incbin "assets/gfx/828B95.pal"
+        .incbin "build/graphics/828B95.bin"
         .incbin "assets/data/bank_82/828000.bin", $0bd5, $035a
 SignMaps:
         .incbin "assets/data/bank_82/828000.bin", $0f2f, $0002
@@ -26,36 +25,32 @@ SignMaps:
         .incbin "assets/data/bank_82/828000.bin", $0f59, $0c12
 ; compressed graphics: large lettering
 ; 1588 bytes, 2560 unpacked. preview: assets/gfx/829B6B.png
-Gfx_829B6B:
-        .incbin "assets/gfx/829B6B.lz"
+        packed_gfx Gfx_829B6B, "829B6B"
 ResultTextPal:
         .incbin "assets/data/bank_82/828000.bin", $219f, $0020
 ; compressed graphics: large lettering
 ; 1109 bytes, 2048 unpacked. preview: assets/gfx/82A1BF.png
-Gfx_82A1BF:
-        .incbin "assets/gfx/82A1BF.lz"
+        packed_gfx Gfx_82A1BF, "82A1BF"
 DrawTextPal:
         .incbin "assets/data/bank_82/828000.bin", $2614, $0020
 ; compressed graphics: sprites: characters, balls, effects, HURRY, PAUSE
 ; 11467 bytes, 16384 unpacked. preview: assets/gfx/82A634.png
-Gfx_82A634:
-        .incbin "assets/gfx/82A634.lz"
+        packed_gfx Gfx_82A634, "82A634"
 FallingMonsterPals:
         .incbin "assets/data/bank_82/828000.bin", $52ff, $0080
 ; palette
 ObjPal4:
-        .incbin "assets/gfx/82D37F.pal"
+        .incbin "build/graphics/82D37F.bin"
 ; palette
 ObjPalBub:
-        .incbin "assets/gfx/82D39F.pal"
+        .incbin "build/graphics/82D39F.bin"
 ; palette
 ObjPal7:
-        .incbin "assets/gfx/82D3BF.pal"
+        .incbin "build/graphics/82D3BF.bin"
         .incbin "assets/data/bank_82/828000.bin", $53df, $0266
 ; compressed graphics: lever and button of the tutorial
 ; 1001 bytes, 1536 unpacked ($480 are loaded). preview: assets/gfx/82D645.png
-Gfx_82D645:
-        .incbin "assets/gfx/82D645.lz"
+        packed_gfx Gfx_82D645, "82D645"
 ; palette of the lever and button
 TutorialObjPal:
         .incbin "assets/data/bank_82/828000.bin", $5a2e, $0020
@@ -69,11 +64,14 @@ TutorialTextPal:
         .incbin "assets/data/bank_82/828000.bin", $7333, $0006
 ; compressed graphics: characters
 ; 2787 bytes, 4096 unpacked. preview: assets/gfx/82F339.png
-BossGfx:
-        .incbin "assets/gfx/82F339.lz"
+        packed_gfx BossGfx, "82F339"
 ; colors of Super Drunk
 BossPal:
-        .incbin "assets/data/bank_82/828000.bin", $7e1c, $0040
+        .incbin "build/graphics/82FE1C.bin"
 ; and after the last hit
 BossBluePal:
-        .incbin "assets/data/bank_82/828000.bin", $7e5c, $00b0
+        .incbin "build/graphics/82FE5C.bin"
+        .incbin "assets/data/bank_82/828000.bin", $7e7c, $0090
+; unused space, holds edited graphics that outgrow their place
+GfxSlot_end_82:
+        .incbin "build/graphics/end_82.bin"

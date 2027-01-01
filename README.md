@@ -70,8 +70,9 @@ with a list of the regions that differ if it is another version.
 
 Compressed graphics are listed in `tools/gfx_list.json`, labeled `Gfx_` in
 `src/data`, and unpacked by `DecompressGfx`. `make rip` writes each one to
-`assets/gfx` as the stream the build includes (`.lz`) and a grayscale preview
-(`.png`). Editing a preview does not change the build.
+`assets/gfx` as the original stream (`.lz`) and a grayscale preview (`.png`).
+Everything in `assets/gfx` is only to look at. The pictures to edit are in
+`assets/graphics` (see [below](#editing-sprites-and-backgrounds)).
 
 ## Editing the Menu Text and Font
 
@@ -171,6 +172,62 @@ are not stored.
   checks for falling balls. The build warns about them.
 - The number of levels is fixed. Back up your file: `assets` is not tracked.
 
+## Editing Sprites and Backgrounds
+
+`make rip` writes pictures to `assets/graphics`, and `make` builds the graphics from
+them. Unedited, they give the original ROM. Keep the size of every picture.
+
+| Picture | Contents |
+|---|---|
+| `backgrounds/bg00.png` to `bg15.png` | what is behind the board |
+| `backgrounds/two_boards.png` | the same for two players |
+| `boxes/box00.png` to `box13.png` | frame of the board, ceiling, side pillars, floor |
+| `boxes/launcher.png` | the launcher and its wheel |
+| `bubbles.png` | bubbles on the board: the 8 colors, fire, thunder, water, Super Drunk |
+| `sprites/common.png` | Bub and Bob, flying and falling bubbles, popping, effects |
+| `sprites/bub_results.png` | Bub and Bob when they win or lose |
+| `sprites/opponent01.png` to `opponent10.png`, `super_drunk.png` | the computer's characters |
+| `sprites/arrow.png` | the arrow, from straight up to the side |
+| `other/*.png` | menus, title, intro and endings, in gray |
+
+Backgrounds by round: 1-8 `bg00`, 9-15 `bg04`, 16-22 `bg02`, 23-29 `bg03`, 30-36 `bg08`,
+37-43 `bg05`, 44-50 `bg07`, 51-57 `bg12`, 58-64 `bg09`, 65-71 `bg11`, 72-78 `bg10`,
+79-85 `bg14`, 86-92 `bg06`, 93-99 `bg01`, 100 `bg13`, survival `bg15`. The box has the same
+number, but `bg14` uses `box11` and `bg15` uses `box05`. With two boards it is `box00`
+against the computer and `box04` for two players.
+
+**Backgrounds** can be drawn freely, with new colors:
+
+- Each 8x8 square (on the 8 pixel grid) can use 3 colors and the background color, which is
+  the same for the whole picture. Turn off anti-aliasing when drawing.
+- At most 7 different sets of 3 colors: 5 in `bg00` and `bg01`, 6 in `bg02`, 4 in `bg15`.
+- At most 112 different squares: 84 in `two_boards`, 73 in `bg01` and `bg02`. Equal and
+  mirrored ones count once, also in other colors.
+- `bg01` and `bg02` scroll, and the ending shows them too. `bg12` holds the four steps of
+  the turning gears, 64 lines each. The top line of the others is not visible.
+- The darker area inside the board is part of the picture, so draw it too if you want it.
+
+**The other pictures** are tiles in the order of the ROM:
+
+- Magenta (or a transparent pixel) is see-through. Gray areas are not used.
+- The squares on top are the colors. Draw with the ones the sprite already has. Any other
+  color becomes the nearest one, and the build says how many pixels that affects.
+- To change a color everywhere, fill its square on top. The drawing below can keep
+  the old color. `launcher.png`, `bub_results.png` and `arrow.png` borrow their colors
+  from another picture, and the build says which.
+- Many sprites come in several colors (Bob is Bub with other colors), but are drawn once.
+
+Things to know:
+
+- A bubble is drawn twice: in `bubbles.png` for the board, and in `sprites/common.png` for
+  the launcher, in flight and when it falls. All bubbles in `bubbles.png` need the same
+  outline, because the game stores only one.
+- The pictures in `other` show which tiles there are, not how the game puts them together.
+  Magenta is color number 0, and the grays are 1 (darkest) to 15 (white).
+- Graphics that outgrow their place move to unused space in other banks. There is about
+  22 KB of it, shared with the other edits described here. The largest piece is 15 KB.
+- Back up your pictures: `assets` is not tracked.
+
 ## Editing the Credits
 
 `make rip` writes `assets/credits/credits.txt`, and `make` builds the credits
@@ -208,8 +265,8 @@ Unedited, they give the original ROM.
 - `title.txt`: `PUSH START` and the two copyright lines, each with its screen
   row and column.
 
-The dragons, stars, background and the hand-drawn intro before the logo are not
-covered. The credits keep their own copy of the copyright lines.
+The dragons, stars and the hand-drawn intro before the logo are in
+`assets/graphics/other`. The credits keep their own copy of the copyright lines.
 
 ## Sound
 

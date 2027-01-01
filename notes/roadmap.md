@@ -32,6 +32,6 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
 
 ## 4. ROM hacking (optional)
 
-- [ ] Build edited sprites and backgrounds back into the ROM
+- [x] Build edited sprites and backgrounds back into the ROM
 - [ ] Build edited music and samples back into the ROM
 - [x] Editable tutorial text
