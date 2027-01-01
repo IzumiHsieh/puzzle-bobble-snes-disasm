@@ -180,6 +180,11 @@ from the board parity:
         sta     $bc             ; pos = (wRowParity ^ 11) & 1
 ```
 
+The `and` keeps only bit 0, so **the seed's pos can only be 0 or 1**: 1 when `wRowParity` is 0, and 0
+when it is 1. The scan therefore always starts at the left end of row 11, never in the middle or under
+the launcher. Both values even give the same word, `$00b0` (`$01b0` for player 2), because the index
+drops bit 0. What differs is the pos that the six neighbours are counted from.
+
 That lands the seed in the `(pos+row) ≡ wRowParity` class -- the lattice the real
 cells occupy (their pos parity is the same `(wRowParity ^ row) & 1`). `wRowParity`
 flips every time the ceiling drops a row and the stagger shifts, and the seed
