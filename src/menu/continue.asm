@@ -174,7 +174,7 @@ L_8FB164:
         sta     $04d4
         eor     #$ffff
         sta     $04d2
-        jsl     L_8F8000
+        jsl     SetupScreen
         shorta
         lda     #$52
         sta     hBG1SC
@@ -185,7 +185,7 @@ L_8FB164:
         longa
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         lda     #$001f
         sta     hTM
         lda     #$0001
@@ -302,10 +302,10 @@ L_8FB164:
         sta     $b0
         lda     #$00a0
         sta     $b2
-        lda     #.loword(D_8DFB25)
+        lda     #.loword(LetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DFB25
+        lda     #^LetteringPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -370,10 +370,10 @@ L_8FB164:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_83FBBE)
+        lda     #.loword(MenuBubPal)
         sta     $c0
         shorta
-        lda     #^D_83FBBE
+        lda     #^MenuBubPal
         sta     $c2
         longa
         jsl     LoadPalette

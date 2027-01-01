@@ -13,9 +13,12 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F9DF9 ]  $8F9DF9
+; [ TitleScreen ]  $8F9DF9
+; the intro with Bub and Bob, then the title. $b0 nonzero on entry skips the intro. the title
+; returns after 600 frames, or when start, A or B is pressed: then $b0 = $ffff, and $b2 is
+; $ffff if it was joypad 2
 
-L_8F9DF9:
+TitleScreen:
 .a16
         lda     $b0
         sta     $04d2
@@ -25,10 +28,10 @@ L_8F9DF9:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         jsl     LoadAsciiFont
         stz     $036e
         stz     wSendBg2Map
@@ -141,10 +144,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89CA0D)
+        lda     #.loword(IntroBubPal)
         sta     $c0
         shorta
-        lda     #^D_89CA0D
+        lda     #^IntroBubPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -159,10 +162,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0080
         sta     $b2
-        lda     #.loword(D_8AF09F)
+        lda     #.loword(TitleStarPals)
         sta     $c0
         shorta
-        lda     #^D_8AF09F
+        lda     #^TitleStarPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -170,10 +173,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_89D826)
+        lda     #.loword(TitleSpritePals)
         sta     $c0
         shorta
-        lda     #^D_89D826
+        lda     #^TitleSpritePals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -251,7 +254,7 @@ L_8F9DF9:
         jmp     @join
 @ifVar04d2Zero2:
         ldx     $04d4
-        lda     f:D_8F9C5E,x
+        lda     f:IntroAnim,x
         eor     #$ffff
         beq     @ifTbl8F9C5EZero
         jmp     @ifTbl8F9C5ENonZero
@@ -285,7 +288,7 @@ L_8F9DF9:
         lda     #$89
         sta     $c2
         longa
-        lda     #.loword(D_89C0AD)
+        lda     #.loword(IntroInMaps)
         sta     $c0
         lda     #$00cc
         sta     $c4
@@ -305,7 +308,7 @@ L_8F9DF9:
         sta     $04f0
         jmp     @join
 @ifTbl8F9C5ENonZero:
-        lda     f:D_8F9C5E,x
+        lda     f:IntroAnim,x
         and     #$000f
         sta     $04d2
         lda     #$0014
@@ -314,13 +317,13 @@ L_8F9DF9:
         sta     $b2
         lda     #$0000
         sta     $b4
-        lda     f:D_8F9C5E,x
+        lda     f:IntroAnim,x
         and     #$fff0
         clc
-        adc     #.loword(D_89AACD)
+        adc     #.loword(IntroMaps)
         sta     $c0
         shorta
-        lda     #^D_89AACD
+        lda     #^IntroMaps
         sta     $c2
         longa
         lda     #$00cc
@@ -335,10 +338,10 @@ L_8F9DF9:
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89CA35)
+        lda     #.loword(IntroBobPal)
         sta     $c0
         shorta
-        lda     #^D_89CA35
+        lda     #^IntroBobPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -349,10 +352,10 @@ L_8F9DF9:
         lda     $04d6
         bne     @join2
         ldx     $04d8
-        lda     f:D_8F9CAC,x
+        lda     f:IntroNameTimes,x
         eor     #$ffff
         beq     @join2
-        lda     f:D_8F9CAC,x
+        lda     f:IntroNameTimes,x
         sta     $04d6
         shorta
         lda     $04da
@@ -422,7 +425,7 @@ L_8F9DF9:
         sta     $b6
         lda     #$008f
         sta     $c2
-        lda     #.loword(D_8F9D28)
+        lda     #.loword(TitleShadowList)
         sta     $c0
         jsl     DrawSpriteList
         lda     #$00c0
@@ -434,7 +437,7 @@ L_8F9DF9:
         sta     $b6
         lda     #$008f
         sta     $c2
-        lda     #.loword(D_8F9D28)
+        lda     #.loword(TitleShadowList)
         sta     $c0
         jsl     DrawSpriteList
         stz     $04d2
@@ -522,21 +525,21 @@ L_8F9DF9:
         ldy     #$0000
 @loop3:
         ldx     $04d8
-        lda     f:D_8F9CBC,x
+        lda     f:TitleBobAnim,x
         bne     @ifTbl8F9CBCNonZero
         stz     $04d8
         bra     @loop3
 @ifTbl8F9CBCNonZero:
         sta     $04d6
-        lda     f:D_8F9CBE,x
+        lda     f:TitleBobAnim+2,x
         sta     $c0
         shorta
         lda     #$8f
         sta     $c2
         longa
-        lda     f:D_8F9CC0,x
+        lda     f:TitleBobAnim+4,x
         sta     $b0
-        lda     f:D_8F9CC2,x
+        lda     f:TitleBobAnim+6,x
         sta     $b2
         stz     $b4
         stz     $b6
@@ -552,21 +555,21 @@ L_8F9DF9:
         ldy     #$0000
 @loop4:
         ldx     $04dc
-        lda     f:D_8F9CD6,x
+        lda     f:TitleBubAnim,x
         bne     @ifTbl8F9CD6NonZero
         stz     $04dc
         bra     @loop4
 @ifTbl8F9CD6NonZero:
         sta     $04da
-        lda     f:D_8F9CD8,x
+        lda     f:TitleBubAnim+2,x
         sta     $c0
         shorta
         lda     #$8f
         sta     $c2
         longa
-        lda     f:D_8F9CDA,x
+        lda     f:TitleBubAnim+4,x
         sta     $b0
-        lda     f:D_8F9CDC,x
+        lda     f:TitleBubAnim+6,x
         sta     $b2
         stz     $b4
         lda     #$0008
@@ -623,7 +626,7 @@ L_8F9DF9:
         lda     #$8a
         sta     $c2
         longa
-        lda     #.loword(D_8AE09F)
+        lda     #.loword(TitleStarMaps)
         sta     $c0
         lda     #$0000
         sta     $c4

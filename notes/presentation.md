@@ -139,7 +139,7 @@ Two endings share the credits (`ScrollCredits`):
 - **Story** (`StoryEnding`): clearing round 100. Picture scenes (rectangles listed in
   `EndingPanels`), credits, "GOOD NIGHT", results.
 - **Versus** (`VersusEnding`): beating all ten computer opponents. Credits over a night
-  sky, then `TheEndText`.
+  sky. Then a house on a hill rises into view, its lights go out, and `TheEndText` appears.
 
 "CONGRATULATIONS" and "GOOD NIGHT" are not stored as strings.
 
@@ -277,7 +277,7 @@ full subsystem (input format, overrides, the unused recorder) is under
 - **English lines**: ASCII on BG3, drawn by `DrawAsciiString` at fixed offsets
   (row x 64 + column x 2). The prompt blinks by drawing spaces over it.
 - The logo fades in from the hand-drawn intro of Bub and Bob, which has its own
-  2-bit frames (`$89:aacd`, `$89:c0ad`).
+  2-bit frames (`IntroMaps`, `$89:aacd`, and `IntroInMaps`, `$89:c0ad`).
 
 ## Sound
 

@@ -595,9 +595,12 @@ PasswordScreen:
 
 ; $8FBAFD-$8FBB6C (112 bytes)
 
-D_8FBAFD:
+; hdma table for the background color of the versus ending, copied to $0446 so that it can
+; fade: lines, color number (2 bytes, 0), color
+NightSkyGradient:
         .incbin "assets/data/bank_8f/8fbafd.bin", $0000, $005b
-D_8FBB58:
+; hdma table for window 1: nothing in the top and bottom 32 lines
+NightSkyWindowHdma:
         .incbin "assets/data/bank_8f/8fbafd.bin", $005b, $000d
 ; closes the versus ending, from the "end|" line of the credits
 TheEndText:

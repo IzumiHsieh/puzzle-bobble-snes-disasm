@@ -37,10 +37,10 @@ CheckCopier:
         rtl
 @copier:
         longai
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$0000
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         jsl     LoadAsciiFont
         lda     #$0001
         sta     wSendBg3Map

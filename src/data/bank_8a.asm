@@ -51,17 +51,19 @@ BookPal:
 ; 242 bytes, 352 unpacked. preview: assets/gfx/8ADFAD.png
 Gfx_8ADFAD:
         .incbin "assets/gfx/8ADFAD.lz"
-D_8AE09F:
+; two tilemaps of 32x32 tiles, shown in turn
+TitleStarMaps:
         .incbin "assets/data/bank_8a/8a8000.bin", $609f, $1000
-D_8AF09F:
+TitleStarPals:
         .incbin "assets/data/bank_8a/8a8000.bin", $709f, $0040
 ; compressed graphics: unknown format (possibly a tilemap)
 ; 1901 bytes, 4672 unpacked. preview: assets/gfx/8AF0DF.png
 Gfx_8AF0DF:
         .incbin "assets/gfx/8AF0DF.lz"
-D_8AF84C:
+; mode 7 tilemap, 32x28 tiles
+TaitoLogoMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $784c, $0380
-D_8AFBCC:
+TaitoLogoPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $7bcc, $0012
-D_8AFBDE:
+TaitoTextPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $7bde

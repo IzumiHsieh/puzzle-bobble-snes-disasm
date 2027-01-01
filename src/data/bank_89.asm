@@ -16,13 +16,15 @@
 ; 10957 bytes, 12384 unpacked. preview: assets/gfx/898000.png
 Gfx_898000:
         .incbin "assets/gfx/898000.lz"
-D_89AACD:
+; tilemaps of the intro, 20x20 tiles each
+IntroMaps:
         .incbin "assets/data/bank_89/898000.bin", $2acd, $15e0
-D_89C0AD:
+; the background behind "IN" (which is sprites), two pictures drawn in turn
+IntroInMaps:
         .incbin "assets/data/bank_89/898000.bin", $40ad, $0960
-D_89CA0D:
+IntroBubPal:
         .incbin "assets/data/bank_89/898000.bin", $4a0d, $0028
-D_89CA35:
+IntroBobPal:
         .incbin "assets/data/bank_89/898000.bin", $4a35, $0028
 ; compressed graphics: two tiles
 ; 44 bytes, 64 unpacked. preview: assets/gfx/89CA5D.png
@@ -36,7 +38,7 @@ D_89CAA9:
 ; 3445 bytes, 5120 unpacked. preview: assets/gfx/89CAB1.png
 Gfx_89CAB1:
         .incbin "assets/gfx/89CAB1.lz"
-D_89D826:
+TitleSpritePals:
         .incbin "assets/data/bank_89/898000.bin", $5826, $0060
 ; menu font, 2-bit tiles. 8416 bytes unpacked.
 ; Gfx_89D886, built from assets/text/menu_font.png

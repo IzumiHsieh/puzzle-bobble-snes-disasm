@@ -84,10 +84,10 @@ ModeMenu:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_83FBBE)
+        lda     #.loword(MenuBubPal)
         sta     $c0
         shorta
-        lda     #^D_83FBBE
+        lda     #^MenuBubPal
         sta     $c2
         longa
         jsl     LoadPalette

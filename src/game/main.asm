@@ -27,12 +27,12 @@ L_808004:
         stz     wSendBg2Map
         sta     wSendBg3Map
         sta     $03ba
-        jsl     L_8F9A9C
+        jsl     LogoScreen
 
 ; attract loop: title, tutorial, one of four demos in turn, ranking, and again.
 ; Start returns to the title. $b0 = 0 after the title if nobody pressed Start
 AttractLoop:
-        jsl     L_8F9DF9
+        jsl     TitleScreen
         lda     $b0
         beq     @startTutorial
         jmp     @playerStart
@@ -211,10 +211,10 @@ AttractLoop:
         lda     #$0080
         sta     wINIDISP
         jsl     WaitFrame
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$0000
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         pla
         sta     $b2
         pla
