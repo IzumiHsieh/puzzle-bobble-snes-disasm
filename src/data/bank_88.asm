@@ -80,6 +80,8 @@ ObjPal3:
 ; +$100: hit flash
 BossBubbleFlashPal:
         .incbin "assets/data/bank_88/888000.bin", $7839, $0020
+; three palettes for LoadStageSpritePal, which is never called
+UnusedStagePals:
         .incbin "assets/data/bank_88/888000.bin", $7859, $0060
 ; +$180: by health, four palettes of 32 bytes
 BossBubbleHealthPals:

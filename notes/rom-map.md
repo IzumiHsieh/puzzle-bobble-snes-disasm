@@ -88,6 +88,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$8FE38E` | `src/menu/vs_menu.asm` | VS character select and match result *(tentative)* |
 | `$8FEB10` | `src/menu/handicap.asm` | 2P handicap select |
 | `$8FEE91` | `src/menu/ranking.asm` | high score screen *(tentative)* |
+| `$8FF359` | `src/menu/copy_protection.asm` | copier check at boot, hidden message |
 
 Raw data banks: `$81`, `$82`, `$83`, `$84`, `$86`, `$87`, `$88`, `$89`, `$8A`, `$8B`, `$8D`, `$8E` (`src/data/`).
 

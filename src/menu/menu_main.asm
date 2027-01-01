@@ -32,3 +32,4 @@
 .include "vs_menu.asm"
 .include "handicap.asm"
 .include "ranking.asm"
+.include "copy_protection.asm"

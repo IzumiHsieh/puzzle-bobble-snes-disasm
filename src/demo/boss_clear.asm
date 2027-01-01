@@ -238,7 +238,53 @@ L_8CFAC6:
 
 ; ------------------------------------------------------------------------------
 
-; $8CFAF0-$8CFB94 (165 bytes)
+; [ LoadStageSpritePal ]  $8CFAF0
+; loads a color set for the round into sprite palettes 6 and 7, in normal one-board
+; play. not called by anything
 
-D_8CFAF0:
-        .incbin "assets/data/bank_8c/8cfaf0.bin"
+LoadStageSpritePal:
+.a16
+.i16
+        php
+        phb
+        phk
+        plb
+        lda     wTwoBoards
+        ora     wSurvival
+        bne     @return
+        lda     wStage
+        dec     a
+        tay
+        lda     StageSpritePalTbl,y
+        and     #$00ff
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        asl     a
+        beq     @return
+        dec     a
+        dec     a
+        tax
+        ldy     #$001e
+@countLoop:
+        lda     f:UnusedStagePals,x
+        sta     wPalBuf+$1c0,y
+        sta     wPalBuf+$1e0,y
+        dex
+        dex
+        dey
+        dey
+        bpl     @countLoop
+@return:
+        plb
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; $8CFB27-$8CFB94 (110 bytes)
+; color set of each round: 0 = none, 1 or 3
+
+StageSpritePalTbl:
+        .incbin "assets/data/bank_8c/8cfaf0.bin", $0037

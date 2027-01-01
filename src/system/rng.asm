@@ -10,10 +10,63 @@
 
 ; ------------------------------------------------------------------------------
 
-; $8588E8-$858923 (60 bytes)
+; [ DrawErrorText ]  $8588E8
+; draws the zero-terminated ASCII text at Y (in the current data bank) in the BG3 buffer,
+; at byte offset X. tile = $1fe0 + character. used only by CheckTaskStacks
 
-D_8588E8:
-        .incbin "assets/data/bank_85/8588e8.bin"
+DrawErrorText:
+.a16
+.i16
+        longai
+@loop:
+        lda     a:$0000,y
+        and     #$00ff
+        beq     @return
+        clc
+        adc     #$1fe0
+        sta     $7e2000,x
+        inx
+        inx
+        iny
+        bra     @loop
+@return:
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ ByteToHexAscii ]  $858900
+; the low byte of A to two hex digits in ASCII, the first in the low byte.
+; not called by anything
+
+ByteToHexAscii:
+        php
+        shorta
+        pha
+        xba
+        pla
+        lsr     a
+        lsr     a
+        lsr     a
+        lsr     a
+        cmp     #$0a
+        bcc     @digit
+        clc
+        adc     #$07
+@digit:
+        clc
+        adc     #$30
+        xba
+        and     #$0f
+        cmp     #$0a
+        bcc     @digit2
+        clc
+        adc     #$07
+@digit2:
+        clc
+        adc     #$30
+        xba
+        plp
+        rtl
 
 ; ------------------------------------------------------------------------------
 
@@ -52,16 +105,87 @@ RngNext:
 
 ; ------------------------------------------------------------------------------
 
-; $85894E-$85899C (79 bytes)
+; [ WriteVramWords ]  $85894E
+; copies Y words from X to VRAM address A. not called by anything, like the next three
 
-D_85894E:
-        .incbin "assets/data/bank_85/85894e.bin"
+WriteVramWords:
+.a16
+.i16
+        php
+        longa
+        sta     hVMADDL
+@loop:
+        lda     a:$0000,x
+        sta     hVMDATAL
+        inx
+        inx
+        dey
+        bne     @loop
+        plp
+        rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85899D ]  $85899D
+; [ WriteVramBytes ]  $858961
+; copies Y bytes from X to VRAM address A, each followed by a 0
 
-L_85899D:
+WriteVramBytes:
+        php
+        longa
+        sta     hVMADDL
+        shorta
+@loop:
+        lda     a:$0000,x
+        sta     hVMDATAL
+        stz     hVMDATAH
+        inx
+        dey
+        bne     @loop
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ WriteCgram ]  $858978
+; copies Y + 1 bytes from X to the palette, from color A on
+
+WriteCgram:
+        php
+        shorta
+        sta     hCGADD
+@loop:
+        lda     a:$0000,x
+        sta     hCGDATA
+        inx
+        dey
+        bpl     @loop
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ WriteCgramBank98 ]  $85898A
+; the same from bank $98
+
+WriteCgramBank98:
+        php
+        shorta
+        sta     hCGADD
+@loop:
+        lda     $980000,x
+        sta     hCGDATA
+        inx
+        dey
+        bpl     @loop
+        plp
+        rtl
+
+; ------------------------------------------------------------------------------
+
+; [ InitTaskStackMarks ]  $85899D
+; puts a mark at the end of the stack of each of the 8 tasks, for CheckTaskStacks
+
+InitTaskStackMarks:
         php
         longai
         pha

@@ -909,7 +909,36 @@ L_80BDE5:
 
 ; ------------------------------------------------------------------------------
 
-; $80C022-$80C053 (50 bytes)
+; [ DrawBallCounters ]  $80C022
+; leftover debug display, not called by anything: writes wBallCount and the word at
+; $0a46 (each + wPlayer) in the top row of the screen, on the side of the player
 
-D_80C022:
-        .incbin "assets/data/bank_80/80c022.bin"
+DrawBallCounters:
+.a16
+.i16
+        ldy     wPlayer
+        lda     wBallCount,y
+        pha
+        lda     wSurvivalDropShots,y
+        pha
+        pla
+        sta     $b0
+        tya
+        and     wTwoBoards
+        asl     a
+        asl     a
+        asl     a
+        adc     #$0005
+        sta     $b2
+        jsl     L_80D2AD
+        pla
+        sta     $b0
+        tya
+        and     wTwoBoards
+        asl     a
+        asl     a
+        asl     a
+        adc     #$0001
+        sta     $b2
+        jsl     L_80D2AD
+        rts

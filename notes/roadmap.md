@@ -14,8 +14,9 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
       Three are graphics: the character portraits (`Gfx_8D8000`), the aim arrow (`ArrowTiles`)
       and the rest of `BallTiles` (`D_88A8C9`). The fourth, `UnusedSoundData`, is sound data
       that nothing uses, followed by a leftover program (`sound_test.asm`)
-- [ ] Disassemble the code that is still included as data. In `unidentified-regions.txt`,
-      `$80C022`, `$8584FA`, `$8588E8`, `$8589C5` and `$85FA02` start with code
+- [x] Disassemble the code that was still included as data. The copy protection
+      (`presentation.md`) runs at boot, and `reset.asm` has the interrupt handlers (a `brk` stops
+      the game). The rest is never called
 - [ ] Name the remaining `L_xxxxxx` routines, one subsystem at a time
       (most are in the ending, menu and board graphics code)
 
