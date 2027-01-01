@@ -95,3 +95,18 @@ Raw data banks: `$81`, `$82`, `$83`, `$84`, `$86`, `$87`, `$88`, `$89`, `$8A`, `
 
 The listing also decoded a few bytes at `$88E821` and `$8A8F24`-`$8A8FB5`, marked "?". Nothing
 references them and they do not look like code, so they are part of the raw data here.
+
+## Gaps in the code banks
+
+These parts belong to no routine, and no instruction refers to them directly. None is code.
+
+| Address | Bytes | Contents |
+|---|---|---|
+| `$80FE56`-`$80FEFF` | 170 | padding (`$ff`) |
+| `$80FF0D`-`$80FF67` | 91 | padding (`$ff`) |
+| `$80FF6D`-`$80FFAF` | 67 | padding (`$ff`), then `$aa` `$bb` at the end |
+| `$80FFB0`-`$80FFDF` | 48 | SNES header |
+| `$8584EA`-`$8584F9` | 16 | 8 words, purpose unknown |
+| `$8FEADC`-`$8FEB0F` | 52 | copy of `VersusExpressions`, not used |
+
+[`unresolved-pointers.txt`](unresolved-pointers.txt) lists numbers in the code that may be addresses.

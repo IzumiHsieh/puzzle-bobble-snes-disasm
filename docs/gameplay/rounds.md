@@ -139,6 +139,10 @@ the next of the four each time (`wAttractStep`). Start goes back to the title.
 | 4 | round 17 | after 900 frames |
 | 5 | round 12 | after 900 frames |
 
+The demos of rounds 12, 17 and 19 use the levels of the game, with buttons recorded for them. So a
+change to one of those levels, or to anything that moves the ball colors or the RNG, makes the demo
+miss.
+
 A demo is the normal game with these parts replaced:
 
 - **Joypad** (`DemoInputOverride`): a stream of (frames, buttons held). The last buttons
@@ -178,14 +182,3 @@ with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
 recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
 The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
 [ACE](../glitches/dance.md#ace) turns it on with the Dance glitch.
-
-## Attract demos
-
-The attract loop replays three normal rounds -- 19, 17 and 12 -- as one-player
-demos (`wDemoMode` 3/4/5), and the tutorial plays level entry 0. These use the
-game's own level data with a scripted joypad stream timed to the original
-layout, so editing one of those levels -- or anything that shifts ball colours
-or the RNG -- desyncs its demo: the recorded aim no longer lands where it did.
-The two-player demo (`wDemoMode` 2) uses its own embedded boards instead. The
-full subsystem (input format, overrides, the unused recorder) is under
-"Demos and tutorial" [above](#demos-and-tutorial).

@@ -1,5 +1,7 @@
 # Board and balls
 
+Variables that exist for each player are usually 2 bytes apart: player 2 is at +2.
+
 ## Board
 *Checked* in Snes9x with the shots below and 150 ceiling drops.
 - P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
@@ -32,23 +34,8 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
 - **Water** recolors to the rarest color on the board (ties: lowest number).
 - **Wild shot** (value 9 or more): removes every ball matching its first neighbor,
   or sets off that neighbor if it is special.
-- **Warning for ROM hacks: a wild shot next to a special ball is broken.** The original game never
-  has both in the same mode: only survival gives wild shots, and its boards have no special balls.
-  If your hack does, the effect runs, but the falling check is skipped, so balls that lost their
-  support stay hanging in the air. The next ball's color can also come from the old board.
-  `LandWildBall` sets state 14, which waits for the effect, and then branches to `@toAfterShot`,
-  which overwrites it with 7.
-
-  Fix, in `LandWildBall` (`src/game/player_state.asm`): replace the first `bra @toAfterShot`, right
-  after state 14 is set, with
-
-  ```
-          rts
-          nop                     ; only to keep the size
-  ```
-
-  *Checked* in Snes9x. Without the fix balls stayed in the air in 15 of 112 such shots. With it,
-  142 of 142 gave the right board.
+- The game never has a wild shot next to a special ball. If a hack does, it needs
+  [a fix](../hacking/levels.md#wild-shots-and-special-balls).
 - Points: 1000 for hitting a special ball, 800 for each ball that fire or thunder removes,
   500 for each ball that water recolors. The special ball itself gives nothing more.
 - *Checked* in Snes9x: about 900 shots at special balls and 700 wild shots on random boards gave

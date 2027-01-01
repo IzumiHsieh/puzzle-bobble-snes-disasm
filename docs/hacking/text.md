@@ -1,9 +1,10 @@
 # Text
 
-## Editing the Menu Text and Font
+The signs (ROUND, READY, GO) and the score during the game are [pictures](graphics.md#signs-and-the-total-plate).
 
-The build reads two files that `make rip` creates in `assets/text`. Edit them
-and run `make`. Unedited, they give the original ROM.
+## Menu text and font
+
+Two files in `assets/text`:
 
 - `menu_text.txt`: one line per menu message, `offset width|text`. Change the
   text after the `|`. The width is in 8 pixel columns: most characters take 2,
@@ -17,25 +18,16 @@ and run `make`. Unedited, they give the original ROM.
 
 Things to know:
 
-- **Back up your edits.** `assets` is not tracked by git, and `make distclean`
-  deletes it.
 - Characters share some of their 8x8 tiles, so changing one can change another;
   the build prints which. If two cells draw a shared tile differently, it stops.
 - A new character can't be added without code changes: the game loads exactly
   526 tiles. A new one has to take over the tiles of one you don't need.
-- If the edited font no longer fits its 4155 bytes, the build moves it to the
-  unused end of bank $8E.
 - If `menu_charmap.txt` changes, the old picture may no longer match it. Move
   `assets/text` away and run `make rip` to get a new one.
 
-The title screen's English text and the how-to-play screen have their own files
-(see below). The signs
-and the score during the game are [pictures](graphics.md#editing-sprites-and-backgrounds).
+## How-to-play screen
 
-## Editing the How-to-Play Screen
-
-`make rip` also writes two files for the demo that explains the game. Edit one or
-both and run `make`. Unedited, they give the original ROM.
+Two files for the demo that explains the game:
 
 - `assets/text/tutorial.txt`: which message is shown when, and for how long. A
   message can also be typed here. It is then drawn with the game's English font
@@ -61,15 +53,10 @@ Things to know:
   how many.
 - The demo behind the window is scripted and does not wait for the messages, so
   very different times no longer match what it shows.
-- Data that no longer fits its place moves to the unused end of bank $8E.
 
-Each module is one object file. `src/<module>/<module>_main.asm` includes the
-other files in ROM order, so the order matters.
+## Title screen
 
-## Editing the Title Screen
-
-`make rip` writes two files to `assets/title`, and `make` builds from them.
-Unedited, they give the original ROM.
+Two files in `assets/title`:
 
 - `logo.png`: the logo, 160x128 pixels. Magenta (or a transparent pixel) lets
   the background show through.
@@ -81,13 +68,12 @@ Unedited, they give the original ROM.
 - `title.txt`: `PUSH START` and the two copyright lines, each with its screen
   row and column.
 
-The dragons, stars and the hand-drawn intro before the logo are in
-`assets/graphics/other`. The credits keep their own copy of the copyright lines.
+The dragons, stars and the hand-drawn intro before the logo are
+[gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits keep their own copy of the copyright lines.
 
-## Editing the Credits
+## Credits
 
-`make rip` writes `assets/credits/credits.txt`, and `make` builds the credits
-from it. Unedited, it gives the original ROM. Each line is one string:
+Each line of `assets/credits/credits.txt` is one string:
 
 ```
 #   color column rows|text

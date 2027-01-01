@@ -1,11 +1,15 @@
 # Sound
 
-## Editing the Sound Samples
+To listen without an emulator, open the files in `build/sound/spc` with any SPC player. They are
+there after an edit, with your music and samples. The original ones are in `assets/sound/spc`. An
+ffmpeg that has libgme can convert them: `ffmpeg -i "35 title.spc" -t 60 title.mp3`.
 
-`make rip` writes the 19 sound samples to `assets/sound/samples` as WAV files, and `make`
-builds the game's samples from them. Unedited, they give the original ROM. Replace or
-edit a WAV file and keep its name. Uncompressed WAV files of any rate work. Stereo is
-mixed to mono.
+How the sound chip and the driver work is in [docs/assets/sound.md](../assets/sound.md).
+
+## Samples
+
+The 19 samples are WAV files in `assets/sound/samples`. Replace or edit one and keep its name.
+Uncompressed WAV files of any rate work. Stereo is mixed to mono.
 
 `samples.txt`, in the same place, has a line for each sample:
 
@@ -32,14 +36,10 @@ Things to know:
 - `build/sound` gets a WAV file of every edited sample as it will sound in the game.
 - Editing 04, 05, 06 or 08 changes their tone a little, even if you only change the volume.
   Their short loops change after the first pass, and the WAV file only has the first one.
-- Sound data that outgrows its place moves to the unused end of bank $8E.
-- Back up your files: `assets` is not tracked.
 
-## Editing the Music and Effects
+## Music and effects
 
-`make rip` writes the 40 pieces of music and sound effects to `assets/sound/music` as text
-files, and `make` builds them back in. Unedited, they give the original ROM. The music is
-32 to 40.
+The 40 pieces are text files in `assets/sound/music`. 1 to 31 are effects, 32 to 40 music.
 
 ```
 order 0 1 0 2
@@ -63,14 +63,9 @@ track 1:
   longer.
 - `instrument(7)` plays sample 07. `drum_base(10)` makes `drum0` play sample 10, `drum1`
   sample 11 and so on.
-- `tempo` is in quarter notes per minute. The other commands are described in
-  [docs/assets/sound.md](../assets/sound.md#sequences).
+- `tempo` is in quarter notes per minute. The other commands are in
+  [this table](../assets/sound.md#commands).
 - `same as 1` uses another piece. To give that number its own music, replace the line.
-
-To listen without an emulator, open the files in `build/sound/spc` with any SPC player.
-They are there after an edit, with your music and samples. The original ones are in
-`assets/sound/spc`. An ffmpeg that has libgme can convert them:
-`ffmpeg -i "35 title.spc" -t 60 title.mp3`.
 
 Things to know:
 
@@ -86,4 +81,3 @@ Things to know:
   the melody is safer in tracks 0 to 3.
 - There is no echo: the chip has no memory left for it.
 - Older versions of these tools wrote `assets/sound/sequences`. You can delete that folder.
-- Back up your files: `assets` is not tracked.

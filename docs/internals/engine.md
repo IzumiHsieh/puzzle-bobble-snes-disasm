@@ -1,5 +1,7 @@
 # Engine
 
+How the code runs: player states, memory, frames and interrupts.
+
 ## Player state machine
 
 Each board is driven by a small state machine in `src/game/player_state.asm`,

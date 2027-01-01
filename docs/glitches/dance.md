@@ -1,5 +1,7 @@
 # The Dance glitch and ACE
 
+The flood fills and their stack are described in full in [flood-fills.md](flood-fills.md).
+
 ## The Dance glitch
 Entering the autoplay code at the right moments makes the color mask scan's stack grow every
 frame, until it overwrites other variables. It needs survival mode, where that code works.

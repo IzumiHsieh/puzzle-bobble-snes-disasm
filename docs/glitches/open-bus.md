@@ -1,6 +1,7 @@
 # The open bus bug
 
-### The open bus bug
+It concerns the [moving backgrounds](../assets/graphics.md#moving-backgrounds) of rounds 16-22 and 93-99.
+
 The speed is computed with `and $7f00`, which reads memory at `$80:7f00`. `and #$7f00` was surely
 meant. Nothing is mapped there, so the result is whatever was last on the data bus (open bus). That
 is the `$7f` from the instruction itself, twice: `$7f7f`, which happens to work almost like the

@@ -1,9 +1,7 @@
 # Graphics
 
-## Editing Sprites and Backgrounds
-
-`make rip` writes pictures to `assets/graphics`, and `make` builds the graphics from
-them. Unedited, they give the original ROM. Keep the size of every picture.
+The pictures are in `assets/graphics`. Keep the size of every picture. Any program works
+that saves normal PNG files (8 bits per channel or a palette, not interlaced).
 
 | Picture | Contents |
 |---|---|
@@ -23,12 +21,14 @@ them. Unedited, they give the original ROM. Keep the size of every picture.
 | `sprites/arrow.png` | the arrow, from straight up to the side |
 | `other/*.png` | menus, title, intro and endings, in gray |
 
-Backgrounds by round: 1-8 `bg00`, 9-15 `bg04`, 16-22 `bg02`, 23-29 `bg03`, 30-36 `bg08`,
+Which background is in which round: 1-8 `bg00`, 9-15 `bg04`, 16-22 `bg02`, 23-29 `bg03`, 30-36 `bg08`,
 37-43 `bg05`, 44-50 `bg07`, 51-57 `bg12`, 58-64 `bg09`, 65-71 `bg11`, 72-78 `bg10`,
 79-85 `bg14`, 86-92 `bg06`, 93-99 `bg01`, 100 `bg13`, survival `bg15`. The box has the same
 number, but `bg14` uses `frame11` and `bg15` uses `frame05`.
 
-**Backgrounds** can be drawn freely, with new colors:
+## Backgrounds
+
+They can be drawn freely, with new colors:
 
 - Each 8x8 square (on the 8 pixel grid) can use 3 colors and the background color, which is
   the same for the whole picture. Turn off anti-aliasing when drawing.
@@ -40,19 +40,22 @@ number, but `bg14` uses `frame11` and `bg15` uses `frame05`.
   the turning gears, 64 lines each. The top line of the others is not visible.
 - The darker area inside the board is part of the picture, so draw it too if you want it.
 
-**Boxes** (`frame` and the two with two boards) are shown where they are on the screen, 16 pixels
-lower. They can have any shape, but the board itself stays where it is:
+## Boxes
+
+`frame00` to `frame13` and the two for two boards show the box where it is on the screen, 16 pixels
+lower. It can have any shape, but the board itself stays where it is:
 
 - Draw with the 32 colors on top. Each 8x8 square of the top and the floor can use 15 of them,
   either from the first 16 or from the last 16. The launcher also uses the last 16.
-- Magenta is see-through. Gray areas are not part of the box. The right pillar copies the left one, mirrored in some rounds.
+- Magenta is see-through. Gray areas are not part of the box. The right pillar copies the left
+  one, mirrored in some rounds.
 - The block inside the board is the ceiling that comes down. Its two upper rows repeat, the lower
   ones are its end.
 - Different 8x8 squares: 80 for the top and floor, 12 for the ceiling and 10 for the pillar.
   `frame00` and `against_computer` share their tiles, colors and pillars, and have 56 and 6.
   The same goes for `frame04` and `two_players`.
 
-**Signs and the TOTAL plate** work in the same way:
+## Signs and the TOTAL plate
 
 - All signs together can use 76 different squares, and the original uses all of them. Letters that
   sit the same way on the 8 pixel grid are shared, so a new word may need others to be simpler.
@@ -61,7 +64,9 @@ lower. They can have any shape, but the board itself stays where it is:
 - The plate can use 12 squares besides its digits. The gray places are where the digits go. The
   digits have no limit.
 
-**The other pictures** are tiles in the order of the ROM:
+## Sprites and the other pictures
+
+These are tiles in the order of the ROM:
 
 - Magenta (or a transparent pixel) is see-through. Gray areas are not used.
 - The squares on top are the colors. Draw with the ones the sprite already has. Any other
@@ -70,14 +75,8 @@ lower. They can have any shape, but the board itself stays where it is:
   the old color. `launcher.png`, `bub_results.png`, `arrow.png`, `gems.png` and `total.png`
   borrow their colors from another picture, and the build says which.
 - Many sprites come in several colors (Bob is Bub with other colors), but are drawn once.
-
-Things to know:
-
 - A bubble is drawn twice: in `bubbles.png` for the board, and in `sprites/common.png` for
   the launcher, in flight and when it falls. All bubbles in `bubbles.png` need the same
   outline, because the game stores only one.
 - The pictures in `other` show which tiles there are, not how the game puts them together.
   Magenta is color number 0, and the grays are 1 (darkest) to 15 (white).
-- Graphics that outgrow their place move to unused space in other banks. There is about
-  22 KB of it, shared with the other edits described here. The largest piece is 15 KB.
-- Back up your pictures: `assets` is not tracked.

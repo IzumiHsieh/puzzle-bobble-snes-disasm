@@ -1,13 +1,8 @@
 # Levels
 
-## Editing Levels
-
-`make rip` also writes `assets/levels/levels.json`, and `make` builds the levels
-from it. Unedited, it gives the original ROM. Levels `"1"` to `"100"` are the
-1-player rounds (`"100"` is Super Drunk) and `"demo"` is the intro, whose moves
-are scripted for its own layout. Rounds 12, 17 and 19 are also played by scripted
-demos, which will look wrong if you change those levels. Two-player and survival boards are random and
-are not stored.
+`assets/levels/levels.json` has all the levels: `"1"` to `"99"`, `"100"` for Super Drunk, and
+`"demo"` for the how-to-play demo, whose moves are scripted for its own layout. The number of levels
+is fixed. Two-player and survival boards are random and not stored.
 
 ```json
 "1": {
@@ -19,16 +14,36 @@ are not stored.
 }
 ```
 
-- Up to 9 rows, from the ceiling down, holding 8 and 7 balls in turn. Odd rows
-  start in column 1 and even rows in column 2, then every other column. Missing
-  rows are empty.
-- `1`-`8` are colors: 1 black, 2 red, 3 yellow, 4 green, 5 purple, 6 orange,
-  7 blue, 8 white. `.` or a space is empty.
-- `?` is a random color out of the level's `colors` (all eight if the list is
-  empty). `colors` affects nothing else.
-- `F` fire, `W` water, `T` thunder, `S` Super Drunk.
-- If a hack also brings wild shots to levels with special balls, fix the bug
-  described in [docs/gameplay/board.md](../gameplay/board.md#balls-and-specials) first.
-- Balls that do not hang from the ceiling stay in the air until the game next
-  checks for falling balls. The build warns about them.
-- The number of levels is fixed. Back up your file: `assets` is not tracked.
+- Up to 9 rows, from the ceiling down, with 8 and 7 balls in turn. Odd rows start in column 1 and
+  even rows in column 2, then every other column. Missing rows are empty.
+
+| Character | Ball |
+|---|---|
+| `1` to `8` | black, red, yellow, green, purple, orange, blue, white |
+| `?` | a random color out of the level's `colors` (all eight if the list is empty) |
+| `F`, `W`, `T` | fire, water, thunder |
+| `S` | Super Drunk's bubbles |
+| `.` or space | empty |
+
+- `colors` is only used for `?`.
+- Balls that do not hang from the ceiling stay in the air until the game next checks for falling
+  balls. The build warns about them.
+
+## Wild shots and special balls
+
+The original game never has both in the same mode: only survival gives wild shots, and its boards
+have no special balls. If your hack does, a wild shot next to a special ball goes wrong. The effect
+runs, but the falling check is skipped, so balls that lost their support stay in the air. The
+color of the next ball can also come from the old board.
+
+The cause: `LandWildBall` (`src/game/player_state.asm`) sets state 14, which waits for the effect, and
+then branches to `@toAfterShot`, which overwrites it with 7. To fix it, replace the first
+`bra @toAfterShot`, right after state 14 is set, with
+
+```
+        rts
+        nop                     ; only to keep the size
+```
+
+Without the fix, balls stayed in the air in 15 of 112 such shots. With it, 142 of 142 gave the
+right board.

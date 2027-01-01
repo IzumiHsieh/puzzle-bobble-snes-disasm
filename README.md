@@ -1,38 +1,31 @@
 # Puzzle Bobble (J) Disassembly
 
-A disassembly of the Super Famicom version of Puzzle Bobble that rebuilds the
-ROM. The layout follows <https://github.com/everything8215/ff6>.
+A disassembly of the Super Famicom version of Puzzle Bobble that rebuilds the ROM, and tools to
+change it: levels, graphics, text, music and sound.
 
-The source contains code only. All graphics, sound, levels and tables are
-extracted from your own ROM, so no ROM data needs to be distributed.
+The repository has the code only. Graphics, sound, levels and tables are extracted from your own
+ROM, so no ROM data is distributed. The layout follows <https://github.com/everything8215/ff6>.
 
-## Progress
+## Where to Look
 
-All code is disassembled, everything has a name, and the build is identical to the original
-ROM. Graphics, text, levels, music and samples can be edited (see below).
+| You want to | Read |
+|---|---|
+| make a ROM hack | [`docs/hacking`](docs/hacking/README.md) |
+| know how the game plays | [board and balls](docs/gameplay/board.md), [rounds and modes](docs/gameplay/rounds.md), [random numbers](docs/gameplay/rng.md), [computer player](docs/gameplay/computer-player.md) |
+| know how things are stored | [graphics](docs/assets/graphics.md), [text and endings](docs/assets/text.md), [sound](docs/assets/sound.md) |
+| make a TAS | [scripts](tools/tas/README.md), [the Dance glitch and ACE](docs/glitches/dance.md), [its flood fills in detail](docs/glitches/flood-fills.md), [the open bus bug](docs/glitches/open-bus.md) |
+| read the code | [ROM map](docs/internals/rom-map.md), [engine](docs/internals/engine.md), [naming rules](docs/hacking/code.md) |
+| see what the developers left behind | [hidden message, sound tests, debug code](docs/internals/leftovers.md) |
 
-<!-- progress: written by "make progress" -->
-**0 of 530 routines have no name yet** (100% named).
+What was done and what comes next is in the [roadmap](docs/roadmap.md).
 
-| Part | Contents | Routines | Unnamed | Named |
-|---|---|---|---|---|
-| `src/game` | gameplay | 221 | 0 | 100% |
-| `src/system` | system, sound, computer player | 159 | 0 | 100% |
-| `src/demo` | demos, bonuses | 19 | 0 | 100% |
-| `src/menu` | title, menus, ending | 131 | 0 | 100% |
-
-0 data labels have no name yet either.
-<!-- /progress -->
-
-`make progress` updates these numbers. What was done is in [`docs/roadmap.md`](docs/roadmap.md).
-
-## Build Instructions
+## Building
 
 Install:
 
 - GNU Make
 - cc65 (`ca65` and `ld65`): <https://cc65.github.io>
-- Python 3 (standard library only)
+- Python 3, without extra packages
 
 On Windows, use WSL, MSYS2 or Cygwin.
 
@@ -53,7 +46,7 @@ with a list of the regions that differ if it is another version.
 `build/rom` also gets a map, a label file and a `.dbg` file for debuggers.
 `build/lst` has listings with the assembled bytes.
 
-## Layout
+## Folders
 
 | Path | Contents |
 |---|---|
@@ -64,12 +57,25 @@ with a list of the regions that differ if it is another version.
 | `src/data` | the other banks, raw data |
 | `include` | macros, hardware registers, RAM symbols, shared symbols |
 | `cfg` | linker configuration |
-| `tools` | extraction, checksum and compare scripts |
-| `docs` | how the game works, how to change it, glitches, ROM map |
-| `assets` | created by `make rip` |
+| `tools` | extraction, conversion and compare scripts, and scripts for TASes |
+| `docs` | documentation |
+| `assets` | created by `make rip`: the files to edit, and pictures and sounds to look at or listen to |
 
-Compressed graphics are listed in `tools/gfx_list.json`, labeled `Gfx_` in
-`src/data`, and unpacked by `DecompressGfx`. `make rip` writes each one to
-`assets/gfx` as the original stream (`.lz`) and a grayscale preview (`.png`).
-Everything in `assets/gfx` is only to look at. The pictures to edit are in
-`assets/graphics` (see [below](docs/hacking/graphics.md#editing-sprites-and-backgrounds)).
+## Progress
+
+All code is disassembled, everything has a name, and the build is identical to the original ROM.
+
+<!-- progress: written by "make progress" -->
+**0 of 530 routines have no name yet** (100% named).
+
+| Part | Contents | Routines | Unnamed | Named |
+|---|---|---|---|---|
+| `src/game` | gameplay | 221 | 0 | 100% |
+| `src/system` | system, sound, computer player | 159 | 0 | 100% |
+| `src/demo` | demos, bonuses | 19 | 0 | 100% |
+| `src/menu` | title, menus, ending | 131 | 0 | 100% |
+
+0 data labels have no name yet either.
+<!-- /progress -->
+
+`make progress` updates these numbers.

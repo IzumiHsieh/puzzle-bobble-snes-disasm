@@ -50,14 +50,16 @@ None of this is called:
 - `CpuChooseBestScore` (`$85:fa02`) is another way for the computer player to choose its shot.
 - `LoadStageSpritePal` (`$8c:faf0`) loads one of three extra palettes, chosen by round.
 - `DrawBallCounters` (`$80:c022`) writes the ball count at the top of the screen.
-- `CpuAddFalling` (`$85:fbcb`) counts the bubbles that a shot would drop. See `gameplay/computer-player.md`.
-- The sound tests are described under [Sound](#leftover-sound-tests).
+- `CpuAddFalling` (`$85:fbcb`) counts the bubbles that a shot would drop. See [Computer player](../gameplay/computer-player.md#in-short).
+- The sound tests are [below](#leftover-sound-tests).
 
-### Leftover sound tests
+## Leftover sound tests
 
 There are two. Nothing calls either of them.
 
-**The sound menu** (`SoundMenu`, `$8b:f877`, `sound_menu.asm`) comes right after the sound data
+### The sound menu
+
+`SoundMenu` (`$8b:f877`, `sound_menu.asm`) comes right after the sound data
 of bank `$8b`: `Sound test  Ver.0.30`, `1994/09/16`. It is complete. *Checked* in Snes9x by making
 the title screen jump to it: it plays effects and music, stops them, and leaves. Up and down
 choose the line, left and right the sound, any other button plays it. It gives the names that
@@ -96,7 +98,7 @@ Its Bub and Bob pictures (`MenuBubTiles`, 4 KB) are not used by anything else.
 The rest of bank `$8b` (`LeftoverSourceLines`) is not padding but **text**: 15 lines of assembler source with the bytes
 for `$d3c8`-`$d43f`, where sequences are in audio RAM. They do not match the sequences of the game.
 
-**The older program**
+### The older program
 
 `UnusedSoundData` (`$85:8b73`) is a fifth stream that nothing uses. It has its own driver
 (4520 bytes, 78 fewer than the final one) and much less music, so it is probably older.

@@ -1,6 +1,8 @@
 # The flood fills
 
-### Three flood fills share one private stack
+The code behind [the Dance glitch](dance.md), in full detail.
+
+## Three flood fills share one private stack
 
 The board has three separate flood fills, each with its own copy of the
 recursion -- they are not one shared routine with parameters:
@@ -96,7 +98,7 @@ and stores it back after each yield. Depth in bytes is `MatchStackBase` minus
 that SP (`$1BFF - SP` for P1, `$13FF - SP` for P2); the pending frames occupy
 `SP+1` up to the base.
 
-### Scan coordinates and edges
+## Scan coordinates and edges
 
 Each frame carries `(row, pos)`. `MaskScanVisit` turns them into a board word
 offset with

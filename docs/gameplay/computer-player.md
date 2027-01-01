@@ -1,6 +1,7 @@
 # Computer player
 
-## Computer player
+## In short
+
 Code in `src/system/cpu_player.asm`.
 *Checked* in Snes9x: 700 plans on random boards, with every level and difficulty. Angles, scores,
 choice and aim error were all as described here.
@@ -20,7 +21,7 @@ choice and aim error were all as described here.
 - `CpuAddFalling` is not called either. It removes the group from a copy of the board and counts
   what would fall. With it the computer would have known about falling balls.
 
-### Two passes: enumerate angles, then score cells
+## Two passes: enumerate angles, then score cells
 
 Picking a shot is two passes over the planner's own state machine (one step per
 frame, see below), and they count different things.
@@ -76,7 +77,7 @@ is the one that calls `CountMatchGroup`, so each scored cell is one `ClearVisite
 plus one re-mark of the shared `wBoardVisited`. Resuming the planner mid-pass-2
 (the autoplay toggle) advances it one cell -- one clobber -- per frame.
 
-### The planner is not a player state
+## The planner is not a player state
 
 Choosing the shot is **not** a step in the [player state machine](../internals/engine.md#player-state-machine).
 It is a separate pair of machines in `cpu_player.asm`, each with its own state
