@@ -57,9 +57,7 @@ FindFloating:
         sbc     $de
         mvn     #$7f,#$7f               ; copy board $D200 -> $D400 (mark every ball as floating)
         ; side effect: this also wipes MaskScan's visited marks.  Empty cells
-        ; read 0 = "unvisited" to MaskScanVisit, so a suspended scan refloods
-        ; them on the next falling frame (see notes/findings.md, "Stack
-        ; overlap" and "Why the scan keeps descending").
+        ; read 0 = "unvisited" to MaskScanVisit.
         lda     $bc
         pha
         lda     $dc

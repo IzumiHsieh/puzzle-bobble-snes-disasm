@@ -12,7 +12,7 @@ Contents: [Board](#board) · [Balls and specials](#balls-and-specials) ·
 [Survival mode](#survival-mode) · [Computer player](#computer-player) ·
 [Demos and tutorial](#demos-and-tutorial) · [RAM](#ram) ·
 [Interrupts, tasks and frames](#interrupts-tasks-and-frames) ·
-[ACE](#ace) · [Tools](#tools)
+[The Dance glitch](#the-dance-glitch) · [ACE](#ace) · [Tools](#tools)
 
 Graphics, sprites, playfield tiles, text and fonts, endings and credits, the
 title screen and sound are in [`presentation.md`](presentation.md).
@@ -394,8 +394,7 @@ fake pad -> player machine goes `0 -> 1 Aim` and freezes the planner at launch
 -> the shot plays out through player states 2..12 -> state 16 resets the planner.
 Toggling survival autoplay freezes/resumes `wCpuPlanState` mid-plan, which is
 what lets the planner's scoring step overlap the paced board scan (state 9) on
-the shared private stack -- see "The Dance glitch" under
-[Interrupts, tasks and frames](#interrupts-tasks-and-frames).
+the shared private stack -- see [The Dance glitch](#the-dance-glitch).
 
 ## Demos and tutorial
 Code in `src/system/tutorial.asm`, `src/system/demo_input.asm` and
@@ -649,9 +648,8 @@ neighbour and the two diagonals (`(−1,r)` from `(1,r)`, `(0,r−1)`, `(0,r+1)`
 `(15,r)` from `(13,r)`, `(14,r−1)`, `(14,r+1)`) -- and those are ordinary cells
 that do get marked. So on a static board a seam cell is entered at most three
 times and then its parents stop feeding it; the seam adds a bounded handful of
-frames, not unbounded depth. The sustained cross-frame growth under "Why the
-scan keeps descending" comes from reflooding clearing the real cells' marks,
-not from the seam.
+frames, not unbounded depth. The growth in [the Dance glitch](#the-dance-glitch) comes
+from the real cells losing their marks, not from the seam.
 
 `@visitNeighbors` pushes the six hex neighbours, each as `(pos', row')` then a
 `jsr`, and each child re-runs the whole gauntlet above. This table is in visit
@@ -706,274 +704,108 @@ a descent and falls on every `rts`, so the depth parked at a yield is just the
 DFS depth of that 96th cell; what the parked stack gains from one frame to the
 next is `depth(this yield) − depth(last yield)`, set by how those 95 visits split
 between descending and backtracking -- board- and reflood-dependent, not `95/6`.
-In the Dance glitch it runs well above a sixth of the budget: `($1BFF − $0A6B)/33
-≈ 136` bytes, about **22-23 cells per frame**, not 16.
 
-### The Dance glitch (survival mode)
+## The Dance glitch
+Entering the autoplay code at the right moments makes the color mask scan's stack grow every
+frame, until it overwrites other variables. It needs survival mode, where that code works.
+It is the first step of the [ACE](#ace) run.
 
-Earlier notes called this the *stack overlap*; it is renamed because, as
-**What actually couples them** below explains, the shared `wBoardVisited` array
--- not the shared stack -- is what drives it. The name reflects the trigger
-instead: a set sequence of survival-autoplay toggles, the "dance" in the repro
-below.
+### Why it happens
+After each shot, the color mask scan (player state 9) floods the empty cells of the board. It
+stops after 96 steps, leaves its stack where it is and resumes on the next frame. Two things
+go wrong if the [computer player's planner](#two-passes-enumerate-angles-then-score-cells)
+rates cells while the scan is suspended:
 
-The color mask scan (state 9) stops after 96 steps and continues next frame,
-keeping its stack in the current player's private page (`$1BFF` for `wPlayer`
-0, `$13FF` for `wPlayer` 2 -- see "Interrupts, tasks and frames" above; a solo
-game started with controller 2, such as playing as Bob, uses `$13FF` for all
-of this, not `$1BFF`). The computer player's `CountMatchGroup` uses the same
-page and clears the same visited marks. If both run in the same frames, the
-scan is made to revisit cells and goes **deeper every frame** (about 100-200
-bytes).
+- To rate a cell, the planner calls `CountMatchGroup`, which clears `wBoardVisited`. The scan
+  uses the same table, so it loses its marks.
+- `CpuUpdate` runs before the player state, so this happens before the scan resumes, on every
+  frame. The scan finds every cell unvisited, floods the board again from where it was, and
+  stops deeper than before.
 
-**What actually couples them.** The two share two things -- the private stack
-page and the `wBoardVisited` slice -- but only the second drives the descent.
-`CountMatchGroup` resets `S` to the page top, runs to completion and restores
-the caller's `S`, so its own stack use is self-cleaning and leaves nothing
-parked: a single-frame flood on the shared page is harmless by itself. The
-damage is that it calls `ClearVisited`, wiping the visited marks the suspended
-scan depends on. `CpuUpdate` (hence the planner's `CountMatchGroup`) runs near
-the top of the frame, *before* `PlayerStateDispatch`, so each frame the marks
-are cleared first and then `State09_BoardScan` resumes, finds every cell
-unvisited again, refloods the region, and -- because `MaskScanResume` restores
-its parked SP without reloading `MatchStackBase` -- parks deeper than it was.
-So the coupling that matters is the shared visited array plus the scan's
-non-resetting resume, not the shared stack. The planner clears only while in
-its scoring phase (`CpuScoreCells`, one reachable cell per frame): `CpuScoreCell`
-drops the ball into each candidate, calls `CountMatchGroup` whatever the result,
-and removes it, so the clear is unconditional per candidate, not gated on a pop.
-Enumeration (`CpuEnumerateAngles`) never touches `wBoardVisited`, which is why
-step 2 below must freeze the planner specifically during the scoring of cells.
+It lasts one frame per cell on the planner's list. Both also use the same
+[private stack](#three-flood-fills-share-one-private-stack), but that is not the cause:
+`CountMatchGroup` starts from the top and finishes in one call.
 
-Static analysis finds no symbol or address literal anywhere in `$0E00`-`$13FF`
-or `$1400`-`$1BFF` (the span below either private stack's base, down to
-`wDemoRecordBuf` at `$0C00`): as far as this disassembly's coverage shows,
-both stacks grow into unclaimed WRAM.
+Normally this cannot happen, because firing stops the planner. In survival mode the autoplay
+code turns the planner on and off for the human player's own board. Turning it off freezes the
+planner, and turning it on again lets it carry on from the same place, even in state 9.
 
-Normally they never overlap: the planner stops when a ball is fired. The survival
-autoplay code breaks this, because turning it off freezes the planner and turning
-it on resumes it wherever it was. (The planner also keeps running while paused.)
+### How to do it
+1. Pause, enter the [autoplay code](#codes-entered-while-paused) and unpause. The planner tests its 120 angles to list the
+   cells a ball can reach, one angle per frame.
+2. When it is about to rate the cells (`wCpuPlanState`, `$0AC0`, becomes 6), turn autoplay off
+   with the same code. The planner keeps running while the game is paused, so start a few
+   frames early. Any cell rated before this is one frame less later.
+3. Fire by hand. While the player state is 9, pause, enter the code again and unpause.
 
-1. Survival mode: pause, enter the autoplay code, unpause.
-2. While it is still working out a shot, turn it off with the same code. It must
-   be frozen just before or during the scoring of cells.
-3. Fire by hand. While the player state (`$7E0852`) is 9, pause.
-4. Enter the code again and unpause.
+The result depends on the board and on where the ball is fired, because there are two boards:
 
-The overlap lasts one frame per cell left to score. Stack depth is visible in
-`$7E089E` while the state is 9.
+- the planner's list comes from the board **before** the shot;
+- the scan runs on the board **after** it. This one also changes during the glitch: after
+  rating a cell, the planner empties it, even if it held a ball.
 
-*Checked in the emulator:*
+### Building the list from several boards
+The more cells on the list, the deeper the stack goes. A sparse, uneven board has the most,
+but takes many shots to build. The list can also be collected from several boards along the
+way:
 
-- Real button presses, board as found: overlaps and the game carries on.
-- Real button presses, jagged board written into memory: 19 cells, stack down
-  to `$11A3`. No visible damage (that area is P2's unused stack).
-- Planner forced to score 128 cells by editing memory: the stack reaches `$0A6B`
-  after about 33 frames. `wCpuPlanState` becomes `$D745` and `wDemoMode`
-  `$FFFF`, and the player stays stuck in state 9 while the game loop runs.
+- each angle is tested on the board as it is on that frame, and a cell stays on the list even
+  if a ball lands on it later;
+- the list is lost if autoplay is on when a ball is fired (`State01_Aim`) or when its shot ends
+  (`State16_BossCheck`).
 
-#### Two boards
+So, for each shot:
 
-The planner and the scan do not see the same board:
+1. Aim and fire with autoplay off. Aiming by hand does not work while it is on.
+2. Turn autoplay on while the ball is in the air. The planner tests angles before and after the
+   ball lands.
+3. Turn it off before player state 16. Entering the code takes 9 frames at one button per
+   frame, and the planner goes on testing during them.
 
-- the planner's list of cells comes from the board **before** the shot (or from several
-  boards, if it was frozen in the middle of its 120 test shots);
-- the scan runs on the board **after** the shot, with the new ball in place.
+On the last shot, leave it on and pause in state 9. The scan stops, but the planner does not.
+Unpause when `wCpuPlanState` is 6, and the glitch starts. The ACE run spreads the 120 angles
+over four shots: 38, 34, 30 and 18.
 
-So the result depends on a board *and* the cell the ball is fired at. The board also
-changes during the glitch: after rating a cell, `CpuScoreCell` writes 0 to it, which erases
-any ball that was already there. The fired ball's own cell is usually on the list.
+### What the stack overwrites
+Each level of the scan is 6 bytes. For level `n`, counting from 0, with `base` = `$1BFF` for
+player 1 and `$13FF` for player 2:
 
-`pb_dance.py` simulates this. *Checked* in Snes9x: 1106 random boards written into memory,
-for both players, with the same stack pointer and board on all 16532 frames. The stack
-contents were also the same at the end, except for a few words below `$0B00` that the game
-itself changes, such as `$0AEC`. It also gives the demo variables left by two runs made with
-button presses only, one per player.
+| Address | Holds |
+|---|---|
+| `base - 1 - 6n` | pos |
+| `base - 3 - 6n` | row |
+| `base - 5 - 6n` | return address (`$D738`, `$D745`, `$D752`, `$D75F`, `$D76C` or `$D779`) |
 
-#### Building the list from several boards
+The two bases are `$800` bytes apart, which is not a multiple of 6, so the same variable gets a
+different kind of value for each player. These belong to the
+[input recorder](#demos-and-tutorial):
 
-One board can have enough cells by itself (`pb_recorder.py` finds such boards), but it takes
-many shots to build one. The list can also be collected from several boards along the way,
-because the planner keeps its place when autoplay is turned off:
+| Variable | Address | Player 1 | Player 2 |
+|---|---|---|---|
+| `wDemoInputPtr` | `$0A94` / `$0A96` | pos, level 743 | row, level 401 |
+| `wDemoRecord` | `$0A86` | row, level 745 | pos, level 404 |
+| `wStartHeld` | `$0A72` | return address, level 748 | row, level 407 |
+| `wDemoMode` | `$0A6E` | row, level 749 | pos, level 408 |
 
-- it tests one angle per frame, 120 in all, from the middle outwards (64, 63, 65, 62, ...),
-  each on the board as it is on that frame;
-- the list is only cleared when the planner starts over. That happens when a shot ends
-  (`State16_BossCheck`) with autoplay on. Firing with autoplay on also loses it, because
-  `State01_Aim` then stops the planner;
-- a cell stays listed even if a ball lands on it later.
+Player 2's stack is much closer to them. A solo game started with controller 2 uses it.
 
-So autoplay has to be off when a ball is fired and when its shot ends, and can be on in
-between:
+There are two limits:
 
-1. Fire by hand with autoplay off.
-2. With the ball in the air, turn autoplay on. The planner tests angles on the board without
-   the ball, and then with it once it has landed.
-3. Turn autoplay off before the shot ends (player state 16). Entering the code takes 9 frames
-   at one button per frame, and the planner goes on testing during them.
-4. Aim and fire the next ball, and repeat. Each new ball gives the next angles new cells to
-   find. Aiming by hand does not work while autoplay is on.
-5. On the last shot, leave autoplay on. When the player state is 9, pause: the scan stops but
-   the planner does not. Once all 120 angles are tested and `wCpuPlanState` (`$0AC0`) is 6, it
-   is about to rate cells. Unpause, and the glitch starts.
+- **`$0AEB`:** the button masks and the planner's variables are there and below. Once the stack
+  has reached them, the next frame can freeze the game. So the last frame has to start above
+  `$0AEB` and go all the way to the recorder's variables.
+- **`$09FF`:** if the stack gets this far, it overwrites `wMessageActive`, and the game cannot
+  be paused on that frame. Recording needs that pause: see [ACE](#ace).
 
-If the last angles are tested just as the scan starts, the pause only has to last a couple of
-frames. The [ACE](#ace) run does this with four shots, which cover 38, 34, 30 and 18 angles.
-It collects 17 cells. The board before its last shot has only 12 by itself.
+`wCpuDriveState` (`$0AD6`) is also in the way, and `CpuDriveCannon` jumps through a table with it
+without a range check. With player 1's stack, a value of 9 jumps to `$0000` in RAM. Nothing
+useful was found there, and ACE does not need it.
 
-#### How deep it goes, and what it reaches
+To see it frame by frame, use the scripts in `tools/tas`. Both were *checked* in Snes9x:
 
-A **spot** is a *hittable cell*: a distinct cell some angle can land the ball on
--- one entry of the planner's reachable-cell list (see "Two passes" above). The
-descent runs one frame per spot, so its length is set by the **number of hittable
-cells per shot, which is a property of the board's shape, not its fullness**. Both
-extremes are poor: a full board hides everything behind one front row, and an
-empty board reaches only the ceiling row. *Checked* in Snes9x / the simulator: the
-survival starting board (five full rows) has just **7** spots and drives the stack
-pointer only to `$1653`, and an empty board has ~8; a sparse board with scattered
-overhangs catches shots at many depths, and a search
-reached **31** spots on a connected board (parity 1), whose Dance descent lands
-the stack pointer at `$0B6D` -- only ~173 bytes (~29 frames) short of `$0AC0`.
-So fuller is worse, and a good Dance board is sparse and craggy, not big. Note
-the spot count sets how *many* frames descend, but the depth *per* frame (~23
-stack entries, ~140 bytes) is board-dependent too, so two boards with the same
-spot count can end at different depths.
-
-So the number of spots is not what to search for. What matters is where the last frame ends
-and what it leaves there.
-
-One spot scored is one frame of overlap. **20-30 spots are enough** for player 1's stack to
-pass `$0AD6`, and about 10-20 for player 2's. Connected boards with 29-31 spots exist, and [several
-boards](#building-the-list-from-several-boards) could give up to 97.
-
-Once the stack has reached `$0AEB`, the next frame can go wrong: the button masks
-(`$0AE0`-`$0AEA`) and the planner's variables are there and below. *Checked* in Snes9x: in
-runs with extra cells on the list, every frame that started with the stack above that was
-normal, and many that started below it were not (in the two looked at, the game froze). So
-the last frame has to go all the way to the variables it is aimed at.
-
-**Turning on the input recorder with one board.** `pb_recorder.py` searches for a board and a
-shot that leave `wDemoRecord` = 2, `wDemoMode` >= 2 and `wDemoInputPtr` >= 0. The stack must
-also stop above `$09FF`: if it reaches `wMessageActive` (`$09FE`), the game cannot be paused
-on that frame, and it leaves the "demo" before anything is recorded. Player 2 boards are
-found in seconds, one of them with only 4 balls. Player 1 boards take longer, mostly because
-`wDemoRecord` is a row there, so the scan has to pass through row 2 at the right depth.
-*Checked* in Snes9x: 40 boards for player 2 and 7 for player 1 were written into memory, and
-the rest was done with button presses. All of them started the recorder, at the address the
-script gave.
-
-The descent stops around `$0990`: once the stack passes `wCpuPlanState` (`$0AC0`)
-it always holds a return address (`$D7xx`, negative) there, so the planner stops
-being called.
-
-Stack frames are 6 bytes, so each variable always gets the same kind of value:
-column (-3..18), row (-2..15) or return address. The kinds given in this section are for
-player 1. The two stacks start `$800` bytes apart, which is not a multiple of 6, so on player 2's stack each
-variable gets a different kind.
-
-Indirect jumps in the game, and whether the overlap can steer them:
-
-| Jump | Index | Result |
-|---|---|---|
-| `CpuDriveStateTbl` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
-| `CpuPlanStateTbl` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
-| `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
-| `wVBlankHook` | `$038C` | out of the stack's reach, but the input recorder gets there: see [ACE](#ace) |
-| `BallPhaseTbl` | masked | safe |
-
-`jsr (CpuDriveStateTbl,x)` with `$0AD6` =
-
-- **9: jumps to `$85:0000`, RAM.** Direct page, all zeros: `BRK`, freeze.
-- **12: jumps to `$85:0ADC`, RAM.** Every path ends in `BRK`.
-- **17: jumps to `$85:0AD6`, RAM.** Almost every path ends in `BRK`. The exception:
-  `$0AD8` = `$D76C` executes `JMP ($nnD7)`, where `nn` is the low byte of
-  `$0ADA` (a row). `$02D7` held `$019C` (the sprite table) and `$0CD7` held
-  `$01D7` (same area) in one test.
-- 6-8, 10, 11, 13-16, 18, -3..-1: ROM or unmapped addresses. Not examined.
-
-The driver runs only if `$0AEC`, `wStartCountdown` and `wClearWait` are 0.
-
-*Checked in the emulator* (boards and the planner's spot list written into memory):
-
-- Random boards arm 9 or 12 about once in 150-300.
-- With a marker program written at `$0000`, value 9 ran it: **the console executes
-  code from RAM.** Without the marker it freezes.
-- 17 with the driver enabled: 2 times in 19107 boards, both with `$0AD8` = `$D75F`.
-  `$D76C` has not been seen.
-
-This jump was not needed for [ACE](#ace), which uses the input recorder instead. No board was
-found that makes it run bytes the player chooses.
-
-### Terminology: "the scan" and "the planner" are not CPU-vs-player
-
-"The scan" (`color_mask.asm`'s `MaskScanStart`/`MaskScanResume`, player state 9,
-and the synchronous `ColorMaskScanSync` run once per player at round start) is
-generic per-player machinery. Every player goes through it, human-controlled or
-not -- it has no CPU-specific code path and no special knowledge of the planner.
-
-"The planner" (`cpu_player.asm`: `CpuUpdate`, the `CpuPlanStateTbl` states, `CpuSimulateShot`,
-`CpuScoreCell`) runs for whichever player slot has `wCpuLevel` nonzero for that
-slot. In versus mode that is a real second, computer-controlled opponent. In
-survival mode it is usually the *same* slot as the human: the autoplay toggle
-in `game_loop.asm` sets `wCpuLevel,x` with `x = wPlayer`, the human's own
-index, not a different player's. "The CPU player" in the survival repro below
-is this same mechanism reusing the versus-mode opponent code on the human's
-own board, not a separate entity.
-
-So the Dance glitch is not "the CPU's scan colliding with the player's scan" --
-there is only one scan per player, never a CPU-only one -- and in survival mode
-specifically it is usually one player's own scan colliding with that same
-player's own autoplay-driven planner, both reading and writing the one private
-stack page and `wBoardVisited` slice that belongs to that player.
-
-### Why the scan keeps descending
-
-Two ingredients, pinned down by disassembling the routines a simulator of the
-overlap models (`tools/pb_overlap.py`):
-
-- `FindFloating` copies the whole board over `wBoardVisited` (`$7F:D400`) and
-  then clears the cells attached to the ceiling. Afterwards every empty cell
-  reads 0, which to `MaskScanVisit` means "unvisited": a suspended scan
-  (state 9, flag `$0892` set) refloods the emptied region on the next frame
-  and parks its stack deeper. But `FindFloating` itself only runs once per
-  shot that pops something (`State05_MarkFloating`, reached only when
-  `CountMatchGroup` finds 3+ matched cells in `State03_Resolve`) -- a miss
-  calls it zero times, a pop calls it exactly once, however many balls popped
-  (`State04_S04` pops one ball per frame but only reaches `State05` once, at
-  the end; see also its other call site above) -- so by itself this is a
-  one-time reflood, not a per-frame one: good for roughly one extra pass over
-  the board on top of the scan's own, not the sustained descent below.
-  The actual per-frame reflood is `CountMatchGroup`'s own `ClearVisited` call,
-  driven once per frame by the planner's `CpuScoreCell` for as long as it has
-  cells left to score: that is what paces the descent at about 100-200 bytes
-  per frame, for as many frames as the planner spends scoring (see "How deep
-  it goes" below for a real run, and `tools/pb_overlap.py`'s `ff_reset`
-  option, which is a knob for trying different reflood rates in the
-  simulator, not a measured call frequency, for this one as well).
-  A static board cannot do this: the scan's live depth is bounded by the
-  visited page (14 rows x 16 pos = 224 cells, at most ~2.7 KB even counting
-  the quirks below), short of the ~4.4 KB needed to reach `$0AC0`.
-- `MaskScanVisit` expands WITHOUT marking when raw pos is `$FFFF` (-1) or 15
-  (the `beq @visitNeighbors` fires on the incremented pos, `pos+1` = 0 or 16;
-  see "Scan coordinates and edges"). These seam cells carry no visited mark,
-  but that alone does not grow the stack without bound: each is reachable from
-  only three in-range, markable cells (its same-row neighbour and the two
-  diagonals), so each is entered at most three times and then starves. They
-  add a bounded handful of frames -- enough to amplify a reflood, never to
-  create unbounded growth on their own. The sustained descent is the reflood
-  below.
-
-`MaskScanResume` re-enters at the step-counter reset (`stz $D8`), so every
-resumed frame gets a fresh 96-visit budget while the stack stays parked.
-
-With the board-copy convention the sim reproduces the documented end state:
-the scan's live band sweeps `$0AC0` carrying a negative `$D7xx`-class return
-word, `CpuUpdate`'s BMI freezes the planner, and the total descent is
-`$1BFF - $0ABF = 4412` bytes (the measured `$0A6B` after ~33 frames is
-~4500, about 135 bytes per frame either way).
-
-The same descent crosses `$0A6E-$0A96`, where the input recorder's variables are. That is
-what [ACE](#ace) uses.
+- `pb_dance.py` simulates the glitch for a board and a shot. It shows the depth of the stack on
+  each frame and what is left in the recorder's variables.
+- `pb_recorder.py` searches for a board where one shot turns on the recorder.
 
 ## ACE
 **Arbitrary code execution is possible, using only button presses.** izumi's TAS does it, and
@@ -982,7 +814,7 @@ It goes from power-on to the credits with four shots. *Checked* in Snes9x and Me
 
 In short:
 
-1. In survival mode, [the Dance glitch](#the-dance-glitch-survival-mode) grows the color mask
+1. In survival mode, [the Dance glitch](#the-dance-glitch) grows the color mask
    scan's stack down into the demo variables. The game is started with controller 2, because
    player 2's stack is closer to them.
 2. That turns on the [unused input recorder](#demos-and-tutorial), with a pointer near the

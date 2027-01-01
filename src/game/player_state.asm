@@ -687,7 +687,7 @@ L_80A4A9:
 ; frame pacing or yield. Called once per player from InitRound (round_init.asm)
 ; at round start -- for every player, human or CPU-driven alike. This is not
 ; CPU-specific code, and it has nothing to do with the CPU planner
-; (cpu_player.asm): see notes/findings.md on "the scan" vs "the planner".
+; (cpu_player.asm).
 ; State09_BoardScan below is the frame-paced version used mid-round.
 
 ColorMaskScanSync:
