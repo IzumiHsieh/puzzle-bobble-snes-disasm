@@ -6,6 +6,8 @@
 ; | description: loads round palettes and graphics                             |
 ; +----------------------------------------------------------------------------+
 
+.include "build/graphics/defines.inc"
+
 .segment "game_code"
 
 ; ------------------------------------------------------------------------------
@@ -69,8 +71,12 @@ LoadRoundSprites:
         bpl     @countLoop
         lda     #$6000
         ldy     #$2000
-        ldx     #$a634
+        ldx     #.loword(Gfx_82A634)
+.if SpritesMoved
+        jsr     UnpackMovedSprites
+.else
         jsr     UnpackToVram
+.endif
         jsl     LoadOppArt
         plb
         plp

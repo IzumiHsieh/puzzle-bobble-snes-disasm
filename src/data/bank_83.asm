@@ -23,10 +23,10 @@ UnusedPlatePal:
         .incbin "assets/data/bank_83/838000.bin", $0382, $0020
 ; graphics: bubble shape, 8-bit tiles, 4 pre-shifted images (0 = opaque)
 BallMask:
-        .incbin "assets/data/bank_83/838000.bin", $03a2, $0600
+        .incbin "build/graphics/8383A2.bin"
 ; graphics: 4-bit tiles of the launcher and its wheel, loaded at VRAM $0040
 LauncherTiles:
-        .incbin "assets/data/bank_83/838000.bin", $09a2, $0660
+        .incbin "build/graphics/8389A2.bin"
 ; graphics: launcher wheel, 24 frames of 14 tilemap words
 WheelMaps:
         .incbin "assets/data/bank_83/838000.bin", $1002, $0002
@@ -45,7 +45,7 @@ WheelMaps:
         .incbin "assets/data/bank_83/838000.bin", $101c, $02a6
 ; graphics: aim arrow, 64 frames of 11 4-bit sprite tiles
 ArrowTiles:
-        .incbin "assets/data/bank_83/838000.bin", $12c2, $5800
+        .incbin "build/graphics/8392C2.bin"
 EndingLauncherPal:
         .incbin "assets/data/bank_83/838000.bin", $6ac2, $00dc
 ; palette
@@ -58,4 +58,7 @@ MenuBubPal:
         .incbin "assets/data/bank_83/838000.bin", $7bbe, $0020
 ; palette
 ObjPalBob:
-        .incbin "assets/gfx/83FBDE.pal"
+        .incbin "build/graphics/83FBDE.bin"
+; unused space, holds edited graphics that outgrow their place
+GfxSlot_end_83:
+        .incbin "build/graphics/end_83.bin"

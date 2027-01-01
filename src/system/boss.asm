@@ -59,7 +59,7 @@ InitBoss:
         dex
         dex
         bne     @countLoop
-        lda     #$0082
+        lda     #^BossGfx
         sta     $c2
         lda     #$007e
         sta     $c6

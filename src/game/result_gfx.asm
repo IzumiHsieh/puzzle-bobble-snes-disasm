@@ -29,7 +29,7 @@ LoadResultTextArt:
         dex
         dex
         bpl     @countLoop
-        lda     #$0082
+        lda     #^Gfx_829B6B
         sta     $c2
         lda     #.loword(Gfx_829B6B)
         sta     $c0
@@ -42,7 +42,7 @@ LoadResultTextArt:
         dex
         dex
         bpl     @countLoop2
-        lda     #$0082
+        lda     #^Gfx_82A1BF
         sta     $c2
         lda     #.loword(Gfx_82A1BF)
         sta     $c0
@@ -104,7 +104,7 @@ LoadResultArt:
         jsr     StartResultAnimFor
         bra     @join
 @join:
-        lda     #$0084
+        lda     #^OppArt00
         sta     $c2
         lda     #.loword(OppArt00)
         sta     $c0

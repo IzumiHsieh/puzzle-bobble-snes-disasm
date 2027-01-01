@@ -14,8 +14,7 @@
 
 ; compressed graphics: round background art
 ; 21275 bytes, 25312 unpacked. preview: assets/gfx/8A8000.png
-Gfx_8A8000:
-        .incbin "assets/gfx/8A8000.lz"
+        packed_gfx Gfx_8A8000, "8A8000"
 TreasureMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $531b, $0270
 EndingGrassMap:
@@ -49,8 +48,7 @@ BookPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5f8d, $0020
 ; compressed graphics: stars
 ; 242 bytes, 352 unpacked. preview: assets/gfx/8ADFAD.png
-Gfx_8ADFAD:
-        .incbin "assets/gfx/8ADFAD.lz"
+        packed_gfx Gfx_8ADFAD, "8ADFAD"
 ; two tilemaps of 32x32 tiles, shown in turn
 TitleStarMaps:
         .incbin "assets/data/bank_8a/8a8000.bin", $609f, $1000

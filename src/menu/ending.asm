@@ -6,6 +6,8 @@
 ; | description: ending control                                                |
 ; +----------------------------------------------------------------------------+
 
+.include "build/graphics/defines.inc"
+
 .segment "menu_code"
 
 ; ------------------------------------------------------------------------------
@@ -426,7 +428,7 @@ StoryEnding:
         sta     $c6
         longa
         jsl     DecompressGfx
-        lda     #$0160
+        lda     #BubbleSkyBytes
         sta     $b0
         lda     #$0000
         sta     $c0

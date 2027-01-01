@@ -50,7 +50,7 @@ InitDemoRound:
         dex
         dex
         bne     @palLoop
-        lda     #$0082
+        lda     #^Gfx_82D645
         sta     $c2
         lda     #$007e
         sta     $c6

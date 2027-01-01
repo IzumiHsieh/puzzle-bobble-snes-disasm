@@ -55,5 +55,6 @@
 .include "result_sprite.asm"
 .include "result_gfx.asm"
 .include "glint.asm"
+.include "moved_sprites.asm"
 .include "reset.asm"
 .include "header.asm"
