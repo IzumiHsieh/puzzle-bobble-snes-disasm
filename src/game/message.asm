@@ -15,20 +15,22 @@
 ; frames to add to the 300 for handicap 1 to 5: 0, -30, -90, -160, -240
 HandicapHurryTimes:
         .incbin "assets/data/bank_80/80ee22.bin", $0000, $000a
-D_80EE2C:
+; 4 bytes per sign: height, width, offset in SignMaps. 0 ROUND, 1 FINAL ROUND, 2 ROUND CLEAR,
+; 3-5 SEC and PTS, 8-10 PTS, 11 READY, 12 GO, 13-16 SPECIAL BONUS.
+; 6 and 7 point to the digits. DrawSignDigit takes their address from there
+SignTbl:
         .incbin "assets/data/bank_80/80ee22.bin", $000a, $0001
-D_80EE2D:
         .incbin "assets/data/bank_80/80ee22.bin", $000b, $0001
-D_80EE2E:
         .incbin "assets/data/bank_80/80ee22.bin", $000c, $001c
-D_80EE4A:
         .incbin "assets/data/bank_80/80ee22.bin", $0028
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EE70 ]  $80EE70
+; [ PrepareSceneMap ]  $80EE70
+; copies the tilemap of the scenery to $7f:e000, where signs are drawn into it and taken out.
+; the copy instruction is built at $7f:e800, because its banks are part of the code
 
-L_80EE70:
+PrepareSceneMap:
         phy
         phx
         php
@@ -69,9 +71,10 @@ L_80EE70:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EEB6 ]  $80EEB6
+; [ HideSign ]  $80EEB6
+; puts the scenery back where the sign was
 
-L_80EEB6:
+HideSign:
         php
         phb
         phk
@@ -82,13 +85,13 @@ L_80EEB6:
         stz     wMessageActive
         stz     wHideBoardEffects
         lda     #$0002
-        sta     $036e
-        lda     $09b4
+        sta     wSendSign
+        lda     wSignSrc
         sec
         sbc     #$e800
         clc
         adc     #$e000
-        sta     $09b4
+        sta     wSignSrc
 @return:
         plb
         plp
@@ -96,9 +99,11 @@ L_80EEB6:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EEDE ]  $80EEDE
+; [ ShowRoundSign ]  $80EEDE
+; ROUND and number $b0, FINAL ROUND for the last one of a match between two people, or READY in
+; survival
 
-L_80EEDE:
+ShowRoundSign:
         php
         phb
         phk
@@ -132,16 +137,16 @@ L_80EEDE:
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero
         ldy     #$0254
-        jsr     L_80EF47
+        jsr     DrawRoundSign
         bra     @return
 @ifTwoBoardsNonZero:
         pei     ($ba)
         ldy     #$0244
-        jsr     L_80EF47
+        jsr     DrawRoundSign
         pla
         sta     $ba
         ldy     #$0264
-        jsr     L_80EF47
+        jsr     DrawRoundSign
 @return:
         plb
         plp
@@ -150,17 +155,18 @@ L_80EEDE:
         stz     $be
         ldy     #$0254
         lda     #$000b
-        jsr     L_80F0AC
+        jsr     DrawSign
         bra     @return
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EF47 ]  $80EF47
+; [ DrawRoundSign ]  $80EF47
+; sign $bc at Y, with number $ba if it is ROUND
 
-L_80EF47:
+DrawRoundSign:
         lda     $bc
         phy
-        jsr     L_80F0AC
+        jsr     DrawSign
         ply
         lda     $bc
         bne     @return
@@ -196,15 +202,16 @@ L_80EF47:
         tay
         pla
         lda     $ba
-        jsr     L_80F138
+        jsr     DrawSignNumber
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EF8D ]  $80EF8D
+; [ ShowGoSign ]  $80EF8D
+; GO, for survival
 
-L_80EF8D:
+ShowGoSign:
         php
         phb
         phk
@@ -214,16 +221,17 @@ L_80EF8D:
         sta     $be
         ldy     #$0254
         lda     #$000c
-        jsr     L_80F0AC
+        jsr     DrawSign
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EFA4 ]  $80EFA4
+; [ ShowClearSign ]  $80EFA4
+; ROUND CLEAR
 
-L_80EFA4:
+ShowClearSign:
         php
         phb
         phk
@@ -237,7 +245,7 @@ L_80EFA4:
         stz     $be
         ldy     #$02c8
         lda     #$0002
-        jsr     L_80F0AC
+        jsr     DrawSign
 @return:
         plb
         plp
@@ -245,10 +253,10 @@ L_80EFA4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EFC6 ]  $80EFC6
-; draws message 6, which nothing else uses. not called by anything
+; [ UnusedSign ]  $80EFC6
+; draws sign 6, which shows only parts of the digits. not called by anything
 
-L_80EFC6:
+UnusedSign:
 .a16
 .i16
         php
@@ -264,7 +272,7 @@ L_80EFC6:
         stz     $be
         ldy     #$0246
         lda     #$0006
-        jsr     L_80F0AC
+        jsr     DrawSign
 @return:
         plb
         plp
@@ -272,9 +280,10 @@ L_80EFC6:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EFE8 ]  $80EFE8
+; [ ShowTimeBonus ]  $80EFE8
+; seconds $b0 and the points for them, which are added to the score
 
-L_80EFE8:
+ShowTimeBonus:
         php
         phb
         phk
@@ -303,7 +312,7 @@ L_80EFE8:
         inc     a
         inc     a
         ldy     #$024e
-        jsr     L_80F0AC
+        jsr     DrawSign
         plx
         pla
         pha
@@ -322,7 +331,7 @@ L_80EFE8:
         adc     #$0298
         tay
         lda     $bc
-        jsr     L_80F138
+        jsr     DrawSignNumber
         pla
         jsl     L_85BE46
         lda     $b2
@@ -340,15 +349,15 @@ L_80EFE8:
         pha
         lda     #$0008
         ldy     #$034e
-        jsr     L_80F0AC
+        jsr     DrawSign
         pla
         and     #$000f
         ldy     #$0350
-        jsr     L_80F166
+        jsr     DrawSignDigit
         ldx     #$0004
         ldy     #$0354
         pla
-        jsr     L_80F138
+        jsr     DrawSignNumber
         bra     @return
 @ifTmpB2Zero:
         lda     #$0000
@@ -363,7 +372,7 @@ L_80EFE8:
         clc
         adc     #$000b
         ldy     #$034e
-        jsr     L_80F0AC
+        jsr     DrawSign
         plx
         txa
         inx
@@ -376,7 +385,7 @@ L_80EFE8:
         adc     #$0354
         tay
         pla
-        jsr     L_80F138
+        jsr     DrawSignNumber
 @return:
         plb
         plp
@@ -384,17 +393,19 @@ L_80EFE8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F0A8 ]  $80F0A8
+; [ DrawSignFar ]  $80F0A8
 
-L_80F0A8:
-        jsr     L_80F0AC
+DrawSignFar:
+        jsr     DrawSign
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F0AC ]  $80F0AC
+; [ DrawSign ]  $80F0AC
+; draws sign A of SignTbl at tilemap offset Y and asks for one transfer of it. $be = 0: first
+; copy the scenery behind it
 
-L_80F0AC:
+DrawSign:
         php
         phb
         phk
@@ -405,15 +416,15 @@ L_80F0AC:
         asl     a
         tay
         lda     #$0002
-        sta     $036e
+        sta     wSendSign
         lda     #$007f
-        sta     $09b6
-        lda     .loword(D_80EE2E),y
+        sta     wSignSrc+2
+        lda     .loword(SignTbl+2),y
         tax
-        lda     .loword(D_80EE2D),y
+        lda     .loword(SignTbl+1),y
         and     #$00ff
         sta     $b0
-        lda     .loword(D_80EE2C),y
+        lda     .loword(SignTbl),y
         and     #$00ff
         sta     $b2
         xba
@@ -433,14 +444,14 @@ L_80F0AC:
         tya
         lsr     a
         adc     #$5800
-        sta     f:$0009b0
+        sta     f:wSignDest
         tya
         adc     #$e800
-        sta     f:$0009b4
+        sta     f:wSignSrc
         phx
         phy
         lda     $b4
-        sta     f:$0009b2
+        sta     f:wSignSize
         lsr     a
         tax
 @countLoop:
@@ -457,7 +468,7 @@ L_80F0AC:
         sta     $b4
         phy
 @countLoop3:
-        lda     f:D_828F2F,x
+        lda     f:SignMaps,x
         inx
         inx
         adc     #$3c6f
@@ -479,9 +490,10 @@ L_80F0AC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F138 ]  $80F138
+; [ DrawSignNumber ]  $80F138
+; X digits of the BCD number A
 
-L_80F138:
+DrawSignNumber:
         php
         phb
         longai
@@ -500,7 +512,7 @@ L_80F138:
         and     #$000f
         phy
         phx
-        jsr     L_80F166
+        jsr     DrawSignDigit
         plx
         ply
         lda     $01,s
@@ -522,9 +534,9 @@ L_80F138:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F166 ]  $80F166
+; [ DrawSignDigit ]  $80F166
 
-L_80F166:
+DrawSignDigit:
         php
         phb
         shorta
@@ -536,18 +548,18 @@ L_80F166:
         longai
         asl     a
         asl     a
-        adc     f:D_80EE4A
+        adc     f:SignTbl+30
         tax
-        lda     f:D_828F2F,x
+        lda     f:SignMaps,x
         adc     #$3c6f
         sta     $e800,y
-        lda     f:D_828F31,x
+        lda     f:SignMaps+2,x
         adc     #$3c6f
         sta     $e802,y
-        lda     f:D_828F57,x
+        lda     f:SignMaps+40,x
         adc     #$3c6f
         sta     $e840,y
-        lda     f:D_828F59,x
+        lda     f:SignMaps+42,x
         adc     #$3c6f
         sta     $e842,y
         plb

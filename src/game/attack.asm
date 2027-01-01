@@ -12,7 +12,8 @@
 
 ; $80A8B4-$80A8BB (8 bytes)
 
-D_80A8B4:
+; one bit per lane, for $089a
+LaneBits:
         .incbin "assets/data/bank_80/80a8b4.bin"
 
 ; ------------------------------------------------------------------------------
@@ -48,7 +49,7 @@ DropBallFromBelow:
         phx
         tax
 @laneLoop:
-        lda     .loword(D_80A8B4),x
+        lda     .loword(LaneBits),x
         and     $089a,y
         beq     @laneFound
         inx
@@ -57,7 +58,7 @@ DropBallFromBelow:
         ldx     #$0000
         bra     @laneLoop
 @laneFound:
-        lda     .loword(D_80A8B4),x
+        lda     .loword(LaneBits),x
         and     #$00ff
         ora     $089a,y
         sta     $089a,y
@@ -84,7 +85,7 @@ DropBallFromBelow:
         lda     #$0012
         sta     $b2
 @pathLoop:
-        lda     .loword(D_80A981),y
+        lda     .loword(LanePaths),y
         clc
         adc     $b0
         tax
@@ -122,7 +123,7 @@ DropBallFromBelow:
         jsl     RedrawCell
         bra     @done
 @addFalling:
-        jsr     L_80A9EA
+        jsr     AddRisingBall
 @done:
         plb
         plp
@@ -134,14 +135,17 @@ DropBallFromBelow:
 
 ; $80A981-$80A9C8 (72 bytes)
 
-D_80A981:
+; the way of a ball up a lane: 18 steps through the 12 rows, read from the last one to the
+; first. board offsets in lane 0, for wRowParity 0 and then for 1
+LanePaths:
         .incbin "assets/data/bank_80/80a981.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A9C9 ]  $80A9C9
+; [ ClearRisingBalls ]  $80A9C9
+; empties the list of 10 balls that rise from below
 
-L_80A9C9:
+ClearRisingBalls:
         php
         longai
         ldx     #$0012
@@ -166,9 +170,10 @@ L_80A9C9:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80A9EA ]  $80A9EA
+; [ AddRisingBall ]  $80A9EA
+; ball $b4 arrives at $b0, $b2 in $b6 frames
 
-L_80A9EA:
+AddRisingBall:
         php
         longai
         ldx     #$0012
@@ -212,9 +217,10 @@ L_80A9EA:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80AA3C ]  $80AA3C
+; [ UpdateRisingBalls ]  $80AA3C
+; draws the balls that have arrived into the board, one per frame. $b8 = 0 when all are done
 
-L_80AA3C:
+UpdateRisingBalls:
         php
         longai
         stz     $b8

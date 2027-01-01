@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D29A ]  $80D29A
+; [ ClearHudRow ]  $80D29A
+; clears the top row of the screen
 
-L_80D29A:
+ClearHudRow:
         php
         longai
         lda     #$0000
@@ -27,9 +28,10 @@ L_80D29A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D2AD ]  $80D2AD
+; [ DrawHudNumber ]  $80D2AD
+; 4 digits of $b0 in column $b2 of the top row
 
-L_80D2AD:
+DrawHudNumber:
         php
         longai
         lda     wTwoBoards
@@ -110,9 +112,12 @@ L_80D2AD:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D340 ]  $80D340
+; [ DrawHudDigits ]  $80D340
+; 4 digits of A at offset X, without leading zeros: $b4 is not 0 after the first digit drawn.
+; $b6 counts the digits. a score takes two calls, and its last 2 of 8 digits are always drawn.
+; adds $b2 to the tiles, which also gives letters
 
-L_80D340:
+DrawHudDigits:
         php
         longai
         sta     $b0
@@ -127,21 +132,21 @@ L_80D340:
         lsr     a
         lsr     a
         lsr     a
-        jsr     L_80D3A5
+        jsr     DrawHudDigit1
         lda     $b0
         and     #$0f00
         xba
-        jsr     L_80D3A5
+        jsr     DrawHudDigit1
         lda     $b0
         and     #$00f0
         lsr     a
         lsr     a
         lsr     a
         lsr     a
-        jsr     L_80D3A5
+        jsr     DrawHudDigit1
         lda     $b0
         and     #$000f
-        jsr     L_80D3A5
+        jsr     DrawHudDigit1
         plp
         rtl
 @ifTwoBoardsNonZero:
@@ -152,29 +157,30 @@ L_80D340:
         lsr     a
         lsr     a
         lsr     a
-        jsr     L_80D3C5
+        jsr     DrawHudDigit2
         lda     $b0
         and     #$0f00
         xba
-        jsr     L_80D3C5
+        jsr     DrawHudDigit2
         lda     $b0
         and     #$00f0
         lsr     a
         lsr     a
         lsr     a
         lsr     a
-        jsr     L_80D3C5
+        jsr     DrawHudDigit2
         lda     $b0
         and     #$000f
-        jsr     L_80D3C5
+        jsr     DrawHudDigit2
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D3A5 ]  $80D3A5
+; [ DrawHudDigit1 ]  $80D3A5
+; one digit, with the font for one board
 
-L_80D3A5:
+DrawHudDigit1:
         phy
         bne     @join
         ldy     $b4
@@ -197,9 +203,10 @@ L_80D3A5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D3C5 ]  $80D3C5
+; [ DrawHudDigit2 ]  $80D3C5
+; and for two boards
 
-L_80D3C5:
+DrawHudDigit2:
         phy
         bne     @join
         ldy     $b4
@@ -222,9 +229,10 @@ L_80D3C5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D3E5 ]  $80D3E5
+; [ DrawAttackGauges ]  $80D3E5
+; draws the balls on their way to each player, between the boards
 
-L_80D3E5:
+DrawAttackGauges:
         php
         phb
         phk
@@ -234,10 +242,10 @@ L_80D3E5:
         beq     @return
         lda     wAttackPending+2
         ldx     #$04de
-        jsr     L_80D405
+        jsr     DrawAttackGauge
         lda     wAttackPending
         ldx     #$04e0
-        jsr     L_80D405
+        jsr     DrawAttackGauge
 @return:
         plb
         plp
@@ -245,9 +253,10 @@ L_80D3E5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D405 ]  $80D405
+; [ DrawAttackGauge ]  $80D405
+; a column of 8 symbols, one kind for 7 balls and one for 1. A counts half balls
 
-L_80D405:
+DrawAttackGauge:
         sta     $b0
         ldy     #$0008
         lda     #$8072

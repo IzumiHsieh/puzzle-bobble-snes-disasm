@@ -10,20 +10,22 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C177 ]  $80C177
+; [ DrawPause ]  $80C177
+; draws PAUSE, once or twice
 
-L_80C177:
+DrawPause:
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero
-        jmp     L_80C403
+        jmp     DrawPause1
 @ifTwoBoardsNonZero:
-        jmp     L_80C419
+        jmp     DrawPause2
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C182 ]  $80C182
+; [ SetPause ]  $80C182
+; A = wPauseState. pauses or resumes the music, and hides or shows the board
 
-L_80C182:
+SetPause:
 .a16
 .i16
         beq     @ifZero
@@ -35,15 +37,15 @@ L_80C182:
         jsl     QueueSound
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero
-        jsr     L_80C403
+        jsr     DrawPause1
         ldx     #$0014
-        jmp     L_80C1D8
+        jmp     HideBoard
 @ifTwoBoardsNonZero:
-        jsr     L_80C419
+        jsr     DrawPause2
         ldx     #$0004
-        jsr     L_80C1D8
+        jsr     HideBoard
         ldx     #$0024
-        jmp     L_80C1D8
+        jmp     HideBoard
 @ifZero:
         lda     #$0014
         sta     $b6
@@ -54,18 +56,20 @@ L_80C182:
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero2
         ldx     #$0014
-        jmp     L_80C313
+        jmp     ShowBoard
 @ifTwoBoardsNonZero2:
         ldx     #$0004
-        jsr     L_80C313
+        jsr     ShowBoard
         ldx     #$0024
-        jmp     L_80C313
+        jmp     ShowBoard
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C1D8 ]  $80C1D8
+; [ HideBoard ]  $80C1D8
+; keeps 12 columns of the tilemap in $7e:3100 and clears them, so that nobody can think with
+; the game paused. X = first column * 2
 
-L_80C1D8:
+HideBoard:
         ldy     #$000c
         phy
         phx
@@ -162,9 +166,10 @@ L_80C1D8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C313 ]  $80C313
+; [ ShowBoard ]  $80C313
+; puts them back
 
-L_80C313:
+ShowBoard:
         ldy     #$000c
 @loop:
         lda     $7e3100,x
@@ -227,56 +232,58 @@ L_80C313:
 
 ; $80C3DF-$80C402 (36 bytes)
 
-D_80C3DF:
+; see HideSpriteRanges: one board, two boards. PAUSE takes the place of the first sprites
+PauseHideList1:
         .incbin "assets/data/bank_80/80c3df.bin", $0000, $0012
-D_80C3F1:
+PauseHideList2:
         .incbin "assets/data/bank_80/80c3df.bin", $0012
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C403 ]  $80C403
+; [ DrawPause1 ]  $80C403
 
-L_80C403:
+DrawPause1:
 .a16
 .i16
         phb
         phk
         plb
-        ldx     #.loword(D_80C3DF)
+        ldx     #.loword(PauseHideList1)
         lda     a:$0002,x
         pha
-        jsr     L_80C435
+        jsr     HideSpriteRanges
         plx
         lda     #$6060
-        jsr     L_80C455
+        jsr     DrawPauseText
         plb
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C419 ]  $80C419
+; [ DrawPause2 ]  $80C419
 
-L_80C419:
+DrawPause2:
         phb
         phk
         plb
-        ldx     #.loword(D_80C3F1)
+        ldx     #.loword(PauseHideList2)
         lda     a:$0002,x
         pha
-        jsr     L_80C435
+        jsr     HideSpriteRanges
         plx
         lda     #$6020
-        jsr     L_80C455
+        jsr     DrawPauseText
         lda     #$60a0
-        jsr     L_80C455
+        jsr     DrawPauseText
         plb
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C435 ]  $80C435
+; [ HideSpriteRanges ]  $80C435
+; hides the sprites in the list at X: number, offset in wOamBuf. 0 ends it
 
-L_80C435:
+HideSpriteRanges:
         lda     a:$0000,x
         beq     @return
         ldy     a:$0002,x
@@ -297,15 +304,16 @@ L_80C435:
         inx
         inx
         inx
-        bra     L_80C435
+        bra     HideSpriteRanges
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C455 ]  $80C455
+; [ DrawPauseText ]  $80C455
+; draws PAUSE, 4 sprites at position A, in the colors of the character of the player
 
-L_80C455:
+DrawPauseText:
         clc
         sta     wOamBuf,x
         adc     #$0010

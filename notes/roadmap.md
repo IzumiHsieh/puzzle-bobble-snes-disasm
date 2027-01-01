@@ -18,7 +18,7 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
       (`presentation.md`) runs at boot, and `reset.asm` has the interrupt handlers (a `brk` stops
       the game). The rest is never called
 - [ ] Name the remaining `L_xxxxxx` routines, one subsystem at a time
-      (`src/menu` is done; most are in the board graphics code of `src/game`)
+      (`src/game` and `src/menu` are done; `src/system` and a few in `src/demo` are left)
 
 ## 3. Testing what we claim
 

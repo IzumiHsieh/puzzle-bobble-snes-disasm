@@ -33,7 +33,7 @@ TitleScreen:
         sta     $b0
         jsl     ClearScreen
         jsl     LoadAsciiFont
-        stz     $036e
+        stz     wSendSign
         stz     wSendBg2Map
         stz     wSendBg3Map
         inc     wSendBg3Map

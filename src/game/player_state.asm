@@ -35,9 +35,10 @@ PlayerStateTbl:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_809FFF ]  $809FFF
+; [ CancelShot ]  $809FFF
+; the shot is not possible now: back to state 0
 
-L_809FFF:
+CancelShot:
 .a16
         lda     #$0000
         sta     wHoldLossCheck,y
@@ -62,14 +63,14 @@ State01_Aim:
         lsr     a
         inc     a
         and     wRoundResult
-        bne     L_809FFF
+        bne     CancelShot
 @checkRoundBusy:
         lda     wStartCountdown
-        bne     L_809FFF
+        bne     CancelShot
         lda     wClearWait
-        bne     L_809FFF
-        lda     $0aec
-        bne     L_809FFF
+        bne     CancelShot
+        lda     wSignTimer
+        bne     CancelShot
 @shoot:
         lda     wCpuLevel,y
         beq     @launch
@@ -289,7 +290,7 @@ LandWildBall:
 @ordinaryNeighbor:
         phy
         phb
-        jsl     L_80D44A
+        jsl     ClearVisitedOfPlayer
         plb
         ply
         lda     #$00de
@@ -614,7 +615,7 @@ State07_AfterShot:
         sta     $b4
         stz     $b0
         jsl     QueueSound
-        jsr     L_80AAE0
+        jsr     SetDropCountdown
         phy
         jsl     CeilingDrop
         jsl     ScrollBoardDown
@@ -703,7 +704,7 @@ ColorMaskScanSync:
         sta     wColorMask,y
         jsr     CountBits
         sta     wColorCountBonus,y
-        jsr     L_80AAE0
+        jsr     SetDropCountdown
         rts
 
 ; ------------------------------------------------------------------------------
@@ -743,7 +744,7 @@ State09_BoardScan:
 @maskStored:
         lda     wDropCountdown,y
         bne     @toAttack
-        jsr     L_80AAE0
+        jsr     SetDropCountdown
 @toAttack:
         lda     #$000a
         sta     wPlayerState,y
@@ -800,7 +801,7 @@ L_80A561:
         sta     wBallsToDrop,y
         lda     #$0000
         sta     $089a,y
-        jsr     L_80A9C9
+        jsr     ClearRisingBalls
         lda     #$0010
         sta     $b6
         lda     #$0009
@@ -823,7 +824,7 @@ State11_AttackDrop:
         sta     wBallsToDrop,y
         jsr     DropBallFromBelow
 @checkFalling:
-        jsr     L_80AA3C
+        jsr     UpdateRisingBalls
         lda     $b8
         beq     L_80A5A3
         lda     #$000b
@@ -889,7 +890,7 @@ SurvivalRefillCheck:
         bne     L_80A604
         phx
         phy
-        jsl     L_8CF0D4
+        jsl     ShowSurvivalBonus
         ply
         plx
         lda     wSurvivalDropShots
@@ -915,7 +916,7 @@ SurvivalRefillCheck:
 ;
 ; wPlayerState = 15. $0896 is a counter, +2 per frame:
 ;   $00-$ee  wait (120 frames)
-;   $f0      call L_80EEB6 (does not clear the board)
+;   $f0      call HideSign (does not clear the board)
 ;   $f2-$130 one cell per frame, board offsets $00-$3e (rows 0-3, 30 balls,
 ;            the unused word of 7-ball rows is skipped)
 ;   $132     go to state 16
@@ -929,7 +930,7 @@ State15_SurvivalRefill:
         bne     @placeBall
         phx
         phy
-        jsl     L_80EEB6
+        jsl     HideSign
         ply
         plx
         bra     @nextCell
@@ -1100,7 +1101,7 @@ State04_S04:
         dex
         bra     @scanLoop
 @scanDone:
-        jsr     L_80AB2B
+        jsr     TakePopAttackCost
         lda     #$0005
         sta     wPlayerState,y
         rts
@@ -1167,7 +1168,7 @@ State06_DropFloating:
         inc     $0896,x                 ; number fallen this shot
         jsl     RedrawCell
         ply
-        jsr     L_80AB62
+        jsr     AddFallAttack
         plx
         txa
         and     #$00fe

@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C4A6 ]  $80C4A6
+; [ SelectButtons ]  $80C4A6
+; takes the button masks from the settings. demos and the computer use the standard ones
 
-L_80C4A6:
+SelectButtons:
         lda     wDemoMode
         bne     @join
         ldy     wPlayer
@@ -57,16 +58,16 @@ L_80C4A6:
 @ifANonZero:
         lda     wButtonMap+14
         sta     wBtnRight
-        lda     $0b14
+        lda     wButtonMap+16
         sta     wBtnLeft
-        lda     $0b16
+        lda     wButtonMap+18
         sta     wBtnCenter
-        lda     $0b18
+        lda     wButtonMap+20
         sta     wBtnOutward
-        lda     $0b1a
+        lda     wButtonMap+22
         sta     wBtnStepRight
-        lda     $0b1c
+        lda     wButtonMap+24
         sta     wBtnStepLeft
-        lda     $0b1e
+        lda     wButtonMap+26
         sta     wBtnFire
         rts

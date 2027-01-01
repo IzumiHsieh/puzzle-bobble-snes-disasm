@@ -153,7 +153,7 @@ RollColorFixedMask:
         beq     @rollWithMask
         tay
         dey
-        lda     .loword(D_80DCD8),y
+        lda     .loword(CpuColorMasks),y
         and     #$00ff
         sta     $b0
         bra     @rollWithMask
@@ -187,7 +187,8 @@ RollColorFixedMask:
 
 ; $80DCD8-$80DCE9 (18 bytes)
 
-D_80DCD8:
+; colors that can come against computer opponent 1 to 10, one byte each
+CpuColorMasks:
         .incbin "assets/data/bank_80/80dcd8.bin", $0000, $000a
 BallScreenX:
         .incbin "assets/data/bank_80/80dcd8.bin", $000a

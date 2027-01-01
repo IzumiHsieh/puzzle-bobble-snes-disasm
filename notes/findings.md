@@ -213,6 +213,24 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 - Two players: the sender's pending count `$08ee` gives the size (only when the snapshot
   in `$08f2` is 2 or more). 14 or more: 7 balls in lanes 6 down to 0, and 14 is taken
   off. Otherwise `count // 2` balls in random lanes, and the odd ball stays pending.
+- How an attack is counted, in half balls: 2 for each popped bubble, minus a cost
+  (`PopAttackCost`), plus a number for each bubble that falls (`FallAttackGain`). So 3 popped
+  bubbles send nothing at a cost of 6.
+
+  | | Cost | Per falling bubble | Ceiling: shots added to the number of colors |
+  |---|---|---|---|
+  | Handicap 1 | 3 | 4 | 5 |
+  | Handicap 2 | 5 | 3 | 4 |
+  | Handicap 3 | 6 | 3 | 3 |
+  | Handicap 4 | 6 | 2 | 2 |
+  | Handicap 5 | 6 | 2 | 0 |
+  | Against the computer | 6 | 3 | 5 down to 2, by opponent |
+
+## Special bonus
+- After round 100 (*checked*): 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3
+  (`wDropSetting` 5, 4 and 2). Only 500000 if any round was lost on the way.
+- Survival, for an empty board (*checked*): 500000 the first time, 1000000 the second time,
+  10000000 from then on.
 
 ## Levels and passwords
 - Level data is at `$81:8200` (file offset `$8200`), 35 bytes per entry: a color mask,

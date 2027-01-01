@@ -155,7 +155,7 @@ MaskScanVisit:
         dec     a
         asl     a
         tax
-        lda     f:D_80D650,x
+        lda     f:ColorBits,x
         ora     $b4
         sta     $b4
         bra     @done
