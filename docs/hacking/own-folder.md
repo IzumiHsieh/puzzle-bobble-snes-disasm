@@ -48,6 +48,9 @@ it. It can import everything in `tools`.
 That is the way to change original art, for example its colors: the script has only your changes,
 and not the art itself.
 
+It can also change `src` there. For a few lines, that is better than a copy of the whole file,
+because later changes in the project still reach the hack. `hacks/sunset/change_code.py` does that.
+
 ## Publishing
 
 Everything in `assets` comes from the original ROM. So a file that you copied from there and

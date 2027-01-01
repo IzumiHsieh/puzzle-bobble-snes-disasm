@@ -1,0 +1,262 @@
+# Golden hour. Rounds 1 to 50 of the sunset hack.
+#
+# Patterns 0 1 2 1, 8 bars each. Sound effects replace tracks 4 to 7 while they play, so the
+# melody is in track 0.
+
+order 0 1 2 1
+loop 0
+
+pattern 0
+track 0:
+  tempo(104) master_volume(172) transpose_all(0) instrument(5) volume(160) transpose(0)
+    vibrato(14,32,40) pan(10)
+  len=12,gate=6,vel=12 c5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 g5 len=12 f5 len=24 g5
+    len=36,gate=6,vel=14 e5 len=12,gate=6,vel=12 d5 f5 e5 len=24 c5
+  len=12 d5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 a#5 len=12 a5 len=24 f5
+    len=60,gate=6,vel=14 g5 len=12 rest len=12,gate=6,vel=12 e5 g5
+  len=18,gate=6,vel=14 c6 len=18,gate=6,vel=12 c6 a5 g5 len=12 e5 g5 len=18,gate=6,vel=14 f5
+    len=18,gate=6,vel=12 e5 len=12 d5 len=36 a4 len=12 rest
+  a#4 d5 len=18,gate=6,vel=14 f5 len=18,gate=6,vel=12 a5 len=12 g5 len=24 f5 len=72,gate=6,vel=14
+    g5 len=24 rest
+track 1:
+  instrument(7) volume(140) transpose(7) fine_tune(64) pan(10)
+  len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+    len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3 len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2
+  len=36,gate=5,vel=15 a#2 len=12,gate=5,vel=9 a#2 len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3
+    len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3 len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2
+  len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2 len=36,gate=5,vel=15 e3 len=12,gate=5,vel=9 e3
+    len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3 len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2
+  len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2 len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3
+    len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+track 2:
+  instrument(0) volume(192) transpose(0) pan(6)
+  len=12 rest len=18,gate=4,vel=11 a4 rest len=12,gate=4,vel=8 a4 rest len=24,gate=4,vel=11 a4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 d4 rest len=12,gate=4,vel=8 d4 rest len=24,gate=4,vel=11 d4
+    len=12 e4 rest len=18 e4 rest len=12,gate=4,vel=8 e4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 g4 rest len=12,gate=4,vel=8 g4 rest len=24,gate=4,vel=11 g4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 f4 rest len=12,gate=4,vel=8 f4 rest len=24,gate=4,vel=11 f4
+    len=12 rest len=18 f4 rest len=12,gate=4,vel=8 e4 rest len=24,gate=4,vel=11 e4
+track 3:
+  instrument(0) volume(186) transpose(0) pan(14)
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 c5 rest len=18 c5 rest len=12,gate=4,vel=8 c5 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 a4 rest len=12,gate=4,vel=8 a4 rest len=24,gate=4,vel=11 a4
+    len=12 g4 rest len=18 g4 rest len=12,gate=4,vel=8 g4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 c5 rest len=18 c5 rest len=12,gate=4,vel=8 c5 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 a#4 rest len=12,gate=4,vel=8 a#4 rest len=24,gate=4,vel=11 a#4
+    len=12 rest len=18 a#4 rest len=12,gate=4,vel=8 a#4 rest len=24,gate=4,vel=11 a#4
+track 4:
+  instrument(5) volume(80) transpose(0) vibrato_off pan(15)
+  len=18 rest len=12,gate=6,vel=12 c5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 g5 len=12
+    f5 len=24 g5 len=36,gate=6,vel=14 e5 len=12,gate=6,vel=12 d5 f5 e5 len=24 c5 len=12 d5 f5
+    len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 a#5 len=12 a5 len=24 f5 len=60,gate=6,vel=14 g5
+    len=12 rest len=12,gate=6,vel=12 e5 g5 len=18,gate=6,vel=14 c6 len=18,gate=6,vel=12 c6 a5 g5
+    len=12 e5 g5 len=18,gate=6,vel=14 f5 len=18,gate=6,vel=12 e5 len=12 d5 len=36 a4 len=12 rest
+    a#4 d5 len=18,gate=6,vel=14 f5 len=18,gate=6,vel=12 a5 len=12 g5 len=24 f5
+    len=72,gate=6,vel=14 g5 len=6 rest
+track 5:
+  instrument(14) volume(128) transpose(0) pan(8)
+  len=12,gate=7,vel=7 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5
+    len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+track 6:
+  instrument(9) volume(165) transpose(0) pan(10)
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+  instrument(9) len=36 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+track 7:
+  instrument(2) volume(140) transpose(0) pan(13)
+  len=18,gate=7,vel=11 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+
+pattern 1
+track 0:
+  instrument(5) volume(160) transpose(0) vibrato(14,32,40) pan(10)
+  len=12,gate=6,vel=12 c5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 g5 len=12 f5 len=24 g5
+    len=36,gate=6,vel=14 e5 len=12,gate=6,vel=12 d5 f5 e5 len=24 c5
+  len=12 d5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 a#5 len=12 a5 len=24 f5
+    len=60,gate=6,vel=14 g5 len=12 rest len=12,gate=6,vel=12 e5 g5
+  len=18,gate=6,vel=14 c6 len=18,gate=6,vel=12 c6 a5 g5 len=12 e5 g5 len=18,gate=6,vel=14 f5
+    len=18,gate=6,vel=12 e5 len=12 d5 len=36 a5 len=12 rest
+  a#4 d5 f5 len=24,gate=6,vel=14 a#5 len=12,gate=6,vel=12 a5 g5 e5 len=72,gate=6,vel=14 f5 len=24
+    rest
+track 1:
+  instrument(7) volume(140) transpose(7) fine_tune(64) pan(10)
+  len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+    len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3 len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2
+  len=36,gate=5,vel=15 a#2 len=12,gate=5,vel=9 a#2 len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3
+    len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3 len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2
+  len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2 len=36,gate=5,vel=15 e3 len=12,gate=5,vel=9 e3
+    len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3 len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2
+  len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+    len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+track 2:
+  instrument(0) volume(192) transpose(0) pan(6)
+  len=12 rest len=18,gate=4,vel=11 a4 rest len=12,gate=4,vel=8 a4 rest len=24,gate=4,vel=11 a4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 d4 rest len=12,gate=4,vel=8 d4 rest len=24,gate=4,vel=11 d4
+    len=12 e4 rest len=18 e4 rest len=12,gate=4,vel=8 e4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 g4 rest len=12,gate=4,vel=8 g4 rest len=24,gate=4,vel=11 g4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 f4 rest len=12,gate=4,vel=8 e4 rest len=24,gate=4,vel=11 e4
+    len=12 a4 rest len=18 a4 rest len=12,gate=4,vel=8 a4 len=24 rest
+track 3:
+  instrument(0) volume(186) transpose(0) pan(14)
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 c5 rest len=18 c5 rest len=12,gate=4,vel=8 c5 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 a4 rest len=12,gate=4,vel=8 a4 rest len=24,gate=4,vel=11 a4
+    len=12 g4 rest len=18 g4 rest len=12,gate=4,vel=8 g4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 c5 rest len=18 c5 rest len=12,gate=4,vel=8 c5 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 a#4 rest len=12,gate=4,vel=8 a#4 rest len=24,gate=4,vel=11 a#4
+    len=12 d5 rest len=18 d5 rest len=12,gate=4,vel=8 d5 len=24 rest
+track 4:
+  instrument(5) volume(80) transpose(0) vibrato_off pan(15)
+  len=18 rest len=12,gate=6,vel=12 c5 f5 len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 g5 len=12
+    f5 len=24 g5 len=36,gate=6,vel=14 e5 len=12,gate=6,vel=12 d5 f5 e5 len=24 c5 len=12 d5 f5
+    len=18,gate=6,vel=14 a5 len=18,gate=6,vel=12 a#5 len=12 a5 len=24 f5 len=60,gate=6,vel=14 g5
+    len=12 rest len=12,gate=6,vel=12 e5 g5 len=18,gate=6,vel=14 c6 len=18,gate=6,vel=12 c6 a5 g5
+    len=12 e5 g5 len=18,gate=6,vel=14 f5 len=18,gate=6,vel=12 e5 len=12 d5 len=36 a5 len=12 rest
+    a#4 d5 f5 len=24,gate=6,vel=14 a#5 len=12,gate=6,vel=12 a5 g5 e5 len=72,gate=6,vel=14 f5
+    len=6 rest
+track 5:
+  instrument(14) volume(128) transpose(0) pan(8)
+  len=12,gate=7,vel=7 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5
+    len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+track 6:
+  instrument(9) volume(165) transpose(0) pan(10)
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+  instrument(9) len=36 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+track 7:
+  instrument(2) volume(140) transpose(0) pan(13)
+  len=18,gate=7,vel=11 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+
+pattern 2
+track 0:
+  instrument(0) volume(215) transpose(0) vibrato_off pan(10)
+  len=36,gate=6,vel=14 d6 len=12,gate=6,vel=12 c6 len=24 a#5 a5 len=36,gate=6,vel=14 c#6
+    len=12,gate=6,vel=12 c6 len=24 a#5 g#5
+  len=24,gate=6,vel=14 c6 len=24,gate=6,vel=12 a5 e5 a5 f#5 a5 len=36,gate=6,vel=14 c6 len=12 rest
+  len=36 a#5 len=12,gate=6,vel=12 a5 len=24 g5 d5 f5 g#5 len=24,gate=6,vel=14 a#5
+    len=24,gate=6,vel=12 c#6
+  len=48,gate=6,vel=14 c6 len=24,gate=6,vel=12 a5 f#5 g5 len=12 a5 a#5 len=24,gate=6,vel=14 c6
+    len=24,gate=6,vel=12 a#5
+track 1:
+  instrument(7) volume(140) transpose(7) fine_tune(64) pan(10)
+  len=36,gate=5,vel=15 a#2 len=12,gate=5,vel=9 a#2 len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9 f3
+    len=36,gate=5,vel=15 a#2 len=12,gate=5,vel=9 a#2 len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9
+    f3
+  len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2 len=36,gate=5,vel=15 e3 len=12,gate=5,vel=9 e3
+    len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3 len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2
+  len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2 len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3
+    len=36,gate=5,vel=15 a#2 len=12,gate=5,vel=9 a#2 len=36,gate=5,vel=15 f3 len=12,gate=5,vel=9
+    f3
+  len=36,gate=5,vel=15 a2 len=12,gate=5,vel=9 a2 len=36,gate=5,vel=15 d3 len=12,gate=5,vel=9 d3
+    len=36,gate=5,vel=15 g2 len=12,gate=5,vel=9 g2 len=36,gate=5,vel=15 c3 len=12,gate=5,vel=9 c3
+track 2:
+  instrument(0) volume(192) transpose(0) pan(6)
+  len=12 rest len=18,gate=4,vel=11 d4 rest len=12,gate=4,vel=8 d4 rest len=24,gate=4,vel=11 d4
+    len=12 c#4 rest len=18 c#4 rest len=12,gate=4,vel=8 c#4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 g4 rest len=12,gate=4,vel=8 g4 rest len=24,gate=4,vel=11 g4
+    len=12 f#4 rest len=18 f#4 rest len=12,gate=4,vel=8 f#4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 f4 rest len=12,gate=4,vel=8 f4 rest len=24,gate=4,vel=11 f4
+    len=12 c#4 rest len=18 c#4 rest len=12,gate=4,vel=8 c#4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 g4 rest len=12,gate=4,vel=8 f#4 rest len=24,gate=4,vel=11 f#4
+    len=12 rest len=18 f4 rest len=12,gate=4,vel=8 e4 rest len=24,gate=4,vel=11 e4
+track 3:
+  instrument(0) volume(186) transpose(0) pan(14)
+  len=12 rest len=18,gate=4,vel=11 a4 rest len=12,gate=4,vel=8 a4 rest len=24,gate=4,vel=11 a4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 c5 rest len=18 c5 rest len=12,gate=4,vel=8 c5 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 a#4 rest len=12,gate=4,vel=8 a#4 rest len=24,gate=4,vel=11 a#4
+    len=12 f4 rest len=18 f4 rest len=12,gate=4,vel=8 f4 len=24 rest
+  len=12 rest len=18,gate=4,vel=11 c5 rest len=12,gate=4,vel=8 c5 rest len=24,gate=4,vel=11 c5
+    len=12 rest len=18 a#4 rest len=12,gate=4,vel=8 a#4 rest len=24,gate=4,vel=11 a#4
+track 4:
+  instrument(5) volume(98) transpose(0) vibrato(20,30,30) pan(15)
+  len=72,gate=6,vel=14 f5 len=24,gate=6,vel=12 d5 len=72,gate=6,vel=14 f5 len=24,gate=6,vel=12 c#5
+  len=72,gate=6,vel=14 e5 len=24,gate=6,vel=12 c5 len=72,gate=6,vel=14 d5 len=24,gate=6,vel=12 c5
+  len=72,gate=6,vel=14 d5 len=24,gate=6,vel=12 a#4 len=72,gate=6,vel=14 c#5 len=24,gate=6,vel=12
+    f5
+  len=48,gate=6,vel=14 e5 len=48,gate=6,vel=12 d5 len=48,gate=6,vel=14 d5 len=48,gate=6,vel=12 e5
+track 5:
+  instrument(14) volume(128) transpose(0) pan(8)
+  len=12,gate=7,vel=7 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5
+    len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+  len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5
+    len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13
+    c4 len=6,gate=7,vel=7 c5 c5 len=12 c5 len=6 c5 c5 len=12,gate=7,vel=13 c4 len=6,gate=7,vel=7
+    c5 c5
+track 6:
+  instrument(9) volume(165) transpose(0) pan(10)
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+  instrument(9) len=36 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3
+  len=36,gate=7,vel=13 c2 len=12,gate=7,vel=11 c3 len=36 c3 len=12 c3 len=36,gate=7,vel=13 c2
+    len=12,gate=7,vel=11 c3 c3 instrument(2) len=12,gate=7,vel=13 g3 g3 c4
+track 7:
+  instrument(2) volume(140) transpose(0) pan(13)
+  len=18,gate=7,vel=11 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5
+  len=18 c5 c5 len=24 c5 len=18 c5 len=30 c5 len=18 c5 c5 c5 c5 len=12 c5

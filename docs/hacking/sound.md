@@ -79,5 +79,9 @@ Things to know:
 - Effects (1 to 31) can only use tracks 0 to 3. While they sound, those replace tracks 7, 6, 5
   and 4 of the music, in that order. A long note there stays silent until the next one, so
   the melody is safer in tracks 0 to 3.
+- Instruments 06 and 07 are a little flat. `fine_tune(49)` and `fine_tune(64)` correct that. 07 is the
+  bass. With `transpose(7)`, a `c3` in the text sounds as C2.
+- For more music than the game has, use a number that it never asks for: 1, 2, 13, 14, 19, 24 or 27 to
+  31. All 8 tracks work if the code starts it in the music slot, as `hacks/sunset` does with 31.
 - There is no echo: the chip has no memory left for it.
 - Older versions of these tools wrote `assets/sound/sequences`. You can delete that folder.

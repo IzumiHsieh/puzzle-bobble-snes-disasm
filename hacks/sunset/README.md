@@ -27,6 +27,22 @@ The bot also played the finished ROM in Snes9x, from round 1 to the credits, wit
 Rounds 12, 17 and 19 are also in the demos of the title loop. If you change them, the recorded
 shots in `demos.json` miss.
 
+## Music
+
+| Piece | Where | File in `assets/sound/music` |
+|---|---|---|
+| Golden hour | rounds 1 to 50 | `32_music_1p.txt` |
+| Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
+| First light | Super Drunk | `39_music_super_drunk.txt` |
+| The sun that never sets | survival | `40_music_survival.txt` |
+
+They are new and use the original instruments. The title, the menus, versus mode and the ending
+still have the original music. To listen without playing, build the hack and open the files with
+the same names in `build/hacks/sunset/build/sound/spc`.
+
+The original game has one piece for all rounds. Number 31 is one that it never plays, and a small
+change to the code (`change_code.py` and `src/system/round_music.asm`) starts it from round 51 on.
+
 ## The story in the backgrounds
 
 | Rounds | Picture | Scene |
@@ -61,7 +77,8 @@ shots in `demos.json` miss.
 - `demos.json` has the balls and buttons for the demos of rounds 12, 17 and 19. They were recorded
   with the [recorder](../../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
   the game. `demos.py` puts them in.
-- `hack.py` runs the two scripts when the hack is built.
+- `change_code.py` changes three places in the source code, for the music.
+- `hack.py` runs the scripts when the hack is built.
 
 ## What was hard to do with the tools
 
@@ -69,6 +86,8 @@ shots in `demos.json` miss.
   before it, portraits, credits). No picture in `assets/graphics` has those, so `recolor.py`
   changes them by address.
 - New levels in rounds 12, 17 and 19 need new demos, and there is no tool to record them.
+- Two of the instruments are a little flat: 07 by 64/256 of a semitone and 06 by 49/256.
+  `fine_tune` corrects that.
 - HURRY UP and the countdown share their yellow with the spikes of the dragon. With red spikes
   they were hard to read.
 - The backgrounds of rounds 16-22 and 93-99 are also in the ending, so they have to fit there too.

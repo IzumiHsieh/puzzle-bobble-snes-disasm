@@ -60,9 +60,8 @@ again at each drop. The game level in the options has no effect here.
 
 ### HURRY UP
 
-If you do not shoot, the warning appears after a while, counts down from 5, and then the ball is shot.
-The whole time is about 640 frames (almost 11 seconds). Between two players, a handicap makes it
-shorter:
+The [time limit for a shot](board.md#hurry-up) is the same as in the other modes, 644 frames. Between two
+players, a handicap makes it shorter:
 
 | Handicap | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|

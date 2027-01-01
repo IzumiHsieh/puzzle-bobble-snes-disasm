@@ -60,9 +60,8 @@ the wait listed under [Stage end](../gameplay/rounds.md#stage-end). The speed is
   `sprite_alt.asm`, which uses the slot allocator. The older versions with fixed slots are
   still there (`DrawFallingBalls`, `DrawPops`, `DrawBoardSprites`), but only jump to the new ones
   (not checked).
-- **The hurry warning** (`HurryScript`) starts after 300 frames without a shot, then counts
-  down from 5 (about 340 more frames) and shoots. In a match between two players handicaps 2 to 5
-  shorten the wait by 30, 90, 160 and 240 frames.
+- **The hurry warning** (`HurryScript`) appears when the player waits too long, and counts
+  down from 5. When that happens is in [board and balls](../gameplay/board.md#hurry-up).
 
 ### Aim guide
 - The game draws it with `DrawAimGuideAlt`, which takes its sprites from the slot allocator. It
