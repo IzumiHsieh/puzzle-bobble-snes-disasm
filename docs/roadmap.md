@@ -45,10 +45,10 @@ A small finished hack that shows what the tools can do, in its own branch. Worki
 sunset hack.
 
 - [x] A level editor, to support this hack and others. It stays in the main branch (`make editor`)
-- [ ] Backgrounds: an evening sky with the sun going down behind hills. A first version for round 1
-      was tried and works. The idea is that it gets darker from one background to the next
-- [ ] Orange dragons: Bub in orange, and a color for Bob that goes with it
-- [ ] Boxes, signs and bubbles in matching colors
+- [x] Backgrounds: the sun goes down from one background to the next, and comes up again in round 100
+- [x] Orange dragons: Bub in orange and Bob in violet
+- [x] Boxes and signs in matching colors. The bubbles keep theirs, they are easy to tell apart
+- [ ] A title screen that goes with it
 - [ ] A set of our own levels
 - [ ] Our own music for the one-player rounds
 - [ ] Play it from start to end, and write down what was hard to do with the tools

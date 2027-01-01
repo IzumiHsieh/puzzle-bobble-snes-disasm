@@ -44,7 +44,7 @@ SOUND_STAMP := $(BUILD_DIR)/sound/.built
 # sprites, bubbles and backgrounds, converted from assets/graphics
 GRAPHICS_STAMP := $(BUILD_DIR)/graphics/.built
 
-.PHONY: all rip text tutorial levels credits title graphics sound editor verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title graphics sound editor sunset verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -66,6 +66,10 @@ verify: $(ROM_PATH)
 # edit the levels in the web browser
 editor: $(RIP_STAMP)
 	$(PYTHON) tools/level_editor.py
+
+# the example hack, see hack/README.md. needs the ROM in the vanilla directory
+sunset:
+	$(PYTHON) hack/build.py
 
 # count the routines without a name and write the numbers to the readme
 progress:
