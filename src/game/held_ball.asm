@@ -67,7 +67,7 @@ DrawHeldBalls:
         lda     #$1000
         sta     $bc
 @join:
-        lda     $0910,y
+        lda     wCharFrameShown,y
         cmp     #$0005
         bne     @ifVar0910IsNot5
         lda     #$6b00
@@ -78,7 +78,7 @@ DrawHeldBalls:
 @ifVar0910IsNot5:
         cmp     #$0006
         bne     @skipIfAIsNot6
-        lda     $0924,y
+        lda     wCharTimer,y
         dec     a
         beq     @ifVar0924Is1
         lda     #$7500

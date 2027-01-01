@@ -10,28 +10,30 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E058 ]  $80E058
+; [ InitPops ]  $80E058
+; empties the list of the 16 popping bubbles: $7f:d800 timer (0 = free), $7f:d900 tiles,
+; $7f:da00 x, $7f:db00 y
 
-L_80E058:
+InitPops:
         php
         phb
         longai
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero
         ldx     #$01d2
-        stx     $099c
+        stx     wPopOam
         ldx     #$031e
-        stx     $099e
+        stx     wPopOamHi
         ldx     #$001e
-        stx     $09a0
+        stx     wPopLast
         bra     @join
 @ifTwoBoardsNonZero:
         ldx     #$0112
-        stx     $099c
+        stx     wPopOam
         ldx     #$0312
-        stx     $099e
+        stx     wPopOamHi
         ldx     #$001e
-        stx     $09a0
+        stx     wPopLast
 @join:
         shorta
         lda     #$7f
@@ -39,7 +41,7 @@ L_80E058:
         plb
         longa
 @countLoop:
-        stz     $d800,x
+        stz     .loword(wPopTimer),x
         dex
         dex
         bpl     @countLoop
@@ -49,22 +51,23 @@ L_80E058:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E099 ]  $80E099
+; [ SpawnPop ]  $80E099
+; bubble $b4 pops at position $b0, $b2 of the board picture
 
-L_80E099:
+SpawnPop:
         phx
         phy
         php
         phb
         longi
-        ldy     $09a0
+        ldy     wPopLast
         shorta
         lda     #$7f
         pha
         plb
         longa
 @countLoop:
-        lda     $d800,y
+        lda     .loword(wPopTimer),y
         beq     @ifVard800Zero
         dey
         dey
@@ -77,51 +80,52 @@ L_80E099:
         rtl
 @ifVard800Zero:
         inc     a
-        sta     $d800,y
+        sta     .loword(wPopTimer),y
         lda     f:wTwoBoards
         asl     a
         ora     f:wPlayer
         tax
-        lda     f:D_80DFD0,x
+        lda     f:PopScreenX,x
         clc
         adc     $b0
-        sta     $da00,y
+        sta     .loword(wPopX),y
         lda     #$001f
         clc
         adc     $b2
         xba
-        sta     $db00,y
+        sta     .loword(wPopY),y
         lda     $b4
         dec     a
         asl     a
         tax
-        lda     f:D_80DFB8,x
-        sta     $d900,y
+        lda     f:PopTiles,x
+        sta     .loword(wPopTile),y
         bra     @return
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E0E8 ]  $80E0E8
+; [ UpdatePops ]  $80E0E8
+; counts the timers. a pop lasts 17 frames
 
-L_80E0E8:
+UpdatePops:
         php
         phb
         longi
-        ldy     $09a0
+        ldy     wPopLast
         shorta
         lda     #$7f
         pha
         plb
         longa
 @countLoop:
-        lda     $d800,y
+        lda     .loword(wPopTimer),y
         beq     @skipIfVard800Zero
         inc     a
         cmp     #$0012
         bcc     @skipIfCountBelow18
         lda     #$0000
 @skipIfCountBelow18:
-        sta     $d800,y
+        sta     .loword(wPopTimer),y
 @skipIfVard800Zero:
         dey
         dey
@@ -132,23 +136,25 @@ L_80E0E8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E10F ]  $80E10F
+; [ DrawPops ]  $80E10F
+; draws the popping bubbles, one sprite at first and then four. wAltSprites is always set
+; during a game, so only the routine in sprite_alt.asm is used
 
-L_80E10F:
+DrawPops:
         php
         phb
         phk
         plb
         longai
-        lda     $0a02
+        lda     wAltSprites
         beq     @ifVar0a02Zero
         plb
         plp
-        jml     L_85E0CE
+        jml     DrawPopsAlt
 @ifVar0a02Zero:
-        lda     $099e
+        lda     wPopOamHi
         sta     $b8
-        lda     $099c
+        lda     wPopOam
         sta     $c0
         inc     a
         inc     a
@@ -171,7 +177,7 @@ L_80E10F:
         inc     a
         inc     a
         sta     $dc
-        ldx     $09a0
+        ldx     wPopLast
         txa
         pha
         asl     a
@@ -182,7 +188,7 @@ L_80E10F:
         lsr     a
         sta     $be
 @loop:
-        lda     $7fd800,x
+        lda     wPopTimer,x
         bne     @ifVar7fd800NonZero
         jmp     @skipIfVar7fd800Zero
 @ifVar7fd800NonZero:
@@ -193,10 +199,10 @@ L_80E10F:
         asl     a
         asl     a
         sta     $b0
-        lda     $7fd900,x
+        lda     wPopTile,x
         and     #$fffe
         sta     $b2
-        lda     $7fd900,x
+        lda     wPopTile,x
         and     #$0001
         xba
         lsr     a
@@ -205,51 +211,51 @@ L_80E10F:
         phx
         ora     $b0
         tax
-        lda     .loword(D_80E018),x
+        lda     .loword(PopFrames),x
         adc     $b2
         sta     ($c4),y
-        lda     .loword(D_80E01A),x
+        lda     .loword(PopFrames+2),x
         adc     $b2
         sta     ($cc),y
-        lda     .loword(D_80E01C),x
+        lda     .loword(PopFrames+4),x
         adc     $b2
         sta     ($d4),y
-        lda     .loword(D_80E01E),x
+        lda     .loword(PopFrames+6),x
         adc     $b2
         sta     ($dc),y
         plx
-        lda     $7fdb00,x
+        lda     wPopY,x
         and     #$ff00
-        ora     $7fda00,x
+        ora     wPopX,x
         sta     $b2
         phx
-        lda     $7fd800,x
+        lda     wPopTimer,x
         dec     a
         dec     a
         and     #$000c
         beq     @ifCountNoBits000C
         ldx     $b0
         clc
-        lda     .loword(D_80DFD8),x
+        lda     .loword(PopPositions),x
         adc     $b2
         sta     ($c0),y
         clc
-        lda     .loword(D_80DFDA),x
+        lda     .loword(PopPositions+2),x
         adc     $b2
         sta     ($c8),y
         clc
-        lda     .loword(D_80DFDC),x
+        lda     .loword(PopPositions+4),x
         adc     $b2
         sta     ($d0),y
         clc
-        lda     .loword(D_80DFDE),x
+        lda     .loword(PopPositions+6),x
         adc     $b2
         sta     ($d8),y
         bra     @join
 @ifCountNoBits000C:
         ldx     $b0
         clc
-        lda     .loword(D_80DFD8),x
+        lda     .loword(PopPositions),x
         adc     $b2
         sta     ($c0),y
         lda     #$e000
@@ -259,7 +265,7 @@ L_80E10F:
 @join:
         plx
         shorta
-        lda     $7fd800,x
+        lda     wPopTimer,x
         sec
         sbc     #$0e
         and     #$0c

@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F911 ]  $80F911
+; [ LoadResultTextArt ]  $80F911
+; loads the letters of WIN and LOSE, or of DRAW
 
-L_80F911:
+LoadResultTextArt:
         php
         phb
         phk
@@ -23,7 +24,7 @@ L_80F911:
         beq     @ifRoundResultIs3
         ldx     #$001e
 @countLoop:
-        lda     f:D_82A19F,x
+        lda     f:ResultTextPal,x
         sta     wPalBuf+$160,x
         dex
         dex
@@ -36,7 +37,7 @@ L_80F911:
 @ifRoundResultIs3:
         ldx     #$001e
 @countLoop2:
-        lda     f:D_82A614,x
+        lda     f:DrawTextPal,x
         sta     wPalBuf+$160,x
         dex
         dex
@@ -74,17 +75,18 @@ L_80F911:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F994 ]  $80F994
+; [ LoadResultArtFar ]  $80F994
 
-L_80F994:
-        jsr     L_80F998
+LoadResultArtFar:
+        jsr     LoadResultArt
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80F998 ]  $80F998
+; [ LoadResultArt ]  $80F998
+; starts the win or lose animation of the characters and loads the art for it
 
-L_80F998:
+LoadResultArt:
         php
         phb
         phk
@@ -93,13 +95,13 @@ L_80F998:
         ldy     wTwoBoards
         bne     @ifTwoBoardsNonZero
         ldy     wPlayer
-        jsr     L_80FA06
+        jsr     StartResultAnimFor
         bra     @join
 @ifTwoBoardsNonZero:
         ldy     #$0000
-        jsr     L_80FA06
+        jsr     StartResultAnimFor
         ldy     #$0002
-        jsr     L_80FA06
+        jsr     StartResultAnimFor
         bra     @join
 @join:
         lda     #$0084
@@ -134,9 +136,10 @@ L_80F998:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FA06 ]  $80FA06
+; [ StartResultAnimFor ]  $80FA06
+; player Y: bit 0 or 1 of wRoundResult says that he lost
 
-L_80FA06:
+StartResultAnimFor:
         tya
         lsr     a
         inc     a
@@ -149,9 +152,10 @@ L_80FA06:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FA16 ]  $80FA16
+; [ MakeGrayBalls ]  $80FA16
+; makes gray bubbles at $7e:8000 from the normal ones, for a lost board
 
-L_80FA16:
+MakeGrayBalls:
         php
         phb
         shorta
@@ -168,9 +172,9 @@ L_80FA16:
 @loop2:
         pha
         phx
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -180,9 +184,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -192,9 +196,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -204,9 +208,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -216,9 +220,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -228,9 +232,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -240,9 +244,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -252,9 +256,9 @@ L_80FA16:
         inx
         iny
         iny
-        lda     f:D_88A8B9,x
+        lda     f:BallTiles,x
         sta     $7e8000,x
-        lda     f:D_88A8C9,x
+        lda     f:BallTiles+16,x
         sta     $7e8010,x
         lda     .loword(BallMask),y
         eor     #$ffff
@@ -288,9 +292,10 @@ L_80FA16:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FB5C ]  $80FB5C
+; [ CountMatchResult ]  $80FB5C
+; counts the win or the draw, and updates the display
 
-L_80FB5C:
+CountMatchResult:
         lda     wRoundResult
         beq     @join
         eor     #$0003
@@ -314,7 +319,7 @@ L_80FB5C:
         jsl     L_85F4CC
         jsl     L_85F5BD
         ldx     #$0001
-        jsr     L_80F521
+        jsr     RunRoundEnd
         rts
 @join:
         lda     wTotalDraws

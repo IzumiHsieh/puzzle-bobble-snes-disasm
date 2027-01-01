@@ -162,7 +162,7 @@ Thunder_Setup:
         pla
         pei     ($b4)
         sta     $b4
-        jsl     L_80E099
+        jsl     SpawnPop
         plx
         stx     $0a36
         stx     $0a3e
@@ -197,7 +197,7 @@ Water_Setup:
         pla
         pei     ($b4)
         sta     $b4
-        jsl     L_80E099
+        jsl     SpawnPop
         plx
         stx     $0a36
         stx     $0a3e

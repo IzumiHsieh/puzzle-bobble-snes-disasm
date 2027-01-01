@@ -68,7 +68,7 @@ BossClearStep:
         jsl     GetCellPositionFar
         lda     #$0001
         sta     $b4
-        jsl     L_80E099
+        jsl     SpawnPop
         stz     $b4
         jsl     RedrawCell
         lda     $0a9a
@@ -107,7 +107,7 @@ BossClearFinish:
         jsl     GetCellPositionFar
         pla
         sta     $b4
-        jsl     L_80DD2B
+        jsl     SpawnFallingBall
         stz     $b4
         jsl     RedrawCell
         plx

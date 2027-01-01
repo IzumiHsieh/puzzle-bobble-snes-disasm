@@ -32,13 +32,13 @@ D_828F59:
 ; 1588 bytes, 2560 unpacked. preview: assets/gfx/829B6B.png
 Gfx_829B6B:
         .incbin "assets/gfx/829B6B.lz"
-D_82A19F:
+ResultTextPal:
         .incbin "assets/data/bank_82/828000.bin", $219f, $0020
 ; compressed graphics: large lettering
 ; 1109 bytes, 2048 unpacked. preview: assets/gfx/82A1BF.png
 Gfx_82A1BF:
         .incbin "assets/gfx/82A1BF.lz"
-D_82A614:
+DrawTextPal:
         .incbin "assets/data/bank_82/828000.bin", $2614, $0020
 ; compressed graphics: sprites: characters, balls, effects, HURRY, PAUSE
 ; 11467 bytes, 16384 unpacked. preview: assets/gfx/82A634.png

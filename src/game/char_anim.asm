@@ -10,52 +10,55 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E23F ]  $80E23F
+; [ InitCharacters ]  $80E23F
+; both characters stand still
 
-L_80E23F:
+InitCharacters:
         php
         phb
         phk
         plb
         longai
-        stz     $0906
+        stz     wResultAnim
         ldy     #$0000
-        jsr     L_80E256
+        jsr     InitCharacter
         iny
         iny
-        jsr     L_80E256
+        jsr     InitCharacter
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80E256 ]  $80E256
+; [ InitCharacter ]  $80E256
+; a character has two layers with a script each: the dragon beside the launcher, and the one
+; who turns the wheel
 
-L_80E256:
+InitCharacter:
         lda     #$0000
-        sta     $0914,y
-        sta     $0918,y
-        lda     #.loword(D_80E8E7)
+        sta     wCharWalkPhase,y
+        sta     wCharWalkStep,y
+        lda     #.loword(CharStandScript)
         sta     $b0
-        lda     #.loword(D_80E935)
+        lda     #.loword(WheelStandScript)
         sta     $b2
         jsl     L_85BF87
         lda     $b0
-        sta     $091c,y
+        sta     wCharScript,y
         lda     #$0001
-        sta     $0924,y
+        sta     wCharTimer,y
         lda     #$0000
-        sta     $0920,y
-        sta     $0928,y
-        sta     $0910,y
+        sta     wCharImpatient,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
         lda     $b2
-        sta     $092c,y
+        sta     wWheelScript,y
         lda     #$0001
-        sta     $0934,y
+        sta     wWheelTimer,y
         lda     #$0000
-        sta     $0930,y
-        sta     $0938,y
+        sta     wWheelTurning,y
+        sta     wWheelCharFrame,y
         rts
 
 ; ------------------------------------------------------------------------------
@@ -76,69 +79,69 @@ CharacterAnimScripts:
         plp
         jml     L_85BFA4
 @ifCpuCharZero:
-        lda     $0924,y
+        lda     wCharTimer,y
         dec     a
         bne     @skipIfVar0924IsNot1
-        lda     $091c,y
+        lda     wCharScript,y
 @loop:
         tax
         lda     a:$0000,x
         bpl     @ifVar0000Positive
-        lda     $0906
+        lda     wResultAnim
         beq     @ifVar0906Zero
         lda     a:$0000,x
         inc     a
         beq     @skipIfCountZero
         dec     a
-        sta     $0908,y
+        sta     wResultCharLoop,y
 @skipIfCountZero:
-        lda     $0908,y
+        lda     wResultCharLoop,y
         bra     @loop
 @ifVar0906Zero:
-        lda     $0920,y
+        lda     wCharImpatient,y
         bne     @ifVar0920NonZero
-        lda     #.loword(D_80E8E7)
+        lda     #.loword(CharStandScript)
         bra     @join
 @ifVar0920NonZero:
-        lda     #.loword(D_80E911)
+        lda     #.loword(CharImpatientScript)
 @join:
-        sta     $091c,y
+        sta     wCharScript,y
         bra     @loop
 @ifVar0000Positive:
-        sta     $0928,y
-        sta     $0910,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
         txa
         clc
         adc     #$0004
-        sta     $091c,y
+        sta     wCharScript,y
         lda     a:$0002,x
 @skipIfVar0924IsNot1:
-        sta     $0924,y
-        lda     $0934,y
+        sta     wCharTimer,y
+        lda     wWheelTimer,y
         dec     a
         bne     @skipIfVar0934IsNot1
-        lda     $092c,y
+        lda     wWheelScript,y
 @loop2:
         tax
         lda     a:$0000,x
         bpl     @ifVar0000Positive2
-        lda     $0906
+        lda     wResultAnim
         beq     @ifVar0906Zero2
-        lda     $090c,y
+        lda     wResultWheelLoop,y
         bra     @loop2
 @ifVar0906Zero2:
-        lda     #.loword(D_80E935)
-        sta     $092c,y
+        lda     #.loword(WheelStandScript)
+        sta     wWheelScript,y
         bra     @loop2
 @ifVar0000Positive2:
-        sta     $0938,y
+        sta     wWheelCharFrame,y
         txa
         clc
         adc     #$0004
-        sta     $092c,y
+        sta     wWheelScript,y
         lda     a:$0002,x
 @skipIfVar0934IsNot1:
-        sta     $0934,y
+        sta     wWheelTimer,y
         plb
         plp
         rtl
@@ -147,9 +150,9 @@ CharacterAnimScripts:
 
 ; $80E32B-$80E336 (12 bytes)
 
-D_80E32B:
+CharScreenX:
         .incbin "assets/data/bank_80/80e32b.bin", $0000, $0008
-D_80E333:
+CharAttr:
         .incbin "assets/data/bank_80/80e32b.bin", $0008
 
 ; ------------------------------------------------------------------------------
@@ -171,43 +174,43 @@ CharacterDraw:
 @ifCpuCharZero:
         lda     #$a834
         sta     $b0
-        lda     .loword(D_80E333),y
+        lda     .loword(CharAttr),y
         sta     $b2
-        lda     $0930,y
+        lda     wWheelTurning,y
         beq     @ifVar0930Zero
         lda     wWheelStep,y
         clc
         adc     #$0005
         bra     @join
 @ifVar0930Zero:
-        lda     $0938,y
+        lda     wWheelCharFrame,y
         dec     a
 @join:
         sta     $ba
         stz     $bc
         cmp     #$000f
         bcc     @join3
-        ldx     $0914,y
+        ldx     wCharWalkPhase,y
         beq     @ifVar0914Zero
-        lda     $0918,y
+        lda     wCharWalkStep,y
         inc     a
         cmp     #$000c
         bne     @join2
         inx
         bra     @join2
 @ifVar0914Zero:
-        lda     $0918,y
+        lda     wCharWalkStep,y
         dec     a
         cmp     #$fff4
         bne     @join2
         dex
 @join2:
-        sta     $0918,y
+        sta     wCharWalkStep,y
         clc
         adc     $b0
         sta     $b0
         txa
-        sta     $0914,y
+        sta     wCharWalkPhase,y
         beq     @join3
         lda     $ba
         clc
@@ -218,25 +221,25 @@ CharacterDraw:
         lda     #$a808
         sta     $b0
         ldy     wPlayer
-        lda     .loword(D_80E333),y
+        lda     .loword(CharAttr),y
         sta     $b2
-        lda     $0928,y
+        lda     wCharFrame,y
         clc
         adc     #$0016
         sta     $ba
         inc     $bc
         jsr     BuildCharSprites
-        lda     $0906
+        lda     wResultAnim
         beq     @return
         lda     #$a808
         sta     $b0
         ldy     wPlayer
-        lda     .loword(D_80E333),y
+        lda     .loword(CharAttr),y
         sta     $b2
         lda     #$ffff
         sta     $bc
         stz     $ba
-        lda     $0928,y
+        lda     wCharFrame,y
         cmp     #$0014
         bcs     @join4
         sbc     #$000f
@@ -284,7 +287,7 @@ BuildCharSprites:
         asl     a
         ora     wPlayer
         tax
-        lda     .loword(D_80E32B),x
+        lda     .loword(CharScreenX),x
         adc     $b0
         sta     $b0
         lda     $bc
@@ -326,10 +329,10 @@ BuildCharSprites:
         adc     $b0
 @skipIfCharFrameSpritesNegative:
         sta     wOamBuf,y
-        lda     .loword(D_80E529),x
+        lda     .loword(CharFrameSprites+2),x
         eor     $b2
         sta     wOamBuf+2,y
-        lda     .loword(D_80E52B),x
+        lda     .loword(CharFrameSprites+4),x
         bmi     @skipIfTbl80E52BNegative
         eor     $b4
         sbc     $b8
@@ -337,10 +340,10 @@ BuildCharSprites:
         adc     $b0
 @skipIfTbl80E52BNegative:
         sta     wOamBuf+4,y
-        lda     .loword(D_80E52D),x
+        lda     .loword(CharFrameSprites+6),x
         eor     $b2
         sta     wOamBuf+6,y
-        lda     .loword(D_80E52F),x
+        lda     .loword(CharFrameSprites+8),x
         bmi     @skipIfTbl80E52FNegative
         eor     $b4
         sbc     $b6
@@ -348,10 +351,10 @@ BuildCharSprites:
         adc     $b0
 @skipIfTbl80E52FNegative:
         sta     wOamBuf+8,y
-        lda     .loword(D_80E531),x
+        lda     .loword(CharFrameSprites+10),x
         eor     $b2
         sta     wOamBuf+$0a,y
-        lda     .loword(D_80E533),x
+        lda     .loword(CharFrameSprites+12),x
         bmi     @skipIfTbl80E533Negative
         eor     $b4
         sbc     $b6
@@ -359,7 +362,7 @@ BuildCharSprites:
         adc     $b0
 @skipIfTbl80E533Negative:
         sta     wOamBuf+$0c,y
-        lda     .loword(D_80E535),x
+        lda     .loword(CharFrameSprites+14),x
         eor     $b2
         sta     wOamBuf+$0e,y
         rts
@@ -403,10 +406,10 @@ BuildCharSprites:
         adc     $b0
 @skipIfCharExtraSpritesNegative:
         sta     wOamBuf+$10,y
-        lda     .loword(D_80E8C9),x
+        lda     .loword(CharExtraSprites+2),x
         eor     $b2
         sta     wOamBuf+$12,y
-        lda     .loword(D_80E8CB),x
+        lda     .loword(CharExtraSprites+4),x
         bmi     @skipIfTbl80E8CBNegative
         eor     $b4
         sbc     $b6
@@ -414,7 +417,7 @@ BuildCharSprites:
         adc     $b0
 @skipIfTbl80E8CBNegative:
         sta     wOamBuf+$14,y
-        lda     .loword(D_80E8CD),x
+        lda     .loword(CharExtraSprites+6),x
         eor     $b2
         sta     wOamBuf+$16,y
 @return:
@@ -429,42 +432,33 @@ BuildCharSprites:
 ; 34-57 are win / lose art (see StartResultAnim)
 CharFrameSprites:
         .incbin "assets/data/bank_80/80e527.bin", $0000, $0002
-D_80E529:
         .incbin "assets/data/bank_80/80e527.bin", $0002, $0002
-D_80E52B:
         .incbin "assets/data/bank_80/80e527.bin", $0004, $0002
-D_80E52D:
         .incbin "assets/data/bank_80/80e527.bin", $0006, $0002
-D_80E52F:
         .incbin "assets/data/bank_80/80e527.bin", $0008, $0002
-D_80E531:
         .incbin "assets/data/bank_80/80e527.bin", $000a, $0002
-D_80E533:
         .incbin "assets/data/bank_80/80e527.bin", $000c, $0002
-D_80E535:
         .incbin "assets/data/bank_80/80e527.bin", $000e, $0392
 ; 8 bytes per entry: 2 more sprites, same format
 CharExtraSprites:
         .incbin "assets/data/bank_80/80e527.bin", $03a0, $0002
-D_80E8C9:
         .incbin "assets/data/bank_80/80e527.bin", $03a2, $0002
-D_80E8CB:
         .incbin "assets/data/bank_80/80e527.bin", $03a4, $0002
-D_80E8CD:
         .incbin "assets/data/bank_80/80e527.bin", $03a6, $001a
-D_80E8E7:
+; scripts: pairs of frame and time. a negative word goes back to the start of the loop
+CharStandScript:
         .incbin "assets/data/bank_80/80e527.bin", $03c0, $002a
-D_80E911:
+CharImpatientScript:
         .incbin "assets/data/bank_80/80e527.bin", $03ea, $0024
-D_80E935:
+WheelStandScript:
         .incbin "assets/data/bank_80/80e527.bin", $040e, $00a4
-D_80E9D9:
+; for StartCharacterAnim: script, and whether the character is impatient after it
+CharAnimTbl:
         .incbin "assets/data/bank_80/80e527.bin", $04b2, $0002
-D_80E9DB:
         .incbin "assets/data/bank_80/80e527.bin", $04b4, $000e
-D_80E9E9:
+; scripts of the two layers: win, lose
+ResultAnimTbl:
         .incbin "assets/data/bank_80/80e527.bin", $04c2, $0002
-D_80E9EB:
         .incbin "assets/data/bank_80/80e527.bin", $04c4
 
 ; ------------------------------------------------------------------------------
@@ -481,7 +475,7 @@ StartResultAnim:
         longai
         tax
         lda     #$ffff
-        sta     $0906
+        sta     wResultAnim
         lda     wCpuChar,y
         beq     @ifCpuCharZero
         jsl     OppStartResultAnim
@@ -491,21 +485,21 @@ StartResultAnim:
         asl     a
         asl     a
         tax
-        lda     .loword(D_80E9E9),x
-        sta     $092c,y
-        sta     $090c,y
-        lda     .loword(D_80E9EB),x
-        sta     $091c,y
-        sta     $0908,y
+        lda     .loword(ResultAnimTbl),x
+        sta     wWheelScript,y
+        sta     wResultWheelLoop,y
+        lda     .loword(ResultAnimTbl+2),x
+        sta     wCharScript,y
+        sta     wResultCharLoop,y
         lda     #$0000
-        sta     $0930,y
-        sta     $0920,y
+        sta     wWheelTurning,y
+        sta     wCharImpatient,y
         lda     #$0001
-        sta     $0934,y
-        sta     $0938,y
-        sta     $0924,y
-        sta     $0928,y
-        sta     $0910,y
+        sta     wWheelTimer,y
+        sta     wWheelCharFrame,y
+        sta     wCharTimer,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
 @return:
         plb
         plp
@@ -513,9 +507,11 @@ StartResultAnim:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EA3D ]  $80EA3D
+; [ StartCharacterAnim ]  $80EA3D
+; starts animation A of the one who loads the launcher: 0 stand, 1 impatient,
+; 2 shoot, 3 not used
 
-L_80EA3D:
+StartCharacterAnim:
         phx
         phy
         php
@@ -534,14 +530,14 @@ L_80EA3D:
         asl     a
         asl     a
         tax
-        lda     .loword(D_80E9D9),x
-        sta     $091c,y
-        lda     .loword(D_80E9DB),x
-        sta     $0920,y
+        lda     .loword(CharAnimTbl),x
+        sta     wCharScript,y
+        lda     .loword(CharAnimTbl+2),x
+        sta     wCharImpatient,y
         lda     #$0001
-        sta     $0924,y
-        sta     $0928,y
-        sta     $0910,y
+        sta     wCharTimer,y
+        sta     wCharFrame,y
+        sta     wCharFrameShown,y
 @return:
         plb
         plp
@@ -551,9 +547,10 @@ L_80EA3D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80EA75 ]  $80EA75
+; [ SetWheelTurning ]  $80EA75
+; $b0 nonzero: the one at the wheel turns it, following wWheelStep
 
-L_80EA75:
+SetWheelTurning:
         phy
         php
         phb
@@ -567,12 +564,12 @@ L_80EA75:
         bra     @return
 @ifCpuCharZero:
         lda     $b0
-        sta     $0930,y
+        sta     wWheelTurning,y
         beq     @return
-        lda     #.loword(D_80E935)
-        sta     $092c,y
+        lda     #.loword(WheelStandScript)
+        sta     wWheelScript,y
         lda     #$0001
-        sta     $0934,y
+        sta     wWheelTimer,y
 @return:
         plb
         plp
@@ -583,5 +580,5 @@ L_80EA75:
 
 ; $80EAA1-$80EAA8 (8 bytes)
 
-D_80EAA1:
+LauncherSlots:
         .incbin "assets/data/bank_80/80eaa1.bin"

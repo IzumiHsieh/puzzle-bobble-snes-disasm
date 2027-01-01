@@ -116,7 +116,7 @@ DropBallFromBelow:
         jsr     GetCellPosition
         pla
         sta     $b4
-        jsl     L_80DD7D
+        jsl     SpawnRisingBall
         lda     $b6
         bne     @addFalling
         jsl     RedrawCell

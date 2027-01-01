@@ -12,7 +12,8 @@
 
 ; $80EE22-$80EE6F (78 bytes)
 
-D_80EE22:
+; frames to add to the 300 for handicap 1 to 5: 0, -30, -90, -160, -240
+HandicapHurryTimes:
         .incbin "assets/data/bank_80/80ee22.bin", $0000, $000a
 D_80EE2C:
         .incbin "assets/data/bank_80/80ee22.bin", $000a, $0001
@@ -79,7 +80,7 @@ L_80EEB6:
         lda     wDemoMode
         bne     @return
         stz     wMessageActive
-        stz     $098a
+        stz     wHideBoardEffects
         lda     #$0002
         sta     $036e
         lda     $09b4
@@ -107,7 +108,7 @@ L_80EEDE:
         bne     @return
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         lda     wSurvival
         beq     @ifSurvivalZero
         jmp     @ifSurvivalNonZero
@@ -232,7 +233,7 @@ L_80EFA4:
         bne     @return
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         stz     $be
         ldy     #$02c8
         lda     #$0002
@@ -259,7 +260,7 @@ L_80EFC6:
         bne     @return
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         stz     $be
         ldy     #$0246
         lda     #$0006
@@ -285,7 +286,7 @@ L_80EFE8:
 @ifDemoModeZero:
         lda     #$ffff
         sta     wMessageActive
-        sta     $098a
+        sta     wHideBoardEffects
         stz     $be
         lda     $b0
         pha

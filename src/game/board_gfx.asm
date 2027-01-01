@@ -327,8 +327,8 @@ SendCell:
 ; ------------------------------------------------------------------------------
 
 ; [ PlayfieldVBlank ]  $80862F
-; in vblank: sends the floor of the box with the wheel, the arrow tiles of both players, the scroll offsets
-; of the columns and the cells drawn in this frame
+; in vblank: sends the floor of the box with the wheel, the arrow tiles of both players, the
+; scroll offsets of the columns and the cells drawn in this frame
 
 PlayfieldVBlank:
         php

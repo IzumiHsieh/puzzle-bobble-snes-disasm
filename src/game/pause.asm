@@ -326,10 +326,10 @@ L_80C455:
         eor     #$0002
         tay
 @skipIfCpuCharZero:
-        lda     $0902,y
+        lda     wCharPalette,y
         ora     #$014e
         sta     wOamBuf+2,x
-        lda     $0902,y
+        lda     wCharPalette,y
         ora     #$0160
         sta     wOamBuf+6,x
         inc     a

@@ -12,36 +12,36 @@
 
 ; $80FBA4-$80FBAB (8 bytes)
 
-D_80FBA4:
+EffectOamOffsets:
         .incbin "assets/data/bank_80/80fba4.bin", $0000, $0004
-D_80FBA8:
+EffectOamHiOffsets:
         .incbin "assets/data/bank_80/80fba4.bin", $0004
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FBAC ]  $80FBAC
+; [ InitBoardEffects ]  $80FBAC
 
-L_80FBAC:
+InitBoardEffects:
         php
         longai
-        stz     $09bc
-        stz     $09be
-        stz     $09b8
-        stz     $09ba
-        stz     $09c0
-        stz     $09c2
-        stz     $09c8
-        stz     $09ca
-        stz     $09c4
-        stz     $09c6
-        stz     $09cc
-        stz     $09ce
+        stz     wFlashTimer
+        stz     wFlashTimer+2
+        stz     wFlashStep
+        stz     wFlashStep+2
+        stz     wFlashPos
+        stz     wFlashPos+2
+        stz     wFlashCell
+        stz     wFlashCell+2
+        stz     wLandingPos
+        stz     wLandingPos+2
+        stz     wLandingSpotCell
+        stz     wLandingSpotCell+2
         stz     wGlintStep
         stz     wGlintStep+2
         stz     wGlintTimer
         stz     wGlintTimer+2
-        stz     $09dc
-        stz     $09de
+        stz     wGlintPos
+        stz     wGlintPos+2
         stz     wGlintCell
         stz     wGlintCell+2
         plp
@@ -49,9 +49,10 @@ L_80FBAC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FBED ]  $80FBED
+; [ BoardToScreen ]  $80FBED
+; A = screen position (x low, y high) of position $b0, $b2 in the board picture
 
-L_80FBED:
+BoardToScreen:
         phy
         lda     $b2
         clc
@@ -82,9 +83,10 @@ L_80FBED:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FC17 ]  $80FC17
+; [ SetLandingSpot ]  $80FC17
+; remembers where the shot lands: position and cell $b4
 
-L_80FC17:
+SetLandingSpot:
         phy
         php
         phb
@@ -92,10 +94,10 @@ L_80FC17:
         plb
         longai
         ldy     wPlayer
-        jsr     L_80FBED
-        sta     $09c4,y
+        jsr     BoardToScreen
+        sta     wLandingPos,y
         lda     $b4
-        sta     $09cc,y
+        sta     wLandingSpotCell,y
         plb
         plp
         ply
@@ -103,9 +105,10 @@ L_80FC17:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FC30 ]  $80FC30
+; [ StartLandingFlash ]  $80FC30
+; starts the white flash there, if there is still a ball
 
-L_80FC30:
+StartLandingFlash:
         phx
         phy
         php
@@ -113,19 +116,19 @@ L_80FC30:
         phk
         plb
         longai
-        lda     $09cc,y
+        lda     wLandingSpotCell,y
         tax
         lda     f:wBoard,x
         beq     @return
-        lda     $09cc,y
-        sta     $09c8,y
-        lda     $09c4,y
-        sta     $09c0,y
+        lda     wLandingSpotCell,y
+        sta     wFlashCell,y
+        lda     wLandingPos,y
+        sta     wFlashPos,y
         lda     #$0001
-        sta     $09bc,y
+        sta     wFlashTimer,y
         dec     a
         dec     a
-        sta     $09b8,y
+        sta     wFlashStep,y
 @return:
         plb
         plp
@@ -135,9 +138,10 @@ L_80FC30:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FC5E ]  $80FC5E
+; [ MoveEffectsDown ]  $80FC5E
+; moves the flash and the glint down with the board
 
-L_80FC5E:
+MoveEffectsDown:
         phy
         php
         phb
@@ -147,20 +151,20 @@ L_80FC5E:
         ldy     wPlayer
         clc
         lda     #$0c00
-        adc     $09c0,y
-        sta     $09c0,y
+        adc     wFlashPos,y
+        sta     wFlashPos,y
         lda     #$0c00
-        adc     $09c4,y
-        sta     $09c4,y
+        adc     wLandingPos,y
+        sta     wLandingPos,y
         lda     #$0c00
-        adc     $09dc,y
-        sta     $09dc,y
+        adc     wGlintPos,y
+        sta     wGlintPos,y
         lda     #$0010
-        adc     $09c8,y
-        sta     $09c8,y
+        adc     wFlashCell,y
+        sta     wFlashCell,y
         lda     #$0010
-        adc     $09cc,y
-        sta     $09cc,y
+        adc     wLandingSpotCell,y
+        sta     wLandingSpotCell,y
         lda     #$0010
         adc     wGlintCell,y
         sta     wGlintCell,y
@@ -181,10 +185,10 @@ UpdateBoardEffects:
         plb
         longai
         ldy     #$0000
-        jsr     L_80FCC0
+        jsr     UpdateLandingFlash
         jsr     GlintUpdate             ; glint, player 1 board (Y=0)
         ldy     #$0002
-        jsr     L_80FCC0
+        jsr     UpdateLandingFlash
         jsr     GlintUpdate             ; glint, player 2 board (Y=2)
         plb
         plp
@@ -193,26 +197,26 @@ UpdateBoardEffects:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FCC0 ]  $80FCC0
+; [ UpdateLandingFlash ]  $80FCC0
 
-L_80FCC0:
+UpdateLandingFlash:
         phy
-        lda     $09c8,y
+        lda     wFlashCell,y
         tax
         lda     f:wBoard,x
         beq     @join
-        lda     $09bc,y
+        lda     wFlashTimer,y
         beq     @return
         dec     a
         bne     @join
-        lda     $09b8,y
+        lda     wFlashStep,y
         inc     a
-        sta     $09b8,y
+        sta     wFlashStep,y
         asl     a
         tax
-        lda     .loword(D_80FD39),x
+        lda     .loword(FlashTimes),x
 @join:
-        sta     $09bc,y
+        sta     wFlashTimer,y
 @return:
         ply
         rts
@@ -263,8 +267,8 @@ GlintUpdate:
         sta     $b4
         sta     wGlintCell,y            ; save spot
         jsl     GetCellPositionFar
-        jsr     L_80FBED
-        sta     $09dc,y
+        jsr     BoardToScreen
+        sta     wGlintPos,y
         lda     #$0000
         bra     @loop
 @join2:
@@ -276,24 +280,25 @@ GlintUpdate:
 
 ; $80FD39-$80FD70 (56 bytes)
 
-D_80FD39:
+FlashTimes:
         .incbin "assets/data/bank_80/80fd39.bin", $0000, $000c
-D_80FD45:
+FlashPositions:
         .incbin "assets/data/bank_80/80fd39.bin", $000c, $000a
-D_80FD4F:
+FlashTiles:
         .incbin "assets/data/bank_80/80fd39.bin", $0016, $000a
-D_80FD59:
+FlashHiBits:
         .incbin "assets/data/bank_80/80fd39.bin", $0020, $000a
 GlintFrameTbl:
         .incbin "assets/data/bank_80/80fd39.bin", $002a, $0008
-D_80FD6B:
+GlintVisible:
         .incbin "assets/data/bank_80/80fd39.bin", $0032
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FD71 ]  $80FD71
+; [ DrawBoardEffects ]  $80FD71
+; draws the flash and the glint of both boards, or hides them while a message is shown
 
-L_80FD71:
+DrawBoardEffects:
         phy
         php
         phb
@@ -302,26 +307,26 @@ L_80FD71:
         longai
         stz     $be
         ldy     wTwoBoards
-        lda     .loword(D_80FBA4),y
+        lda     .loword(EffectOamOffsets),y
         sta     $c0
-        lda     .loword(D_80FBA8),y
+        lda     .loword(EffectOamHiOffsets),y
         sta     $c4
-        lda     $098a
+        lda     wHideBoardEffects
         bne     @ifVar098aNonZero
         ldy     #$0000
-        jsr     L_80FDBF
+        jsr     DrawLandingFlash
         ldy     #$0002
-        jsr     L_80FDBF
+        jsr     DrawLandingFlash
         ldy     #$0000
-        jsr     L_80FDEC
+        jsr     DrawGlint
         ldy     #$0002
-        jsr     L_80FDEC
+        jsr     DrawGlint
         bra     @join
 @ifVar098aNonZero:
-        jsr     L_80FE32
-        jsr     L_80FE32
-        jsr     L_80FE32
-        jsr     L_80FE32
+        jsr     DrawNoEffect
+        jsr     DrawNoEffect
+        jsr     DrawNoEffect
+        jsr     DrawNoEffect
 @join:
         shorta
         ldy     $c4
@@ -334,61 +339,62 @@ L_80FD71:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FDBF ]  $80FDBF
+; [ DrawLandingFlash ]  $80FDBF
 
-L_80FDBF:
+DrawLandingFlash:
 .a16
-        lda     $09bc,y
-        beq     L_80FE32
+        lda     wFlashTimer,y
+        beq     DrawNoEffect
         lda     wShakeOffset,y
         xba
         eor     #$ffff
         sec
-        adc     $09c0,y
+        adc     wFlashPos,y
         sta     $b0
-        lda     $09b8,y
+        lda     wFlashStep,y
         asl     a
         tay
         clc
-        lda     .loword(D_80FD45),y
-        bmi     L_80FE32
+        lda     .loword(FlashPositions),y
+        bmi     DrawNoEffect
         adc     $b0
         sta     $b0
-        lda     .loword(D_80FD4F),y
+        lda     .loword(FlashTiles),y
         sta     $b2
-        lda     .loword(D_80FD59),y
+        lda     .loword(FlashHiBits),y
         sta     $b4
         bra     L_80FE3B
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FDEC ]  $80FDEC
+; [ DrawGlint ]  $80FDEC
+; draws the glint of a normal ball. not while a ball rises from below
 
-L_80FDEC:
+DrawGlint:
         lda     wTwoBoards
         bne     @skipIfTwoBoardsNonZero
         cpy     wPlayer
-        bne     L_80FE32
+        bne     DrawNoEffect
 @skipIfTwoBoardsNonZero:
-        lda     $09d0
-        bne     L_80FE32
+        lda     wBallRising
+        bne     DrawNoEffect
         lda     wShakeOffset,y
         xba
         eor     #$ffff
         sec
-        adc     $09dc,y
+        adc     wGlintPos,y
         sta     $b0
         lda     wGlintStep,y
         asl     a
         tax
-        lda     .loword(D_80FD6B),x
-        beq     L_80FE32
+        lda     .loword(GlintVisible),x
+        beq     DrawNoEffect
         lda     wGlintCell,y
         tax
         lda     f:wBoard,x
         dec     a
         cmp     #$0007
-        bcs     L_80FE32
+        bcs     DrawNoEffect
         asl     a
         tax
         lda     f:BallSpriteTiles,x
@@ -400,9 +406,10 @@ L_80FDEC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80FE32 ]  $80FE32
+; [ DrawNoEffect ]  $80FE32
+; hides the sprite. the other two go on after it: position $b0, tile $b2, high table bits $b4
 
-L_80FE32:
+DrawNoEffect:
         lda     #$e000
         sta     $b0
         stz     $b2

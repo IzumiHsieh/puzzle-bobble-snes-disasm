@@ -48,7 +48,7 @@ L_80B85A:
         stz     $0aec
         lda     #$ffff
         sta     wMessageActive
-        sta     $0a02
+        sta     wAltSprites
         lda     wSurvival
         beq     @loadRound
         stz     wCpuLevel
@@ -215,11 +215,11 @@ L_80B9E3:
         jsl     ResetBoardScrollFar
         jsl     LoadRoundBackground
         jsl     InitBoardMap
-        jsl     L_80DCEA
-        jsl     L_80E058
-        jsl     L_80FBAC
-        jsl     L_80E23F
-        jsl     L_80EAA9
+        jsl     InitFallingBalls
+        jsl     InitPops
+        jsl     InitBoardEffects
+        jsl     InitCharacters
+        jsl     InitLauncherAnim
         jsl     L_85E2F9
         jsl     L_85E8CC
         jsr     LoadRoundSprites
@@ -402,7 +402,7 @@ L_80B9E3:
         pha
         phx
         phy
-        jsl     L_80F994
+        jsl     LoadResultArtFar
         ply
         plx
         pla
@@ -494,14 +494,14 @@ L_80B9E3:
         sta     wAttackPending+2
 @updateEffects:
         jsl     BackgroundAnim
-        jsl     L_80DDE7
-        jsl     L_80E0E8
+        jsl     MoveFallingBalls
+        jsl     UpdatePops
         jsl     UpdateBoardEffects
         jsl     RunSpecialEffect
-        jsl     L_80DF3F
-        jsl     L_80E10F
-        jsl     L_80FD71
-        jsl     L_80F5E9
+        jsl     DrawFallingBalls
+        jsl     DrawPops
+        jsl     DrawBoardEffects
+        jsl     DrawBoardSprites
         jsl     L_80D3E5
         jsl     L_85E638
         jsl     UpdateTutorial
@@ -521,7 +521,7 @@ L_80B9E3:
         rts
 @roundLost:
         jsl     LoseSequence
-        lda     $0a40
+        lda     wDemoSkipped
         beq     @exitLost
         lda     #$2000
         sta     wRoundExit
@@ -814,7 +814,7 @@ L_80BDE5:
         ora     $b4
 @runState:
         sta     $b0
-        jsl     L_80EA75
+        jsl     SetWheelTurning
         jsl     DrawArrow
         jsl     PredictShot
         jsl     DrawWheel
@@ -825,7 +825,7 @@ L_80BDE5:
         lda     wClearWait
         beq     @warning
 @noWarning:
-        jsl     L_80EDD8
+        jsl     ResetHurry
         bra     @draw
 @warning:
         jsl     UpdateCeilingShake
@@ -833,8 +833,8 @@ L_80BDE5:
         jsl     UpdateBoardOffsets
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
-        jsl     L_80EAE2
-        jsl     L_80EB84
+        jsl     UpdateLauncherAnim
+        jsl     DrawLauncherAnim
         jsr     CheckBoardLost
         ldy     wTwoBoards
         beq     @drawHud
