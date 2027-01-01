@@ -790,6 +790,37 @@ contents were also the same at the end, except for a few words below `$0B00` tha
 itself changes, such as `$0AEC`. It also gives the demo variables left by two runs made with
 button presses only, one per player.
 
+#### Building the list from several boards
+
+One board can have enough cells by itself (`pb_recorder.py` finds such boards), but it takes
+many shots to build one. The list can also be collected from several boards along the way,
+because the planner keeps its place when autoplay is turned off:
+
+- it tests one angle per frame, 120 in all, from the middle outwards (64, 63, 65, 62, ...),
+  each on the board as it is on that frame;
+- the list is only cleared when the planner starts over. That happens when a shot ends
+  (`State16_BossCheck`) with autoplay on. Firing with autoplay on also loses it, because
+  `State01_Aim` then stops the planner;
+- a cell stays listed even if a ball lands on it later.
+
+So autoplay has to be off when a ball is fired and when its shot ends, and can be on in
+between:
+
+1. Fire by hand with autoplay off.
+2. With the ball in the air, turn autoplay on. The planner tests angles on the board without
+   the ball, and then with it once it has landed.
+3. Turn autoplay off before the shot ends (player state 16). Entering the code takes 9 frames
+   at one button per frame, and the planner goes on testing during them.
+4. Aim and fire the next ball, and repeat. Each new ball gives the next angles new cells to
+   find. Aiming by hand does not work while autoplay is on.
+5. On the last shot, leave autoplay on. When the player state is 9, pause: the scan stops but
+   the planner does not. Once all 120 angles are tested and `wCpuPlanState` (`$0AC0`) is 6, it
+   is about to rate cells. Unpause, and the glitch starts.
+
+If the last angles are tested just as the scan starts, the pause only has to last a couple of
+frames. The [ACE](#ace) run does this with four shots, which cover 38, 34, 30 and 18 angles.
+It collects 17 cells. The board before its last shot has only 12 by itself.
+
 #### How deep it goes, and what it reaches
 
 A **spot** is a *hittable cell*: a distinct cell some angle can land the ball on
@@ -800,7 +831,7 @@ extremes are poor: a full board hides everything behind one front row, and an
 empty board reaches only the ceiling row. *Checked* in Snes9x / the simulator: the
 survival starting board (five full rows) has just **7** spots and drives the stack
 pointer only to `$1653`, and an empty board has ~8; a sparse board with scattered
-overhangs catches shots at many depths, and `tools/tas/pb_hittable.py`'s search
+overhangs catches shots at many depths, and a search
 reached **31** spots on a connected board (parity 1), whose Dance descent lands
 the stack pointer at `$0B6D` -- only ~173 bytes (~29 frames) short of `$0AC0`.
 So fuller is worse, and a good Dance board is sparse and craggy, not big. Note
@@ -808,20 +839,28 @@ the spot count sets how *many* frames descend, but the depth *per* frame (~23
 stack entries, ~140 bytes) is board-dependent too, so two boards with the same
 spot count can end at different depths.
 
-That variance is large enough that **spot count is the wrong thing to maximise**;
-`pb_hittable.py --search --score depth` optimises the descent itself, over the board and
-the shot.
+So the number of spots is not what to search for. What matters is where the last frame ends
+and what it leaves there.
 
-One spot scored is one frame of overlap. **20-30 spots are enough** to pass
-`$0AD6`. `pb_hittable.py --search` finds connected boards with 29-31 spots;
-changing boards while the planner is frozen during its 120 test shots could
-collect up to 97.
+One spot scored is one frame of overlap. **20-30 spots are enough** for player 1's stack to
+pass `$0AD6`, and about 10-20 for player 2's. Connected boards with 29-31 spots exist, and [several
+boards](#building-the-list-from-several-boards) could give up to 97.
 
 Once the stack has reached `$0AEB`, the next frame can go wrong: the button masks
 (`$0AE0`-`$0AEA`) and the planner's variables are there and below. *Checked* in Snes9x: in
 runs with extra cells on the list, every frame that started with the stack above that was
 normal, and many that started below it were not (in the two looked at, the game froze). So
 the last frame has to go all the way to the variables it is aimed at.
+
+**Turning on the input recorder with one board.** `pb_recorder.py` searches for a board and a
+shot that leave `wDemoRecord` = 2, `wDemoMode` >= 2 and `wDemoInputPtr` >= 0. The stack must
+also stop above `$09FF`: if it reaches `wMessageActive` (`$09FE`), the game cannot be paused
+on that frame, and it leaves the "demo" before anything is recorded. Player 2 boards are
+found in seconds, one of them with only 4 balls. Player 1 boards take longer, mostly because
+`wDemoRecord` is a row there, so the scan has to pass through row 2 at the right depth.
+*Checked* in Snes9x: 40 boards for player 2 and 7 for player 1 were written into memory, and
+the rest was done with button presses. All of them started the recorder, at the address the
+script gave.
 
 The descent stops around `$0990`: once the stack passes `wCpuPlanState` (`$0AC0`)
 it always holds a return address (`$D7xx`, negative) there, so the planner stops
@@ -967,7 +1006,7 @@ In `tools/tas`.
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
 | `pb_dance.py` | the Dance glitch for a board and the cell a ball is fired at: the planner rates the cells of the board before the shot, the scan runs on the board after it. Either player's stack; shows the stack going down and what is left in the demo variables (checked in Snes9x) |
 | `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
-| `pb_hittable.py` | count a board's hittable cells (Dance spots) and find the shot that goes deepest, or search for a connected board with the most spots or depth |
+| `pb_recorder.py` | find a board where one shot with the Dance glitch turns on the input recorder, or try every shot on a board (checked in Snes9x) |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
