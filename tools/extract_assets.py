@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Extract all data that is not part of the source from a vanilla ROM."""
+"""Extract all data that is not part of the source from a vanilla ROM.
+
+usage: python3 tools/extract_assets.py [--build-only]
+
+--build-only leaves out the pictures and sounds that are only to look at and listen to
+"""
 
 import hashlib
 import json
@@ -84,7 +89,31 @@ def raw_data(rom, item):
     return data
 
 
+def write_previews(rom, aram):
+    """Pictures and sounds that the build does not use."""
+    # round backgrounds in color, put together from the tables the game uses
+    for index in range(16):
+        write_new('assets/gfx/backgrounds/bg%02d.png' % index, background_png(rom, index))
+
+    # the things on the board
+    write_new('assets/gfx/playfield/bubbles.png', bubbles_png(rom))
+    write_new('assets/gfx/playfield/arrow.png', arrow_png(rom))
+    for index in range(16):
+        write_new('assets/gfx/playfield/bg%02d.png' % index, playfield_png(rom, index))
+
+    for name, png in text_pngs(rom):
+        write_new('assets/gfx/text/%s.png' % name, png)
+    for name, png in sprite_pngs(rom):
+        write_new('assets/gfx/sprites/%s.png' % name, png)
+
+    for n in range(1, COUNT + 1):
+        name = title(n)
+        write_new('assets/sound/spc/%02d %s.spc' % (n, name),
+                  spc_file(aram, 0 if n in MUSIC else 9, n, name, 120 if n in MUSIC or n == 25 else 4))
+
+
 def main():
+    previews = '--build-only' not in sys.argv
     path = find_vanilla()
     rom = read_rom(path)
     if len(rom) != ROM_SIZE:
@@ -111,26 +140,14 @@ def main():
         name = 'assets/gfx/%s' % item['address']
         if kind == 'tiles':
             write_new(name + '.lz', data)
-            write_new(name + '.png', tiles_png(decompress(data), item.get('bpp', 4)))
+            if previews:
+                write_new(name + '.png', tiles_png(decompress(data), item.get('bpp', 4)))
         else:
             write_new(name + '.' + kind, data)
-
-    # round backgrounds in color, put together from the tables the game uses
-    for index in range(16):
-        write_new('assets/gfx/backgrounds/bg%02d.png' % index, background_png(rom, index))
 
     # sprites, bubbles and backgrounds to edit: the build reads these back
     for name, png in pictures(RomData(rom)):
         write_new('assets/graphics/%s.png' % name, png)
-
-    # the things on the board
-    write_new('assets/gfx/playfield/bubbles.png', bubbles_png(rom))
-    write_new('assets/gfx/playfield/arrow.png', arrow_png(rom))
-    for index in range(16):
-        write_new('assets/gfx/playfield/bg%02d.png' % index, playfield_png(rom, index))
-
-    for name, png in text_pngs(rom):
-        write_new('assets/gfx/text/%s.png' % name, png)
 
     # menu text and font to edit: the build reads these back
     write_new('assets/text/menu_font.png', font_sheet(decompress(read_stream(rom, '89D886'))))
@@ -169,12 +186,9 @@ def main():
     for n in range(1, COUNT + 1):
         # music and effects to edit: the build reads these back
         write_new('assets/sound/music/%s.txt' % file_name(n), sequence_text(aram, n).encode())
-        name = title(n)
-        write_new('assets/sound/spc/%02d %s.spc' % (n, name),
-                  spc_file(aram, 0 if n in MUSIC else 9, n, name, 120 if n in MUSIC or n == 25 else 4))
 
-    for name, png in sprite_pngs(rom):
-        write_new('assets/gfx/sprites/%s.png' % name, png)
+    if previews:
+        write_previews(rom, aram)
 
     with open('assets/.ripped', 'w') as f:
         f.write(hashlib.sha1(rom).hexdigest() + '\n')

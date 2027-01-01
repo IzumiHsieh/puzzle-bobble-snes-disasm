@@ -82,6 +82,7 @@ def _background_rows(rom, index):
     tiles = decompress(rom[start:start + 0x1000])
     first_tile = 0x5e0 // 8
     colors = [word(pointer(0x80C8BF) + 2 * n) for n in range(32)]
+    colors = [bytes((c >> shift & 31) * 255 // 31 for shift in (0, 5, 10)) for c in colors]
     tilemap = pointer(0x80C91F)
 
     rows = [bytearray(256 * 3) for _ in range(224)]
@@ -99,10 +100,8 @@ def _background_rows(rom, index):
                 value = 0
                 if len(tile) == 16:
                     value = (tile[2 * line] >> bit & 1) | (tile[2 * line + 1] >> bit & 1) << 1
-                color = colors[palette * 4 + value] if value else colors[0]
                 pos = (cell % 32 * 8 + x) * 3
-                rows[cell // 32 * 8 + y][pos:pos + 3] = bytes(
-                    (color >> shift & 31) * 255 // 31 for shift in (0, 5, 10))
+                rows[cell // 32 * 8 + y][pos:pos + 3] = colors[palette * 4 + value if value else 0]
     return rows
 
 

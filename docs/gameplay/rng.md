@@ -61,17 +61,4 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   Tested in 500 cases, 417 of them with balls.
   `pb_drop.py --versus` needs the right gaps for that: with the default of 1, fewer than half
   of the attacks were right, because the glint of both boards adds calls.
-- How an attack is counted, in half balls: 2 for each popped bubble, minus a cost
-  (`PopAttackCost`), plus a number for each bubble that falls (`FallAttackGain`). So 3 popped
-  bubbles send nothing at a cost of 6.
-
-  | | Cost | Per falling bubble | Ceiling: shots added to the number of colors |
-  |---|---|---|---|
-  | Handicap 1 | 3 | 4 | 5 |
-  | Handicap 2 | 5 | 3 | 4 |
-  | Handicap 3 | 6 | 3 | 3 |
-  | Handicap 4 | 6 | 2 | 2 |
-  | Handicap 5 | 6 | 2 | 0 |
-  | Against the computer | 6 | 3 | 5 down to 2, by opponent |
-
-  Tested with 1000 shots at every handicap and against every computer level.
+- How many balls an attack has is in [versus mode](versus.md#attacks).
