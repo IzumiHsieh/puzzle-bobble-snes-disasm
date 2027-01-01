@@ -41,6 +41,9 @@ class Project:
     levels, build, rom = 'assets/levels/levels.json', ['make'], 'build/rom/puzzle-bobble.sfc'
     data, pictures = 'assets/data', ['assets/graphics']
 
+    def __init__(self):
+        self.lock = threading.RLock()
+
     def get_ready(self):
         pass
 
@@ -61,20 +64,19 @@ class Hack(Project):
     """A hack, with its own files in hacks/NAME. The other levels are the original ones, and
     what its scripts make is in its copy of the project."""
     def __init__(self, name):
+        super().__init__()
         self.name, self.work = name, build_hack.work_dir(name)
         self.levels, self.rom = build_hack.levels_path(name), build_hack.rom_path(name)
         self.build = ['make', 'hack', 'HACK=' + name]
         self.data = self.work + '/assets/data'
         self.pictures = ['hacks/%s/assets/graphics' % name, self.work + '/assets/graphics']
-        self.ready = False
 
     def get_ready(self):
-        if self.ready and os.path.exists(self.work + '/original_levels.json'):
-            return
-        ok, output = run([sys.executable, 'tools/build_hack.py', self.name, '--prepare'])
+        # this is quick if nothing has changed
+        with preparing:
+            ok, output = run([sys.executable, 'tools/build_hack.py', self.name, '--prepare'])
         if not ok:
             raise build_hack.HackError(output[-1500:])
-        self.ready = True
 
     def read(self):
         return super().read() if os.path.exists(self.levels) else b''
@@ -86,15 +88,24 @@ class Hack(Project):
         return super().dump(build_hack.changed_levels(self.name, levels))
 
 
-lock = threading.RLock()
+preparing = threading.Lock()    # the hacks share the extracted data, so one at a time
 projects = {'': Project()}
 
 
 def project(name):
     if name not in projects:
         build_hack.check(name)
-        projects[name] = Hack(name)
+        projects.setdefault(name, Hack(name))
     return projects[name]
+
+
+def prepare_hacks():
+    """Runs in the background from the start, so that the first switch to a hack is quick."""
+    for name in build_hack.names():
+        try:
+            project(name).get_ready()
+        except (OSError, ValueError, build_hack.HackError):
+            pass                # the page shows the reason when that hack is opened
 
 
 def version(data):
@@ -121,8 +132,8 @@ def wheel(data):
 
 
 def load(name):
-    with lock:
-        now = project(name)
+    now = project(name)
+    with now.lock:
         now.get_ready()
         data = now.read()
         try:
@@ -136,8 +147,8 @@ def load(name):
 def save(name, request):
     """Write the levels, unless the file is not the one that the page has loaded."""
     levels = normal(request['levels'])
-    with lock:
-        now = project(name)
+    now = project(name)
+    with now.lock:
         now.get_ready()
         if version(now.read()) != request['version'] and not request.get('overwrite'):
             return 409, {'error': 'The file was changed by another program.'}
@@ -163,8 +174,8 @@ def run(command):
 
 
 def build(name):
-    with lock:
-        now = project(name)
+    now = project(name)
+    with now.lock:
         ok, output = run(now.build)
     return 200, {'ok': ok, 'rom': now.rom, 'output': output[-6000:]}
 
@@ -267,6 +278,7 @@ def main():
         address += '?hack=' + args.hack
     print('Level editor: %s\nOpen this address if no browser appears. Ctrl+C ends it.' % address,
           flush=True)
+    threading.Thread(target=prepare_hacks, daemon=True).start()
     if not os.environ.get('NO_BROWSER'):
         threading.Thread(target=webbrowser.open, args=(address,), daemon=True).start()
     try:

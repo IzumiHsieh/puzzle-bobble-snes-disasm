@@ -30,8 +30,9 @@ All of these are optional. They have the same names and places as in the project
 
 ## What the build does
 
-`make hack` makes a copy of the project in `build/hacks/mine`, extracts the original data there,
-adds the files of the hack and builds it. That takes a few seconds.
+`make hack` makes a copy of the project in `build/hacks/mine`, with the original data and the files of
+the hack, and builds it. If nothing has changed since the last time, it uses that copy again. So
+do not edit anything there, it gets lost with the next change.
 
 - Your `assets` folder is not used and not changed. What you edit there is for `make` only.
 - The ROM in `vanilla` is needed each time.

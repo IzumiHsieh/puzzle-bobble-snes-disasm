@@ -51,12 +51,10 @@ def streams():
 
 def picture(rows):
     """PNG file of rows of pixels."""
-    cache = dict(MARKS)
-    for row in rows:
-        for c in row:
-            if c not in cache:
-                cache[c] = tuple((c >> s & 31) * 255 // 31 for s in (0, 5, 10))
-    return _png(len(rows[0]), len(rows), [b''.join(bytes(cache[c]) for c in row) for row in rows])
+    cache = {c: bytes(rgb) for c, rgb in MARKS.items()}
+    for c in set().union(*rows) - set(cache):
+        cache[c] = bytes((c >> s & 31) * 255 // 31 for s in (0, 5, 10))
+    return _png(len(rows[0]), len(rows), [b''.join([cache[c] for c in row]) for row in rows])
 
 
 def read_picture(png, rows):
@@ -86,15 +84,20 @@ def distance(a, b):
     return sum(((a >> s & 31) - (b >> s & 31)) ** 2 for s in (0, 5, 10))
 
 
+# the 8 bits of a byte, each as a byte of a number with 64 bits
+SPREAD = [sum((n >> bit & 1) << 8 * bit for bit in range(8)) for n in range(256)]
+
+
 def unpack(data, bpp):
     """Tiles as lists of 64 color numbers."""
     size, result = 8 * bpp, []
     for start in range(0, len(data), size):
         tile = []
         for y in range(8):
-            planes = [data[start + 16 * (p // 2) + 2 * y + (p & 1)] for p in range(bpp)]
-            tile += [sum((plane >> x & 1) << p for p, plane in enumerate(planes))
-                     for x in range(7, -1, -1)]
+            line = 0
+            for p in range(bpp):
+                line |= SPREAD[data[start + 16 * (p // 2) + 2 * y + (p & 1)]] << p
+            tile += line.to_bytes(8, 'big')
         result.append(tile)
     return result
 
