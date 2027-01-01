@@ -28,10 +28,10 @@ LoseSequence:
         longai
         stz     wDemoSkipped
         lda     #$8000
-        sta     $0ab4
+        sta     wBossFlash
         stz     wSendSign
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         ldx     #$001e
 @countLoop:
         lda     f:GrayBallPal,x
@@ -47,7 +47,7 @@ LoseSequence:
         jsr     RunRoundEnd
         lda     #$0001
         sta     wSendSign
-        stz     $03ba
+        stz     wSendPalette
         lda     wTwoBoards
         beq     @ifTwoBoardsZero
         jmp     LoseSequenceTwoPlayers
@@ -158,7 +158,7 @@ LoseSequenceTwoPlayers:
         ldx     #$003c
         jsr     RunRoundEnd
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         stz     wSendSign
         jsr     CountMatchResult
         jsr     LoadResultTextArt
@@ -181,7 +181,7 @@ LoseSequenceTwoPlayers:
         plx
         dex
         bne     @countLoop
-        stz     $03ba
+        stz     wSendPalette
         ldx     #$0001
         jsr     WaitResult
         plb
@@ -518,9 +518,9 @@ RunRoundEnd:
         jsl     DrawFallingBalls
         jsl     DrawPops
         jsl     DrawBoardSprites
-        jsl     L_85E638
+        jsl     DrawSpecialEffect
         jsl     UpdateTutorialRoundEnd
-        jsl     L_85EF7A
+        jsl     UpdateBoss
         jsl     SpriteSlotFinish
         jsr     HideTubePuff
         jsr     CheckDemoExit

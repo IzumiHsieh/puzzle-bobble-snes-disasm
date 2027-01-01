@@ -67,7 +67,7 @@ PlayGame:
         stz     wHDMAEN
         longai
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         jsl     WaitFrame
         lda     wDemoMode
         bne     @checkExit
@@ -204,7 +204,7 @@ PlayRound:
         stz     wHDMAEN
         longai
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         jsl     WaitFrame
         longai
         jsl     SetupScreen
@@ -224,8 +224,8 @@ PlayRound:
         jsl     InitBoardEffects
         jsl     InitCharacters
         jsl     InitLauncherAnim
-        jsl     L_85E2F9
-        jsl     L_85E8CC
+        jsl     InitSpecialEffect
+        jsl     InitSurvival
         jsr     LoadRoundSprites
         longai
         stz     wCellsToSend
@@ -266,7 +266,7 @@ PlayRound:
 @initRound:
         jsl     InitRoundBothPlayers
         jsl     InitDemoRound
-        jsl     L_85EECF
+        jsl     InitBoss
         lda     wDemoMode
         ora     wSurvival
         beq     @fadeIn
@@ -279,7 +279,7 @@ PlayRound:
         lda     #$01
         sta     wSendSign
         jsl     WaitFrame
-        stz     $03ba
+        stz     wSendPalette
         lda     #$0f
         sta     wINIDISP
         longai
@@ -447,7 +447,7 @@ PlayRound:
 @checkFrame420:
         cmp     #$01a4
         bne     @checkFrame490
-        inc     $0a98
+        inc     wWhiteFade
         bra     @clock
 @checkFrame490:
         cmp     #$01ea
@@ -507,9 +507,9 @@ PlayRound:
         jsl     DrawBoardEffects
         jsl     DrawBoardSprites
         jsl     DrawAttackGauges
-        jsl     L_85E638
+        jsl     DrawSpecialEffect
         jsl     UpdateTutorial
-        jsl     L_85EF7A
+        jsl     UpdateBoss
         ldy     wTwoBoards
         bne     @checkLost
         ldy     wPlayer

@@ -11,7 +11,7 @@
 ; ------------------------------------------------------------------------------
 
 ; [ BossClearUpdate ]  $8CF98A
-; Per-frame driver for the board-clear cinematic after a boss dies
+; one frame of clearing the board after Super Drunk is beaten
 ; (State16_BossCheck in player_state.asm).
 
 BossClearUpdate:
@@ -20,7 +20,7 @@ BossClearUpdate:
         phk
         plb
         longai
-        lda     $0aa0
+        lda     wBossClearPhase
         beq     @ifVar0aa0Zero
         dec     a
         beq     @ifCountZero
@@ -38,18 +38,16 @@ BossClearUpdate:
 ; ------------------------------------------------------------------------------
 
 ; [ BossClearStep ]  $8CF9A5
-; One cell cleared per frame ($0A9A counts down). Once every cell is gone,
-; this calls FindFloating -- its second call site besides the normal
-; post-shot one in State05_MarkFloating (player_state.asm) -- as a final
-; cleanup pass, since the cinematic cleared cells directly rather than by
-; popping a match.
+; pops one of the 16 bubbles around him per frame (BossClearCells). after the last one it
+; calls FindFloating, because whatever hung from them must fall. the only other caller is
+; State05_MarkFloating (player_state.asm)
 
 BossClearStep:
-        lda     $0a9a
+        lda     wBossClearPos
         bpl     @ifVar0a9aPositive
-        inc     $0aa0
+        inc     wBossClearPhase
         lda     #$00de
-        sta     $0a9a
+        sta     wBossClearPos
         jsl     FindFloating
         bra     @return
 @ifVar0a9aPositive:
@@ -59,7 +57,7 @@ BossClearStep:
         tay
         lsr     a
         xba
-        ora     .loword(D_8CF9EB),x
+        ora     .loword(BossClearCells),x
         bmi     @skipIfPlayerNegative
         tax
         lda     #$0000
@@ -71,10 +69,10 @@ BossClearStep:
         jsl     SpawnPop
         stz     $b4
         jsl     RedrawCell
-        lda     $0a9a
+        lda     wBossClearPos
         inc     a
 @skipIfPlayerNegative:
-        sta     $0a9a
+        sta     wBossClearPos
 @return:
         rts
 
@@ -82,19 +80,22 @@ BossClearStep:
 
 ; $8CF9EB-$8CFA0C (34 bytes)
 
-D_8CF9EB:
+; offsets in the board of the 16 bubbles around him: the row below from the middle outwards, then
+; both sides from the bottom up
+BossClearCells:
         .incbin "assets/data/bank_8c/8cf9eb.bin"
 
 ; ------------------------------------------------------------------------------
 
 ; [ BossClearFinish ]  $8CFA0D
+; drops one marked ball per frame, from the bottom up
 
 BossClearFinish:
 .a16
         lda     wPlayer
         lsr     a
         xba
-        ora     $0a9a
+        ora     wBossClearPos
         tax
 @join:
         lda     f:wBoardVisited,x
@@ -116,7 +117,7 @@ BossClearFinish:
         beq     @ifXNoBits00FE
         dec     a
         dec     a
-        sta     $0a9a
+        sta     wBossClearPos
         rts
 @ifBoardVisitedZero:
         txa
@@ -126,18 +127,19 @@ BossClearFinish:
         dex
         bra     @join
 @ifXNoBits00FE:
-        inc     $0aa0
+        inc     wBossClearPhase
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFA53 ]  $8CFA53
+; [ UpdateWhiteFade ]  $8CFA53
+; fades all colors to white in 32 steps, then from white to black in 32 more
 
-L_8CFA53:
+UpdateWhiteFade:
         phb
         phk
         plb
-        lda     $0a98
+        lda     wWhiteFade
         cmp     #$0021
         bcc     @ifVar0a98Below33
         cmp     #$0041
@@ -149,7 +151,7 @@ L_8CFA53:
         ldx     #$01fe
 @countLoop:
         lda     wPalBuf,x
-        jsr     L_8CFA8C
+        jsr     LightenColor
         sta     wPalBuf,x
         dex
         dex
@@ -158,22 +160,23 @@ L_8CFA53:
 @ifABelow65:
         ldx     #$01fe
         lda     wPalBuf,x
-        jsr     L_8CFAC6
+        jsr     DarkenColor
 @countLoop2:
         sta     wPalBuf,x
         dex
         dex
         bpl     @countLoop2
 @skipIfCountNegative:
-        inc     $0a98
+        inc     wWhiteFade
         plb
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFA8C ]  $8CFA8C
+; [ LightenColor ]  $8CFA8C
+; color A one step closer to white
 
-L_8CFA8C:
+LightenColor:
         pha
         pha
         and     #$7c00
@@ -207,9 +210,10 @@ L_8CFA8C:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CFAC6 ]  $8CFAC6
+; [ DarkenColor ]  $8CFAC6
+; color A one step closer to black
 
-L_8CFAC6:
+DarkenColor:
         pha
         pha
         and     #$7c00

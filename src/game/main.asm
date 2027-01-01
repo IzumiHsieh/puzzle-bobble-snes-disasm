@@ -27,7 +27,7 @@ AttractStart:
         stz     wSendSign
         stz     wSendBg2Map
         sta     wSendBg3Map
-        sta     $03ba
+        sta     wSendPalette
         jsl     LogoScreen
 
 ; attract loop: title, tutorial, one of four demos in turn, ranking, and again.
@@ -269,7 +269,7 @@ ModeDispatch:
         dec     $b0
         bne     @ifTmpB0NonZero3
         lda     #$0005                  ; menu choice 2: SURVIVAL mode ($0A46=$0A48=5;
-                                        ; round init then sets $0A46 to 4, see L_85E8CC)
+                                        ; round init then sets $0A46 to 4, see InitSurvival)
         sta     wSurvivalDropShots
         sta     wSurvival
         lda     $b2

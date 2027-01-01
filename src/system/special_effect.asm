@@ -14,14 +14,16 @@
 
 D_85E2EF:
         .incbin "assets/data/bank_85/85e2ef.bin", $0000, $0008
-D_85E2F7:
+; the effects use sprites 100-111
+EffectFirstSprite:
         .incbin "assets/data/bank_85/85e2ef.bin", $0008
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E2F9 ]  $85E2F9
+; [ InitSpecialEffect ]  $85E2F9
+; hides the 12 sprites of the effects and makes them 16x16
 
-L_85E2F9:
+InitSpecialEffect:
         php
         phb
         phk
@@ -30,8 +32,8 @@ L_85E2F9:
         lda     wTwoBoards
         bne     @return
         stz     wEffectBusy
-        jsr     L_85E325
-        lda     .loword(D_85E2F7)
+        jsr     HideEffectSprites
+        lda     .loword(EffectFirstSprite)
         lsr     a
         lsr     a
         tay
@@ -48,10 +50,10 @@ L_85E2F9:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E325 ]  $85E325
+; [ HideEffectSprites ]  $85E325
 
-L_85E325:
-        lda     .loword(D_85E2F7)
+HideEffectSprites:
+        lda     .loword(EffectFirstSprite)
         asl     a
         asl     a
         tay
@@ -83,31 +85,31 @@ StartSpecialEffect:
         bne     L_85E3A2
         clc
         lda     $b0
-        sta     $0a2c
+        sta     wEffectCellX
         adc     #$004e
-        sta     $0a1a
+        sta     wEffectX
         clc
         lda     $b2
-        sta     $0a2e
+        sta     wEffectCellY
         adc     #$001f
-        sta     $0a1c
-        stz     $0a1e
-        stz     $0a20
+        sta     wEffectY
+        stz     wEffectAnimPos
+        stz     wEffectAnimTimer
         lda     #$0002
-        sta     $0a2a
+        sta     wEffectCellTimer
         lda     $b4                     ; effect origin = special ball: row
         lsr     a
         lsr     a
         lsr     a
         lsr     a
         and     #$000f
-        sta     $0a32
+        sta     wEffectRow
         ldx     wPlayer
         eor     wRowParity,x            ; parity
         and     #$0001
         ora     $b4
         and     #$000f
-        sta     $0a30                   ; effect origin: pos
+        sta     wEffectCol                   ; effect origin: pos
         pla
         sta     wEffectBusy
         cmp     #$0009
@@ -137,17 +139,17 @@ L_85E3A2:
 Fire_Setup:
         pha
         lda     #$0015
-        jsr     L_85E456
+        jsr     PlayEffectSound
         pla
         ldx     $b4
-        stx     $0a36
-        stx     $0a3e
+        stx     wEffectCell
+        stx     wEffectOwnCell
         lda     #$3e00
-        sta     $0a26
+        sta     wEffectAttr
         lda     #.loword(FireScript)
         sta     wEffectScript
-        stz     $0a38
-        stz     $0a3a
+        stz     wEffectValue
+        stz     wEffectColor
         bra     L_85E43F
 
 ; ------------------------------------------------------------------------------
@@ -158,24 +160,24 @@ Fire_Setup:
 Thunder_Setup:
         pha
         lda     #$0016
-        jsr     L_85E456
+        jsr     PlayEffectSound
         pla
         pei     ($b4)
         sta     $b4
         jsl     SpawnPop
         plx
-        stx     $0a36
-        stx     $0a3e
+        stx     wEffectCell
+        stx     wEffectOwnCell
         lda     #$3200
-        sta     $0a26
-        stz     $0a38
-        stz     $0a3a
+        sta     wEffectAttr
+        stz     wEffectValue
+        stz     wEffectColor
         phy
         ldy     wPlayer
         lda     wAim,y                  ; thunder direction from bit 6 of $08BE (aim)
         ply
         and     #$0040
-        sta     $0a28
+        sta     wThunderLeft
         bne     @ifAimHasBits0040
         lda     #.loword(ThunderScriptR)
         sta     wEffectScript
@@ -193,41 +195,42 @@ Thunder_Setup:
 Water_Setup:
         pha
         lda     #$0017
-        jsr     L_85E456
+        jsr     PlayEffectSound
         pla
         pei     ($b4)
         sta     $b4
         jsl     SpawnPop
         plx
-        stx     $0a36
-        stx     $0a3e
+        stx     wEffectCell
+        stx     wEffectOwnCell
         lda     #$3400
-        sta     $0a26
-        stz     $0a1e
-        stz     $0a22
+        sta     wEffectAttr
+        stz     wEffectAnimPos
+        stz     wEffectFrame
         lda     #.loword(WaterScript)
         sta     wEffectScript
-        stz     $0a38
+        stz     wEffectValue
         jsr     WaterPickColor          ; color for water ball
-        sta     $0a3a
+        sta     wEffectColor
 
 L_85E43F:
-        lda     $0a1a
+        lda     wEffectX
         and     #$00ff
         pha
-        lda     $0a1c
+        lda     wEffectY
         and     #$00ff
         xba
         ora     $01,s
-        sta     $0a24
+        sta     wEffectPos
         pla
         jmp     L_85E39F
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E456 ]  $85E456
+; [ PlayEffectSound ]  $85E456
+; sound A. keeps $b0-$b6
 
-L_85E456:
+PlayEffectSound:
         pei     ($b0)
         pei     ($b2)
         pei     ($b4)
@@ -250,7 +253,7 @@ L_85E456:
 ; ------------------------------------------------------------------------------
 
 ; [ RunSpecialEffect ]  $85E478
-; steps the effect script at $0A3C
+; steps the effect script at wEffectScript
 
 RunSpecialEffect:
         php
@@ -281,10 +284,10 @@ L_85E49D:
 ; [ Fire_Animate ]  $85E4A0
 
 Fire_Animate:
-        lda     $0a20
+        lda     wEffectAnimTimer
         bne     @skipIfVar0a20NonZero
-        ldy     $0a1e
-        lda     .loword(D_85E70B),y
+        ldy     wEffectAnimPos
+        lda     .loword(FireAnim),y
         bne     @ifTbl85E70BNonZero
         stz     wEffectBusy
         bra     L_85E49D
@@ -292,17 +295,17 @@ Fire_Animate:
         dec     a
         asl     a
         tax
-        lda     .loword(D_85E725),x
-        sta     $0a22
+        lda     .loword(FireFrames),x
+        sta     wEffectFrame
         iny
         iny
-        lda     .loword(D_85E70B),y
+        lda     .loword(FireAnim),y
         iny
         iny
-        sty     $0a1e
+        sty     wEffectAnimPos
 @skipIfVar0a20NonZero:
         dec     a
-        sta     $0a20
+        sta     wEffectAnimTimer
         bra     L_85E49D
 
 ; ------------------------------------------------------------------------------
@@ -310,11 +313,11 @@ Fire_Animate:
 ; [ Thunder_Animate ]  $85E4CB
 
 Thunder_Animate:
-        lda     $0a20
+        lda     wEffectAnimTimer
         bne     @skipIfVar0a20NonZero
-        ldy     $0a1e
+        ldy     wEffectAnimPos
 @wait:
-        lda     .loword(D_85E791),y
+        lda     .loword(ThunderAnim),y
         bne     @ifTbl85E791NonZero
         tay
         bra     @wait
@@ -322,23 +325,23 @@ Thunder_Animate:
         dec     a
         asl     a
         tax
-        lda     .loword(D_85E79B),x
-        sta     $0a22
+        lda     .loword(ThunderFrames),x
+        sta     wEffectFrame
         iny
         iny
-        lda     .loword(D_85E791),y
+        lda     .loword(ThunderAnim),y
         iny
         iny
-        sty     $0a1e
+        sty     wEffectAnimPos
 @skipIfVar0a20NonZero:
         dec     a
-        sta     $0a20
-        lda     $0a24
+        sta     wEffectAnimTimer
+        lda     wEffectPos
         and     #$ff00
         sta     $b0
-        lda     $0a24
+        lda     wEffectPos
         and     #$00ff
-        ldy     $0a28
+        ldy     wThunderLeft
         beq     @ifVar0a28Zero
         dec     a
         dec     a
@@ -354,7 +357,7 @@ Thunder_Animate:
         stz     wEffectBusy
 @join:
         ora     $b0
-        sta     $0a24
+        sta     wEffectPos
         jmp     L_85E49D
 
 ; ------------------------------------------------------------------------------
@@ -362,21 +365,21 @@ Thunder_Animate:
 ; [ Water_Animate ]  $85E523
 
 Water_Animate:
-        lda     $0a20
+        lda     wEffectAnimTimer
         inc     a
         cmp     #$0002
         bne     @skipIfCountIsNot2
-        lda     $0a1e
+        lda     wEffectAnimPos
         cmp     #$000e
         bcs     @ifVar0a1eAtLeast14
         inc     a
-        sta     $0a1e
+        sta     wEffectAnimPos
         bra     @ifABelowxE000
 @ifVar0a1eAtLeast14:
         clc
         lda     #$0800
-        adc     $0a24
-        sta     $0a24
+        adc     wEffectPos
+        sta     wEffectPos
         cmp     #$e000
         bcc     @ifABelowxE000
         stz     wEffectBusy
@@ -384,17 +387,17 @@ Water_Animate:
 @ifABelowxE000:
         lda     #$0000
 @skipIfCountIsNot2:
-        sta     $0a20
-        lda     $0a22
+        sta     wEffectAnimTimer
+        lda     wEffectFrame
         inc     a
         cmp     #$0003
         bne     @skipIfCountIsNot3
-        lda     $0a26
+        lda     wEffectAttr
         eor     #$4000
-        sta     $0a26
+        sta     wEffectAttr
         lda     #$0000
 @skipIfCountIsNot3:
-        sta     $0a22
+        sta     wEffectFrame
         jmp     L_85E49D
 
 L_85E570:
@@ -408,28 +411,28 @@ L_85E570:
 
 Effect_ApplyCell:
         pha
-        lda     $0a2a
+        lda     wEffectCellTimer
         beq     L_85E570
         dec     a
-        sta     $0a2a
+        sta     wEffectCellTimer
         bne     L_85E570
-        ldx     $0a36
+        ldx     wEffectCell
         lda     f:wBoard,x
         beq     @join2
         bmi     @join2
-        lda     $0a38
+        lda     wEffectValue
         bmi     @join2
         sta     $b4
-        lda     $0a2c
+        lda     wEffectCellX
         sta     $b0
-        lda     $0a2e
+        lda     wEffectCellY
         sta     $b2
         ldy     wPlayer
         phy
         jsl     RedrawCell
         ply
-        ldx     $0a36
-        lda     $0a38
+        ldx     wEffectCell
+        lda     wEffectValue
         sta     f:wBoard,x              ; effect writes cell (0 = destroy, else recolor)
         pha
         php
@@ -439,7 +442,7 @@ Effect_ApplyCell:
 @ifVar0a38Zero:
         lda     #$0800
 @join:
-        cpx     $0a3e
+        cpx     wEffectOwnCell
         beq     @skipIfXIsVar0a3e
         pea     $0000
         pha
@@ -452,19 +455,19 @@ Effect_ApplyCell:
         bne     @join2
         tyx
         dec     wBallCount,x
-        jsl     L_85E8B5
+        jsl     CountRemovedBall
 @join2:
         ldy     wEffectScript
         lda     a:$0000,y
-        sta     $0a2a
+        sta     wEffectCellTimer
         lda     a:$0002,y
-        adc     $0a30                   ; add script dx to origin pos
+        adc     wEffectCol                   ; add script dx to origin pos
         bmi     @join3
         cmp     #$000f
         bcs     @join3
         sta     $b0
         lda     a:$0004,y
-        adc     $0a32                   ; add script dy to origin row
+        adc     wEffectRow                   ; add script dy to origin row
         bmi     @join3
         cmp     #$000e
         bcs     @join3
@@ -479,22 +482,22 @@ Effect_ApplyCell:
         xba
         ora     $b0
         and     #$01fe
-        sta     $0a36
+        sta     wEffectCell
         phy
         ldy     wPlayer
         sta     $b4
         jsl     GetCellPositionFar
         ply
         lda     $b0
-        sta     $0a2c
+        sta     wEffectCellX
         lda     $b2
-        sta     $0a2e
-        lda     $0a3a
+        sta     wEffectCellY
+        lda     wEffectColor
         bra     @join4
 @join3:
         lda     #$ffff
 @join4:
-        sta     $0a38
+        sta     wEffectValue
         tya
         clc
         adc     #$0006
@@ -504,9 +507,10 @@ Effect_ApplyCell:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E638 ]  $85E638
+; [ DrawSpecialEffect ]  $85E638
+; fire and thunder: the sprite list at wEffectFrame. water: a column of up to 14 parts
 
-L_85E638:
+DrawSpecialEffect:
         php
         phb
         phk
@@ -514,7 +518,7 @@ L_85E638:
         longai
         lda     wTwoBoards
         bne     @return
-        jsr     L_85E325
+        jsr     HideEffectSprites
         lda     wEffectBusy
         cmp     #$0009
         beq     @join
@@ -527,20 +531,20 @@ L_85E638:
         plp
         rtl
 @join:
-        lda     .loword(D_85E2F7)
+        lda     .loword(EffectFirstSprite)
         asl     a
         asl     a
         tay
-        ldx     $0a22
+        ldx     wEffectFrame
         lda     a:$0000,x
         sta     $b0
 @countLoop:
         clc
         lda     a:$0002,x
-        adc     $0a24
+        adc     wEffectPos
         sta     wOamBuf,y
         lda     a:$0004,x
-        ora     $0a26
+        ora     wEffectAttr
         sta     wOamBuf+2,y
         iny
         iny
@@ -554,14 +558,14 @@ L_85E638:
         bne     @countLoop
         bra     @return
 @ifAIs11:
-        lda     .loword(D_85E2F7)
+        lda     .loword(EffectFirstSprite)
         asl     a
         asl     a
         tay
         clc
-        lda     $0a24
+        lda     wEffectPos
         sta     $b0
-        lda     $0a1e
+        lda     wEffectAnimPos
         sta     $b2
         lda     #$000b
         sta     $b4
@@ -576,7 +580,7 @@ L_85E638:
         adc     #$1000
         sta     $b0
         lda     #$01ae
-        ora     $0a26
+        ora     wEffectAttr
         sta     wOamBuf+2,y
         iny
         iny
@@ -596,7 +600,7 @@ L_85E638:
         bcs     @skipIfTmpB0AtLeastxE000
         sta     wOamBuf,y
         lda     #$01c0
-        ora     $0a26
+        ora     wEffectAttr
         sta     wOamBuf+2,y
 @skipIfTmpB0AtLeastxE000:
         jmp     @return
@@ -640,13 +644,16 @@ WaterPickColor:
 
 ; $85E70B-$85E8B4 (426 bytes)
 
-D_85E70B:
+; frame + 1 and duration, 0 = end
+FireAnim:
         .incbin "assets/data/bank_85/85e70b.bin", $0000, $001a
-D_85E725:
+; addresses of 6 sprite lists, and the lists: number of sprites, then position and tile of each
+FireFrames:
         .incbin "assets/data/bank_85/85e70b.bin", $001a, $006c
-D_85E791:
+; the same for thunder, but 0 = start again
+ThunderAnim:
         .incbin "assets/data/bank_85/85e70b.bin", $0086, $000a
-D_85E79B:
+ThunderFrames:
         .incbin "assets/data/bank_85/85e70b.bin", $0090, $0010
 FireScript:
         .incbin "assets/data/bank_85/85e70b.bin", $00a0, $0038
