@@ -53,6 +53,8 @@ NightHouseDarkPal:
         .include "build/title/overflow.inc"
 ; tutorial text that no longer fits bank $82
         .include "build/tutorial/overflow.inc"
+; sound streams that had to make room for edited samples
+        .include "build/sound/overflow.inc"
 ; and edited graphics
 GfxSlot_end_8E:
         .incbin "build/graphics/end_8E.bin"

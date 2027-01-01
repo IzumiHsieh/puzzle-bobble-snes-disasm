@@ -12,7 +12,8 @@
 
 ; $8B8000-$8BFFFF (32768 bytes, trailing $ff padding is trimmed)
 
+; built by tools/build_samples.py, because the samples can be edited
 SoundData1:
-        .incbin "assets/data/bank_8b/8b8000.bin", $0000, $5f58
-SoundData3:
-        .incbin "assets/data/bank_8b/8b8000.bin", $5f58, $16a0
+        .incbin "build/sound/stream1.bin"
+; SoundData3
+        .include "build/sound/slot3.inc"

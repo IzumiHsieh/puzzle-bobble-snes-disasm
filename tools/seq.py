@@ -2,7 +2,7 @@
 
 A sequence is a list of pattern addresses, ended by 0, or by $00ff and an
 address to jump to. A pattern holds 8 track addresses (0 = unused). A track is
-a byte stream, described in notes/findings.md.
+a byte stream, described in notes/presentation.md.
 """
 import struct
 
@@ -24,7 +24,7 @@ COMMANDS = {
 }
 
 
-# from the game's requests (see notes/findings.md); the others are unnamed
+# from the game's requests (see notes/presentation.md); the others are unnamed
 NAMES = {
     3: "shot", 5: "flight", 6: "pop", 9: "ceiling shake", 10: "ceiling drop",
     11: "menu", 12: "menu", 15: "ready", 16: "go", 17: "lose", 20: "pause",

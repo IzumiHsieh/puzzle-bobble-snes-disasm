@@ -14,6 +14,7 @@ from title_codec import logo_png, text_file as title_text
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from graphics_codec import RomData, pictures
+from sample_codec import text_file as samples_text
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 from text_codec import font_sheet, text_file
 from tutorial_codec import Tutorial, sheet as tutorial_sheet, text_file as tutorial_text
@@ -158,10 +159,11 @@ def main():
              for (row, column), a in zip(((21, 11), (24, 4), (25, 6)), (0x79db6, 0x79dcc, 0x79de5))]
     write_new('assets/title/title.txt', title_text(lines))
 
-    # sound samples, to listen to (the build does not read these back)
+    # sound samples to edit: the build reads these back
     streams = [rom[a:] for a in (0x58000, 0x60000, 0x5df58, 0x664b0)]
     for name, pcm, rate, loop in sound_samples(streams):
         write_new('assets/sound/samples/%s.wav' % name, wav(pcm, rate, loop))
+    write_new('assets/sound/samples/samples.txt', samples_text(streams))
 
     aram = boot_ram(streams)
     for n in range(1, 41):
