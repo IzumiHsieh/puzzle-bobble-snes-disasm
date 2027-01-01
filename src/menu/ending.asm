@@ -85,7 +85,7 @@ VersusEnding:
         jsl     LoadPalette
         lda     #$001f
         sta     hTM
-        stz     $036e
+        stz     wSendSign
         stz     wSendBg2Map
         stz     wSendBg3Map
         lda     #.loword(Gfx_8EB7AC)
@@ -285,7 +285,7 @@ StoryEnding:
         jsl     LoadAsciiFont
         lda     #$001f
         sta     hTM
-        stz     $036e
+        stz     wSendSign
         stz     wSendBg2Map
         stz     wSendBg3Map
         stz     wPalBuf

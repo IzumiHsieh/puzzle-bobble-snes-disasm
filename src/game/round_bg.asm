@@ -307,7 +307,7 @@ LoadRoundBackground:
         sta     $c8
         lda     .loword(BgSceneMapTbl+2),y
         sta     $ca
-        jsl     L_80EE70
+        jsl     PrepareSceneMap
         lda     .loword(CeilingMapTbl),y
         sta     wCeilingMap
         lda     .loword(CeilingMapTbl+2),y

@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80B85A ]  $80B85A
+; [ PlayGame ]  $80B85A
+; plays from wStage on until the game is over: rounds, matches, the results after them, and
+; the ending after round 100. demos return after one round
 
-L_80B85A:
+PlayGame:
         php
         phb
         longai
@@ -45,7 +47,7 @@ L_80B85A:
         stz     wRoundExit
         stz     wPaused
         stz     wPauseState
-        stz     $0aec
+        stz     wSignTimer
         lda     #$ffff
         sta     wMessageActive
         sta     wAltSprites
@@ -58,7 +60,7 @@ L_80B85A:
 @loadRound:
         jsl     CpuInit
         jsl     ReloadSoundBank
-        jsr     L_80B9E3
+        jsr     PlayRound
         shorta
         lda     #$80
         sta     wINIDISP
@@ -191,9 +193,11 @@ L_80B85A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80B9E3 ]  $80B9E3
+; [ PlayRound ]  $80B9E3
+; sets up a round and runs its main loop, one pass per frame, until wRoundExit tells why it
+; ended: $8000 cleared, $4000 lost, $2000 a demo is over
 
-L_80B9E3:
+PlayRound:
         shorta
         lda     #$80
         sta     wINIDISP
@@ -211,7 +215,7 @@ L_80B9E3:
         phk
         plb
         jsl     ClearBoardPicturesFar
-        jsl     L_80D29A
+        jsl     ClearHudRow
         jsl     ResetBoardScrollFar
         jsl     LoadRoundBackground
         jsl     InitBoardMap
@@ -227,9 +231,9 @@ L_80B9E3:
         stz     wCellsToSend
         lda     #$00c0
         sta     wTurnSpeed
-        sta     $0848
+        sta     wTurnSpeed+2
         stz     wTurnAccum
-        stz     $084c
+        stz     wTurnAccum+2
         lda     #$0040
         sta     wAimAngle
         sta     wAimAngle+2
@@ -273,7 +277,7 @@ L_80B9E3:
         shorta
         jsl     SetupPlayfieldHdmaFar
         lda     #$01
-        sta     $036e
+        sta     wSendSign
         jsl     WaitFrame
         stz     $03ba
         lda     #$0f
@@ -312,18 +316,18 @@ L_80B9E3:
         jmp     @frameLoop
 @updateGame:
         longai
-        lda     $0aec
+        lda     wSignTimer
         beq     @startCountdown
         inc     a
         cmp     #$003c
         bne     @storeTimer
         lda     wSurvival
         beq     @clearTimer
-        jsl     L_80EEB6
+        jsl     HideSign
 @clearTimer:
         lda     #$0000
 @storeTimer:
-        sta     $0aec
+        sta     wSignTimer
 @startCountdown:
         lda     wStartCountdown
         beq     @afterStart
@@ -341,7 +345,7 @@ L_80B9E3:
         lda     wRound,y
 @showRoundSign:
         sta     $b0
-        jsl     L_80EEDE
+        jsl     ShowRoundSign
         lda     wDemoMode
         bne     @afterStart
         lda     #$000f
@@ -363,14 +367,14 @@ L_80B9E3:
 @goSign:
         lda     wSurvival
         beq     @notSurvival2
-        jsl     L_80EF8D
+        jsl     ShowGoSign
         lda     #$0001
-        sta     $0aec
+        sta     wSignTimer
         bra     @afterStart
 @notSurvival2:
-        jsl     L_80EEB6
+        jsl     HideSign
         lda     #$0028
-        sta     $0aec
+        sta     wSignTimer
 @afterStart:
         ldy     wTwoBoards
         beq     @checkClear
@@ -398,7 +402,7 @@ L_80B9E3:
         sta     wClearTimer
         cmp     #$0003
         bne     @checkFrame4
-        stz     $036e
+        stz     wSendSign
         pha
         phx
         phy
@@ -412,12 +416,12 @@ L_80B9E3:
         bne     @checkJingle
         pha
         lda     #$0001
-        sta     $036e
+        sta     wSendSign
         pla
 @checkJingle:
         cmp     #$003c
         bne     @checkFrame180
-        jsl     L_80EFA4
+        jsl     ShowClearSign
         lda     #$0021
         sta     $b6
         stz     $b4
@@ -429,7 +433,7 @@ L_80B9E3:
         bne     @checkEndTime
         lda     wClockSeconds
         sta     $b0
-        jsl     L_80EFE8
+        jsl     ShowTimeBonus
         bra     @clock
 @checkEndTime:
         pha
@@ -438,7 +442,7 @@ L_80B9E3:
         pla
         cmp     #$012c
         bne     @checkFrame420
-        jsl     L_8CF06A
+        jsl     ShowSpecialBonus
         bra     @clock
 @checkFrame420:
         cmp     #$01a4
@@ -486,10 +490,10 @@ L_80B9E3:
         sta     wAttackPending
 @addAttack2:
         clc
-        lda     $08e8
+        lda     wRemovingBalls+2
         bne     @updateEffects
-        lda     $08ec
-        stz     $08ec
+        lda     wAttackNew+2
+        stz     wAttackNew+2
         adc     wAttackPending+2
         sta     wAttackPending+2
 @updateEffects:
@@ -502,7 +506,7 @@ L_80B9E3:
         jsl     DrawPops
         jsl     DrawBoardEffects
         jsl     DrawBoardSprites
-        jsl     L_80D3E5
+        jsl     DrawAttackGauges
         jsl     L_85E638
         jsl     UpdateTutorial
         jsl     L_85EF7A
@@ -566,13 +570,13 @@ L_80B9E3:
         lda     wTwoBoards
         beq     @singleBoard
         stz     wPlayer
-        jsr     L_80BDE5
+        jsr     UpdatePlayer
         lda     #$0002
         sta     wPlayer
-        jsr     L_80BDE5
+        jsr     UpdatePlayer
         bra     @checkStarting
 @singleBoard:
-        jsr     L_80BDE5
+        jsr     UpdatePlayer
         lda     wAimGuide
         beq     @checkStarting
         jsl     DrawAimGuide
@@ -586,7 +590,7 @@ L_80B9E3:
         beq     @checkPaused
         eor     wPauseState
         sta     wPauseState
-        jsr     L_80C182
+        jsr     SetPause
         lda     wPauseState
         bne     @pauseChoice
         jsl     CheckPauseCode
@@ -618,7 +622,7 @@ L_80B9E3:
         lda     #$ffff
         sta     wPaused
         jsl     SpriteSlotFinish
-        jsr     L_80C177
+        jsr     DrawPause
         lda     wStartPressed
         bne     @skipIfStartPressedNonZero
         jsl     RecordPauseCode
@@ -627,10 +631,12 @@ L_80B9E3:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80BDE5 ]  $80BDE5
+; [ UpdatePlayer ]  $80BDE5
+; one frame of one player: input, aiming, the state machine, and drawing what belongs to him.
+; while paused it only reads the input
 
-L_80BDE5:
-        jsr     L_80C4A6
+UpdatePlayer:
+        jsr     SelectButtons
         ldy     wPlayer
         bne     @player2
 @useJoy1:
@@ -853,19 +859,19 @@ L_80BDE5:
         stz     $b6
         ldx     #$0020
         lda     #$0012
-        jsl     L_80D340
+        jsl     DrawHudDigits
         lda     #$1c15
         sta     $b2
         stz     $b4
         stz     $b6
         ldx     #$0028
         lda     #$1134
-        jsl     L_80D340
+        jsl     DrawHudDigits
         ldx     #$0019
         stx     $b2
         lda     wSurvivalScore
         sta     $b0
-        jsl     L_80D2AD
+        jsl     DrawHudNumber
 @score:
         ldy     wPlayer
         lda     #$1c0b
@@ -893,7 +899,7 @@ L_80BDE5:
         ply
         stz     $b4
         stz     $b6
-        jsl     L_80D340
+        jsl     DrawHudDigits
         lda     #$1c00
         sta     $b2
         inx
@@ -901,9 +907,9 @@ L_80BDE5:
         stz     $b4
         stz     $b6
         lda     wScoreHi,y
-        jsl     L_80D340
+        jsl     DrawHudDigits
         lda     wScoreLo,y
-        jsl     L_80D340
+        jsl     DrawHudDigits
 @done:
         rts
 
@@ -930,7 +936,7 @@ DrawBallCounters:
         asl     a
         adc     #$0005
         sta     $b2
-        jsl     L_80D2AD
+        jsl     DrawHudNumber
         pla
         sta     $b0
         tya
@@ -940,5 +946,5 @@ DrawBallCounters:
         asl     a
         adc     #$0001
         sta     $b2
-        jsl     L_80D2AD
+        jsl     DrawHudNumber
         rts

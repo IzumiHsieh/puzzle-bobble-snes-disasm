@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D44A ]  $80D44A
+; [ ClearVisitedOfPlayer ]  $80D44A
+; player Y
 
-L_80D44A:
+ClearVisitedOfPlayer:
 .a16
         tya
         lsr     a

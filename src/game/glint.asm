@@ -437,5 +437,5 @@ L_80FE3B:
 
 ; $80FE56-$80FEFF (170 bytes, trailing $ff padding is trimmed)
 
-D_80FE56:
+Padding_80FE56:
         .incbin "assets/data/bank_80/80fe56.bin"

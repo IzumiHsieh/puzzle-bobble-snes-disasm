@@ -24,7 +24,7 @@ GameTask:
 AttractStart:
         longai
         lda     #$0001
-        stz     $036e
+        stz     wSendSign
         stz     wSendBg2Map
         sta     wSendBg3Map
         sta     $03ba
@@ -55,7 +55,7 @@ AttractLoop:
         sta     wStage
         lda     #$ffff                  ; no time limit: it ends by losing
         sta     wDemoTimer
-        jsl     L_80B85A
+        jsl     PlayGame
         lda     wStartHeld
         beq     @pickDemo
         jmp     @backToTitle
@@ -98,7 +98,7 @@ AttractLoop:
         sta     wStage
         lda     #$04b0                  ; 1200 frames
         sta     wDemoTimer
-        jsl     L_80B85A
+        jsl     PlayGame
         lda     wStartHeld
         lda     wStartHeld
         beq     @versusDone
@@ -123,7 +123,7 @@ AttractLoop:
         sta     wStage
         lda     #$0384
         sta     wDemoTimer
-        jsl     L_80B85A
+        jsl     PlayGame
         lda     wStartHeld
         beq     @round19Done
         jmp     @backToTitle
@@ -147,7 +147,7 @@ AttractLoop:
         sta     wStage
         lda     #$0384
         sta     wDemoTimer
-        jsl     L_80B85A
+        jsl     PlayGame
         lda     wStartHeld
         lda     wStartHeld
         beq     @round17Done
@@ -172,7 +172,7 @@ AttractLoop:
         sta     wStage
         lda     #$0384
         sta     wDemoTimer
-        jsl     L_80B85A
+        jsl     PlayGame
         lda     wStartHeld
         lda     wStartHeld
         beq     @showRanking
@@ -239,7 +239,7 @@ ModeDispatch:
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
-        jsl     L_80B85A
+        jsl     PlayGame
         jmp     AttractStart
 @ifTmpB2NonZero:
         lda     #$0002
@@ -247,7 +247,7 @@ ModeDispatch:
         stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards
-        jsl     L_80B85A
+        jsl     PlayGame
         jmp     AttractStart
 @ifTmpB0NonZero:
         dec     $b0
@@ -263,7 +263,7 @@ ModeDispatch:
         stz     wTotalDraws
         stz     wTotalWins
         stz     wTotalWins+2
-        jsl     L_80B85A
+        jsl     PlayGame
         jmp     AttractStart
 @ifTmpB0NonZero2:
         dec     $b0
@@ -278,7 +278,7 @@ ModeDispatch:
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
-        jsl     L_80B85A
+        jsl     PlayGame
         jmp     AttractStart
 @ifTmpB2NonZero2:
         lda     #$0002
@@ -286,7 +286,7 @@ ModeDispatch:
         stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards
-        jsl     L_80B85A
+        jsl     PlayGame
         jmp     AttractStart
 @ifTmpB0NonZero3:
         jmp     AttractLoop

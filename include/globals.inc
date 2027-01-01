@@ -17,7 +17,7 @@
 .global PopPositions
 .global PopFrames
 .global SpawnPop
-.global L_80F0A8
+.global DrawSignFar
 ; defined in "system"
 .global Init
 .global WaitFrame
@@ -71,8 +71,8 @@
 ; defined in "demo"
 .global SoundData2
 .global SoundData4
-.global L_8CF06A
-.global L_8CF0D4
+.global ShowSpecialBonus
+.global ShowSurvivalBonus
 .global TutorialScript
 .global TutorialInput
 .global PlayDemoInput
@@ -108,10 +108,7 @@
 .global LevelData
 .global ShotPathTblRow8
 .global ShotPathTblRow7
-.global D_828F2F
-.global D_828F31
-.global D_828F57
-.global D_828F59
+.global SignMaps
 .global Gfx_829B6B
 .global ResultTextPal
 .global Gfx_82A1BF

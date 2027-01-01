@@ -122,7 +122,7 @@ CpuDriveCannon:
         trb     wJoyHeld
         lda     wStartCountdown
         ora     wClearWait
-        ora     $0aec
+        ora     wSignTimer
         bne     @return
         lda     wCpuDriveState
         asl     a

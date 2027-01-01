@@ -39,7 +39,7 @@ L_85E8CC:
         beq     L_85E900
         lda     #$0004
         sta     wSurvivalDropShots
-        stz     $0a60
+        stz     wSurvivalClears
         stz     $0a5a
         stz     $0a5c
         stz     wAimGuide

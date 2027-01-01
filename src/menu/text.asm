@@ -326,7 +326,7 @@ LoadMenuScreen:
         lda     #$001f
         sta     hTM
         lda     #$0001
-        stz     $036e
+        stz     wSendSign
         sta     wSendBg2Map
         sta     wSendBg3Map
         lda     #.loword(Gfx_89CA5D)

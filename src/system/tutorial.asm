@@ -235,14 +235,14 @@ UpdateTutorialMain:
         pla
         jsr     DrawTutorialMessage
         lda     #$5900                  ; upload only rows 8-13, in the next vblank
-        sta     f:$0009b0
+        sta     f:wSignDest
         lda     #$007f
-        sta     f:$0009b6
+        sta     f:wSignSrc+2
         lda     #$e200
-        sta     f:$0009b4
+        sta     f:wSignSrc
         lda     #$0180
-        sta     f:$0009b2
-        inc     $036e
+        sta     f:wSignSize
+        inc     wSendSign
 @return:
         plb
         plp

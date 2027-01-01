@@ -20,13 +20,10 @@ BgMap_828495:
 BgPal_828B95:
         .incbin "assets/gfx/828B95.pal"
         .incbin "assets/data/bank_82/828000.bin", $0bd5, $035a
-D_828F2F:
+SignMaps:
         .incbin "assets/data/bank_82/828000.bin", $0f2f, $0002
-D_828F31:
         .incbin "assets/data/bank_82/828000.bin", $0f31, $0026
-D_828F57:
         .incbin "assets/data/bank_82/828000.bin", $0f57, $0002
-D_828F59:
         .incbin "assets/data/bank_82/828000.bin", $0f59, $0c12
 ; compressed graphics: large lettering
 ; 1588 bytes, 2560 unpacked. preview: assets/gfx/829B6B.png

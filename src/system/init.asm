@@ -347,7 +347,7 @@ FrameEnd:
         sta     hMDMAEN
 @skipIfVar0372Zero:
         longa
-        lda     $036e
+        lda     wSendSign
         beq     @skipIfVar036eZero
         dec     a
         bne     @ifCountNonZero
@@ -363,15 +363,15 @@ FrameEnd:
         bra     @join
 @ifCountNonZero:
         longa
-        sta     $036e
-        lda     $09b0
+        sta     wSendSign
+        lda     wSignDest
         sta     hVMADDL
-        lda     $09b2
+        lda     wSignSize
         sta     hDASL0
-        lda     $09b4
+        lda     wSignSrc
         sta     hA1TL0
         shorta
-        lda     $09b6
+        lda     wSignSrc+2
         sta     hA1B0
 @join:
         lda     #$18

@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80AAE0 ]  $80AAE0
+; [ SetDropCountdown ]  $80AAE0
+; shots until the ceiling drops: the number of colors plus the level of the game, or in a match
+; plus a number for the handicap or the computer opponent
 
-L_80AAE0:
+SetDropCountdown:
         lda     wTwoBoards
         beq     ReloadDropCountdown
         lda     wCpuLevel
@@ -22,7 +24,7 @@ L_80AAE0:
         asl     a
         phx
         tax
-        lda     f:D_80ABA1,x
+        lda     f:DropCountByLevel,x
         plx
         adc     wColorCountBonus,y
         sta     wDropCountdown,y
@@ -33,7 +35,7 @@ L_80AAE0:
         asl     a
         phx
         tax
-        lda     f:D_80AB97,x
+        lda     f:DropCountByHandicap,x
         plx
         adc     wColorCountBonus,y
         sta     wDropCountdown,y
@@ -63,9 +65,11 @@ ReloadDropCountdown:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80AB2B ]  $80AB2B
+; [ TakePopAttackCost ]  $80AB2B
+; takes the cost off the attack from popping bubbles (2 for each), so that a group of 3 sends
+; nothing. the cost is lower for handicap 1 and 2. wAttackNew counts half balls
 
-L_80AB2B:
+TakePopAttackCost:
 .a16
         lda     wTwoBoards
         eor     #$0002
@@ -91,16 +95,17 @@ L_80AB2B:
         tax
         sec
         lda     wAttackNew,y
-        sbc     f:D_80ABB5,x
+        sbc     f:PopAttackCost,x
         sta     wAttackNew,y
         plx
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80AB62 ]  $80AB62
+; [ AddFallAttack ]  $80AB62
+; adds the attack for one bubble that falls. the most for handicap 1
 
-L_80AB62:
+AddFallAttack:
         lda     wTwoBoards
         beq     @versus
         lda     wCpuLevel
@@ -119,7 +124,7 @@ L_80AB62:
         tax
         clc
         lda     wAttackNew,y
-        adc     f:D_80ABBF,x
+        adc     f:FallAttackGain,x
         sta     wAttackNew,y
         plx
         rts
@@ -135,11 +140,15 @@ L_80AB62:
 
 ; $80AB97-$80ABC8 (50 bytes)
 
-D_80AB97:
+; for handicap 1 to 5
+DropCountByHandicap:
         .incbin "assets/data/bank_80/80ab97.bin", $0000, $000a
-D_80ABA1:
+; for computer opponent 1 to 10
+DropCountByLevel:
         .incbin "assets/data/bank_80/80ab97.bin", $000a, $0014
-D_80ABB5:
+; for handicap 1 to 5, in half balls. 6 against the computer
+PopAttackCost:
         .incbin "assets/data/bank_80/80ab97.bin", $001e, $000a
-D_80ABBF:
+; for handicap 1 to 5, in half balls. 3 against the computer
+FallAttackGain:
         .incbin "assets/data/bank_80/80ab97.bin", $0028

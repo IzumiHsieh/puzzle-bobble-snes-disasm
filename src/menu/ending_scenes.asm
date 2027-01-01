@@ -3006,7 +3006,7 @@ InitBookScene:
         sta     wVramDmaSrc
         lda     #$007f
         sta     wVramDmaSrc+2
-        stz     $036e
+        stz     wSendSign
         stz     wSendBg2Map
         stz     wSendBg3Map
         rts

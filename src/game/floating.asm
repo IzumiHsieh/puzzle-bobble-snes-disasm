@@ -196,7 +196,8 @@ FloodAttached:
 
 ; $80D650-$80D66D (30 bytes)
 
-D_80D650:
+; mask bit of each color, 1 to 8 (see color_mask.asm)
+ColorBits:
         .incbin "assets/data/bank_80/80d650.bin", $0000, $001a
 ; CountMatchGroup, FindFloating and the color mask scan (color_mask.asm) all
 ; move S here while they run, and all three share the visited marks at

@@ -29,7 +29,7 @@ LoseSequence:
         stz     wDemoSkipped
         lda     #$8000
         sta     $0ab4
-        stz     $036e
+        stz     wSendSign
         lda     #$0001
         sta     $03ba
         ldx     #$001e
@@ -46,7 +46,7 @@ LoseSequence:
         ldx     #$0001
         jsr     RunRoundEnd
         lda     #$0001
-        sta     $036e
+        sta     wSendSign
         stz     $03ba
         lda     wTwoBoards
         beq     @ifTwoBoardsZero
@@ -159,14 +159,14 @@ LoseSequenceTwoPlayers:
         jsr     RunRoundEnd
         lda     #$0001
         sta     $03ba
-        stz     $036e
+        stz     wSendSign
         jsr     CountMatchResult
         jsr     LoadResultTextArt
         jsr     HideHeldBalls
         ldx     #$0001
         jsr     RunRoundEnd
         lda     #$0001
-        sta     $036e
+        sta     wSendSign
         jsr     InitResultTexts
         ldx     #$00b4
 @countLoop:

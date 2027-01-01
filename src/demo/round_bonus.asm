@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF06A ]  $8CF06A
+; [ ShowSpecialBonus ]  $8CF06A
+; the bonus after round 100. it depends on the game level: 1000000 points for wDropSetting 5,
+; 10000000 for 4, 50000000 for 2. only 500000 if any round was lost
 
-L_8CF06A:
+ShowSpecialBonus:
         php
         phb
         shorta
@@ -51,13 +53,13 @@ L_8CF0A9:
         adc     #$000d
         stz     $be
         ldy     #$0244
-        jsl     L_80F0A8
+        jsl     DrawSignFar
         pla
         phk
         plb
         asl     a
         tay
-        lda     .loword(D_8CF0CC),y
+        lda     .loword(SpecialBonusPoints),y
         pha
         pea     $0000
         jsl     AddScore
@@ -71,14 +73,17 @@ L_8CF0A9:
 
 ; $8CF0CC-$8CF0D3 (8 bytes)
 
-D_8CF0CC:
+; high words (BCD) for signs 13 to 16
+SpecialBonusPoints:
         .incbin "assets/data/bank_8c/8cf0cc.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8CF0D4 ]  $8CF0D4
+; [ ShowSurvivalBonus ]  $8CF0D4
+; for an empty board in survival: 500000 points the first time, 1000000 the second time and
+; 10000000 from then on
 
-L_8CF0D4:
+ShowSurvivalBonus:
         php
         phb
         shorta
@@ -89,14 +94,14 @@ L_8CF0D4:
         lda     #$ffff
         sta     wMessageActive
         sta     wHideBoardEffects
-        lda     $0a60
+        lda     wSurvivalClears
         pha
         inc     a
         cmp     #$0002
         bcc     @skipIfCountBelow2
         lda     #$0002
 @skipIfCountBelow2:
-        sta     $0a60
+        sta     wSurvivalClears
         pla
         eor     #$0003
         jmp     L_8CF0A9
