@@ -330,7 +330,7 @@ reachable cells took 10 scoring frames).
 
 | Buffer | Address | Size | Holds |
 |---|---|---|---|
-| `wCpuAngleByCell` | `$7FFC00` | 512 B | one angle per cell offset (`+$100` for player 2); the dedup + scoring table |
+| `wCpuAngleByCell` | `$7FFC00` | 256 B | one angle per cell offset; the dedup + scoring table. Both players use the same one |
 | `wCpuScoreByCell` | `$7FFE00` | 256 B | the group size scored at each cell |
 | `wCpuCellList` | `$7FFF00` | 256 B | the compact list of distinct reachable cells |
 
@@ -346,8 +346,7 @@ built every shot and never read.)
 This is why the Dance glitch is paced **per reachable cell, not per angle**: pass 2
 is the one that calls `CountMatchGroup`, so each scored cell is one `ClearVisited`
 plus one re-mark of the shared `wBoardVisited`. Resuming the planner mid-pass-2
-(the autoplay toggle) advances it one cell -- one clobber -- per frame. `pb_dance.py`
-takes the starting cell for that reason, not an angle.
+(the autoplay toggle) advances it one cell -- one clobber -- per frame.
 
 ### The planner is not a player state
 
@@ -773,6 +772,24 @@ The overlap lasts one frame per cell left to score. Stack depth is visible in
   after about 33 frames. `wCpuPlanState` becomes `$D745` and `wDemoMode`
   `$FFFF`, and the player stays stuck in state 9 while the game loop runs.
 
+#### Two boards
+
+The planner and the scan do not see the same board:
+
+- the planner's list of cells comes from the board **before** the shot (or from several
+  boards, if it was frozen in the middle of its 120 test shots);
+- the scan runs on the board **after** the shot, with the new ball in place.
+
+So the result depends on a board *and* the cell the ball is fired at. The board also
+changes during the glitch: after rating a cell, `CpuScoreCell` writes 0 to it, which erases
+any ball that was already there. The fired ball's own cell is usually on the list.
+
+`pb_dance.py` simulates this. *Checked* in Snes9x: 1106 random boards written into memory,
+for both players, with the same stack pointer and board on all 16532 frames. The stack
+contents were also the same at the end, except for a few words below `$0B00` that the game
+itself changes, such as `$0AEC`. It also gives the demo variables left by two runs made with
+button presses only, one per player.
+
 #### How deep it goes, and what it reaches
 
 A **spot** is a *hittable cell*: a distinct cell some angle can land the ball on
@@ -792,16 +809,19 @@ stack entries, ~140 bytes) is board-dependent too, so two boards with the same
 spot count can end at different depths.
 
 That variance is large enough that **spot count is the wrong thing to maximise**;
-`pb_hittable.py --search --score depth` optimises the descent itself. It easily
-finds connected boards that reach `$0AC0` -- e.g. a 23-spot parity-1 board (fewer
-spots than the 31 above) whose descent crosses `$0AC0` at its 16th scored spot,
-with spots to spare. (The simulator keeps going past `$0AC0`; the real descent
-stops there as the planner self-disables, so that is the meaningful milestone.)
+`pb_hittable.py --search --score depth` optimises the descent itself, over the board and
+the shot.
 
 One spot scored is one frame of overlap. **20-30 spots are enough** to pass
 `$0AD6`. `pb_hittable.py --search` finds connected boards with 29-31 spots;
 changing boards while the planner is frozen during its 120 test shots could
 collect up to 97.
+
+Once the stack has reached `$0AEB`, the next frame can go wrong: the button masks
+(`$0AE0`-`$0AEA`) and the planner's variables are there and below. *Checked* in Snes9x: in
+runs with extra cells on the list, every frame that started with the stack above that was
+normal, and many that started below it were not (in the two looked at, the game froze). So
+the last frame has to go all the way to the variables it is aimed at.
 
 The descent stops around `$0990`: once the stack passes `wCpuPlanState` (`$0AC0`)
 it always holds a return address (`$D7xx`, negative) there, so the planner stops
@@ -945,9 +965,9 @@ In `tools/tas`.
 | `pb_solver.py` | landing cell for every angle on a board |
 | `pb_match.py` | the planner's CountMatchGroup visited marks for a shot at a given angle |
 | `pb_scan.py` | one frame of the colour mask scan: recursion stack and visited array in, same out (checked in Snes9x) |
-| `pb_dance.py` | the Dance glitch over N frames: each frame the planner scores one reachable cell (clears + marks the visited) then the scan runs; `--from-cell` is the cell it resumes scoring on (0 = all); shows the stack descending (checked in Snes9x) |
+| `pb_dance.py` | the Dance glitch for a board and the cell a ball is fired at: the planner rates the cells of the board before the shot, the scan runs on the board after it. Either player's stack; shows the stack going down and what is left in the demo variables (checked in Snes9x) |
 | `pb_survboard.py` | survival starting board (five random rows) from a seed (checked in Snes9x, byte-exact) |
-| `pb_hittable.py` | count a board's hittable cells (Dance spots), or search for a connected board with the most |
+| `pb_hittable.py` | count a board's hittable cells (Dance spots) and find the shot that goes deepest, or search for a connected board with the most spots or depth |
 | `pb_levels.py` | export level data from your ROM |
 | `pb_round.py` | level layout and first balls from a seed (not compared with the game) |
 | `pb_rng.py` | seed prediction across frames and pauses (not compared with the game) |
