@@ -85,7 +85,7 @@ CpuInit:
 ; [ CpuUpdate ]  $85F6A3
 
 ; per frame. one planner step (CpuPlanStateTbl, index $0ac0 / 2), then drive the cannon.
-; checked in Snes9x, see notes/findings.md
+; checked in Snes9x, see docs/gameplay/computer-player.md
 CpuUpdate:
         phx
         phy

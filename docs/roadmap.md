@@ -1,12 +1,12 @@
 # Roadmap
 
-Tick items off as they are done. Details of finished work go in `findings.md`.
+Tick items off as they are done. Details of finished work go in the other files of `docs`.
 Parts 1 to 4 are done.
 
 ## 1. ACE hunt: done
 
 - [x] Arbitrary code execution from normal play: achieved in
-      [izumi's TAS](https://toolassisted.run/runs/M100320/), summarized in `findings.md`, "ACE".
+      [izumi's TAS](https://toolassisted.run/runs/M100320/), summarized in `glitches/dance.md`.
       Nothing is left to do here.
 
 ## 2. Finishing the disassembly: done
@@ -16,20 +16,20 @@ Parts 1 to 4 are done.
       and the rest of `BallTiles`. The fourth, `UnusedSoundData`, is sound data
       that nothing uses, followed by a leftover program (`sound_test.asm`)
 - [x] Disassemble the code that was still included as data. The copy protection
-      (`presentation.md`) runs at boot, and `reset.asm` has the interrupt handlers (a `brk` stops
+      (`internals/leftovers.md`) runs at boot, and `reset.asm` has the interrupt handlers (a `brk` stops
       the game). The rest is never called
 - [x] Two pieces of code were still hidden in the data and came up in a later search: a second
-      sound test (`presentation.md`) and a routine of the computer player (`CpuAddFalling`)
+      sound test (`internals/leftovers.md`) and a routine of the computer player (`CpuAddFalling`)
 - [x] Name all routines and all data labels
 
 ## 3. Testing what we claim: done
 
 - [x] Check the round and RNG prediction scripts against the running game. `pb_round.py` and
       the losing row in `pb_solver.py` needed a fix
-- [x] Check the claims in `findings.md` that come only from reading the code. What was run is
+- [x] Check the claims about gameplay that come only from reading the code. What was run is
       marked *checked*. Claims that something is never used or never written cannot be proven
       this way
-- [x] The same for `presentation.md`
+- [x] The same for graphics, text and sound
 
 ## 4. ROM hacking: done
 

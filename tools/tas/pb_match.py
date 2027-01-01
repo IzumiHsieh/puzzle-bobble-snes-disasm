@@ -17,7 +17,7 @@ CountMatchGroup clears the whole visited slice first, so every cell not printed
 below reads 0 afterwards. The landing cell is always marked (the placed ball
 matches its own colour), even though CpuScoreCell then restores wBoard there to
 empty -- so that one marked cell ends up empty but flagged visited, which is the
-mark that actually perturbs the scan (see notes/findings.md, "The Dance glitch").
+mark that actually perturbs the scan (see docs/glitches/dance.md).
 
 PATHS.json is from pb_paths.py; BOARD and --parity/--ball are as in pb_solver.py.
 """

@@ -3,7 +3,7 @@ assets/sound/music (standard library only).
 
 A sequence is a list of pattern addresses, ended by 0, or by $00ff and an
 address to jump to. A pattern holds 8 track addresses (0 = unused). A track is
-a byte stream, described in notes/presentation.md.
+a byte stream, described in docs/assets/sound.md.
 """
 import struct
 
@@ -32,7 +32,7 @@ COMMANDS = {
 }
 
 
-# from the game's requests (see notes/presentation.md); the others are unnamed
+# from the game's requests (see docs/assets/sound.md); the others are unnamed
 NAMES = {
     3: "shot", 4: "limit over", 5: "wall", 6: "pop", 7: "fall", 8: "rise", 9: "ceiling shake",
     10: "ceiling drop", 11: "menu 1", 12: "menu 2", 14: "challenger", 15: "ready", 16: "go",

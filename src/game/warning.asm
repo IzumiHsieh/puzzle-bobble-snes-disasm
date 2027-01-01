@@ -20,9 +20,9 @@
 ;      when the step is not 0. only rounds 51-57 (gears) use this style.
 ; the step is the scroll position of the scenery. style 1 scrolls it, with changing speed.
 ; style 2 (gears): the map holds four steps of the animation, 64 lines each.
-; see "Moving backgrounds" in notes/presentation.md, also for the bug
+; see "Moving backgrounds" in docs/assets/graphics.md, also for the bug
 ; no RNG calls here (the glint still calls it during the wait).
-; timed in Snes9x: see "Stage end" in notes/findings.md
+; timed in Snes9x: see "Stage end" in docs/gameplay/rounds.md
 BackgroundAnim:
         php
         longai

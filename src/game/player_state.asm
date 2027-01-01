@@ -263,7 +263,7 @@ State02_Flight:
 ; ball value >= 9: not placed; removes every ball equal to the first neighbor, or fires that special
 ; bug: after a special, state 14 is overwritten with 7, so nothing falls. the original game never
 ; has wild shots and specials together, but a hack might. fix: see "Warning for ROM hacks" in
-; notes/findings.md
+; docs/internals/engine.md
 
 LandWildBall:
         sta     $b4
