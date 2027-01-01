@@ -8,6 +8,9 @@
 
 .segment "system_code"
 
+; size of the font and column of the title, from assets/text/tutorial.png
+.include "build/tutorial/defines.inc"
+
 ; ------------------------------------------------------------------------------
 
 ; [ InitDemoRound ]  $85E954
@@ -73,7 +76,7 @@ InitDemoRound:
         sta     hDMAP0
         sta     hMDMAEN
         longai
-        lda     #$0082
+        lda     #^Gfx_82DA4E
         sta     $c2
         lda     #$007e
         sta     $c6
@@ -84,7 +87,7 @@ InitDemoRound:
         jsl     DecompressGfx
         lda     #$1400                  ; BG3 tiles from $280
         sta     hVMADDL
-        lda     #$14a0
+        lda     #TutorialFontBytes
         sta     hDASL0
         lda     #$8000
         sta     hA1TL0
@@ -333,7 +336,7 @@ DrawTutorialMessage:
         lda     #$0014
         sta     $bc
         jsr     DrawTutorialWindow
-        lda     #$001b
+        lda     #TutorialTitleColumn
         sta     $b0
         lda     #$0005
         sta     $b2
@@ -421,18 +424,19 @@ DrawTutorialMap:
 ; ------------------------------------------------------------------------------
 
 ; $85EC50-$85EC9F (80 bytes)
+; built from assets/text/tutorial.png and tutorial.txt
 
 ; messages 1-13 and the window tiles. bytes of each map
 TutorialSizes:
-        .incbin "assets/data/bank_85/85ec50.bin", $0000, $001c
+        .incbin "build/tutorial/tables.bin", $0000, $001c
 ; width, height in tiles, one byte each
 TutorialDims:
-        .incbin "assets/data/bank_85/85ec50.bin", $001c, $0001
+        .incbin "build/tutorial/tables.bin", $001c, $0001
 TutorialDimsH:
-        .incbin "assets/data/bank_85/85ec50.bin", $001d, $001b
+        .incbin "build/tutorial/tables.bin", $001d, $001b
 ; row of messages 1-12, centered around row 11
 TutorialRows:
-        .incbin "assets/data/bank_85/85ec50.bin", $0038
+        .incbin "build/tutorial/tables.bin", $0038
 
 ; ------------------------------------------------------------------------------
 

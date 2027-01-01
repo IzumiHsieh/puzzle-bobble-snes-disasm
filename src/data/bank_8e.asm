@@ -54,3 +54,5 @@ NightHouseDarkPal:
         .include "build/credits/overflow.inc"
 ; edited title screen data that no longer fits its place
         .include "build/title/overflow.inc"
+; tutorial text that no longer fits bank $82
+        .include "build/tutorial/overflow.inc"

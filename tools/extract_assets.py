@@ -15,6 +15,7 @@ from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from romfile import ROM_SIZE, find_vanilla, parse_range, read_rom
 from text_codec import font_sheet, text_file
+from tutorial_codec import Tutorial, sheet as tutorial_sheet, text_file as tutorial_text
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 
@@ -128,6 +129,12 @@ def main():
     # menu text and font to edit: the build reads these back
     write_new('assets/text/menu_font.png', font_sheet(decompress(read_stream(rom, '89D886'))))
     write_new('assets/text/menu_text.txt', text_file(rom[0x4e8c1:0x4e8c1 + 0x151e]))
+
+    # how-to-play text to edit: the build reads these back
+    tutorial = Tutorial(decompress(read_stream(rom, '82DA4E')), rom[0x16e75:0x16e75 + 0x4be],
+                        rom[0x2ec50:0x2ec50 + 80], rom[0x670fe:0x670fe + 0x5e])
+    write_new('assets/text/tutorial.png', tutorial_sheet(tutorial))
+    write_new('assets/text/tutorial.txt', tutorial_text(tutorial))
 
     # levels to edit: the build reads this back
     write_new('assets/levels/levels.json', to_json(rom[0x8200:0x8200 + 35 * 101]).encode())

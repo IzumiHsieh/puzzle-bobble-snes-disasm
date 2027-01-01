@@ -101,8 +101,39 @@ Things to know:
 - If `menu_charmap.txt` changes, the old picture may no longer match it. Move
   `assets/text` away and run `make rip` to get a new one.
 
-The title screen's English text, the tutorial and the in-game HUD are stored
-differently and are not covered.
+The title screen's English text and the how-to-play screen have their own files
+(see below). The in-game HUD is stored differently and is not covered.
+
+## Editing the How-to-Play Screen
+
+`make rip` also writes two files for the demo that explains the game. Edit one or
+both and run `make`. Unedited, they give the original ROM.
+
+- `assets/text/tutorial.txt`: which message is shown when, and for how long. A
+  message can also be typed here. It is then drawn with the game's English font
+  instead of its picture, centered, with up to 6 lines of 14 characters:
+
+  ```
+  title|HOW TO PLAY
+  text 1|Choose the
+  text 1|direction with
+  text 1|the lever
+  ```
+
+- `assets/text/tutorial.png`: what each message looks like, for any other language
+  or font. Messages 1 to 12 from left to right and top to bottom, then the title
+  and the four tiles of the window frame (corner, top, left, inside). Draw anywhere
+  inside a cell, but keep the size of the picture. Use its white and its two blues
+  (other colors become the nearest one). The green is transparent.
+
+Things to know:
+
+- All messages together can use 384 different 8x8 tiles. Equal and mirrored tiles
+  count once. The original uses 330. If there are too many, the build stops and says
+  how many.
+- The demo behind the window is scripted and does not wait for the messages, so
+  very different times no longer match what it shows.
+- Data that no longer fits its place moves to the unused end of bank $8E.
 
 Each module is one object file. `src/<module>/<module>_main.asm` includes the
 other files in ROM order, so the order matters.
@@ -134,6 +165,8 @@ are not stored.
 - `?` is a random color out of the level's `colors` (all eight if the list is
   empty). `colors` affects nothing else.
 - `F` fire, `W` water, `T` thunder, `S` Super Drunk.
+- If a hack also brings wild shots to levels with special balls, fix the bug
+  described in [notes/findings.md](notes/findings.md#balls-and-specials) first.
 - Balls that do not hang from the ceiling stay in the air until the game next
   checks for falling balls. The build warns about them.
 - The number of levels is fixed. Back up your file: `assets` is not tracked.

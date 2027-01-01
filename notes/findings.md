@@ -47,9 +47,25 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
   it right). `$08be` follows the aim angle but skips 64, so a shot straight up uses the side
   aimed at before. At the start of a round it is 64, and then thunder goes left.
 - **Water** recolors to the rarest color on the board (ties: lowest number).
-- **Wild shot** (value 9 or more): removes every ball matching its first neighbor. The code to
-  set off a special neighbor is there, but no mode has both wild shots and special balls. (It
-  would also skip the falling check, because state 14 is overwritten with 7.)
+- **Wild shot** (value 9 or more): removes every ball matching its first neighbor,
+  or sets off that neighbor if it is special.
+- **Warning for ROM hacks: a wild shot next to a special ball is broken.** The original game never
+  has both in the same mode: only survival gives wild shots, and its boards have no special balls.
+  If your hack does, the effect runs, but the falling check is skipped, so balls that lost their
+  support stay hanging in the air. The next ball's color can also come from the old board.
+  `LandWildBall` sets state 14, which waits for the effect, and then branches to `@toAfterShot`,
+  which overwrites it with 7.
+
+  Fix, in `LandWildBall` (`src/game/player_state.asm`): replace the first `bra @toAfterShot`, right
+  after state 14 is set, with
+
+  ```
+          rts
+          nop                     ; only to keep the size
+  ```
+
+  *Checked* in Snes9x. Without the fix balls stayed in the air in 15 of 112 such shots. With it,
+  142 of 142 gave the right board.
 - Points: 1000 for hitting a special ball, 800 for each ball that fire or thunder removes,
   500 for each ball that water recolors. The special ball itself gives nothing more.
 - *Checked* in Snes9x: about 900 shots at special balls and 700 wild shots on random boards gave
