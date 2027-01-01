@@ -42,6 +42,9 @@ NAMES = {
     38: "music 2P", 39: "music super drunk", 40: "music survival",
 }
 MUSIC = range(32, 41)           # played on slot 0, the effects on slot 9
+# nothing in the game asks for these, so a hack can use them for anything
+SPARE = {1, 2, 13, 14, 19, 24, 27, 28, 29, 30, 31}
+EFFECTS = set(range(1, 32)) - SPARE
 
 
 # commands whose last number counts semitones up or down

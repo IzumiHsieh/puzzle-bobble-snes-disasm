@@ -28,6 +28,11 @@ def write(name, data):
         f.write(data)
 
 
+def is_music(n, sequence):
+    """Is it made for the music slot? Effects only have four tracks."""
+    return n in seq.MUSIC or any(any(p[4:]) for p in sequence.patterns.values())
+
+
 def edit_music(streams):
     """Put edited music in the first stream. Returns True if there was any."""
     aram, sequences, changed = boot_ram(streams), {}, False
@@ -39,8 +44,7 @@ def edit_music(streams):
                 changed = True
                 if sequences[n].same is None:
                     notes = seq.check(sequences[n])
-                    if n not in seq.MUSIC and any(
-                            any(p[4:]) for p in sequences[n].patterns.values()):
+                    if n in seq.EFFECTS and is_music(n, sequences[n]):
                         notes.append('tracks 4 to 7 of an effect do not play')
                     for note in notes:
                         print('%s: %s' % (path, note))
@@ -61,9 +65,9 @@ def write_spc(streams):
     os.makedirs(OUT + '/spc', exist_ok=True)
     aram = boot_ram(streams)
     for n in range(1, seq.COUNT + 1):
+        music = is_music(n, seq.parse(seq.to_text(aram, n)))
         write('spc/%s.spc' % seq.file_name(n), spc_file(
-            aram, 0 if n in seq.MUSIC else 9, n, seq.title(n),
-            120 if n in seq.MUSIC or n == 25 else 4))
+            aram, 0 if music else 9, n, seq.title(n), 120 if music or n == 25 else 4))
 
 
 def main():
