@@ -47,11 +47,9 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
   it right). `$08be` follows the aim angle but skips 64, so a shot straight up uses the side
   aimed at before. At the start of a round it is 64, and then thunder goes left.
 - **Water** recolors to the rarest color on the board (ties: lowest number).
-- **Wild shot** (value 9 or more): removes every ball matching its first neighbor,
-  or sets off that neighbor if it is special. The second case has a bug: `LandWildBall` sets
-  state 14, to wait for the effect, and then overwrites it with 7. So nothing falls afterwards
-  and balls can stay hanging in the air. It cannot happen in a normal game: only survival gives
-  wild shots, and its boards have no special balls.
+- **Wild shot** (value 9 or more): removes every ball matching its first neighbor. The code to
+  set off a special neighbor is there, but no mode has both wild shots and special balls. (It
+  would also skip the falling check, because state 14 is overwritten with 7.)
 - Points: 1000 for hitting a special ball, 800 for each ball that fire or thunder removes,
   500 for each ball that water recolors. The special ball itself gives nothing more.
 - *Checked* in Snes9x: about 900 shots at special balls and 700 wild shots on random boards gave
@@ -308,10 +306,8 @@ One board only, *checked* in Snes9x.
   | 1 | 16-22, 93-99 | `(256 - (step & $fe)) / 2`, so 1 to 128 |
   | 2 | 51-57 (gears) | 1 if `step` is 0, otherwise `(4 - step / $40) * 10 - count + 1`, so 2 to 31 |
 
-- Bug: in style 1 the code has `and $7f00`, which reads an address, where `and #$7f00` was
-  surely meant. Nothing is mapped there, so the value is what was last on the bus, `$7f7f`
-  (*checked* in Snes9x). That is nearly the same constant: the background moves very slightly
-  faster now and then. An emulator that returns something else would get other waits.
+- Style 1 has a bug that can make this wait differ by a frame or two between emulators. See
+  [Moving backgrounds](presentation.md#moving-backgrounds).
 
 ## Survival mode
 - Third menu option; `$0a48` is nonzero.

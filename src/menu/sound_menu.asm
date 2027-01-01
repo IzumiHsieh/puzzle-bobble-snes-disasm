@@ -532,5 +532,5 @@ SoundMenu:
 
 ; not a program but text: 15 lines of assembler source, "db" and 8 hex numbers each, with their
 ; addresses from $d3c8 on. whatever was in memory when the ROM was put together
-LeftoverSourceText:
+LeftoverSourceLines:
         .incbin "assets/data/bank_8b/8b8000.bin", $7ce3
