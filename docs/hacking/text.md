@@ -1,6 +1,7 @@
 # Text
 
-The signs (ROUND, READY, GO) and the score during the game are [pictures](graphics.md#signs-and-the-total-plate).
+The signs (ROUND, READY, GO) and the score during the game are
+[pictures](graphics.md#signs-and-the-total-plate).
 
 ## Menu text and font
 
@@ -69,7 +70,8 @@ Two files in `assets/title`:
   row and column.
 
 The dragons, stars and the hand-drawn intro before the logo are
-[gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits keep their own copy of the copyright lines.
+[gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits
+keep their own copy of the copyright lines.
 
 ## Credits
 

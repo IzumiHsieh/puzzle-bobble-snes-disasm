@@ -1,6 +1,6 @@
 # ROM map
 
-Code banks, in ROM order. Anything not covered by the original listing is raw data from the ROM.
+The code banks, in ROM order.
 
 | Start | File | Contents |
 |---|---|---|
@@ -32,7 +32,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$80D53A` | `src/game/floating.asm` | floating ball search (flood fill from the ceiling) |
 | `$80D66E` | `src/game/color_mask.asm` | color mask from the reachable balls |
 | `$80D77D` | `src/game/level.asm` | level data loader |
-| `$80D86E` | `src/game/random_rows.asm` | random starting rows for 2P |
+| `$80D86E` | `src/game/random_rows.asm` | random starting rows for survival and two players |
 | `$80DBCF` | `src/game/roll_color.asm` | RNG ball color selection |
 | `$80DCEA` | `src/game/ball_sprite.asm` | falling and flying ball sprites |
 | `$80E058` | `src/game/pop_sprite.asm` | ball pop animation sprites |
@@ -44,6 +44,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$80F6D9` | `src/game/result_sprite.asm` | win / lose sprites |
 | `$80F911` | `src/game/result_gfx.asm` | win / lose graphics and palettes |
 | `$80FBA4` | `src/game/glint.asm` | ball glint effect |
+| (none) | `src/game/moved_sprites.asm` | only in hacks: loads the sprite sheet from another bank |
 | `$80FF00` | `src/game/reset.asm` | reset entry point |
 | `$80FFB0` | `src/game/header.asm` | SNES header and vectors |
 | `$858000` | `src/system/init.asm` | hardware/RAM init, warm boot check, frame interrupt body |
@@ -57,7 +58,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$85BA4A` | `src/system/score.asm` | high score check, score addition, bonus tables |
 | `$85BEE9` | `src/system/cpu_char.asm` | VS CPU opponent characters |
 | `$85DE6C` | `src/system/oam.asm` | OAM slot allocator |
-| `$85DF95` | `src/system/sprite_alt.asm` | sprite routines used when $0A02 is set |
+| `$85DF95` | `src/system/sprite_alt.asm` | sprite drawing code that the game uses (`wAltSprites`) |
 | `$85E2EF` | `src/system/special_effect.asm` | fire / water / thunder ball effects |
 | `$85E8B5` | `src/system/wild_ball.asm` | removed ball counters and wild ball |
 | `$85E954` | `src/system/tutorial.asm` | how-to-play demo: text window, lever and button |
@@ -86,12 +87,13 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$8FB53A` | `src/menu/password_screen.asm` | password entry screen |
 | `$8FBB6D` | `src/menu/ending.asm` | ending control |
 | `$8FC4BA` | `src/menu/ending_scenes.asm` | ending scenes |
-| `$8FE38E` | `src/menu/vs_menu.asm` | VS character select and match result *(tentative)* |
+| `$8FE38E` | `src/menu/vs_menu.asm` | VS character select and match result |
 | `$8FEB10` | `src/menu/handicap.asm` | 2P handicap select |
-| `$8FEE91` | `src/menu/ranking.asm` | high score screen *(tentative)* |
+| `$8FEE91` | `src/menu/ranking.asm` | high score screen |
 | `$8FF359` | `src/menu/copy_protection.asm` | copier check at boot, hidden message |
 
-Raw data banks: `$81`, `$82`, `$83`, `$84`, `$86`, `$87`, `$88`, `$89`, `$8A`, `$8B`, `$8D`, `$8E` (`src/data/`).
+Raw data banks: `$81`, `$82`, `$83`, `$84`, `$86`, `$87`, `$88`, `$89`, `$8A`, `$8B`, `$8D`, `$8E`
+(`src/data/`).
 
 The listing also decoded a few bytes at `$88E821` and `$8A8F24`-`$8A8FB5`, marked "?". Nothing
 references them and they do not look like code, so they are part of the raw data here.

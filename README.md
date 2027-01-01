@@ -17,6 +17,10 @@ ROM, so no ROM data is distributed. The layout follows <https://github.com/every
 | read the code | [ROM map](docs/internals/rom-map.md), [engine](docs/internals/engine.md), [naming rules](docs/hacking/code.md) |
 | see what the developers left behind | [hidden message, sound tests, debug code](docs/internals/leftovers.md) |
 
+Nearly everything in `docs` was checked in an emulator, mostly Snes9x. What was not says *not
+checked*. That nothing uses or calls something always comes from reading the code, because playing
+cannot show it. Real hardware was not tested.
+
 What was done and what comes next is in the [roadmap](docs/roadmap.md).
 
 ## Building

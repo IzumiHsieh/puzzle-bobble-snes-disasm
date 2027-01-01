@@ -3,8 +3,7 @@
 ## In short
 
 Code in `src/system/cpu_player.asm`.
-*Checked* in Snes9x: 700 plans on random boards, with every level and difficulty. Angles, scores,
-choice and aim error were all as described here.
+Tested with 700 plans on random boards, with every level and difficulty.
 
 - Tries angles 4-123, one per frame, then scores each reachable cell by the size of
   the color group there. No falling balls, next ball or attack size.
@@ -17,7 +16,7 @@ choice and aim error were all as described here.
 - Difficulty: `$0b3a` (0-2) and the opponent level pick thinking delays and the chance
   of an aim error of -3 or +1.
 - Calls the RNG up to 4 times per shot, usually 2.
-- A two-ball lookahead (planner states 6 and 7) appears unused.
+- A two-ball lookahead (planner states 6 and 7) is not used.
 - `CpuAddFalling` is not called either. It removes the group from a copy of the board and counts
   what would fall. With it the computer would have known about falling balls.
 
@@ -42,15 +41,15 @@ It walks `wCpuAngleByCell` by cell offset from `wCpuScoreCursor`, skipping empty
 (unreachable) cells for free within the frame, and on each reachable cell scores
 exactly one: `CpuScoreCell` drops the current ball there, runs `CountMatchGroup`
 for the group size, takes the ball back, stores the size in `wCpuScoreByCell`
-(`$7ffe00`), plus 8 if the group pops, and keeps the best. Then it returns, resuming at the next cell next
-frame. So scoring takes **one frame per distinct reachable cell** -- not per angle,
-and not per board cell.
+(`$7ffe00`), plus 8 if the group pops, and keeps the best. Then it returns, resuming at the next
+cell next frame. So scoring takes **one frame per distinct reachable cell** -- not per angle, and
+not per board cell.
 
 So one plan is roughly `CpuPlanStart` (1 frame, merged with the first angle) +
 ~120 enumeration frames + `CpuScoreReset` (1) + *N* scoring frames (*N* = distinct
 reachable cells) + `CpuPlanChoose` (1), then the driver aims and fires.
 
-*Checked* in Snes9x (CPU driving an injected board): enumeration ran one angle per
+In a test with an injected board, enumeration ran one angle per
 frame up to counter 119 with `wCpuCellsFound` climbing then plateauing at the
 distinct-cell count, and scoring then ran one reachable cell per frame (e.g. 10
 reachable cells took 10 scoring frames).
@@ -79,9 +78,9 @@ plus one re-mark of the shared `wBoardVisited`. Resuming the planner mid-pass-2
 
 ## The planner is not a player state
 
-Choosing the shot is **not** a step in the [player state machine](../internals/engine.md#player-state-machine).
-It is a separate pair of machines in `cpu_player.asm`, each with its own state
-variable, driven by `CpuUpdate` once per frame:
+Choosing the shot is **not** a step in the [player state
+machine](../internals/engine.md#player-state-machine). It is a separate pair of machines in
+`cpu_player.asm`, each with its own state variable, driven by `CpuUpdate` once per frame:
 
 - `wCpuPlanState` -- the planner (`CpuDriveStateTbl`'s sibling table `CpuPlanStateTbl`:
   `CpuEnumerateAngles`, `CpuScoreCells`, ...). Decides *which* angle to shoot.

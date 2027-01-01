@@ -44,13 +44,14 @@ None of this is called:
 
 - `CheckTaskStacks` (`$85:89c5`) checks a mark at the end of each task's stack. If one was
   overwritten, it writes `TASK_ERR` and the task number on the screen and stops the game. The
-  marks themselves are still set at boot. It would not have noticed the Dance glitch: the
+  marks themselves are still set at boot. It would not have noticed the Dance glitch (not checked): the
   private stacks start below the marks and grow away from them.
 - `DrawSpriteGroup` (`$85:84fa`) draws a group of sprites, optionally mirrored.
 - `CpuChooseBestScore` (`$85:fa02`) is another way for the computer player to choose its shot.
 - `LoadStageSpritePal` (`$8c:faf0`) loads one of three extra palettes, chosen by round.
 - `DrawBallCounters` (`$80:c022`) writes the ball count at the top of the screen.
-- `CpuAddFalling` (`$85:fbcb`) counts the bubbles that a shot would drop. See [Computer player](../gameplay/computer-player.md#in-short).
+- `CpuAddFalling` (`$85:fbcb`) counts the bubbles that a shot would drop. See [Computer
+  player](../gameplay/computer-player.md#in-short).
 - The sound tests are [below](#leftover-sound-tests).
 
 ## Leftover sound tests
@@ -60,8 +61,8 @@ There are two. Nothing calls either of them.
 ### The sound menu
 
 `SoundMenu` (`$8b:f877`, `sound_menu.asm`) comes right after the sound data
-of bank `$8b`: `Sound test  Ver.0.30`, `1994/09/16`. It is complete. *Checked* in Snes9x by making
-the title screen jump to it: it plays effects and music, stops them, and leaves. Up and down
+of bank `$8b`: `Sound test  Ver.0.30`, `1994/09/16`. It is complete: if the
+title screen is made to jump to it, it plays effects and music, stops them, and leaves. Up and down
 choose the line, left and right the sound, any other button plays it. It gives the names that
 the developers used. The meanings in the last column are our reading of them:
 
@@ -95,8 +96,9 @@ the developers used. The meanings in the last column are our reading of them:
 
 Its Bub and Bob pictures (`MenuBubTiles`, 4 KB) are not used by anything else.
 
-The rest of bank `$8b` (`LeftoverSourceLines`) is not padding but **text**: 15 lines of assembler source with the bytes
-for `$d3c8`-`$d43f`, where sequences are in audio RAM. They do not match the sequences of the game.
+The rest of bank `$8b` (`LeftoverSourceLines`) is not padding but **text**: 15 lines of assembler
+source with the bytes for `$d3c8`-`$d43f`, where sequences are in audio RAM. They do not match the
+sequences of the game.
 
 ### The older program
 

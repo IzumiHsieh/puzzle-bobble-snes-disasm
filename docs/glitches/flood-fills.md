@@ -1,6 +1,8 @@
 # The flood fills
 
-The code behind [the Dance glitch](dance.md), in full detail.
+The code behind [the Dance glitch](dance.md), in full detail. `pb_scan.py` and
+`pb_match.py` ([TAS scripts](../../tools/tas/README.md)) do the same as the first two, and gave the same
+stack and the same `wBoardVisited` as the game.
 
 ## Three flood fills share one private stack
 
@@ -194,7 +196,7 @@ unit is the one that finds the budget already full, which yields instead.
 Counting exactly: `$D8` resets to 0, and a call runs its body only while the
 incremented value stays below 96, so the calls that set `$D8` to 1..95 execute
 and the 96th call yields -- **95 visits per frame**, on every frame but the last
-(which finishes early). *Checked* in 250 scans, which took 4 to 10 frames. This bounds *calls*,
+(which finishes early). In 250 scans it took 4 to 10 frames. This bounds *calls*,
 not stack growth. The stack rises on
 a descent and falls on every `rts`, so the depth parked at a yield is just the
 DFS depth of that 96th cell; what the parked stack gains from one frame to the

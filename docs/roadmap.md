@@ -26,8 +26,8 @@ Parts 1 to 4 are done.
 
 - [x] Check the round and RNG prediction scripts against the running game. `pb_round.py` and
       the losing row in `pb_solver.py` needed a fix
-- [x] Check the claims about gameplay that come only from reading the code. What was run is
-      marked *checked*. Claims that something is never used or never written cannot be proven
+- [x] Check the claims about gameplay that come only from reading the code. What was not run
+      is marked *not checked*. Claims that something is never used or never written cannot be proven
       this way
 - [x] The same for graphics, text and sound
 
@@ -44,6 +44,7 @@ Parts 1 to 4 are done.
 A small finished hack that shows what the tools can do, in its own branch. Working title: the
 sunset hack.
 
+- [ ] A level editor with a window, to support this hack and others. It stays in the main branch
 - [ ] Backgrounds: an evening sky with the sun going down behind hills. A first version for round 1
       was tried and works. The idea is that it gets darker from one background to the next
 - [ ] Orange dragons: Bub in orange, and a color for Bob that goes with it

@@ -3,7 +3,6 @@
 Variables that exist for each player are usually 2 bytes apart: player 2 is at +2.
 
 ## Board
-*Checked* in Snes9x with the shots below and 150 ceiling drops.
 - P1 at `$7f:d200`, P2 at `$7f:d300`. Row 0 is the top. 16 bytes (8 words) per row.
 - A position `pos` (0-14) counts half-ball widths within a row.
   Address = board + `16*row + 2*(pos >> 1)`.
@@ -38,8 +37,8 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
   [a fix](../hacking/levels.md#wild-shots-and-special-balls).
 - Points: 1000 for hitting a special ball, 800 for each ball that fire or thunder removes,
   500 for each ball that water recolors. The special ball itself gives nothing more.
-- *Checked* in Snes9x: about 900 shots at special balls and 700 wild shots on random boards gave
-  the predicted board, ball count and score.
+- Tested with about 900 shots at special balls and 700 wild shots on random boards: all gave the
+  predicted board, ball count and score.
 - Effect scripts are at `$85:e7ab`-`$85:e86a`.
 
 ## Shooting, popping and falling
@@ -51,17 +50,14 @@ Bit 15 set means a cell never matches a color. Level nibble 0 is empty, 9 is ran
 - Each bounce off a side wall gives 50 points.
 - Falling: copy the board to `$7f:d400`, flood from the ceiling row clearing every
   occupied cell reached, then drop what is left, one ball per frame.
-- *Checked* in Snes9x: for 1500 shots on random boards, landing cell, flight time, board,
-  ball count, score, color mask and order of the states were all as predicted.
+- Tested with 1500 shots on random boards: landing cell, flight time, board, ball count, score,
+  color mask and order of the states were all as predicted.
 
 ## Aiming and shooting
-The limits and the single step were *checked* in Snes9x with random input, and with impossible
-values written to `wAimAngle`.
 - `wAimAngle` (`$08ba`) is 4-124, 64 is straight up. Only two places write it: round
   setup (64) and the steering code in `game_loop.asm`.
 - Steering sums the inputs (up to +-4) but moves only one step, then clamps to 4-124,
-  so even a bad value would be pulled back. The computer player uses the same path.
-- No nearby indexed store or block copy reaching `$08ba` was found.
+  so even a bad value is pulled back. The computer player uses the same path.
 - `wPlayerState` 1 means a shot was requested. It is handled in the same frame: the ball leaves
-  (state 2), or, while launching is blocked, the state goes back to 0 and the press is lost
-  (*checked*). For logging real shots, watch for 2 being written, or execution of `$80:a08c`.
+  (state 2), or, while launching is blocked, the state goes back to 0 and the press is lost.
+  For logging real shots, watch for 2 being written, or execution of `$80:a08c`.

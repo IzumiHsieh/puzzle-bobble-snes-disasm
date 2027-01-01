@@ -65,17 +65,17 @@ Notes:
 
 - The board scan runs on **every** shot (state 9, between resolving and
   attacking), which is what keeps `wColorMask` current for the colour roll in
-  "Ball color from the RNG" -- the scan is not a side feature, it is a step of
+  [Ball color from the RNG](../gameplay/rng.md#ball-color-from-the-rng) -- the scan is not a side feature, it is a step of
   the normal loop.
 - States 4, 6, 8, 11, 13 and 15 are the per-frame loops described above.
 - `wHoldLossCheck` is set to `$FFFF` in Aim and cleared in the post-shot
   states, gating the "balls crossed the line -> game over" check so it does not
-  fire mid-animation.
+  fire mid-animation (not checked).
 - The CPU planner plugs into this same machine at state 1 (it writes
   `wCpuPlanState = $FFFF` when it fires) and is cleared again at 16, so autoplay
   drives the ordinary fire path rather than a parallel one -- see
-  [The planner is not a player state](../gameplay/computer-player.md#the-planner-is-not-a-player-state) under
-  "Computer player".
+  [The planner is not a player
+  state](../gameplay/computer-player.md#the-planner-is-not-a-player-state) under "Computer player".
 
 ## RAM
 The full list of named variables is in `include/ram.inc`. Code that still uses a
@@ -108,23 +108,24 @@ to the defaults if one is not possible.
 
 Bug: `CheckBcd` (`$8f:ae6b`) rejects the digit 9 as well. One 9 in a best score, in a number of
 wins or losses, or in the bubbles of the survival record is enough to lose all records and settings.
-*Checked* in Snes9x: 18 wins against the computer survive a reset, 19 do not.
+18 wins against the computer survive a reset, 19 do not.
 
 The options have a fourth value, the sound mode (`wSoundMode`), which goes to the sound driver as
-command `$fd` or `$fc`. The options screen neither shows it nor lets the player change it.
+command `$fd` or `$fc`. The options screen neither shows it nor lets the player change it. Its
+effect was not checked.
 
 ## Interrupts, tasks and frames
 
 - **No interrupts are enabled.** `NMITIMEN` is only ever written with 1 (joypad
   auto-read) or 0, so NMI and IRQ never fire. Their vectors point to `$00A8` and
-  `$00AC` in RAM, which hold `RTI`. *Checked:* replacing those with `STP`
+  `$00AC` in RAM, which hold `RTI`. Replacing those with `STP`
   changes nothing.
 - The game waits for vblank by polling (`FrameEnd`), transfers to video memory,
   reads the pads, then runs its tasks. A frame that runs long just costs one
   more frame; nothing is transferred halfway. The RNG advances once per pass, so
   lag frames do not advance it.
 - **One task** (the game) is ever started (`StartTask`, `WaitFrame`).
-- `BRK` and `ABORT` jump to an endless loop; `COP` returns (`BRK` and `COP` *checked*).
+- `BRK` and `ABORT` jump to an endless loop; `COP` returns (`ABORT` not checked).
 - Code in RAM: the two vectors, and an `MVN`+`RTL` stub built at `$7FE800`
   before each use. The game never sets `wVBlankHook`, but [ACE](../glitches/dance.md#ace) does.
 - `CountMatchGroup`, `FindFloating` and the color mask scan move the stack
@@ -137,6 +138,6 @@ command `$fd` or `$fc`. The options screen neither shows it nor lets the player 
 - `FindFloating` has a second call site besides the normal post-shot one in
   `State05_MarkFloating`: `BossClearStep` (`$8C:F9A5`, boss_clear.asm), reached
   from `State16_BossCheck` once a boss dies, calls it once after its
-  cell-by-cell clear cinematic finishes.
+  cell-by-cell clear cinematic finishes (not checked).
 - Deepest stack use seen in play, survival, versus and boss states: task 40
   bytes of 128, private stacks about 310 bytes.

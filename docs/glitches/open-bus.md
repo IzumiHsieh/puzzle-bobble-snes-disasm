@@ -1,19 +1,20 @@
 # The open bus bug
 
-It concerns the [moving backgrounds](../assets/graphics.md#moving-backgrounds) of rounds 16-22 and 93-99.
+This is about the [moving backgrounds](../assets/graphics.md#moving-backgrounds) of rounds 16-22
+and 93-99.
 
-The speed is computed with `and $7f00`, which reads memory at `$80:7f00`. `and #$7f00` was surely
+Their speed is computed with `and $7f00`, which reads memory at `$80:7f00`. `and #$7f00` was surely
 meant. Nothing is mapped there, so the result is whatever was last on the data bus (open bus). That
 is the `$7f` from the instruction itself, twice: `$7f7f`, which happens to work almost like the
 right constant. The background gains about one line more in 500 frames.
 
 | Emulator | Value | |
 |---|---|---|
-| bsnes | `$7f7f`, rarely something else | *checked* with a build that logs the read |
-| ares, Mesen 2, Mednafen Faust, MiSTer core | the same expected | from their source |
-| Snes9x | always `$7f7f` | *checked* |
-| Snes9x 2002 and 2005 (handheld versions) | always `$7f7f` | from their source |
-| ZSNES (current port to C) | 0 | from its source |
+| bsnes | `$7f7f`, rarely something else | seen in a build that logs the read |
+| ares, Mesen 2, Mednafen Faust, MiSTer core | the same expected | from their source, not checked |
+| Snes9x | always `$7f7f` | tested |
+| Snes9x 2002 and 2005 (handheld versions) | always `$7f7f` | from their source, not checked |
+| ZSNES (current port to C) | 0 | from its source, not checked |
 
 *Rarely something else*: HDMA sets the split screen on every line. If it runs between the last byte
 of the instruction and the read, its last byte is what stays on the bus. In bsnes that
@@ -21,7 +22,7 @@ happened in 9 of 17498 frames (`$0707`, `$077f`, `$017f`). Snes9x does not do th
 of HDMA that the game uses.
 
 What the value changes, as frames of waiting after a clear at a given time (computed with the
-formula of the game, which was *checked* on 1680 frames):
+formula of the game, which was right on 1680 frames):
 
 | Cleared after | `$7f7f` | `$7f00` (meant) | 0 |
 |---|---|---|---|

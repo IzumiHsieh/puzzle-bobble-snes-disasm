@@ -1,7 +1,7 @@
 # Rounds and modes
 
 ## Points
-One board only, *checked* in Snes9x.
+With one board.
 - Popped at once (`AddPopScore`): 30 for 3, then double for each one more: 60, 120, 240, 480, 960
   and 1920 for 9. From 10 on it is 380 for each bubble, so 10 give 3800.
 - Fallen (`AddFallScore`): 20 for 1, double for each one more, up to 1310720 for 17. More give
@@ -21,9 +21,9 @@ One board only, *checked* in Snes9x.
   | more | 500 |
 
 ## Special bonus
-- After round 100 (*checked*): 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3
+- After round 100: 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3
   (`wDropSetting` 5, 4 and 2). Only 500000 if any round was lost on the way.
-- Survival, for an empty board (*checked*): 500000 the first time, 1000000 the second time,
+- Survival, for an empty board: 500000 the first time, 1000000 the second time,
   10000000 from then on.
 
 ## Levels and passwords
@@ -34,18 +34,18 @@ One board only, *checked* in Snes9x.
 - A password is 25 bits XORed with the sixth character: checksum, total deaths
   (1-999) and round (1-100). No board data.
 - The round number is the round played: 1 is round 1, 100 is the Super Drunk stage.
-- Total deaths (`$09f8`) goes up when a stage is lost (*checked*) and the game stops
-  it at 99. The decoder accepts up to 999.
+- Total deaths (`$09f8`) goes up when a stage is lost. The game stops it at 99
+  (not checked), but the decoder accepts up to 999.
 - Characters on the password screen are words at `$052a`-`$0534`.
 - Entering the same wrong password again changes the message: 1st time "the password is
   wrong" (パスワードがちがうよ), 2nd time "I told you, the password is wrong"
-  (パスワードがちがうってば), from the 3rd time on only dots. Another password starts over.
+  (パスワードがちがうってば), from the 3rd time on only dots. Another password starts over (not checked).
 
 ## Stage end
 - Clear (not survival): `wBallCount` = 0, background wait (`BackgroundAnim`), then
   `wClearTimer`.
 - Loss: a ball in row 11 sets `$0994` (`CheckBoardLost`).
-- Background wait by style, *checked* in Snes9x on all rounds. `step` is `wBgAnimStep`, `count`
+- Background wait by style. `step` is `wBgAnimStep`, `count`
   the low byte of `wBgAnimCount`, both when the wait starts:
 
   | Style | Rounds | Frames |
@@ -55,35 +55,30 @@ One board only, *checked* in Snes9x.
   | 2 | 51-57 (gears) | 1 if `step` is 0, otherwise `(4 - step / $40) * 10 - count + 1`, so 2 to 31 |
 
 - Style 1 has a bug that can make this wait differ by a frame or two between emulators. See
-  [Moving backgrounds](../assets/graphics.md#moving-backgrounds).
+  [The open bus bug](../glitches/open-bus.md).
 
 ## Survival mode
 - Third menu option; `$0a48` is nonzero.
 - Starting board: `LoadLevel` sees survival set and jumps into `FillRandomRows`
   (`$80:d86f`). With one board and no demo it rolls cell `$25` (37) down to 0 --
   five rows of 8+7+8+7+8 = 38 balls -- one `RollColorFixedMask` each (mask forced
-  to `$ff`, so the byteswap formula above over all 8 colors). Cell `Y` is written
+  to `$ff`, so the [usual formula](rng.md#ball-color-from-the-rng) over all 8 colors). Cell `Y` is written
   to board byte offset `(Y//15)*$20 + (Y%15)*2` (table `$80:da83`), so the RNG is
-  consumed in that cell order. This is *not* the refill formula below. *Checked*
-  in Snes9x: `pb_survboard.py` reproduced the board byte-for-byte for the real
-  seed and for 10 forced seeds. Script: `tools/tas/pb_survboard.py`.
-- `wBallCount` is the number of balls + 1 (added at round start; *checked* in play).
+  consumed in that cell order. This is *not* the refill formula below. Script:
+  `tools/tas/pb_survboard.py`, which gives the same board byte for byte.
+- `wBallCount` is the number of balls + 1 (added at round start).
 - A count of 1 therefore means an empty board: `SurvivalRefillCheck` starts
   `State15_SurvivalRefill`, which writes 30 random balls into rows 0-3.
-- *Checked* in Snes9x (50 refills): 30 balls, one per frame, left to right and row by row
+- The refill: 30 balls, one per frame, left to right and row by row
   (the unused slot of a 7-ball row takes a frame too), each `(seed & 7) + 1`. The count
   ends at 31 and no stage clear starts. One ball left on the ceiling does not refill.
 - The count can't reach 0, so clearing the board does not start a stage clear.
-- New top rows are random from all 8 colors (*checked*).
+- New top rows are random from all 8 colors.
 - Shots between ceiling drops = colors in the mask (`$08b2`, 1-8) + `$0a46`; countdown in
   `$08d2`. Every shot counts, popping or not. See "Ceiling drop interval" below.
 - 48 removed balls of one color (counts at `$0a4a`) give a wild shot (`$0a5e`) as the next ball.
-  *Checked*, with the two counts below, in 300 shots.
 
 ### Ceiling drop interval
-*Checked* in Snes9x: 200 random shots with 17 drops all matched the countdown rule; the
-`$0a46` changes were checked from each of the values 4, 3, 2 and 1.
-
 - `$0a46` starts at 4. The menu writes 5, but round init (`$85:e8cc`) overwrites it.
 - State 7 takes 1 from the countdown on every shot. At 0 the ceiling drops and
   `ReloadDropCountdown` (`$80:ab10`) sets it to `$08b2 + $0a46`. The ceiling shakes
@@ -106,7 +101,7 @@ One board only, *checked* in Snes9x.
 
 ## Codes entered while paused
 
-*Checked in an emulator.* Pause, press the buttons one at a time, then unpause.
+Pause, press the buttons one at a time, then unpause.
 Code: `pause_code.asm`.
 
 | Buttons | Effect |
@@ -126,7 +121,7 @@ pressed after pausing.
 
 ## Demos and tutorial
 Code in `src/system/tutorial.asm`, `src/system/demo_input.asm` and
-`src/demo/demo_script.asm`. The loop, the messages and the lists were *checked* in Snes9x.
+`src/demo/demo_script.asm`.
 
 **Attract loop** (`AttractLoop`): title, tutorial, one demo, records, and again. The demo is
 the next of the four each time (`wAttractStep`). Start goes back to the title.
@@ -168,7 +163,7 @@ counted too. The boards have 37 and 25 balls.
 
 **Unused input recorder.** `wDemoRecord` (`$0a86`) is read by the demo code, but no code
 that sets it was found; it is 0 in normal play. It works in
-`wDemoMode` 2-5, and with any other value except 0 and 1:
+`wDemoMode` 2-5 (only 3 was tested), and with any other value except 0 and 1:
 
 | Value | Effect |
 |---|---|
@@ -178,7 +173,7 @@ that sets it was found; it is 0 in normal play. It works in
 
 The recording has the format of the ROM's streams, and those are `$100` bytes each, padded
 with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
-*Checked* in Snes9x on round 19: with 2 set in memory as the demo starts, input was
-recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
-The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
+Tested on round 19: with 2 set in memory as the demo starts, input was recorded, and with 1 the
+recording gave the same aim, balls and board on all 904 frames.
+The game does not look for the end of a buffer: player 1's 65th entry goes into player 2's buffer.
 [ACE](../glitches/dance.md#ace) turns it on with the Dance glitch.

@@ -7,7 +7,6 @@ address  instruction          next instruction
 808578   LDA #$A0FF           LDX #$003E
 808616   LDA #$A7FD           MVN $7F,$7F
 808646   LDA #$B800           STA $4302
-8086C6   LDA #$D1C0           STA $4302
 80870C   LDY #$8716           PHY
 808807   ADC #$C800           ADC $BC
 808842   LDA #$A8B9           STA $00081E
@@ -35,8 +34,6 @@ address  instruction          next instruction
 80984E   ADC #$FFD0           STA $CC
 8098C6   ADC #$FFD0           STA $C8
 8098CE   ADC #$FFD0           STA $CC
-809AFB   LDA #$D100           STA $4362
-809B01   LDA #$D140           STA $4372
 809C24   LDA #$B400           DEX
 809CAA   ADC #$A900           PHA
 809E6F   LDA #$B400           STA $085E,Y
@@ -51,19 +48,9 @@ address  instruction          next instruction
 80A5BD   LDA #$B400           STA $085E,Y
 80A5C9   LDA #$C800           STA $086A,Y
 80AC0F   ADC #$92C2           LDY $0822
-80C12B   LDX #$A634           JSR UnpackToVram
 80C4DC   LDA #$8080           STA $0AEA
-80CACF   LDX #$89A2           LDY #$0330
-80CAE3   LDX #$D3DF           LDY #$01A0
-80CAF7   LDX #$8BB5           LDY #$0260
-80CB5F   LDX #$89A2           LDY #$0330
-80CB73   LDX #$D3DF           LDY #$0180
-80CB87   LDX #$FE7C           LDY #$0040
-80CB9B   LDX #$EAE2           LDY #$0080
-80CBAF   LDX #$8BB5           LDY #$0258
 80CBFC   LDX #$8000           LDY #$0140
 80CCA0   LDA #$F400           STA $C4
-80CD08   LDX #$9B63           LDY #$0038
 80D40A   LDA #$8072           STA $7FB000,X
 80D459   ADC #$D401           TAX
 80D56E   ADC #$D400           TAY
@@ -93,8 +80,6 @@ address  instruction          next instruction
 85F596   LDA #$F800           STA $4302
 85F5D2   LDA #$F800           STA $0380
 85F6C8   LDA #$EFFF           TRB $082A
-8F98A6   ADC #$D7E8           STA $C0
-8F98B8   ADC #$C7E8           STA $C8
 8F9FBA   LDA #$BA60           STA $0112
 8F9FC6   LDA #$BA71           STA $0116
 8F9FD2   LDA #$BA82           STA $011A

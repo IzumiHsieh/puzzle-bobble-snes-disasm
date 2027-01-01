@@ -14,8 +14,9 @@ frame after frame, as if they were dancing on it.
 ### Why it happens
 After each shot, the color mask scan (player state 9) floods the empty cells of the board. It
 stops after 96 steps, leaves its stack where it is and resumes on the next frame. Two things
-go wrong if the [computer player's planner](../gameplay/computer-player.md#two-passes-enumerate-angles-then-score-cells)
-rates cells while the scan is suspended:
+go wrong if the [computer player's
+planner](../gameplay/computer-player.md#two-passes-enumerate-angles-then-score-cells) rates cells
+while the scan is suspended:
 
 - To rate a cell, the planner calls `CountMatchGroup`, which clears `wBoardVisited`. The scan
   uses the same table, so it loses its marks.
@@ -32,8 +33,8 @@ code turns the planner on and off for the human player's own board. Turning it o
 planner, and turning it on again lets it carry on from the same place, even in state 9.
 
 ### How to do it
-1. Pause, enter the [autoplay code](../gameplay/rounds.md#codes-entered-while-paused) and unpause. The planner tests its 120 angles to list the
-   cells a ball can reach, one angle per frame.
+1. Pause, enter the [autoplay code](../gameplay/rounds.md#codes-entered-while-paused) and unpause.
+   The planner tests its 120 angles to list the cells a ball can reach, one angle per frame.
 2. When it is about to rate the cells (`wCpuPlanState`, `$0AC0`, becomes 6), turn autoplay off
    with the same code. The planner keeps running while the game is paused, so start a few
    frames early. Any cell rated before this is one frame less later.
@@ -99,10 +100,10 @@ There are two limits:
   be paused on that frame. Recording needs that pause: see [ACE](#ace).
 
 `wCpuDriveState` (`$0AD6`) is also in the way, and `CpuDriveCannon` jumps through a table with it
-without a range check. With player 1's stack, a value of 9 jumps to `$0000` in RAM. Nothing
-useful was found there, and ACE does not need it.
+without a range check. With player 1's stack, a value of 9 jumps to `$0000` in RAM (not checked).
+Nothing useful was found there, and ACE does not need it.
 
-To see it frame by frame, use the scripts in `tools/tas`. Both were *checked* in Snes9x:
+To see it frame by frame, use the scripts in `tools/tas`:
 
 - `pb_dance.py` simulates the glitch for a board and a shot. It shows the depth of the stack on
   each frame and what is left in the recorder's variables.
@@ -111,15 +112,15 @@ To see it frame by frame, use the scripts in `tools/tas`. Both were *checked* in
 ## ACE
 **Arbitrary code execution is possible, using only button presses.** izumi's TAS does it, and
 serves as the proof of concept: [Puzzle Bobble in 00:16.306](https://toolassisted.run/runs/M100320/).
-It goes from power-on to the credits with four shots. *Checked* in Snes9x and Mesen.
+It goes from power-on to the credits with four shots. It works in Snes9x and Mesen.
 
 In short:
 
 1. In survival mode, [the Dance glitch](#the-dance-glitch) grows the color mask
    scan's stack down into the demo variables. The game is started with controller 2, because
    player 2's stack is closer to them.
-2. That turns on the [unused input recorder](../gameplay/rounds.md#demos-and-tutorial), with a pointer near the
-   start of RAM. Pausing on that exact frame keeps the game from ending the "demo".
+2. That turns on the [unused input recorder](../gameplay/rounds.md#demos-and-tutorial), with a
+   pointer near the start of RAM. Pausing on that exact frame keeps the game from ending the "demo".
 3. The recorder has no end check, so each change of buttons writes 4 more bytes, up to
    `wVBlankHook` (`$038c`). The game jumps through that pointer once per frame when it is
    not 0.

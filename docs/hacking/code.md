@@ -25,9 +25,9 @@ the order matters.
 Labels, branches, jump tables and most data references are symbolic, so code
 can move. Two things to know first:
 
-- [`unresolved-pointers.txt`](../internals/unresolved-pointers.txt) lists immediate values that are still plain
-  numbers. Some are ROM pointers. Pointers stored inside the extracted data are
-  not symbolic either. Test well after moving anything.
+- [`unresolved-pointers.txt`](../internals/unresolved-pointers.txt) lists immediate values that are
+  still plain numbers. Some are ROM pointers. Pointers stored inside the extracted data are not
+  symbolic either. Test well after moving anything.
 - A bank only has room to grow if it ends in `$ff` padding, which is trimmed
   during extraction. Otherwise the linker reports an overflow, and something
   has to move to another bank.
