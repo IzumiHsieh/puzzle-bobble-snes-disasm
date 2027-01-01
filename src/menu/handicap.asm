@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEB10 ]  $8FEB10
+; [ DrawHandicapPortraits ]  $8FEB10
+; draws Bub and Bob. their faces show the handicap
 
-L_8FEB10:
+DrawHandicapPortraits:
 .a16
         lda     #$0000
         sta     $b0
@@ -32,9 +33,10 @@ L_8FEB10:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEB35 ]  $8FEB35
+; [ BlinkHandicap ]  $8FEB35
+; blinks the chosen number a few times after the button is pressed
 
-L_8FEB35:
+BlinkHandicap:
         lda     $04de
         beq     @join
         cmp     #$0006
@@ -117,23 +119,25 @@ L_8FEB35:
 
 ; $8FEBE2-$8FEBEB (10 bytes)
 
-D_8FEBE2:
+; menu texts (group 8) that draw the cursor, for 1 to 5 of player 1 and player 2
+HandicapCursorText1:
         .incbin "assets/data/bank_8f/8febe2.bin", $0000, $0005
-D_8FEBE7:
+HandicapCursorText2:
         .incbin "assets/data/bank_8f/8febe2.bin", $0005
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEBEC ]  $8FEBEC
+; [ DrawHandicapCursors ]  $8FEBEC
+; draws the cursor under the number of each player
 
-L_8FEBEC:
+DrawHandicapCursors:
 .a16
 .i16
         ldx     #$0000
 @loop:
         lda     #$0008
         sta     $b0
-        lda     f:D_8FEBE2,x
+        lda     f:HandicapCursorText1,x
         and     #$00ff
         sta     $b2
         lda     #$0000
@@ -155,7 +159,7 @@ L_8FEBEC:
 @loop2:
         lda     #$0008
         sta     $b0
-        lda     f:D_8FEBE7,x
+        lda     f:HandicapCursorText2,x
         and     #$00ff
         sta     $b2
         lda     #$0000
@@ -175,7 +179,12 @@ L_8FEBEC:
         bne     @loop2
         rts
 
-L_8FEC4D:
+; ------------------------------------------------------------------------------
+
+; [ LeaveHandicapScreen ]  $8FEC4D
+; fades out and stores wHandicap
+
+LeaveHandicapScreen:
         ldx     #$0020
 @countLoop:
         phx
@@ -205,9 +214,10 @@ L_8FEC4D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEC89 ]  $8FEC89
+; [ HandicapScreen ]  $8FEC89
+; both players choose a handicap from 1 to 5 at the same time
 
-L_8FEC89:
+HandicapScreen:
         lda     wHandicap
         dec     a
         sta     $04da
@@ -279,10 +289,10 @@ L_8FEC89:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DF488)
+        lda     #.loword(VersusLetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DF488
+        lda     #^VersusLetteringPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -297,11 +307,11 @@ L_8FEC89:
         beq     @join
         dec     $04d6
         bne     @join
-        jmp     L_8FEC4D
+        jmp     LeaveHandicapScreen
 @join:
-        jsr     L_8FEB10
-        jsr     L_8FEBEC
-        jsr     L_8FEB35
+        jsr     DrawHandicapPortraits
+        jsr     DrawHandicapCursors
+        jsr     BlinkHandicap
         lda     $04de
         bne     @join4
         lda     wJoy1Press
@@ -372,17 +382,17 @@ L_8FEC89:
 
 ; $8FEE0F-$8FEE90 (130 bytes)
 
-D_8FEE0F:
+; scroll position where the ranking ends
+RankingEnd:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0000, $0002
-D_8FEE11:
+; 16 texts: scroll position, offset of the color in $053a. the number is that of the menu text
+; in group 10
+RankingTexts:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0002, $0002
-D_8FEE13:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0004, $003e
-D_8FEE51:
+; 8 numbers: scroll position, position on the screen, kind (see DrawRankingNumber), offset in $051a
+RankingNumbers:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0042, $0002
-D_8FEE53:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0044, $0002
-D_8FEE55:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0046, $0002
-D_8FEE57:
         .incbin "assets/data/bank_8f/8fee0f.bin", $0048

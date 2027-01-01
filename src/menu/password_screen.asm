@@ -12,20 +12,24 @@
 
 ; $8FB53A-$8FB5ED (180 bytes)
 
-D_8FB53A:
+; for each of the 36 choices: position of the box, its shape (bytes), and where the cursor
+; goes up and down from there (bytes). 0-31 characters, 32 forward, 33 back, 34 end,
+; 35 previous screen
+PasswordBoxPos:
         .incbin "assets/data/bank_8f/8fb53a.bin", $0000, $0048
-D_8FB582:
+PasswordBoxShape:
         .incbin "assets/data/bank_8f/8fb53a.bin", $0048, $0024
-D_8FB5A6:
+PasswordCursorUp:
         .incbin "assets/data/bank_8f/8fb53a.bin", $006c, $0024
-D_8FB5CA:
+PasswordCursorDown:
         .incbin "assets/data/bank_8f/8fb53a.bin", $0090
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FB5EE ]  $8FB5EE
+; [ DrawPasswordEntry ]  $8FB5EE
+; draws the 6 characters entered so far. the one at the cursor blinks
 
-L_8FB5EE:
+DrawPasswordEntry:
 .a16
 .i16
         ldx     #$0000
@@ -64,19 +68,22 @@ L_8FB5EE:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FB62B ]  $8FB62B
+; [ DrawPasswordCursor ]  $8FB62B
+; draws the box at the chosen character and the speech bubble with the message. $04ee is
+; how often in a row the same wrong password was entered: "wrong password", then "I said
+; it is wrong", then only dots
 
-L_8FB62B:
+DrawPasswordCursor:
         jsl     ClearBg2Map
         lda     $04d8
         asl     a
         tax
-        lda     f:D_8FB53A,x
+        lda     f:PasswordBoxPos,x
         sta     $c0
         txa
         lsr     a
         tax
-        lda     f:D_8FB582,x
+        lda     f:PasswordBoxShape,x
         and     #$00ff
         sta     $b0
         lda     #$2010
@@ -126,7 +133,7 @@ L_8FB62B:
 PasswordScreen:
         stz     $04d6
         stz     $04d8
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
         lda     #$0078
         sta     $04e4
@@ -165,7 +172,7 @@ PasswordScreen:
         pla
         cmp     #$0006
         bne     @loop
-        jsr     L_8FB62B
+        jsr     DrawPasswordCursor
         stz     wPasswordValue
         lda     #$000f
         sta     wINIDISP
@@ -450,7 +457,7 @@ PasswordScreen:
         jsl     QueueSound
         lda     $04d8
         tax
-        lda     f:D_8FB5A6,x
+        lda     f:PasswordCursorUp,x
         and     #$00ff
         sta     $04d8
 @skipIfVar04e0NoBits0800:
@@ -465,7 +472,7 @@ PasswordScreen:
         jsl     QueueSound
         lda     $04d8
         tax
-        lda     f:D_8FB5CA,x
+        lda     f:PasswordCursorDown,x
         and     #$00ff
         sta     $04d8
 @skipIfVar04e0NoBits0400:
@@ -524,7 +531,7 @@ PasswordScreen:
         lda     #$0078
         sta     $04e4
         stz     $04e6
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
         bra     @join11
 @ifVar04e0Zero:
@@ -543,7 +550,7 @@ PasswordScreen:
         beq     @join7
         lda     $04f0
         beq     @join7
-        lda     f:D_8F869B,x
+        lda     f:BubWrongAnim,x
         bra     @join8
 @join7:
         lda     f:BubCursorAnim,x
@@ -558,7 +565,7 @@ PasswordScreen:
         beq     @join9
         lda     $04f0
         beq     @join9
-        lda     f:D_8F869D,x
+        lda     f:BubWrongAnim+2,x
         bra     @join10
 @join9:
         lda     f:BubCursorAnim+2,x
@@ -577,8 +584,8 @@ PasswordScreen:
         lda     #$008f
         sta     $c2
         jsl     DrawSpriteList
-        jsr     L_8FB62B
-        jsr     L_8FB5EE
+        jsr     DrawPasswordCursor
+        jsr     DrawPasswordEntry
         lda     $04f0
         beq     @join12
         dec     $04f0

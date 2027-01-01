@@ -6,4 +6,4 @@ references directly. All of them were checked: none is code.
 80FF6D-80FFAF     67 bytes  padding ($ff), then $aa $bb at the end
 80FFB0-80FFDF     48 bytes  SNES header
 8584EA-8584F9     16 bytes  8 words, purpose unknown
-8FEADC-8FEB0F     52 bytes  table of small words, purpose unknown
+8FEADC-8FEB0F     52 bytes  copy of VersusExpressions, not used

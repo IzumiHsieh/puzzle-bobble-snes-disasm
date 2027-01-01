@@ -12,8 +12,13 @@
 
 ; $8E8000-$8EFFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_8E8000:
-        .incbin "assets/data/bank_8e/8e8000.bin", $0000, $03b6
+; compressed graphics: speech bubble of the menus
+; 62 bytes, 192 unpacked. preview: assets/gfx/8E8000.png
+Gfx_8E8000:
+        .incbin "assets/gfx/8E8000.lz"
+; its tilemaps, see MenuBoxTbl
+MenuBoxMaps:
+        .incbin "assets/data/bank_8e/8e8000.bin", $003e, $0378
 ; compressed graphics: title logo
 ; 7840 bytes unpacked (245 tiles). Gfx_8E83B6, its tilemap (20x16) and palette
 ; are built from assets/title/logo.png
@@ -26,9 +31,9 @@ TitleLogoPalette:
 ; 3641 bytes, 3744 unpacked. preview: assets/gfx/8EA253.png
 Gfx_8EA253:
         .incbin "assets/gfx/8EA253.lz"
-D_8EB08C:
+CurtainMap:
         .incbin "assets/data/bank_8e/8e8000.bin", $308c, $0700
-D_8EB78C:
+CurtainPal:
         .incbin "assets/data/bank_8e/8e8000.bin", $378c, $0020
 ; compressed graphics: scenery
 ; 941 bytes, 1632 unpacked. preview: assets/gfx/8EB7AC.png

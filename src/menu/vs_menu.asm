@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE38E ]  $8FE38E
+; [ DrawVersusPortraits ]  $8FE38E
+; draws both characters, normal or beaten
 
-L_8FE38E:
+DrawVersusPortraits:
 .a16
         lda     $04d2
         eor     #$ffff
@@ -33,7 +34,7 @@ L_8FE38E:
         adc     $04e0
         asl     a
         tax
-        lda     f:D_8FE35A,x
+        lda     f:VersusExpressions,x
         sta     $b2
         lda     $051a
         asl     a
@@ -46,7 +47,7 @@ L_8FE38E:
         adc     $04e4
         asl     a
         tax
-        lda     f:D_8FE35A,x
+        lda     f:VersusExpressions,x
         sta     $b2
         lda     $051a
         asl     a
@@ -57,9 +58,10 @@ L_8FE38E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE3DF ]  $8FE3DF
+; [ DrawVersusNames ]  $8FE3DF
+; draws the names below them, in the match against the computer
 
-L_8FE3DF:
+DrawVersusNames:
         lda     wCpuLevel
         ora     wCpuLevel+2
         cmp     #$000b
@@ -118,9 +120,10 @@ L_8FE3DF:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE456 ]  $8FE456
+; [ DrawVersusResult ]  $8FE456
+; draws wins, losses, draws and win rate (rounded) of two human players
 
-L_8FE456:
+DrawVersusResult:
         stz     $04ea
         stz     $04ec
         lda     wTotalWins
@@ -260,9 +263,10 @@ L_8FE456:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE5B1 ]  $8FE5B1
+; [ DrawVersusChoice ]  $8FE5B1
+; draws the portraits and the box at the choice: start or quit. only for two human players
 
-L_8FE5B1:
+DrawVersusChoice:
 .i16
         lda     $051a
         beq     @return
@@ -277,22 +281,25 @@ L_8FE5B1:
         lda     $04da
         asl     a
         tax
-        lda     f:D_8FE38A,x
+        lda     f:VersusChoiceBoxPos,x
         sta     $c0
         lda     #$0004
         sta     $b0
         lda     #$2010
         sta     $b4
         jsr     DrawMenuBox
-        jsr     L_8FE38E
+        jsr     DrawVersusPortraits
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE5E3 ]  $8FE5E3
+; [ MoveCurtain ]  $8FE5E3
+; moves the curtain that hides the change to the next opponent. $04e6 is the step:
+; 0 show the result, 1 the curtain falls, 2 it is closed: next opponent, 3 it rises,
+; 4 show the next match, 5 leave
 
-L_8FE5E3:
+MoveCurtain:
         lda     $04e6
         beq     @return
         cmp     #$0002
@@ -344,7 +351,7 @@ L_8FE5E3:
         ora     wCpuLevel
         cmp     #$000b
         beq     @join2
-        jsr     L_8FE38E
+        jsr     DrawVersusPortraits
         inc     $04e6
 @return2:
         rts
@@ -355,7 +362,13 @@ L_8FE5E3:
         sta     $04d6
         rts
 
-L_8FE66B:
+; ------------------------------------------------------------------------------
+
+; [ LeaveVersusScreen ]  $8FE66B
+; fades out, and goes on to the handicap screen, the continue screen, the versus ending
+; (after the last opponent, wCpuLevel = 11) or the ranking
+
+LeaveVersusScreen:
         lda     wCpuLevel
         ora     wCpuLevel+2
         ora     $04de
@@ -428,7 +441,7 @@ L_8FE66B:
         lda     $04da
         sta     $b0
         bne     @skipIfVar04daNonZero
-        jsr     L_8FEC89
+        jsr     HandicapScreen
         stz     wINIDISP
         stz     $b0
         bra     @return
@@ -446,14 +459,14 @@ L_8FE66B:
         sta     $b0
         lda     $04d4
         sta     $b2
-        jsl     L_8FB164
+        jsl     ContinueScreen
         lda     $b0
         bne     @return
         lda     $04d4
         sta     $b2
         stz     $b4
         stz     $b6
-        jsl     L_8FE770
+        jsl     VersusScreen
         stz     $b0
         bra     @return
 @ifVar04e2Zero:
@@ -464,7 +477,7 @@ L_8FE66B:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsl     L_8FF281
+        jsl     RankingScreen
         stz     $b0
         dec     $b0
 @return:
@@ -472,9 +485,12 @@ L_8FE66B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE770 ]  $8FE770
+; [ VersusScreen ]  $8FE770
+; the VS. screen before a match, and the result after it. $b4 = 1 if player 1 lost, $b6 = 1
+; if player 2 lost, both 0 before the first match. $b2 is not 0 if joypad 2 plays against
+; the computer. returns $b0 = 0 for another match, $ffff for the end
 
-L_8FE770:
+VersusScreen:
         lda     #$ffff
         sta     $04d2
         sta     $04d4
@@ -550,10 +566,10 @@ L_8FE770:
         sta     $b0
         lda     #$00a0
         sta     $b2
-        lda     #.loword(D_8EB78C)
+        lda     #.loword(CurtainPal)
         sta     $c0
         shorta
-        lda     #^D_8EB78C
+        lda     #^CurtainPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -584,10 +600,10 @@ L_8FE770:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DF488)
+        lda     #.loword(VersusLetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DF488
+        lda     #^VersusLetteringPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -671,10 +687,10 @@ L_8FE770:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_8EB08C)
+        lda     #.loword(CurtainMap)
         sta     $c0
         shorta
-        lda     #^D_8EB08C
+        lda     #^CurtainMap
         sta     $c2
         longa
         lda     #$5480
@@ -697,7 +713,7 @@ L_8FE770:
         lda     $04de
         ora     $04e2
         bne     @ifVar04deNonZero
-        jmp     L_8FE66B
+        jmp     LeaveVersusScreen
 @ifVar04deNonZero:
         ldx     #$0000
 @loop2:
@@ -727,10 +743,10 @@ L_8FE770:
         stz     $04e0
         stz     $04e4
 @skipIfVar04e2IsNotVar04de:
-        jsr     L_8FE456
+        jsr     DrawVersusResult
 @skipIfVar051aZero:
         jsl     WaitFrame
-        jsr     L_8FE38E
+        jsr     DrawVersusPortraits
         lda     #$000f
         sta     wINIDISP
         jmp     @skipIfJoy2PressNoBits9080
@@ -751,7 +767,7 @@ L_8FE770:
         cmp     #$0003
         bcc     @ifVar04e6Below3
 @loop4:
-        jmp     L_8FE66B
+        jmp     LeaveVersusScreen
 @ifVar04e6Below3:
         lda     #$000c
         sta     $b6
@@ -789,7 +805,7 @@ L_8FE770:
         ora     wCpuLevel
         cmp     #$000b
         beq     @loop4
-        jsr     L_8FE38E
+        jsr     DrawVersusPortraits
 @skipIfJoy2PressNoBits9080:
         lda     $04e6
         cmp     #$0001
@@ -807,7 +823,7 @@ L_8FE770:
         lda     $04e6
         cmp     #$0005
         bne     @join3
-        jmp     L_8FE66B
+        jmp     LeaveVersusScreen
 @join3:
         lda     $051a
         bne     @ifVar051aNonZero2
@@ -835,14 +851,15 @@ L_8FE770:
         and     #$0001
         sta     $04da
 @join4:
-        jsr     L_8FE5B1
-        jsr     L_8FE5E3
-        jsr     L_8FE3DF
+        jsr     DrawVersusChoice
+        jsr     MoveCurtain
+        jsr     DrawVersusNames
         jmp     @loop3
 
 ; ------------------------------------------------------------------------------
 
 ; $8FEADC-$8FEB0F (52 bytes)
 
-D_8FEADC:
+; not used: a copy of VersusExpressions and VersusChoiceBoxPos
+UnusedVersusExpressions:
         .incbin "assets/data/bank_8f/8feadc.bin"

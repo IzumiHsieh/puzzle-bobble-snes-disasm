@@ -331,7 +331,7 @@ HandleOptionsInput:
         lda     #$0078
         sta     $04e4
         stz     $04e6
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
 @skipIfJoy1PressNoBits9F80:
         lda     wJoy2Press
@@ -341,7 +341,7 @@ HandleOptionsInput:
         lda     #$0078
         sta     $04ec
         stz     $04ee
-        lda     #.loword(D_8F8915)
+        lda     #.loword(BobCursorList)
         sta     $04de
 @skipIfJoy2PressNoBits9F80:
         lda     $052a

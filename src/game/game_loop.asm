@@ -150,7 +150,7 @@ L_80B85A:
         lda     wRoundResult
         lsr     a
         sta     $b6
-        jsl     L_8FE770
+        jsl     VersusScreen
         lda     $b0
         bne     @return
         jmp     @newGame
@@ -177,13 +177,13 @@ L_80B85A:
         lda     #$ffff
 @showResult:
         sta     $b2
-        jsl     L_8FB164
+        jsl     ContinueScreen
         lda     $b0
         bne     @return
         jmp     @newGame
 @ending:
         jsl     StoryEnding
-        jsl     L_8FF281
+        jsl     RankingScreen
 @return:
         plb
         plp

@@ -170,6 +170,7 @@
 {"address": "8DED7D", "packed": 1414, "size": 1536, "what": "font"},
 {"address": "8DF323", "packed": 357, "size": 1024, "what": "\"VS.\" lettering"},
 {"address": "8DF4A8", "packed": 1369, "size": 1600, "what": "large lettering"},
+{"address": "8E8000", "packed": 62, "size": 192, "what": "speech bubble of the menus"},
 {"address": "8E83B6", "packed": 7165, "size": 7840, "what": "title logo"},
 {"address": "8EA253", "packed": 3641, "size": 3744, "what": "outline art"},
 {"address": "8EB7AC", "packed": 941, "size": 1632, "what": "scenery"}

@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8F39 ]  $8F8F39
+; [ EncodePassword ]  $8F8F39
+; makes the 6 characters $b0-$ba from wRound and wPasswordValue. the last one is random
+; (wFrameCounter) and is xored into the others. see DecodePassword
 
-L_8F8F39:
+EncodePassword:
 .a16
         lda     wRound
         and     #$007f
@@ -262,7 +264,7 @@ DecodePassword:
 
 ; $8F90DA-$8F969D (1476 bytes)
 
-D_8F90DA:
+MessageRecords:
         .incbin "assets/data/bank_8f/8f90da.bin", $0000, $0216
 ; offset in TextMaps of the digits 0-9
 DigitGlyphTbl:

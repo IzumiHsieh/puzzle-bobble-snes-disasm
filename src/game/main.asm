@@ -177,7 +177,7 @@ AttractLoop:
         beq     @showRanking
         jmp     @backToTitle
 @showRanking:
-        jsl     L_8FF281
+        jsl     RankingScreen
         lda     $b0
         bne     @backToTitle
         jmp     L_808004
@@ -253,7 +253,7 @@ ModeDispatch:
         bne     @ifTmpB0NonZero2
         stz     $b4
         stz     $b6
-        jsl     L_8FE770
+        jsl     VersusScreen
         lda     #$0002
         stz     wSendBg3Map
         stz     wP2UsesPad1

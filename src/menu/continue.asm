@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FB01C ]  $8FB01C
+; [ DrawGameOverPortrait ]  $8FB01C
+; draws the crying Bub or Bob
 
-L_8FB01C:
+DrawGameOverPortrait:
 .a16
         lda     $04d4
         and     #$0001
@@ -29,9 +30,10 @@ L_8FB01C:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FB039 ]  $8FB039
+; [ DrawContinueScreen ]  $8FB039
+; draws CONTINUE? with the two choices, or GAME OVER
 
-L_8FB039:
+DrawContinueScreen:
 .i16
         ldx     #$0000
         lda     #$0010
@@ -55,10 +57,10 @@ L_8FB039:
         sta     $b2
         lda     #$3410
         sta     $b4
-        lda     #.loword(D_8DFA01)
+        lda     #.loword(ContinueMap)
         sta     $c0
         shorta
-        lda     #^D_8DFA01
+        lda     #^ContinueMap
         sta     $c2
         longa
         lda     #$018e
@@ -78,7 +80,7 @@ L_8FB039:
         lda     $04da
         asl     a
         tax
-        lda     f:D_8FB018,x
+        lda     f:ContinueBoxPos,x
         sta     $c0
         lda     #$0001
         sta     $b0
@@ -90,12 +92,12 @@ L_8FB039:
         lda     $04da
         asl     a
         tax
-        lda     f:D_8FB010,x
+        lda     f:ContinueCursorY,x
         sta     $b2
         lda     $04d4
         and     #$0002
         tax
-        lda     f:D_8FB014,x
+        lda     f:ContinueCursorAttr,x
         sta     $b4
         stz     $b6
         ldx     $04e0
@@ -113,16 +115,16 @@ L_8FB039:
         sta     $b2
         lda     #$3410
         sta     $b4
-        lda     #.loword(D_8DFA95)
+        lda     #.loword(GameOverMap)
         sta     $c0
         shorta
-        lda     #^D_8DFA95
+        lda     #^GameOverMap
         sta     $c2
         longa
         lda     #$038e
         sta     $c4
         jsl     CopyTileRectBg2
-        jsr     L_8FB01C
+        jsr     DrawGameOverPortrait
         lda     #$e000
         sta     wOamBuf
         sta     wOamBuf+4
@@ -134,7 +136,12 @@ L_8FB039:
         stz     wOamBuf+$0e
         rts
 
-L_8FB127:
+; ------------------------------------------------------------------------------
+
+; [ LeaveContinueScreen ]  $8FB127
+; fades out. after GAME OVER it shows the ranking and returns $b0 = 1, otherwise 0
+
+LeaveContinueScreen:
         ldx     #$0020
 @countLoop:
         phx
@@ -157,7 +164,7 @@ L_8FB127:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsl     L_8FF281
+        jsl     RankingScreen
         stz     $b0
         inc     $b0
 @return:
@@ -165,9 +172,12 @@ L_8FB127:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FB164 ]  $8FB164
+; [ ContinueScreen ]  $8FB164
+; asks whether to go on, and shows GAME OVER if not. $b0: 0 one player (GAME OVER comes
+; with a password), 1 against the computer, 2 survival (asks for another try instead of
+; CONTINUE?). $b2 = $ffff if joypad 2 plays. returns $b0 = 0 to go on
 
-L_8FB164:
+ContinueScreen:
         lda     $b0
         sta     $04dc
         lda     $b2
@@ -229,13 +239,13 @@ L_8FB164:
         sta     $c2
         longa
         jsl     LoadPalette
-        lda     #.loword(D_8E8000)
+        lda     #.loword(Gfx_8E8000)
         sta     $c0
         stz     $c4
         lda     #$0006
         sta     $b0
         shorta
-        lda     #^D_8E8000
+        lda     #^Gfx_8E8000
         sta     $c2
         lda     #$7f
         sta     $c6
@@ -425,10 +435,10 @@ L_8FB164:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DF488)
+        lda     #.loword(VersusLetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DF488
+        lda     #^VersusLetteringPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -443,7 +453,7 @@ L_8FB164:
 @loop:
         jsl     WaitFrame
 @join:
-        jsr     L_8FB039
+        jsr     DrawContinueScreen
         lda     wJoy1Press
         and     $04d2
         sta     $04e8
@@ -505,7 +515,7 @@ L_8FB164:
         sta     $051a
         bne     @ifVar04daNonZero
 @skipIfVar051aNonZero:
-        jmp     L_8FB127
+        jmp     LeaveContinueScreen
 @ifVar04daNonZero:
         lda     #$0022
         sta     $b6
@@ -523,7 +533,7 @@ L_8FB164:
         sta     $b4
         stz     $b6
         jsr     DrawMessage
-        jsr     L_8F8F39
+        jsr     EncodePassword
         lda     $b0
         sta     $052e
         lda     $b2
