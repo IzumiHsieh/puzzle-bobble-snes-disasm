@@ -85,7 +85,9 @@ UploadSoundData:
 
 ; ------------------------------------------------------------------------------
 
-; $858B73-$85B8BA (11592 bytes)
+; $858B73-$85B6F4 (11138 bytes)
+; a smaller set of sound data for UploadSoundData, with its own driver. probably an
+; older version: nothing uses it, and sound_test.asm reads the address of its sequences
 
-D_858B73:
-        .incbin "assets/data/bank_85/858b73.bin"
+UnusedSoundData:
+        .incbin "assets/data/bank_85/858b73.bin", $0000, $2b82

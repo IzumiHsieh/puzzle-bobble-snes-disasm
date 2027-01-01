@@ -92,7 +92,7 @@ L_8FA7B3:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         rts
 @ifVar052aNonZero:
         dec     $04ec
@@ -123,7 +123,7 @@ L_8FA7B3:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     #$00b0
         sta     $b0
         lda     #$0010
@@ -136,7 +136,7 @@ L_8FA7B3:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         rts
 
 ; ------------------------------------------------------------------------------
@@ -144,7 +144,7 @@ L_8FA7B3:
 ; [ L_8FA892 ]  $8FA892
 
 L_8FA892:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     $04d8
         asl     a
         tay

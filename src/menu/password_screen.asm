@@ -67,7 +67,7 @@ L_8FB5EE:
 ; [ L_8FB62B ]  $8FB62B
 
 L_8FB62B:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     $04d8
         asl     a
         tax
@@ -148,7 +148,7 @@ PasswordScreen:
         sta     $053c
         sta     $053e
         sta     $0540
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         lda     #$ffff
 @loop:
         inc     a
@@ -576,7 +576,7 @@ PasswordScreen:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         jsr     L_8FB62B
         jsr     L_8FB5EE
         lda     $04f0

@@ -12,8 +12,6 @@ references directly. They may be data reached through pointers, or code that was
 8588E8-858923     60 bytes
 85894E-85899C     79 bytes
 8589C5-858B0F    331 bytes
-858B73-85B8BA  11592 bytes
-85B947-85BA49    259 bytes
 85DEFA-85DF01      8 bytes
 85FA02-85FA33     50 bytes
 85FA63-85FAC3     97 bytes

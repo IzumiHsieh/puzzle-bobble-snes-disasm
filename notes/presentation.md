@@ -258,6 +258,21 @@ ended by a zero length and a start address.
 `ReloadSoundBank` picks bank B in one-player rounds 3, 12, 16, 28, 33, 43, 49,
 57, 68, 73, 78, 87, 93 and 98 (bit table `SoundBankBRounds`).
 
+### Leftover sound test
+
+`UnusedSoundData` (`$85:8b73`) is a fifth stream that nothing uses. It has its own driver
+(4520 bytes, 78 fewer than the final one) and much less music, so it is probably older.
+
+After it comes a small program that nothing calls (`sound_test.asm`):
+
+- `SoundTest` (`$85:b711`) shows `PROGRAM Ver001`, `Tana-B & Magical SUGI chan` and
+  `Aug.9,1994 TAITO CORPORATION`, and plays sequence 1 when Start is pressed.
+- `SoundTestDump` (`$85:b6f5`) shows 128 bytes of audio RAM from `$ce00` in hex. That is
+  where the unused stream puts its sequences; the final one puts them at `$cc00`.
+
+Both still draw their text if the title screen is made to jump to them, but
+`SoundTestDump` cannot return: it ends with a `plp` that has no `php`.
+
 | Audio RAM | Contents |
 |---|---|
 | `$1000` | driver (also its entry point) |

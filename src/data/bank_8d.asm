@@ -12,8 +12,16 @@
 
 ; $8D8000-$8DFFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_8D8000:
-        .incbin "assets/data/bank_8d/8d8000.bin", $0000, $5968
+; compressed graphics: character portraits
+; 18408 bytes, 22720 unpacked. preview: assets/gfx/8D8000.png
+Gfx_8D8000:
+        .incbin "assets/gfx/8D8000.lz"
+; tilemaps of the portraits, 32 pictures of 8x8 tiles
+PortraitMaps:
+        .incbin "assets/data/bank_8d/8d8000.bin", $47e8, $1000
+; 12 palettes of 16 colors, one per character
+PortraitPals:
+        .incbin "assets/data/bank_8d/8d8000.bin", $57e8, $0180
 ; compressed graphics: characters and large lettering
 ; 4935 bytes, 7168 unpacked. preview: assets/gfx/8DD968.png
 Gfx_8DD968:
@@ -36,7 +44,7 @@ D_8DED5D:
 ; 1414 bytes, 1536 unpacked. preview: assets/gfx/8DED7D.png
 Gfx_8DED7D:
         .incbin "assets/gfx/8DED7D.lz"
-D_8DF303:
+AsciiFontPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7303, $0008
 D_8DF30B:
         .incbin "assets/data/bank_8d/8d8000.bin", $730b, $0018

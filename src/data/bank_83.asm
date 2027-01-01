@@ -54,7 +54,6 @@ D_83901C:
         .incbin "assets/data/bank_83/838000.bin", $101c, $02a6
 ; graphics: aim arrow, 64 frames of 11 4-bit sprite tiles
 ArrowTiles:
-D_8392C2:
         .incbin "assets/data/bank_83/838000.bin", $12c2, $5800
 D_83EAC2:
         .incbin "assets/data/bank_83/838000.bin", $6ac2, $00dc

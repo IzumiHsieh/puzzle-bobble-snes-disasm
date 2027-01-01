@@ -54,7 +54,7 @@ L_8F969E:
         sta     $c0
         lda     #^D_89E8C1
         sta     $c2
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         rts
 
 ; ------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ L_8F96E7:
         lda     #$0002
         sta     $b0
         sta     $b2
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         rts
 
 ; ------------------------------------------------------------------------------
@@ -137,7 +137,7 @@ L_8F970A:
         sta     $b2
         lda     $ba
         sta     $b4
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
 @skipIfTmpBENoBitsF000:
         asl     $be
         asl     $be
@@ -179,7 +179,7 @@ L_8F9780:
         lda     #$008e
         sta     $c2
         stz     $b6
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -210,7 +210,7 @@ L_8F97B2:
         longa
         lda     $05ea
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     $05ea
         clc
         adc     #$0004
@@ -233,38 +233,40 @@ L_8F97B2:
 
 D_8F9813:
         .incbin "assets/data/bank_8f/8f9813.bin", $0000, $0040
-D_8F9853:
+PortraitPos:
         .incbin "assets/data/bank_8f/8f9813.bin", $0040, $0010
-D_8F9863:
+PortraitMapTbl:
         .incbin "assets/data/bank_8f/8f9813.bin", $0050, $0018
-D_8F987B:
+PortraitPalTbl:
         .incbin "assets/data/bank_8f/8f9813.bin", $0068
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F9893 ]  $8F9893
+; [ DrawPortrait ]  $8F9893
+; draws the 8x8 tile picture of character $b0 with expression $b2, in place $b4.
+; odd places use the picture as stored, even places mirror it
 
-L_8F9893:
+DrawPortrait:
 .a16
-        lda     #$008d
+        lda     #^PortraitMaps
         sta     $c2
         lda     #$008f
         sta     $ca
         lda     $b0
         asl     a
         tax
-        lda     f:D_8F987B,x
+        lda     f:PortraitPalTbl,x
         clc
-        adc     #$d7e8
+        adc     #.loword(PortraitPals)
         sta     $c0
-        lda     f:D_8F9863,x
+        lda     f:PortraitMapTbl,x
         sta     $c8
         lda     $b2
         asl     a
         tay
         lda     [$c8],y
         clc
-        adc     #$c7e8
+        adc     #.loword(PortraitMaps)
         sta     $c8
         lda     $b4
         asl     a
@@ -277,14 +279,14 @@ L_8F9893:
         clc
         adc     #$00c0
         sta     $b2
-        lda     f:D_8F9853,x
+        lda     f:PortraitPos,x
         sta     $c4
         lda     #$0010
         sta     $b0
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     $c8
         sta     $c0
-        lda     #$008d
+        lda     #^PortraitMaps
         sta     $c2
         lda     #$0008
         sta     $b0
@@ -300,7 +302,7 @@ L_8F9893:
         clc
         adc     #$3810
         sta     $b4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         rts
 
 ; ------------------------------------------------------------------------------
@@ -346,7 +348,7 @@ L_8F9904:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0004
         sta     $b0
         lda     #$0040
@@ -357,7 +359,7 @@ L_8F9904:
         lda     #^D_89CAA9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(D_8E8000)
         sta     $c0
         stz     $c4
@@ -380,14 +382,14 @@ L_8F9904:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
-        lda     #.loword(D_8D8000)
+        jsl     CopyToVram
+        lda     #.loword(Gfx_8D8000)
         sta     $c0
         stz     $c4
         lda     #$02c6
         sta     $b0
         shorta
-        lda     #^D_8D8000
+        lda     #^Gfx_8D8000
         sta     $c2
         lda     #$7f
         sta     $c6
@@ -403,7 +405,7 @@ L_8F9904:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8DF323)
         sta     $c0
         stz     $c4
@@ -426,7 +428,7 @@ L_8F9904:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -437,7 +439,7 @@ L_8F9904:
         lda     #^D_8DF488
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(Gfx_89D886)
         sta     $c0
         stz     $c4
@@ -460,7 +462,7 @@ L_8F9904:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$000c
         sta     $b0
         lda     #$0000
@@ -471,7 +473,7 @@ L_8F9904:
         lda     #^D_89FDDF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0202
         sta     wOamHiBuf
         rts

@@ -38,7 +38,7 @@ L_8FE38E:
         lda     $051a
         asl     a
         sta     $b4
-        jsr     L_8F9893
+        jsr     DrawPortrait
         lda     $bc
         sta     $b0
         asl     a
@@ -52,7 +52,7 @@ L_8FE38E:
         asl     a
         inc     a
         sta     $b4
-        jsr     L_8F9893
+        jsr     DrawPortrait
         rts
 
 ; ------------------------------------------------------------------------------
@@ -125,12 +125,12 @@ L_8FE456:
         stz     $04ec
         lda     wTotalWins
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $051c
         lda     wTotalWins+2
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $051e
         lda     $051c
@@ -139,13 +139,13 @@ L_8FE456:
         sta     $b2
         lda     $096c
         sta     $b4
-        jsl     L_8F8626
+        jsl     CalcPercent
         lda     $b2
         cmp     #$0032
         bcc     @skipIfTmpB2Below50
         inc     $b0
 @skipIfTmpB2Below50:
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $04ea
         lda     $051e
@@ -154,18 +154,18 @@ L_8FE456:
         sta     $b2
         lda     $096c
         sta     $b4
-        jsl     L_8F8626
+        jsl     CalcPercent
         lda     $b2
         cmp     #$0032
         bcc     @skipIfTmpB2Below502
         inc     $b0
 @skipIfTmpB2Below502:
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $04ec
         lda     $096c
         sta     $b0
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $04ee
         lda     $04ea
@@ -370,7 +370,7 @@ L_8FE66B:
         sta     $b0
         lda     #$0100
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         plx
         jsl     WaitFrame
         dex
@@ -545,7 +545,7 @@ L_8FE770:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$00a0
@@ -556,7 +556,7 @@ L_8FE770:
         lda     #^D_8EB78C
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(Gfx_8DF323)
         sta     $c0
         stz     $c4
@@ -579,7 +579,7 @@ L_8FE770:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -590,7 +590,7 @@ L_8FE770:
         lda     #^D_8DF488
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$2400
         sta     wOamBuf+$22
         lda     #$2402
@@ -632,7 +632,7 @@ L_8FE770:
         sta     $c0
         lda     #^D_89CA89
         sta     $c2
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     $04f0
         clc
         adc     #$0008
@@ -679,7 +679,7 @@ L_8FE770:
         longa
         lda     #$5480
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     $04de
         ora     $04e2
         bne     @skipIfVar04deNonZero

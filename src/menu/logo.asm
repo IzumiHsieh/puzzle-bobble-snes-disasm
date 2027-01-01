@@ -55,14 +55,14 @@ L_8F9A9C:
         lda     #$0000
         sta     $c0
         sta     $c4
-        jsl     L_8F81B7
+        jsl     CopyToVramHigh
         lda     #$0010
         sta     $b0
         lda     #$0000
         sta     $b2
         lda     #$7c00
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$0020
         sta     $b0
         lda     #$001c
@@ -75,7 +75,7 @@ L_8F9A9C:
         sta     $c0
         lda     #$0000
         sta     $c4
-        jsl     L_8F8275
+        jsl     CopyMode7Map
         lda     #$0005
         sta     $051a
         lda     #$0028
@@ -133,14 +133,14 @@ L_8F9A9C:
         longa
         lda     #.loword(D_8AFBCC)
         sta     $c0
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0007
         sta     $b0
         lda     #$0012
         sta     $b2
         lda     #$7fff
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
 @skipIfVar051cPositive:
         jmp     @ifVar053cNonZero
 @ifCountZero:
@@ -171,7 +171,7 @@ L_8F9A9C:
         lda     #^D_8AFBDE
         sta     $c2
         longa
-        jsl     L_8F835A
+        jsl     FadePaletteDown
         lda     $051c
         bne     @join2
         dec     $051a
@@ -194,7 +194,7 @@ L_8F9A9C:
         sta     $b0
         lda     #$0010
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         dec     $053c
         bne     @ifVar053cNonZero
         dec     $051a

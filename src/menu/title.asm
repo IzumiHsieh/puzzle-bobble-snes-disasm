@@ -29,7 +29,7 @@ L_8F9DF9:
         lda     #$aaaa
         sta     $b0
         jsl     L_8F80A6
-        jsl     L_8F8130
+        jsl     LoadAsciiFont
         stz     $036e
         stz     $0370
         stz     $0372
@@ -67,7 +67,7 @@ L_8F9DF9:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8E83B6)
         sta     $c0
         stz     $c4
@@ -90,7 +90,7 @@ L_8F9DF9:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8ADFAD)
         sta     $c0
         stz     $c4
@@ -113,7 +113,7 @@ L_8F9DF9:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_89CAB1)
         sta     $c0
         stz     $c4
@@ -136,7 +136,7 @@ L_8F9DF9:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0014
         sta     $b0
         lda     #$0000
@@ -147,14 +147,14 @@ L_8F9DF9:
         lda     #^D_89CA0D
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0020
         sta     $b0
         lda     #$0040
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$0020
         sta     $b0
         lda     #$0080
@@ -165,7 +165,7 @@ L_8F9DF9:
         lda     #^D_8AF09F
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0030
         sta     $b0
         lda     #$0100
@@ -176,7 +176,7 @@ L_8F9DF9:
         lda     #^D_89D826
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0014
         sta     $b0
         lda     #$0010
@@ -193,7 +193,7 @@ L_8F9DF9:
         longa
         lda     #$5066
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     $04d2
         beq     @ifVar04d2Zero
         jmp     @join4
@@ -299,7 +299,7 @@ L_8F9DF9:
         adc     #$0320
         sta     $c0
 @skipIfVar04f0NoBits8000:
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         lda     $04f0
         eor     #$8000
         sta     $04f0
@@ -325,7 +325,7 @@ L_8F9DF9:
         longa
         lda     #$00cc
         sta     $c4
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         inc     $04d4
         inc     $04d4
         lda     $04d4
@@ -341,7 +341,7 @@ L_8F9DF9:
         lda     #^D_89CA35
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$3008
         sta     wOamBuf+2
 @join:
@@ -377,14 +377,14 @@ L_8F9DF9:
         lda     #^TitleLogoPalette
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         lda     #$0002
         sta     $b0
         lda     #$0012
         sta     $b2
         lda     #$4a54
         sta     $b4
-        jsl     L_8F844E
+        jsl     FadePaletteToColor
         shorta
         lda     #$45
         sta     wCGADSUB
@@ -412,7 +412,7 @@ L_8F9DF9:
         lda     #^TitleLogoPalette
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0020
         sta     $b0
         lda     #$00a8
@@ -424,7 +424,7 @@ L_8F9DF9:
         sta     $c2
         lda     #.loword(D_8F9D28)
         sta     $c0
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     #$00c0
         sta     $b0
         lda     #$00a8
@@ -436,7 +436,7 @@ L_8F9DF9:
         sta     $c2
         lda     #.loword(D_8F9D28)
         sta     $c0
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         stz     $04d2
         stz     $04d4
         stz     $04d6
@@ -455,7 +455,7 @@ L_8F9DF9:
         lda     #^TitleCopyright1
         sta     $c2
         longa
-        jsl     L_8F8337
+        jsl     DrawAsciiString
         lda     #.loword(TitleCopyright2)
         sta     $c0
         lda     #TitleCopyright2Pos
@@ -464,7 +464,7 @@ L_8F9DF9:
         lda     #^TitleCopyright2
         sta     $c2
         longa
-        jsl     L_8F8337
+        jsl     DrawAsciiString
         lda     #$0044
         sta     hBG34NBA
         lda     #$0017
@@ -540,7 +540,7 @@ L_8F9DF9:
         sta     $b2
         stz     $b4
         stz     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04d8
         clc
         adc     #$0008
@@ -571,7 +571,7 @@ L_8F9DF9:
         stz     $b4
         lda     #$0008
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04dc
         clc
         adc     #$0008
@@ -592,7 +592,7 @@ L_8F9DF9:
         lda     #^TitlePrompt
         sta     $c2
         longa
-        jsl     L_8F8337
+        jsl     DrawAsciiString
         lda     #$801e
         sta     $04d4
         bra     @skipIfVar04d4HasBits00FF
@@ -605,7 +605,7 @@ L_8F9DF9:
         lda     #^TitleBlank
         sta     $c2
         longa
-        jsl     L_8F8337
+        jsl     DrawAsciiString
         lda     #$001e
         sta     $04d4
 @skipIfVar04d4HasBits00FF:
@@ -638,7 +638,7 @@ L_8F9DF9:
         sta     $c0
 @skipIfVar04d2HasBits0010:
         stz     $b6
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
 @skipIfVar04d2HasBits000F:
         dec     $04d2
         inc     $036a
