@@ -1,7 +1,7 @@
 """Editable graphics: conversion between the ROM data and the pictures in
 assets/graphics (standard library only).
 
-Four kinds of pictures:
+Four kinds of pictures (layout_codec.py has the boxes and signs):
 - sheets: tiles as they are stored, 16 to a row, in the colors the game uses
 - sprites/arrow.png: the arrow in all its directions
 - bubbles.png: one picture per bubble. The game stores each one four times,
@@ -139,10 +139,9 @@ class Colors:
 class Zone:
     """Tiles of one sheet. name: address in gfx_list.json, or of plain data if size is given.
     palette: per tile, the number of its first color in the sheet's list of colors."""
-    def __init__(self, name, bpp=4, size=None, palette=None):
+    def __init__(self, name, bpp=4, size=None, palette=None, low=0):
         self.name, self.bpp, self.size, self.palette = name, bpp, size, palette
-        # the 256-color tiles of the boxes use colors 32-63
-        self.low, self.colors = (32, 32) if bpp == 8 else (0, 1 << bpp)
+        self.low, self.colors = low, 16     # the color numbers it uses
 
     def first(self, tile):
         return self.palette[tile] if self.palette else 0
@@ -153,15 +152,6 @@ class Sheet:
     `owner` names the picture that has them."""
     def __init__(self, path, zones, colors=(), owner=None):
         self.path, self.zones, self.colors, self.owner = path, zones, colors, owner
-
-
-def box_palettes(data, boxmap):
-    """Palette of each tile of a box, from its tilemap: {tile: first color}."""
-    result = collections.defaultdict(int)
-    for entry in words(data.plain(boxmap, 0x240)):
-        if entry:
-            result[(entry & 0x3ff) - 1] = 16 * ((entry + 0x895 >> 10 & 7) - 2)
-    return result
 
 
 SPRITE_COLORS = [(a, 16) for a in ('88F7B9', '88F7D9', '88F7F9', '88F819',
@@ -182,23 +172,6 @@ OPPONENTS = (('849136', '849CB9'), ('849CD9', '84A7CA'), ('84A7EA', '84AE1E'),
              ('84D2EF', '84DF24'), ('84DF44', '84EB47'), ('84EB67', '84F183'),
              ('84F1A3', '84F898'))
 
-# per background: tiles of the box, its tilemap, 256-color tiles of the ceiling and of
-# the side pillars, 32 colors. backgrounds 14 and 15 use the boxes of 11 and 5
-BOXES = (('868000', '86840B', '8689F7', '8688CB', '86888B'),
-         ('86955B', '8698F2', '869CE8', '869B72', '869B32'),
-         ('86AABC', '86AEBD', '86B23F', '86B13D', '86B0FD'),
-         ('86BD0A', '86C0C2', '86C423', '86C342', '86C302'),
-         ('86CF0F', '86D2D2', '86D86A', '86D792', '86D752'),
-         ('86E39A', '86E709', '86EA31', '86E989', '86E949'),
-         ('878000', '878316', '878644', '878596', '878556'),
-         ('8791E7', '87953B', '879864', '8797BB', '87977B'),
-         ('87A339', '87A79A', '87AB48', '87AA1A', '87A9DA'),
-         ('87B78D', '87BB53', '87BEAF', '87BDD3', '87BD93'),
-         ('87CA68', '87CD54', '87D082', '87CFD4', '87CF94'),
-         ('87DC1D', '87DF71', '87E2F1', '87E1F1', '87E1B1'),
-         ('888000', '88838B', '8886E1', '88860B', '8885CB'),
-         ('889350', '88975C', '889B07', '8899DC', '88999C'))
-
 # the rest, in gray, because their colors are not known per tile
 OTHERS = {'829B6B': 'result_letters', '82A1BF': 'draw_letters', '82D645': 'tutorial_lever',
           '898000': 'intro_picture', '89CA5D': 'title_two_tiles', '89CAB1': 'title_dragons',
@@ -215,14 +188,12 @@ def sheets(data):
         Sheet('sprites/bub_results', [Zone('848A31')], [('82D39F', 16)], 'sprites/common'),
         Sheet('sprites/super_drunk', [Zone('82F339')], [('82FE1C', 32), ('82FE5C', 16)]),
         Sheet('boxes/launcher', [Zone('8389A2', size=0x660, palette=[16] * 51)],
-              [('86888B', 32)], 'boxes/box00'),
+              [('86888B', 32)], 'boxes/frame00'),
+        Sheet('hud/score', [Zone('82D3DF'), Zone('83EAE2', 8, low=112)], [('83EB9E', 16)]),
+        Sheet('hud/gems', [Zone('82FE7C')], [('88F7B9', 16)], 'sprites/common'),
     ]
     for n, (art, colors) in enumerate(OPPONENTS, 1):
         result.append(Sheet('sprites/opponent%02d' % n, [Zone(art)], [(colors, 16)]))
-    for n, (box, boxmap, ceiling, pillars, colors) in enumerate(BOXES):
-        result.append(Sheet('boxes/box%02d' % n,
-                            [Zone(box, palette=box_palettes(data, boxmap)),
-                             Zone(ceiling, 8), Zone(pillars, 8)], [(colors, 32)]))
     for name, title in OTHERS.items():
         result.append(Sheet('other/' + title, [Zone(name)]))
     return result
@@ -516,7 +487,7 @@ BACKGROUNDS = [Background('backgrounds/' + name, *rest, **limits) for name, rest
     ('bg13', ('889C61', '88A179', '88A879'), {}),
     ('bg14', ('87F04E', '87F317', '87FA17'), {}),
     ('bg15', ('848000', '848311', '848A11'), dict(palettes=4, count=16)),
-    ('two_boards', ('828000', '828495', '828B95'), dict(most=84)))]
+    ('two_boards', ('828000', '828495', '828B95'), dict(palettes=4, count=16, most=84)))]
 FLIPS = (0, 0x4000, 0x8000, 0xc000)
 
 
@@ -744,6 +715,9 @@ class RomData:
 
 def pictures(data):
     """(path, PNG) of every picture to edit."""
+    from layout_codec import paths
+    for names, draw, _ in paths():
+        yield from zip(names, map(picture, draw(data)))
     for background in BACKGROUNDS:
         yield background.path, picture(draw_background(background, data))
     for sheet in sheets(data):

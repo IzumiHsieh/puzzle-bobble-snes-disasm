@@ -302,9 +302,7 @@ QueueTotalPlate:
 
 ; 3 rows of 8 tiles
 TotalPlateMap:
-        .incbin "assets/data/bank_85/85f5f2.bin", $0000, $0010
-        .incbin "assets/data/bank_85/85f5f2.bin", $0010, $0010
-        .incbin "assets/data/bank_85/85f5f2.bin", $0020, $0010
+        .incbin "build/graphics/85F5F2.bin"
 ; tiles of the digits: 10 top halves, then 10 bottom halves
 TotalDigitTiles:
-        .incbin "assets/data/bank_85/85f5f2.bin", $0030
+        .incbin "build/graphics/85F622.bin"

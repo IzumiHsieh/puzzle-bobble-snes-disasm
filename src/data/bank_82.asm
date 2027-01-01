@@ -17,12 +17,13 @@ BgMap_828495:
         .incbin "build/graphics/828495.bin"
 BgPal_828B95:
         .incbin "build/graphics/828B95.bin"
-        .incbin "assets/data/bank_82/828000.bin", $0bd5, $035a
+; compressed graphics: signs, like ROUND and READY (2-bit tiles)
+        packed_gfx SignTiles, "828BB5"
 SignMaps:
-        .incbin "assets/data/bank_82/828000.bin", $0f2f, $0002
-        .incbin "assets/data/bank_82/828000.bin", $0f31, $0026
-        .incbin "assets/data/bank_82/828000.bin", $0f57, $0002
-        .incbin "assets/data/bank_82/828000.bin", $0f59, $0c12
+        .incbin "build/graphics/828F2F.bin"
+; colors 28-31
+SignPal:
+        .incbin "build/graphics/829B63.bin"
 ; compressed graphics: large lettering
 ; 1588 bytes, 2560 unpacked. preview: assets/gfx/829B6B.png
         packed_gfx Gfx_829B6B, "829B6B"
@@ -47,7 +48,9 @@ ObjPalBub:
 ; palette
 ObjPal7:
         .incbin "build/graphics/82D3BF.bin"
-        .incbin "assets/data/bank_82/828000.bin", $53df, $0266
+; compressed graphics: digits and letters of the score
+        packed_gfx ScoreTiles, "82D3DF"
+        .incbin "assets/data/bank_82/828000.bin", $55e5, $0060
 ; compressed graphics: lever and button of the tutorial
 ; 1001 bytes, 1536 unpacked ($480 are loaded). preview: assets/gfx/82D645.png
         packed_gfx Gfx_82D645, "82D645"
@@ -71,7 +74,9 @@ BossPal:
 ; and after the last hit
 BossBluePal:
         .incbin "build/graphics/82FE5C.bin"
-        .incbin "assets/data/bank_82/828000.bin", $7e7c, $0090
+; compressed graphics: gems for rounds won, two boards
+        packed_gfx WinGemTiles, "82FE7C"
+        .incbin "assets/data/bank_82/828000.bin", $7ee4, $0028
 ; unused space, holds edited graphics that outgrow their place
 GfxSlot_end_82:
         .incbin "build/graphics/end_82.bin"

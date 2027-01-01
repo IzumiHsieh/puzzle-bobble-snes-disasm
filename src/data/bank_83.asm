@@ -14,8 +14,7 @@
 
 ; compressed graphics: the TOTAL plate of the versus display and its digits
 ; 798 bytes, 1024 unpacked
-TotalPlateGfx:
-        .incbin "assets/data/bank_83/838000.bin", $0000, $031e
+        packed_gfx TotalPlateGfx, "838000"
 ; a tilemap of 10x5 tiles and a palette for an older plate. nothing seems to use them
 UnusedPlateMap:
         .incbin "assets/data/bank_83/838000.bin", $031e, $0064
@@ -47,10 +46,13 @@ WheelMaps:
 ArrowTiles:
         .incbin "build/graphics/8392C2.bin"
 EndingLauncherPal:
-        .incbin "assets/data/bank_83/838000.bin", $6ac2, $00dc
+        .incbin "assets/data/bank_83/838000.bin", $6ac2, $0020
+; compressed graphics: the gauge between two boards (8-bit tiles)
+        packed_gfx AttackGaugeTiles, "83EAE2"
+        .incbin "assets/data/bank_83/838000.bin", $6b96, $0008
 ; palette
 BgPal7Round:
-        .incbin "assets/gfx/83EB9E.pal"
+        .incbin "build/graphics/83EB9E.bin"
 ; graphics: Bub and Bob, 4-bit tiles, not compressed. only SoundMenu loads them
 MenuBubTiles:
         .incbin "assets/data/bank_83/838000.bin", $6bbe, $1000
