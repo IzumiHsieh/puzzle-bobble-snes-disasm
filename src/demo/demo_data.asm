@@ -12,7 +12,7 @@
 
 ; $8C8000-$8CF069 (28778 bytes)
 
-; built by tools/build_samples.py, because the samples can be edited
+; built by tools/build_sound.py, because the music and samples can be edited
 SoundData2:
         .incbin "build/sound/stream2.bin"
 ; SoundData4

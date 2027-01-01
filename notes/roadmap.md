@@ -1,6 +1,7 @@
 # Roadmap
 
 Tick items off as they are done. Details of finished work go in `findings.md`.
+Everything planned so far is done.
 
 ## 1. ACE hunt: done
 
@@ -30,9 +31,9 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
       this way
 - [x] The same for `presentation.md`
 
-## 4. ROM hacking (optional)
+## 4. ROM hacking: done
 
 - [x] Build edited sprites and backgrounds back into the ROM
 - [x] Build edited samples back into the ROM
-- [ ] Build edited music back into the ROM
+- [x] Build edited music back into the ROM
 - [x] Editable tutorial text

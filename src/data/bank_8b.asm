@@ -12,7 +12,7 @@
 
 ; $8B8000-$8BFFFF (32768 bytes, trailing $ff padding is trimmed)
 
-; built by tools/build_samples.py, because the samples can be edited
+; built by tools/build_sound.py, because the music and samples can be edited
 SoundData1:
         .incbin "build/sound/stream1.bin"
 ; SoundData3

@@ -193,6 +193,17 @@ def pack_blocks(items, start):
                     for where, data in items) + struct.pack('<HH', 0, start)
 
 
+SEQUENCES = 0x2300, 0xcc00              # blocks of the first stream
+
+
+def replace_sequences(stream, items, table):
+    """The first stream with other music. items, table: from seq.build."""
+    old, start = blocks(stream)
+    old = [(where, table if where == seq.SEQUENCE_TABLE else data)
+           for where, data in old if where not in SEQUENCES]
+    return pack_blocks(old + items, start)
+
+
 def _banks(streams):
     """Audio RAM with bank A, and with bank B."""
     result = []
@@ -271,7 +282,7 @@ def highest_notes(aram):
     result = {}
     for number in range(40):
         patterns, _ = seq.order_list(aram, seq.word(aram, seq.SEQUENCE_TABLE + 2 * number))
-        instrument, transpose = [0] * 8, [0] * 8
+        instrument, transpose, drums = [0] * 8, [0] * 8, 0
         for pattern in patterns:
             for t in range(8):
                 start = seq.word(aram, pattern + 2 * t)
@@ -281,7 +292,13 @@ def highest_notes(aram):
                     if command == 'instrument':
                         instrument[t] = int(value[:-1])
                     elif command == 'transpose':
-                        transpose[t] = (int(value[:-1]) + 128) % 256 - 128
+                        transpose[t] = int(value[:-1])
+                    elif command == 'drum_base':
+                        drums = int(value[:-1])
+                    elif command.startswith('drum'):
+                        instrument[t] = drums + int(command[4:])
+                        i, note = instrument[t], seq.DRUM_NOTE + transpose[t]
+                        result[i] = max(result.get(i, 0), min(note, 83))
                     elif octave.isdigit() and command != octave:
                         note = (seq.NOTES.index(command[:-len(octave)])
                                 + 12 * (int(octave) - 1) + transpose[t])
