@@ -44,7 +44,7 @@ SOUND_STAMP := $(BUILD_DIR)/sound/.built
 # sprites, bubbles and backgrounds, converted from assets/graphics
 GRAPHICS_STAMP := $(BUILD_DIR)/graphics/.built
 
-.PHONY: all rip text tutorial levels credits title graphics sound verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title graphics sound editor verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -62,6 +62,10 @@ $(ROM_PATH): $(CFG_FILE) $(OBJ_FILES)
 # compare the result with the ROM in the vanilla directory
 verify: $(ROM_PATH)
 	$(PYTHON) tools/verify.py $(ROM_PATH)
+
+# edit the levels in the web browser
+editor: $(RIP_STAMP)
+	$(PYTHON) tools/level_editor.py
 
 # count the routines without a name and write the numbers to the readme
 progress:

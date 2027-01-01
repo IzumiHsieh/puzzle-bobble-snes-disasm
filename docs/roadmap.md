@@ -44,7 +44,7 @@ Parts 1 to 4 are done.
 A small finished hack that shows what the tools can do, in its own branch. Working title: the
 sunset hack.
 
-- [ ] A level editor with a window, to support this hack and others. It stays in the main branch
+- [x] A level editor, to support this hack and others. It stays in the main branch (`make editor`)
 - [ ] Backgrounds: an evening sky with the sun going down behind hills. A first version for round 1
       was tried and works. The idea is that it gets darker from one background to the next
 - [ ] Orange dragons: Bub in orange, and a color for Bob that goes with it

@@ -5,7 +5,7 @@ with the files below. Edit them, run `make`, and play `build/rom/puzzle-bobble.s
 
 | To change | Edit | Read |
 |---|---|---|
-| levels | `assets/levels/levels.json` | [levels](levels.md) |
+| levels | `assets/levels/levels.json`, or run `make editor` | [levels](levels.md) |
 | backgrounds, boxes, signs, bubbles, characters, colors | `assets/graphics` | [graphics](graphics.md) |
 | menus, how-to-play screen, title, credits | `assets/text`, `assets/title`, `assets/credits` | [text](text.md) |
 | music and sound effects | `assets/sound/music` | [sound](sound.md#music-and-effects) |

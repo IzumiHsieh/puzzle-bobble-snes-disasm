@@ -1,6 +1,25 @@
 # Levels
 
-`assets/levels/levels.json` has all the levels: `"1"` to `"99"`, `"100"` for Super Drunk, and
+## The level editor
+
+```
+make editor
+```
+
+opens a page in your web browser, with the real graphics of each round, also the ones you have
+edited. Ctrl+C in the terminal ends it. It runs on your computer only, and nothing goes online.
+
+- Choose a ball and click or drag on the board. The right mouse button removes balls. The other keys
+  are listed on the page, under "Mouse and keys".
+- **Save levels** writes `assets/levels/levels.json`. **Save and build the ROM** also runs `make`.
+- Balls that do not hang from the ceiling get a red frame.
+- Random balls show a question mark. Their colors are chosen at the side, for each level.
+- If no page opens, go to the address that the terminal shows.
+- To use another port: `python3 tools/level_editor.py 8000`.
+
+## The file
+
+The editor is optional. `assets/levels/levels.json` is a text file with all the levels: `"1"` to `"99"`, `"100"` for Super Drunk, and
 `"demo"` for the how-to-play demo, whose moves are scripted for its own layout. The number of levels
 is fixed. Two-player and survival boards are random and not stored.
 

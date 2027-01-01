@@ -38,6 +38,7 @@ Copy an unmodified Puzzle Bobble (J) ROM into `vanilla`, then:
 | Command | Result |
 |---|---|
 | `make` | extracts the data the first time, then builds `build/rom/puzzle-bobble.sfc` |
+| `make editor` | opens the [level editor](docs/hacking/levels.md#the-level-editor) in your web browser |
 | `make verify` | compares the build with your ROM, byte for byte |
 | `make rip` | extracts any missing data files again, keeps the ones you edited |
 | `make progress` | counts what has no name yet and updates the numbers above |
