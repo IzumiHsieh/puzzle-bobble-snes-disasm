@@ -12,7 +12,8 @@
 
 ; $8C8000-$8CF069 (28778 bytes)
 
+; built by tools/build_samples.py, because the samples can be edited
 SoundData2:
-        .incbin "assets/data/bank_8c/8c8000.bin", $0000, $64b0
-SoundData4:
-        .incbin "assets/data/bank_8c/8c8000.bin", $64b0
+        .incbin "build/sound/stream2.bin"
+; SoundData4
+        .include "build/sound/slot4.inc"

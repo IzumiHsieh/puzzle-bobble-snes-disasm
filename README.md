@@ -268,14 +268,48 @@ Unedited, they give the original ROM.
 The dragons, stars and the hand-drawn intro before the logo are in
 `assets/graphics/other`. The credits keep their own copy of the copyright lines.
 
-## Sound
+## Editing the Sound Samples
 
-`make rip` also writes the sound samples to `assets/sound/samples` (WAV) and the
-40 music and effect sequences to `assets/sound/sequences` (text) and
+`make rip` writes the 19 sound samples to `assets/sound/samples` as WAV files, and `make`
+builds the game's samples from them. Unedited, they give the original ROM. Replace or
+edit a WAV file and keep its name. Uncompressed WAV files of any rate work. Stereo is
+mixed to mono.
+
+`samples.txt`, in the same place, has a line for each sample:
+
+```
+# sample rate loop attack decay sustain fade
+07      auto auto   15     7      7     0
+```
+
+- `rate`: write a lower number here (in Hz) to save memory without converting the file.
+  The sound gets duller, but the pitch stays the same.
+- `loop`: where the sound repeats from, for notes that are held. `auto` reads it from the
+  WAV file, but many programs drop it when they save. Then write the position here.
+- The other four set how the volume changes during a note. The file explains them.
+
+Things to know:
+
+- **Pitch:** the music plays the samples as instruments. A new sound is in tune if, at its
+  own rate, it has the same pitch as the old file.
+- **Memory:** all samples together can have about 36800 bytes in the sound chip, and the
+  original ones leave 1261. 16 values of a WAV file take 9 bytes. So a longer sample needs
+  a lower rate, or others have to be shorter. The build says how much is left. When that is
+  used up, it also fills a separate piece of 1968 bytes as well as it can.
+- `16_b` takes the place of `16` and `17` in some rounds (listed in `samples.txt`).
+- `build/sound` gets a WAV file of every edited sample as it will sound in the game.
+- Editing 04, 05, 06 or 08 changes their tone a little, even if you only change the volume.
+  Their short loops change after the first pass, and the WAV file only has the first one.
+- Sound data that outgrows its place moves to the unused end of bank $8E.
+- Back up your files: `assets` is not tracked.
+
+## Music
+
+`make rip` writes the 40 music and effect sequences to `assets/sound/sequences` (text) and
 `assets/sound/spc` (to play in any SPC player, or convert with an ffmpeg that has
-libgme: `ffmpeg -i "35 title.spc" -t 60 title.mp3`). The build does not read
-them back yet. The format is in
-[notes/findings.md](notes/findings.md).
+libgme: `ffmpeg -i "35 title.spc" -t 60 title.mp3`), always with the original samples. The
+build does not read them back yet. The format is in
+[notes/presentation.md](notes/presentation.md#sequences).
 
 What is still to be done: [notes/roadmap.md](notes/roadmap.md).
 

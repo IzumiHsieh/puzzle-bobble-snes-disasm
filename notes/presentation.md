@@ -484,6 +484,9 @@ Both still draw their text if the title screen is made to jump to them, but
 | `$3c00` | sample directory (start, loop) |
 | `$4000`-`$cacf` | BRR samples |
 
+Nothing is loaded at `$3450`-`$3bff`, `$3c50`-`$3fff` and `$fb57`-`$feff`, and the driver does not
+write there (*checked* in Snes9x during the attract mode and a game). Edited samples use the first two.
+
 ### Sequences
 
 A sequence is a list of pattern addresses, ended by 0, or by `$00ff` and an
