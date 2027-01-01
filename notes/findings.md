@@ -710,6 +710,10 @@ Entering the autoplay code at the right moments makes the color mask scan's stac
 frame, until it overwrites other variables. It needs survival mode, where that code works.
 It is the first step of the [ACE](#ace) run.
 
+It is called the Dance glitch because of how it goes: autoplay is turned on and off in a set
+sequence, like dance steps, and then the planner and the scan take turns on the same stack,
+frame after frame, as if they were dancing on it.
+
 ### Why it happens
 After each shot, the color mask scan (player state 9) floods the empty cells of the board. It
 stops after 96 steps, leaves its stack where it is and resumes on the next frame. Two things
