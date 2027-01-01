@@ -19,12 +19,12 @@ RunTasks:
         sta     wMainSP
         stz     wCurTask
 
-L_858491:
+RunNextTask:
         lda     wCurTask
         asl     a
         tax
         lda     wTaskActive,x
-        beq     L_8584B7
+        beq     NextTask
         lda     wTaskSP,x
         tcs
         plb
@@ -54,11 +54,11 @@ WaitFrame:
         tsc
         sta     wTaskSP,x
 
-L_8584B7:
+NextTask:
         inc     wCurTask
         lda     #$0008
         cmp     wCurTask
-        bne     L_858491
+        bne     RunNextTask
         lda     wMainSP
         tcs
         plb

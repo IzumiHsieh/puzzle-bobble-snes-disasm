@@ -279,7 +279,8 @@ None of this is called:
 - `CpuChooseBestScore` (`$85:fa02`) is another way for the computer player to choose its shot.
 - `LoadStageSpritePal` (`$8c:faf0`) loads one of three extra palettes, chosen by round.
 - `DrawBallCounters` (`$80:c022`) writes the ball count at the top of the screen.
-- The sound test is described under [Sound](#leftover-sound-test).
+- `CpuAddFalling` (`$85:fbcb`) counts the bubbles that a shot would drop. See `findings.md`.
+- The sound tests are described under [Sound](#leftover-sound-tests).
 
 ## Attract demos
 
@@ -349,7 +350,50 @@ ended by a zero length and a start address.
 `ReloadSoundBank` picks bank B in one-player rounds 3, 12, 16, 28, 33, 43, 49,
 57, 68, 73, 78, 87, 93 and 98 (bit table `SoundBankBRounds`).
 
-### Leftover sound test
+### Leftover sound tests
+
+There are two. Nothing calls either of them.
+
+**The sound menu** (`SoundMenu`, `$8b:f877`, `sound_menu.asm`) comes right after the sound data
+of bank `$8b`: `Sound test  Ver.0.30`, `1994/09/16`. It is complete. *Checked* in Snes9x by making
+the title screen jump to it: it plays effects and music, stops them, and leaves. Up and down
+choose the line, left and right the sound, any other button plays it. It gives the names that
+the developers used. The meanings in the last column are our reading of them:
+
+| Number (hex) | Name | Meaning |
+|---|---|---|
+| 03 | `Hassha` | shot |
+| 04 | `Rimit over` | limit over |
+| 05 | `Flame hit` | frame hit: the bubble hits the wall |
+| 06 | `Shometu` | vanishing |
+| 07 | `Rakka` | falling |
+| 08 | `Ukiagari` | rising |
+| 09 | `Furue` | shaking |
+| 0a | `Tenjyo rakka` | the ceiling comes down |
+| 0b, 0c | `Score1`, `Score2` | |
+| 0e | `Rannyu` | a challenger joins |
+| 0f, 10, 11 | `Ready`, `Go!`, `Out!` | |
+| 12 | `Hearly count` | hurry countdown |
+| 13 | `Continue count` | |
+| 14 | `Coin` | the game plays it for pause |
+| 15, 16, 17 | `Fire bubble`, `Thunder bubble`, `Water bubble` | |
+| 19 | `Star` | |
+| 1a | `Boss fall` | |
+| 1b | `tenjo rakka type2` | the ceiling again. in the table, but the menu stops before it |
+| 1c-1f | (no name) | the same |
+| 20, 26 | `BGM1`, `Bgm2` | |
+| 21, 22, 23 | `Clear`, `Game over`, `Title` | |
+| 24 | `Continue(name?)` | |
+| 25 | `Ending` | |
+| 27 | `Boss bgm` | |
+| 28 | `Kiroku ni cho-sen` | challenge the record: survival |
+
+Its Bub and Bob pictures (`MenuBubTiles`, 4 KB) are not used by anything else.
+
+The rest of bank `$8b` is not padding but **text**: 15 lines of assembler source with the bytes
+for `$d3c8`-`$d43f`, where sequences are in audio RAM. They do not match the sequences of the game.
+
+**The older program**
 
 `UnusedSoundData` (`$85:8b73`) is a fifth stream that nothing uses. It has its own driver
 (4520 bytes, 78 fewer than the final one) and much less music, so it is probably older.

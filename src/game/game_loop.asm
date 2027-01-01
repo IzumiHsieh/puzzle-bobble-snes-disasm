@@ -243,7 +243,7 @@ PlayRound:
         sta     wAim+2
         stz     wBallCount
         stz     wBallCount+2
-        stz     $081c
+        stz     wAimGuideStep
         stz     wWildBallPending
         stz     wBossFlag
         jsl     ClearBoards
@@ -261,8 +261,8 @@ PlayRound:
         bra     @initRound
 @randomBoard:
         jsl     FillRandomRowsFar
-        jsl     L_85F4CC
-        jsl     L_85F587
+        jsl     DrawTotalWins
+        jsl     SendTotalPlate
 @initRound:
         jsl     InitRoundBothPlayers
         jsl     InitDemoRound
@@ -561,7 +561,7 @@ PlayRound:
 @endFrame:
         jsl     SpriteSlotFinish
 @nextFrame:
-        jsl     L_85F43A
+        jsl     DrawWins
         jsl     WaitFrame
 @frameLoop:
         jsl     SpriteSlotReset

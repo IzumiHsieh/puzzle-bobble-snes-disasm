@@ -48,7 +48,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$80FFB0` | `src/game/header.asm` | SNES header and vectors |
 | `$858000` | `src/system/init.asm` | hardware/RAM init, warm boot check, frame interrupt body |
 | `$8583D0` | `src/system/vblank.asm` | per-frame register update, joypad read, vblank hook |
-| `$858487` | `src/system/task.asm` | cooperative task switcher (L_8584A5 = wait one frame) |
+| `$858487` | `src/system/task.asm` | cooperative task switcher (WaitFrame = wait one frame) |
 | `$8584EA` | `src/system/hw_regs.asm` | PPU/CPU register clear |
 | `$8588E8` | `src/system/rng.asm` | frame counter and RNG |
 | `$8589C5` | `src/system/spc_upload.asm` | SPC700 upload and sound data |
@@ -66,6 +66,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$85F43A` | `src/system/vs_hud.asm` | 2P win counters |
 | `$85F64A` | `src/system/cpu_player.asm` | VS CPU player logic |
 | `$85FE93` | `src/system/sound_restart.asm` | reloads the sound data between modes |
+| `$8BF5F8` | `src/menu/sound_menu.asm` | leftover sound test with names, never called |
 | `$8C8000` | `src/demo/demo_data.asm` | raw data ahead of the bank $8C code |
 | `$8CF06A` | `src/demo/round_bonus.asm` | boss / survival bonus messages |
 | `$8CF0FE` | `src/demo/demo_script.asm` | demo scripts: messages, input, balls, two-player boards |

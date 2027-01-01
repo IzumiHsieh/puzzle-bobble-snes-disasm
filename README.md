@@ -12,16 +12,16 @@ All code is disassembled and the build is identical to the original ROM. What is
 giving everything a name and a description:
 
 <!-- progress: written by "make progress" -->
-**24 of 528 routines have no name yet** (95% named).
+**0 of 530 routines have no name yet** (100% named).
 
 | Part | Contents | Routines | Unnamed | Named |
 |---|---|---|---|---|
 | `src/game` | gameplay | 221 | 0 | 100% |
-| `src/system` | system, sound, computer player | 158 | 24 | 84% |
+| `src/system` | system, sound, computer player | 159 | 0 | 100% |
 | `src/demo` | demos, bonuses | 19 | 0 | 100% |
-| `src/menu` | title, menus, ending | 130 | 0 | 100% |
+| `src/menu` | title, menus, ending | 131 | 0 | 100% |
 
-36 data labels have no name yet either.
+0 data labels have no name yet either.
 <!-- /progress -->
 
 `make progress` updates these numbers. The next steps are in [`notes/roadmap.md`](notes/roadmap.md).
@@ -191,9 +191,9 @@ What is still to be done: [notes/roadmap.md](notes/roadmap.md).
 
 ## Conventions
 
-- `L_80C182` and `D_80C539` are unnamed code and data. The number is the
-  address in the original ROM. To name one, replace it everywhere under `src`,
-  `include`, `assets/ptr` and `tools/ptr_symbols.json`.
+- A number in a name, as in `Gfx_8ADFAD`, is the address in the original ROM. To rename
+  something, replace it everywhere under `src`, `include`, `assets/ptr` and
+  `tools/ptr_symbols.json`.
 - `@scanLoop` and the like are local labels. In the main gameplay files they were
   named from what the code does. Elsewhere they were generated from the branches
   that reach them, so read those as a description of control flow:

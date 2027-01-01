@@ -51,7 +51,7 @@ address  instruction          next instruction
 80A5BD   LDA #$B400           STA $085E,Y
 80A5C9   LDA #$C800           STA $086A,Y
 80AC0F   ADC #$92C2           LDY $0822
-80C12B   LDX #$A634           JSR L_80C138
+80C12B   LDX #$A634           JSR UnpackToVram
 80C4DC   LDA #$8080           STA $0AEA
 80CACF   LDX #$89A2           LDY #$0330
 80CAE3   LDX #$D3DF           LDY #$01A0

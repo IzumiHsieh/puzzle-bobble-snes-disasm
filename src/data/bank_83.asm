@@ -12,8 +12,15 @@
 
 ; $838000-$83FFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_838000:
-        .incbin "assets/data/bank_83/838000.bin", $0000, $03a2
+; compressed graphics: the TOTAL plate of the versus display and its digits
+; 798 bytes, 1024 unpacked
+TotalPlateGfx:
+        .incbin "assets/data/bank_83/838000.bin", $0000, $031e
+; a tilemap of 10x5 tiles and a palette for an older plate. nothing seems to use them
+UnusedPlateMap:
+        .incbin "assets/data/bank_83/838000.bin", $031e, $0064
+UnusedPlatePal:
+        .incbin "assets/data/bank_83/838000.bin", $0382, $0020
 ; graphics: bubble shape, 8-bit tiles, 4 pre-shifted images (0 = opaque)
 BallMask:
         .incbin "assets/data/bank_83/838000.bin", $03a2, $0600
@@ -44,6 +51,8 @@ EndingLauncherPal:
 ; palette
 BgPal7Round:
         .incbin "assets/gfx/83EB9E.pal"
+; graphics: Bub and Bob, 4-bit tiles, not compressed. only SoundMenu loads them
+MenuBubTiles:
         .incbin "assets/data/bank_83/838000.bin", $6bbe, $1000
 MenuBubPal:
         .incbin "assets/data/bank_83/838000.bin", $7bbe, $0020

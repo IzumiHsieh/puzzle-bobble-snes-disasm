@@ -12,7 +12,6 @@
 
 ; $888000-$88FFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_888000:
 BgTiles_888000:
         .incbin "assets/gfx/888000.lz"
         .incbin "assets/data/bank_88/888000.bin", $038b, $0240

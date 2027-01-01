@@ -23,7 +23,7 @@ FillRandomRowsFar:
 FillRandomRows:
         phb
 
-L_80D870:
+FillRandomRowsEntry2:
         phk
         plb
         longai

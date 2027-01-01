@@ -173,7 +173,7 @@ DrawRoundSign:
         pea     $0000
         lda     $ba
         pha
-        jsl     L_85BC3E
+        jsl     ToBcd
         pla
         sta     $ba
         plx
@@ -318,7 +318,7 @@ ShowTimeBonus:
         pha
         pea     $0000
         pha
-        jsl     L_85BC3E
+        jsl     ToBcd
         pla
         sta     $bc
         ply
@@ -333,7 +333,7 @@ ShowTimeBonus:
         lda     $bc
         jsr     DrawSignNumber
         pla
-        jsl     L_85BE46
+        jsl     GetTimeBonus
         lda     $b2
         pha
         lda     $b0

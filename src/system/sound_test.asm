@@ -21,7 +21,7 @@ SoundTestDump:
         sta     $051a
         jsr     DumpSoundRam
         jsl     SyncSoundToggle
-        jsl     L_85BA4A
+        jsl     ResetSound
         plp
         rtl
 

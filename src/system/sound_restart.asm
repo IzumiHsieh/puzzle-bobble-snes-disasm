@@ -51,7 +51,7 @@ ReloadSoundBank:
         and     #$0007
         tax
         lda     .loword(SoundBankBRounds),y
-        and     .loword(D_85FF0B),x
+        and     .loword(RoundBits),x
         and     #$00ff
         bne     @ifSoundBankBRoundsHasBits00FF
         lda     #.loword(SoundData3)
@@ -67,7 +67,7 @@ ReloadSoundBank:
 @join:
         jsl     UploadSoundData
         stz     $04f4
-        jsl     L_85BA4A
+        jsl     ResetSound
 @return:
         plb
         plp
@@ -77,7 +77,8 @@ ReloadSoundBank:
 
 ; $85FF0B-$85FFFF (245 bytes, trailing $ff padding is trimmed)
 
-D_85FF0B:
+; bit of a round in its byte of SoundBankBRounds
+RoundBits:
         .incbin "assets/data/bank_85/85ff0b.bin", $0000, $0008
 SoundBankBRounds:
         .incbin "assets/data/bank_85/85ff0b.bin", $0008

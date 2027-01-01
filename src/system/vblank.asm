@@ -52,7 +52,7 @@ VBlank_Update:
         lda     $03b4
 @wait:
         bne     @wait
-        jsl     L_858924
+        jsl     CountFrame
         jsl     RngNext                 ; RNG: once per video frame, paused or not
         jsr     ReadPads
         longai

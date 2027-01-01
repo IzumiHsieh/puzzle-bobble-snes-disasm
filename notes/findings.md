@@ -226,6 +226,26 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
   | Handicap 5 | 6 | 2 | 0 |
   | Against the computer | 6 | 3 | 5 down to 2, by opponent |
 
+## Points
+One board only, *checked* in Snes9x.
+- Popped at once (`AddPopScore`): 30 for 3, then double for each one more: 60, 120, 240, 480, 960
+  and 1920 for 9. From 10 on it is 380 for each bubble, so 10 give 3800.
+- Fallen (`AddFallScore`): 20 for 1, double for each one more, up to 1310720 for 17. More give
+  the same.
+- Time (`GetTimeBonus`):
+
+  | Seconds | Points |
+  |---|---|
+  | up to 10 | 30000 |
+  | up to 20 | 20000 |
+  | up to 30 | 12000 |
+  | up to 40 | 8000 |
+  | up to 60 | 5000 |
+  | up to 80 | 3000 |
+  | up to 100 | 2000 |
+  | up to 120 | 1000 |
+  | more | 500 |
+
 ## Special bonus
 - After round 100 (*checked*): 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3
   (`wDropSetting` 5, 4 and 2). Only 500000 if any round was lost on the way.
@@ -312,6 +332,8 @@ Code in `src/system/cpu_player.asm`.
   of an aim error of -3 or +1.
 - Calls the RNG up to 4 times per shot.
 - A two-ball lookahead (planner states 6 and 7) appears unused.
+- `CpuAddFalling` is not called either. It removes the group from a copy of the board and counts
+  what would fall. With it the computer would have known about falling balls.
 
 ### Two passes: enumerate angles, then score cells
 

@@ -539,7 +539,7 @@ State14_S14:
         ply
         lda     $b4
         cmp     #$0003
-        bcs     L_80A3C6
+        bcs     PopGroup
         lda     #$0005
 @setState:
         sta     wPlayerState,y
@@ -560,10 +560,10 @@ State03_Resolve:
         ply
         lda     $b4
         cmp     #$0003
-        bcc     L_80A3F3
+        bcc     NothingToPop
 
-L_80A3C6:
-        jsl     L_85BD10
+PopGroup:
+        jsl     AddPopScore
         lda     #$0006
         sta     $b6
         lda     #$0009
@@ -580,7 +580,7 @@ L_80A3C6:
         sta     wPlayerState,y
         rts
 
-L_80A3F3:
+NothingToPop:
         lda     #$0007
         sta     wPlayerState,y
         rts
@@ -597,17 +597,17 @@ State07_AfterShot:
         lda     wDemoMode
         dec     a
         bne     @notDemo
-        jmp     L_80A49D
+        jmp     EndCeilingDrop
 @notDemo:
         lda     wBossFlag
         beq     @notBoss
-        jmp     L_80A49D
+        jmp     EndCeilingDrop
 @notBoss:
         lda     wDropCountdown,y
         dec     a
         sta     wDropCountdown,y
         beq     @dropCeiling
-        jmp     L_80A49D
+        jmp     EndCeilingDrop
 @dropCeiling:
         lda     #$000a
         sta     $b6
@@ -623,7 +623,7 @@ State07_AfterShot:
         lda     wSurvival               ; survival and 2P: add a new top row
         bne     @addTopRow
         lda     wTwoBoards
-        beq     L_80A49D
+        beq     EndCeilingDrop
 @addTopRow:
         lda     wRowParity,y
         beq     @haveParity
@@ -670,15 +670,15 @@ State08_NewTopRow:
         dec     a
         dec     a
         sta     wBallsToDrop,y
-        bpl     L_80A4A9
+        bpl     CeilingDropReturn
 
-L_80A49D:
+EndCeilingDrop:
         lda     #$0000
         sta     wBallsToDrop,y
         lda     #$0009
         sta     wPlayerState,y
 
-L_80A4A9:
+CeilingDropReturn:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -788,16 +788,16 @@ State10_Attack:
 @haveCount:
         ply
         lsr     a
-        beq     L_80A5A3
-        bra     L_80A561
+        beq     EndAttackDrop
+        bra     StartAttackDrop
 
-L_80A555:
+StartBossDrop:
         lda     #$0000                  ; boss drop: 4 balls
         sta     $0896,y
         lda     #$0004
         sta     wBossFlag
 
-L_80A561:
+StartAttackDrop:
         sta     wBallsToDrop,y
         lda     #$0000
         sta     $089a,y
@@ -826,12 +826,12 @@ State11_AttackDrop:
 @checkFalling:
         jsr     UpdateRisingBalls
         lda     $b8
-        beq     L_80A5A3
+        beq     EndAttackDrop
         lda     #$000b
         sta     wPlayerState,y
         rts
 
-L_80A5A3:
+EndAttackDrop:
         lda     wBossFlag
         beq     State12_NextBall
         bmi     State12_NextBall
@@ -876,7 +876,7 @@ State12_NextBall:
         lda     wSurvival
         bne     SurvivalRefillCheck
 
-L_80A604:
+SurvivalRefillReturn:
         rts
 
 ; ------------------------------------------------------------------------------
@@ -887,7 +887,7 @@ L_80A604:
 SurvivalRefillCheck:
         lda     wBallCount,y
         dec     a
-        bne     L_80A604
+        bne     SurvivalRefillReturn
         phx
         phy
         jsl     ShowSurvivalBonus
@@ -1017,7 +1017,7 @@ State16_BossCheck:
 @bossAttack:
         stz     wBossAttack
         stz     wBossShots
-        jmp     L_80A555
+        jmp     StartBossDrop
 @toIdle:
         lda     #$0000
         sta     wPlayerState,y
@@ -1186,7 +1186,7 @@ State06_DropFloating:
         bra     @scanLoop
 @scanDone:
         lda     $0896,y
-        jsl     L_85BDBC                ; all scanned: award fall bonus
+        jsl     AddFallScore                ; all scanned: award fall bonus
         lda     #$0007
         sta     wPlayerState,y
         rts

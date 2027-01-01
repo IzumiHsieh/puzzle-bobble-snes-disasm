@@ -16,7 +16,7 @@ new seed into a colour:
     mix    = (byteswap(seed >> 1) ^ seed) >> 2
     colour = 8 - (mix % 8)                    ; 1..8
 
-Cell Y is written to board byte offset (Y//15)*0x20 + (Y%15)*2 (table D_80DA83),
+Cell Y is written to board byte offset (Y//15)*0x20 + (Y%15)*2 (table LevelCellOffset),
 and the cells are rolled Y = 37, 36, ... 0, so the RNG is consumed in that order.
 
 --seed is wRngSeed ($7E:0332) as read at round init, just before the board is
@@ -30,7 +30,7 @@ NCOLS = 15                                               # board columns per 16-
 
 
 def cell_offset(y):
-    """Board byte offset for fill cell index Y (table D_80DA83 / random_rows.asm)."""
+    """Board byte offset for fill cell index Y (table LevelCellOffset / random_rows.asm)."""
     return (y // NCOLS) * 0x20 + (y % NCOLS) * 2
 
 

@@ -12,7 +12,6 @@
 
 ; $828000-$82FFFF (32768 bytes, trailing $ff padding is trimmed)
 
-D_828000:
 BgTiles_828000:
         .incbin "assets/gfx/828000.lz"
 BgMap_828495:

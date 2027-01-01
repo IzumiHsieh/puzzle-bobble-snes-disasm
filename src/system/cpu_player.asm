@@ -960,10 +960,56 @@ CpuScoreCell:
 
 ; ------------------------------------------------------------------------------
 
-; $85FBCB-$85FE92 (712 bytes)
+; [ CpuAddFalling ]  $85FBCB
+; leftover, not called by anything. adds to A the number of bubbles that would fall: removes the
+; group that is marked in wBoardVisited, looks for floating bubbles, and puts the board back. with
+; it the computer would have known about them, but CpuScoreCells only counts the group
 
-D_85FBCB:
-        .incbin "assets/data/bank_85/85fbcb.bin", $0000, $0041
+CpuAddFalling:
+.a16
+.i16
+        pha
+        jsr     CpuSaveBoard
+        lda     wPlayer
+        lsr     a
+        xba
+        tax
+        ldy     #$0080
+@removeLoop:
+        lda     f:wBoardVisited,x
+        beq     @nextCell
+        lda     #$0000
+        sta     f:wBoard,x
+@nextCell:
+        inx
+        inx
+        dey
+        bne     @removeLoop
+        jsl     FindFloating
+        lda     wPlayer
+        lsr     a
+        xba
+        tax
+        ldy     #$0080
+@countLoop:
+        lda     f:wBoardVisited,x
+        beq     @nextCell2
+        lda     $01,s
+        inc     a
+        sta     $01,s
+@nextCell2:
+        inx
+        inx
+        dey
+        bne     @countLoop
+        jsr     CpuRestoreBoard
+        pla
+        rts
+
+; ------------------------------------------------------------------------------
+
+; $85FC0C-$85FE92 (647 bytes)
+
 ; cells to prefer, rows 9-10 first; $ff ends the list
 CpuPriorityRow8:
         .incbin "assets/data/bank_85/85fbcb.bin", $0041, $0054

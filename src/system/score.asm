@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BA4A ]  $85BA4A
+; [ ResetSound ]  $85BA4A
+; brings slots 0-3 to full volume at once (commands $f0-$f3) and stops slot 0. what command $f4
+; does is not known
 
-L_85BA4A:
+ResetSound:
         php
         phb
         phk
@@ -273,9 +275,10 @@ AddScore:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BC3E ]  $85BC3E
+; [ ToBcd ]  $85BC3E
+; turns the 32-bit number on the stack (pushed high word first) into BCD, in place
 
-L_85BC3E:
+ToBcd:
         phy
         php
         phb
@@ -289,26 +292,26 @@ L_85BC3E:
 @loop:
         sec
         lda     $0c,s
-        sbc     .loword(D_85BC9C),y
+        sbc     .loword(BcdTbl+4),y
         sta     $0c,s
         lda     $0e,s
-        sbc     .loword(D_85BC9E),y
+        sbc     .loword(BcdTbl+6),y
         sta     $0e,s
         bcc     @ifTmp0ECarryClear
         clc
         lda     $01,s
-        adc     .loword(D_85BC98),y
+        adc     .loword(BcdTbl),y
         sta     $01,s
         lda     $03,s
-        adc     .loword(D_85BC9A),y
+        adc     .loword(BcdTbl+2),y
         sta     $03,s
         bra     @loop
 @ifTmp0ECarryClear:
         lda     $0c,s
-        adc     .loword(D_85BC9C),y
+        adc     .loword(BcdTbl+4),y
         sta     $0c,s
         lda     $0e,s
-        adc     .loword(D_85BC9E),y
+        adc     .loword(BcdTbl+6),y
         sta     $0e,s
         tya
         sec
@@ -333,20 +336,20 @@ L_85BC3E:
 
 ; $85BC98-$85BD0F (120 bytes)
 
-D_85BC98:
+; 5, 10, 50, 100 ... 50000000: in BCD, then the number itself
+BcdTbl:
         .incbin "assets/data/bank_85/85bc98.bin", $0000, $0002
-D_85BC9A:
         .incbin "assets/data/bank_85/85bc98.bin", $0002, $0002
-D_85BC9C:
         .incbin "assets/data/bank_85/85bc98.bin", $0004, $0002
-D_85BC9E:
         .incbin "assets/data/bank_85/85bc98.bin", $0006
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BD10 ]  $85BD10
+; [ AddPopScore ]  $85BD10
+; points for A bubbles popped at once: 30 for 3, double for each one more up to 9, and from 10
+; on 380 for each bubble. one board only, like all points
 
-L_85BD10:
+AddPopScore:
         phx
         phy
         php
@@ -435,9 +438,10 @@ PopScoreTbl:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BDBC ]  $85BDBC
+; [ AddFallScore ]  $85BDBC
+; points for A bubbles that fell: 20 for 1, double for each one more up to 17 (1310720)
 
-L_85BDBC:
+AddFallScore:
         phx
         phy
         php
@@ -457,7 +461,7 @@ L_85BDBC:
         tax
         sed
         clc
-        lda     .loword(D_85BE00),x
+        lda     .loword(FallScoreTbl+2),x
         adc     wScoreLo,y
         sta     wScoreLo,y
         lda     .loword(FallScoreTbl),x
@@ -481,14 +485,14 @@ L_85BDBC:
 
 FallScoreTbl:
         .incbin "assets/data/bank_85/85bdfe.bin", $0000, $0002
-D_85BE00:
         .incbin "assets/data/bank_85/85bdfe.bin", $0002
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BE46 ]  $85BE46
+; [ GetTimeBonus ]  $85BE46
+; bonus for a round of A seconds, in $b0 and $b2 (BCD)
 
-L_85BE46:
+GetTimeBonus:
         phy
         php
         phb
@@ -510,9 +514,9 @@ L_85BE46:
         cpy     #$0030
         bne     @loop
 @skipIfACarryClear:
-        lda     .loword(D_85BE73),y
+        lda     .loword(TimeBonusTbl),y
         sta     $b2
-        lda     .loword(D_85BE75),y
+        lda     .loword(TimeBonusTbl+2),y
         sta     $b0
         plb
         plp
@@ -523,9 +527,10 @@ L_85BE46:
 
 ; $85BE73-$85BEE8 (118 bytes)
 
-D_85BE73:
+; high and low word (BCD): 30000 up to 10 seconds, 20000 up to 20, 12000, 8000, 5000, 5000,
+; 3000, 3000, 2000, 2000, 1000, 1000 up to 120, and 500
+TimeBonusTbl:
         .incbin "assets/data/bank_85/85be73.bin", $0000, $0002
-D_85BE75:
         .incbin "assets/data/bank_85/85be73.bin", $0002, $0032
 ; per opponent: compressed art, palette
 CharArtTbl:

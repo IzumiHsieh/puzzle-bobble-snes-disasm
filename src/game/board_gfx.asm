@@ -322,7 +322,7 @@ SendCell:
         longi
         lda     #$80
         sta     hVMAIN
-        jmp     L_8086E6
+        jmp     SendCellPictures
 
 ; ------------------------------------------------------------------------------
 
@@ -398,7 +398,7 @@ PlayfieldVBlank:
         sta     hDMAP0
         sta     hMDMAEN
 
-L_8086E6:
+SendCellPictures:
         lda     wCellsToSend
         bne     @ifVar081aNonZero
         plp

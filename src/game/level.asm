@@ -19,11 +19,11 @@ LoadLevel:
         shorta
         lda     wTwoBoards
         beq     @notTwoBoards
-        jmp     L_80D870
+        jmp     FillRandomRowsEntry2
 @notTwoBoards:
         lda     wSurvival
         beq     @fixedLevel
-        jmp     L_80D870
+        jmp     FillRandomRowsEntry2
 @fixedLevel:
         lda     #$81
         pha

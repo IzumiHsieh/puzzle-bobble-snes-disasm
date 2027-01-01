@@ -10,9 +10,9 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85DF95 ]  $85DF95
+; [ DrawAimGuideAlt ]  $85DF95
 
-L_85DF95:
+DrawAimGuideAlt:
         php
         phb
         phk
@@ -23,10 +23,10 @@ L_85DF95:
         sta     $b0
         lda     wShotTime,y
         sta     $c0
-        lda     $081c
+        lda     wAimGuideStep
         sta     $b2
         inc     a
-        sta     $081c
+        sta     wAimGuideStep
         lda     $b0
         and     #$007f
         asl     a
@@ -363,25 +363,26 @@ DrawBoardSpritesAlt:
         lda     wTwoBoards
         beq     @skipIfTwoBoardsZero
         stz     wPlayer
-        jsr     L_85E240
+        jsr     DrawBottomRowsAlt
         lda     #$0002
         sta     wPlayer
 @skipIfTwoBoardsZero:
-        jsr     L_85E240
+        jsr     DrawBottomRowsAlt
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E240 ]  $85E240
+; [ DrawBottomRowsAlt ]  $85E240
+; draws rows 11 to 13 of the board as sprites
 
-L_85E240:
+DrawBottomRowsAlt:
         lda     wTwoBoards
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_85E2EF),y
+        lda     .loword(BottomRowPositions),y
         sta     $b0
         ldy     wPlayer
         lda     wShakeOffset,y
@@ -423,18 +424,19 @@ L_85E240:
 @join:
         pla
         sta     $b0
-        jsr     L_85E2A6
+        jsr     DrawBottomRowAlt
         pla
         sta     $b0
-        jsr     L_85E2A6
+        jsr     DrawBottomRowAlt
         pla
         sta     $b0
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E2A6 ]  $85E2A6
+; [ DrawBottomRowAlt ]  $85E2A6
+; 8 cells from offset $c4 of wBoard, at $b0
 
-L_85E2A6:
+DrawBottomRowAlt:
         lda     #$0008
         sta     $b2
 @countLoop:

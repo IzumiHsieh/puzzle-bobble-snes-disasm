@@ -363,7 +363,7 @@ DrawLandingFlash:
         sta     $b2
         lda     .loword(FlashHiBits),y
         sta     $b4
-        bra     L_80FE3B
+        bra     StoreEffectSprite
 
 ; ------------------------------------------------------------------------------
 
@@ -402,7 +402,7 @@ DrawGlint:
         sta     $b2
         lda     #$0080
         sta     $b4
-        bra     L_80FE3B
+        bra     StoreEffectSprite
 
 ; ------------------------------------------------------------------------------
 
@@ -415,7 +415,7 @@ DrawNoEffect:
         stz     $b2
         stz     $b4
 
-L_80FE3B:
+StoreEffectSprite:
         ldy     $c0
         lda     $b0
         sta     wOamBuf,y
