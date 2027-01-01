@@ -262,7 +262,7 @@ GlintUpdate:
         ora     $b0
         sta     $b4
         sta     wGlintCell,y            ; save spot
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         jsr     L_80FBED
         sta     $09dc,y
         lda     #$0000

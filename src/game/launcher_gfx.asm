@@ -12,27 +12,28 @@
 
 ; $80ABC9-$80ABDC (20 bytes)
 
-D_80ABC9:
+; offset in wOamBuf and position on the screen, each: one board (player 1, 2), two boards.
+; then the tile attributes of player 1 and 2
+ArrowOamOffsets:
         .incbin "assets/data/bank_80/80abc9.bin", $0000, $0008
-D_80ABD1:
+ArrowScreenPos:
         .incbin "assets/data/bank_80/80abc9.bin", $0008, $0008
-D_80ABD9:
+ArrowAttr:
         .incbin "assets/data/bank_80/80abc9.bin", $0010
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80ABDD ]  $80ABDD
+; [ DrawArrow ]  $80ABDD
 
 ; aim arrow: picks the frame for wAimAngle and builds its sprites
 DrawArrow:
-L_80ABDD:
         php
         phb
         phk
         plb
         longai
         ldy     wPlayer
-        lda     .loword(D_80ABD9),y
+        lda     .loword(ArrowAttr),y
         sta     $b4
         lda     wAimAngle,y
         eor     #$007f
@@ -53,29 +54,29 @@ L_80ABDD:
         sec
         sbc     $b0
         tax
-        lda     .loword(D_80AC5A),y
+        lda     .loword(ArrowOffsetTbl),y
         clc
         adc     #$92c2
         ldy     wPlayer
-        sta     $08c2,y
+        sta     wArrowTiles,y
         lda     #$0083
-        sta     $08c6,y
+        sta     wArrowTilesBank,y
         lda     wTwoBoards
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80ABD1),y
+        lda     .loword(ArrowScreenPos),y
         sta     $b0
         lda     wTwoBoards
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80ABC9),y
+        lda     .loword(ArrowOamOffsets),y
         tay
         lda     #$000b
         sta     $b6
 @countLoop:
-        lda     .loword(D_80AD5A),x
+        lda     .loword(ArrowPosTbl),x
         clc
         adc     $b0
         sta     wOamBuf,y
@@ -101,9 +102,7 @@ L_80ABDD:
 
 ; per angle: offset of the arrow frame in ArrowTiles
 ArrowOffsetTbl:
-D_80AC5A:
         .incbin "assets/data/bank_80/80ac5a.bin", $0000, $0100
 ; per angle: screen position of the 11 arrow sprites
 ArrowPosTbl:
-D_80AD5A:
         .incbin "assets/data/bank_80/80ac5a.bin", $0100

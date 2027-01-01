@@ -10,11 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80CEC0 ]  $80CEC0
+; [ DrawWheel ]  $80CEC0
 
 ; launcher wheel: copies the tilemap frame for the current angle
 DrawWheel:
-L_80CEC0:
         php
         phb
         shorta
@@ -41,7 +40,7 @@ L_80CEC0:
         pha
         lsr     a
         and     #$0007
-        sta     $08fa,y
+        sta     wWheelStep,y
         pla
         sta     $b2
         asl     a
@@ -63,46 +62,46 @@ L_80CEC0:
         ldx     #$00d8
 @join2:
         clc
-        lda     .loword(D_839002),y
+        lda     .loword(WheelMaps),y
         adc     #$0c03
         sta     $7fb804,x
-        lda     .loword(D_839004),y
+        lda     .loword(WheelMaps+2),y
         adc     #$0c03
         sta     $7fb842,x
-        lda     .loword(D_839006),y
+        lda     .loword(WheelMaps+4),y
         adc     #$0c03
         sta     $7fb844,x
-        lda     .loword(D_839008),y
+        lda     .loword(WheelMaps+6),y
         adc     #$0c03
         sta     $7fb880,x
-        lda     .loword(D_83900A),y
+        lda     .loword(WheelMaps+8),y
         adc     #$0c03
         sta     $7fb882,x
-        lda     .loword(D_83900C),y
+        lda     .loword(WheelMaps+10),y
         adc     #$0c03
         sta     $7fb884,x
-        lda     .loword(D_83900E),y
+        lda     .loword(WheelMaps+12),y
         adc     #$0c03
         sta     $7fb80a,x
-        lda     .loword(D_839010),y
+        lda     .loword(WheelMaps+14),y
         adc     #$0c03
         sta     $7fb80c,x
-        lda     .loword(D_839012),y
+        lda     .loword(WheelMaps+16),y
         adc     #$0c03
         sta     $7fb84a,x
-        lda     .loword(D_839014),y
+        lda     .loword(WheelMaps+18),y
         adc     #$0c03
         sta     $7fb84c,x
-        lda     .loword(D_839016),y
+        lda     .loword(WheelMaps+20),y
         adc     #$0c03
         sta     $7fb84e,x
-        lda     .loword(D_839018),y
+        lda     .loword(WheelMaps+22),y
         adc     #$0c03
         sta     $7fb88a,x
-        lda     .loword(D_83901A),y
+        lda     .loword(WheelMaps+24),y
         adc     #$0c03
         sta     $7fb88c,x
-        lda     .loword(D_83901C),y
+        lda     .loword(WheelMaps+26),y
         adc     #$0c03
         sta     $7fb88e,x
         plb
@@ -111,46 +110,46 @@ L_80CEC0:
 @ifPlayerNonZero:
         ldx     #$00e8
         clc
-        lda     .loword(D_839002),y
+        lda     .loword(WheelMaps),y
         adc     #$4c03
         sta     $7fb80a,x
-        lda     .loword(D_839004),y
+        lda     .loword(WheelMaps+2),y
         adc     #$4c03
         sta     $7fb84c,x
-        lda     .loword(D_839006),y
+        lda     .loword(WheelMaps+4),y
         adc     #$4c03
         sta     $7fb84a,x
-        lda     .loword(D_839008),y
+        lda     .loword(WheelMaps+6),y
         adc     #$4c03
         sta     $7fb88e,x
-        lda     .loword(D_83900A),y
+        lda     .loword(WheelMaps+8),y
         adc     #$4c03
         sta     $7fb88c,x
-        lda     .loword(D_83900C),y
+        lda     .loword(WheelMaps+10),y
         adc     #$4c03
         sta     $7fb88a,x
-        lda     .loword(D_83900E),y
+        lda     .loword(WheelMaps+12),y
         adc     #$4c03
         sta     $7fb804,x
-        lda     .loword(D_839010),y
+        lda     .loword(WheelMaps+14),y
         adc     #$4c03
         sta     $7fb802,x
-        lda     .loword(D_839012),y
+        lda     .loword(WheelMaps+16),y
         adc     #$4c03
         sta     $7fb844,x
-        lda     .loword(D_839014),y
+        lda     .loword(WheelMaps+18),y
         adc     #$4c03
         sta     $7fb842,x
-        lda     .loword(D_839016),y
+        lda     .loword(WheelMaps+20),y
         adc     #$4c03
         sta     $7fb840,x
-        lda     .loword(D_839018),y
+        lda     .loword(WheelMaps+22),y
         adc     #$4c03
         sta     $7fb884,x
-        lda     .loword(D_83901A),y
+        lda     .loword(WheelMaps+24),y
         adc     #$4c03
         sta     $7fb882,x
-        lda     .loword(D_83901C),y
+        lda     .loword(WheelMaps+26),y
         adc     #$4c03
         sta     $7fb880,x
 

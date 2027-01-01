@@ -10,17 +10,19 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80840B ]  $80840B
+; [ InitBoardMap ]  $80840B
+; builds the tilemap that shows the pictures of the boards, in VRAM and in its buffer.
+; a picture has 12x24 tiles, numbered from top to bottom
 
-L_80840B:
+InitBoardMap:
         php
         longai
         lda     wTwoBoards
         bne     @ifTwoBoardsNonZero
-        jsr     L_808425
+        jsr     InitBoardMap1
         bra     @return
 @ifTwoBoardsNonZero:
-        jsr     L_808446
+        jsr     InitBoardMap2
 @return:
         plp
         rtl
@@ -29,14 +31,15 @@ L_80840B:
 
 ; $80841D-$808424 (8 bytes)
 
-D_80841D:
+; first tile of the picture: one board (player 1, 2), two boards
+BoardFirstTile:
         .incbin "assets/data/bank_80/80841d.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808425 ]  $808425
+; [ InitBoardMap1 ]  $808425
 
-L_808425:
+InitBoardMap1:
         php
         phb
         phk
@@ -50,17 +53,17 @@ L_808425:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_80841D),y
-        jsr     L_808465
+        lda     .loword(BoardFirstTile),y
+        jsr     WriteBoardMap
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808446 ]  $808446
+; [ InitBoardMap2 ]  $808446
 
-L_808446:
+InitBoardMap2:
         php
         phb
         phk
@@ -71,18 +74,19 @@ L_808446:
         longai
         lda     #$0080
         ldx     #$0082
-        jsr     L_808465
+        jsr     WriteBoardMap
         ldx     #$0092
-        jsr     L_808465
+        jsr     WriteBoardMap
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808465 ]  $808465
+; [ WriteBoardMap ]  $808465
+; one picture: first tile A, column X
 
-L_808465:
+WriteBoardMap:
         phx
         sta     $b0
         txa
@@ -205,30 +209,31 @@ L_808465:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80855F ]  $80855F
+; [ ResetBoardScrollFar ]  $80855F
 
-L_80855F:
-        jsr     L_808563
+ResetBoardScrollFar:
+        jsr     ResetBoardScroll
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808563 ]  $808563
+; [ ResetBoardScroll ]  $808563
+; board pictures at the top, no shaking
 
-L_808563:
+ResetBoardScroll:
         php
         longai
-        stz     $08ca
-        stz     $08cc
+        stz     wBoardScroll
+        stz     wBoardScroll+2
         stz     wShakeOffset
-        stz     $08a8
+        stz     wShakeOffset+2
         stz     wShakeCounter
-        stz     $08ac
+        stz     wShakeCounter+2
         lda     #$a0ff
         ldx     #$003e
 @countLoop:
-        sta     $7fd0c0,x
-        sta     $7fd1c0,x
+        sta     wBoardOffsets,x
+        sta     wBoardOffsetsOut,x
         dex
         dex
         bpl     @countLoop
@@ -237,17 +242,18 @@ L_808563:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80858C ]  $80858C
+; [ ClearBoardPicturesFar ]  $80858C
 
-L_80858C:
-        jsr     L_808590
+ClearBoardPicturesFar:
+        jsr     ClearBoardPictures
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808590 ]  $808590
+; [ ClearBoardPictures ]  $808590
+; clears VRAM and the pictures of the boards at $7f:0000
 
-L_808590:
+ClearBoardPictures:
         php
         phb
         phk
@@ -300,16 +306,17 @@ L_808590:
         ldy     #$0002
         lda     #$a7fd
         mvn     #$7f,#$7f
-        stz     $081a
+        stz     wCellsToSend
         plb
         plp
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808622 ]  $808622
+; [ SendCell ]  $808622
+; sends the cell that RedrawCell has drawn to VRAM now. only with the screen off
 
-L_808622:
+SendCell:
         php
         shorta
         longi
@@ -319,9 +326,11 @@ L_808622:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80862F ]  $80862F
+; [ PlayfieldVBlank ]  $80862F
+; in vblank: sends the floor of the box with the wheel, the arrow tiles of both players, the scroll offsets
+; of the columns and the cells drawn in this frame
 
-L_80862F:
+PlayfieldVBlank:
         php
         longai
         lda     wBgAnimStep
@@ -346,12 +355,12 @@ L_80862F:
         longa
         lda     #$0160
         sta     hDASL0
-        lda     $08c2
+        lda     wArrowTiles
         sta     hA1TL0
         lda     #$6000
         sta     hVMADDL
         shorta
-        lda     $08c6
+        lda     wArrowTilesBank
         sta     hA1B0
         lda     #$18
         sta     hBBAD0
@@ -361,12 +370,12 @@ L_80862F:
         longa
         lda     #$0160
         sta     hDASL0
-        lda     $08c4
+        lda     wArrowTiles+2
         sta     hA1TL0
         lda     #$60b0
         sta     hVMADDL
         shorta
-        lda     $08c8
+        lda     wArrowTilesBank+2
         sta     hA1B0
         lda     #$18
         sta     hBBAD0
@@ -376,7 +385,7 @@ L_80862F:
         longa
         lda     #$0040
         sta     hDASL0
-        lda     #$d1c0
+        lda     #.loword(wBoardOffsetsOut)
         sta     hA1TL0
         lda     #$0020
         sta     hVMADDL
@@ -390,32 +399,34 @@ L_80862F:
         sta     hMDMAEN
 
 L_8086E6:
-        lda     $081a
+        lda     wCellsToSend
         bne     @ifVar081aNonZero
         plp
         rtl
 @ifVar081aNonZero:
-        lda     $081a
+        lda     wCellsToSend
         and     #$01
         beq     @skipIfVar081aNoBits01
         ldx     #$0000
-        jsr     L_80870C
+        jsr     CopyCellTiles
 @skipIfVar081aNoBits01:
-        lda     $081a
+        lda     wCellsToSend
         and     #$02
         beq     @skipIfVar081aNoBits02
         ldx     #$0012
-        jsr     L_80870C
+        jsr     CopyCellTiles
 @skipIfVar081aNoBits02:
-        stz     $081a
+        stz     wCellsToSend
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80870C ]  $80870C
+; [ CopyCellTiles ]  $80870C
+; sends the 3x3 tiles of a cell. it pushes its own address 8 times, so that the rts runs
+; the rest of it again for each tile
 
-L_80870C:
+CopyCellTiles:
         ldy     #$8716
         phy
         phy
@@ -428,9 +439,9 @@ L_80870C:
         longa
         lda     #$0040
         sta     hDASL0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     hA1TL0
-        lda     $7fd040,x
+        lda     wCellTileVram,x
         sta     hVMADDL
         shorta
         lda     #$7f
@@ -459,7 +470,7 @@ RedrawCell:
         ldy     wPlayer
         lda     $b2
         sec
-        sbc     $08ca,y
+        sbc     wBoardScroll,y
         sta     $b2
         ldy     #$0001
         lda     $b6
@@ -471,17 +482,19 @@ RedrawCell:
         iny
 @skipIfTmpB6Zero:
         tya
-        tsb     $081a
-        jsr     L_808779
+        tsb     wCellsToSend
+        jsr     SetCellTiles
         jsr     BlitBall
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808779 ]  $808779
+; [ SetCellTiles ]  $808779
+; works out the addresses of the 3x3 tiles that a cell touches, for BlitBall and
+; CopyCellTiles. each part runs on into the next: 3 columns of 3 tiles
 
-L_808779:
+SetCellTiles:
         ldx     $b6
         beq     @skipIfTmpB6Zero
         ldx     #$0012
@@ -490,12 +503,12 @@ L_808779:
         sta     $bc
         lda     $b0
         sta     $b8
-        jsr     L_80879F
+        jsr     SetCellTileColumn
         lda     #$0008
         clc
         adc     $b8
         sta     $b8
-        jsr     L_80879F
+        jsr     SetCellTileColumn
         lda     #$0008
         clc
         adc     $b8
@@ -503,17 +516,17 @@ L_808779:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80879F ]  $80879F
+; [ SetCellTileColumn ]  $80879F
 
-L_80879F:
+SetCellTileColumn:
         lda     $b2
         sta     $ba
-        jsr     L_8087B9
+        jsr     SetCellTile
         lda     #$0008
         clc
         adc     $ba
         sta     $ba
-        jsr     L_8087B9
+        jsr     SetCellTile
         lda     #$0008
         clc
         adc     $ba
@@ -521,9 +534,10 @@ L_80879F:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8087B9 ]  $8087B9
+; [ SetCellTile ]  $8087B9
+; one tile: where it is in the picture, in VRAM and in the copy buffer
 
-L_8087B9:
+SetCellTile:
         phx
         lda     $b8
         cmp     #$00c0
@@ -572,11 +586,11 @@ L_8087B9:
         sta     $c8
         plx
         lda     $c0
-        sta     $7fd000,x
+        sta     wCellTilePicture,x
         lda     $c4
-        sta     $7fd040,x
+        sta     wCellTileVram,x
         lda     $c8
-        sta     $7fd080,x
+        sta     wCellTileCopy,x
         inx
         inx
         lda     $bc
@@ -592,7 +606,7 @@ L_8087B9:
 ; Draws one bubble into the 256-color playfield buffer in bank $7f. Picks a
 ; sub-tile phase (0-3) from (b2 & 6) and dispatches to BallPhaseTbl; the phase
 ; shifts the mask ($c8) and source ($cc) pointers into the ball graphic
-; (D_8383A2) by 0/-4/-8/-12 bytes. $b4 sign selects the graphic set, $b6 the
+; (BallMask) by 0/-4/-8/-12 bytes. $b4 sign selects the graphic set, $b6 the
 ; tile-list offset ($7fd000,x). Each phase blits via its own unrolled loop
 ; (BallPhase0Blit..3Blit), writing AND-mask then OR-source into two buffers.
 BlitBall:
@@ -639,11 +653,11 @@ BlitBall:
         adc     f:$00081e
         sta     $cc
         tya
-        adc     #.loword(D_8383A2)
+        adc     #.loword(BallMask)
         sta     $c8
         pla
         pla
-        lda     #^D_8383A2
+        lda     #^BallMask
         sta     $ca
         lda     f:$000820
         sta     $ce

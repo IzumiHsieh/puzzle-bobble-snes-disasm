@@ -483,7 +483,7 @@ Effect_ApplyCell:
         phy
         ldy     wPlayer
         sta     $b4
-        jsl     L_80A856
+        jsl     GetCellPositionFar
         ply
         lda     $b0
         sta     $0a2c

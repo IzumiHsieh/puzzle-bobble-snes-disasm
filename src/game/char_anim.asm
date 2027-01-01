@@ -175,7 +175,7 @@ CharacterDraw:
         sta     $b2
         lda     $0930,y
         beq     @ifVar0930Zero
-        lda     $08fa,y
+        lda     wWheelStep,y
         clc
         adc     #$0005
         bra     @join

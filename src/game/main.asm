@@ -11,16 +11,17 @@
 ; ------------------------------------------------------------------------------
 
 ; [ GameTask ]  $808000
-; the one task that Init starts. it goes on with L_808004
+; the one task that Init starts. it goes on with AttractStart
 
 GameTask:
         jsl     CheckCopier
 
 ; ------------------------------------------------------------------------------
 
-; [ L_808004 ]  $808004
+; [ AttractStart ]  $808004
+; shows the logo and starts the attract loop. the game comes back here after a game over
 
-L_808004:
+AttractStart:
         longai
         lda     #$0001
         stz     $036e
@@ -180,7 +181,7 @@ AttractLoop:
         jsl     RankingScreen
         lda     $b0
         bne     @backToTitle
-        jmp     L_808004
+        jmp     AttractStart
 @backToTitle:
         lda     #$0000
         sta     $b6
@@ -239,7 +240,7 @@ ModeDispatch:
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
-        jmp     L_808004
+        jmp     AttractStart
 @ifTmpB2NonZero:
         lda     #$0002
         stz     wSendBg3Map
@@ -247,7 +248,7 @@ ModeDispatch:
         sta     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
-        jmp     L_808004
+        jmp     AttractStart
 @ifTmpB0NonZero:
         dec     $b0
         bne     @ifTmpB0NonZero2
@@ -263,7 +264,7 @@ ModeDispatch:
         stz     wTotalWins
         stz     wTotalWins+2
         jsl     L_80B85A
-        jmp     L_808004
+        jmp     AttractStart
 @ifTmpB0NonZero2:
         dec     $b0
         bne     @ifTmpB0NonZero3
@@ -278,7 +279,7 @@ ModeDispatch:
         stz     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
-        jmp     L_808004
+        jmp     AttractStart
 @ifTmpB2NonZero2:
         lda     #$0002
         stz     wSendBg3Map
@@ -286,6 +287,6 @@ ModeDispatch:
         sta     wPlayer
         stz     wTwoBoards
         jsl     L_80B85A
-        jmp     L_808004
+        jmp     AttractStart
 @ifTmpB0NonZero3:
         jmp     AttractLoop

@@ -210,11 +210,11 @@ L_80B9E3:
         longai
         phk
         plb
-        jsl     L_80858C
+        jsl     ClearBoardPicturesFar
         jsl     L_80D29A
-        jsl     L_80855F
-        jsl     L_80C99F
-        jsl     L_80840B
+        jsl     ResetBoardScrollFar
+        jsl     LoadRoundBackground
+        jsl     InitBoardMap
         jsl     L_80DCEA
         jsl     L_80E058
         jsl     L_80FBAC
@@ -222,9 +222,9 @@ L_80B9E3:
         jsl     L_80EAA9
         jsl     L_85E2F9
         jsl     L_85E8CC
-        jsr     L_80C0A3
+        jsr     LoadRoundSprites
         longai
-        stz     $081a
+        stz     wCellsToSend
         lda     #$00c0
         sta     wTurnSpeed
         sta     $0848
@@ -242,7 +242,7 @@ L_80B9E3:
         stz     $081c
         stz     wWildBallPending
         stz     wBossFlag
-        jsl     L_809CEC
+        jsl     ClearBoards
         ldy     wTwoBoards
         bne     @randomBoard
         ldy     wPlayer
@@ -256,7 +256,7 @@ L_80B9E3:
         jsl     LoadLevel
         bra     @initRound
 @randomBoard:
-        jsl     L_80D86E
+        jsl     FillRandomRowsFar
         jsl     L_85F4CC
         jsl     L_85F587
 @initRound:
@@ -271,7 +271,7 @@ L_80B9E3:
                                         ; two-player demo, see NextDemoCell)
 @fadeIn:
         shorta
-        jsl     L_809AC5
+        jsl     SetupPlayfieldHdmaFar
         lda     #$01
         sta     $036e
         jsl     WaitFrame
@@ -295,7 +295,7 @@ L_80B9E3:
         ora     wCpuLevel+2
         bne     @enterRound
 @playMusic:
-        lda     .loword(D_80C539),y
+        lda     .loword(RoundMusic),y
         sta     $b6
         stz     $b4
         stz     $b0
@@ -815,9 +815,9 @@ L_80BDE5:
 @runState:
         sta     $b0
         jsl     L_80EA75
-        jsl     L_80ABDD
+        jsl     DrawArrow
         jsl     PredictShot
-        jsl     L_80CEC0
+        jsl     DrawWheel
         jsl     PlayerStateDispatch
         jsl     DrawHeldBalls
         lda     wStartCountdown
@@ -828,9 +828,9 @@ L_80BDE5:
         jsl     L_80EDD8
         bra     @draw
 @warning:
-        jsl     L_80D243
+        jsl     UpdateCeilingShake
 @draw:
-        jsl     L_8083C1
+        jsl     UpdateBoardOffsets
         jsl     CharacterAnimScripts
         jsl     CharacterDraw
         jsl     L_80EAE2

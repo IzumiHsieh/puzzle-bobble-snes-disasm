@@ -92,6 +92,9 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
 - **Wild shot**: also value 12, but drawn as a sprite (`BallSpriteTiles`, tiles `$166`,
   `$168` and `$16a`, sprite palette 2), changing every 8 frames. It never uses the board
   image of value 12. *Checked* in Snes9x.
+- **Ceiling drop** (`ScrollBoardMap`): a row of bubbles is 12 lines high, but a tilemap only
+  moves by 8. So the map moves down by 16 lines, and a scroll offset per tile column (mode 4)
+  takes 4, 8 and 12 lines back. On every fourth drop the map stays and the offset goes back to 0.
 - **Box**: the top bar and floor are 4-bit tiles (`BgHudTilesTbl`) placed by `BoxMapTbl`.
   The side pillars are 256-color tiles (`BgTiles1000Tbl`) placed by `PillarMapTbl`, mirrored
   for the right side. Each background has its own.

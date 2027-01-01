@@ -380,7 +380,7 @@ FrameEnd:
         sta     hDMAP0
         lda     #$01
         sta     hMDMAEN
-        jsl     L_80862F
+        jsl     PlayfieldVBlank
 @skipIfVar036eZero:
         shorta
         lda     wHDMAEN

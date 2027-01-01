@@ -12,14 +12,16 @@
 
 ; $808292-$808299 (8 bytes)
 
-D_808292:
+; byte offset of the picture in the tilemap: one board (player 1, 2), two boards
+BoardMapOffsets:
         .incbin "assets/data/bank_80/808292.bin"
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80829A ]  $80829A
+; [ ScrollBoardDown ]  $80829A
+; moves the picture of the board down by one row (12 lines), for the ceiling drop
 
-L_80829A:
+ScrollBoardDown:
         php
         phb
         shorta
@@ -41,30 +43,33 @@ L_80829A:
         asl     a
         ora     f:wPlayer
         tax
-        lda     f:D_808292,x
+        lda     f:BoardMapOffsets,x
         tax
         lda     f:wPlayer
         tay
-        jsr     L_8082D8
+        jsr     ScrollBoardMap
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8082D8 ]  $8082D8
+; [ ScrollBoardMap ]  $8082D8
+; the tilemap can only move by 16 lines at once (2 tiles), so it moves down by 16, and the
+; scroll offset of the columns takes 4, 8, 12 back. the fourth time the offset is back at 0
+; and the tilemap stays. wBoardScroll is the part of the picture that is at the top now
 
-L_8082D8:
+ScrollBoardMap:
         phx
         tyx
-        lda     f:$0008ca,x
+        lda     f:wBoardScroll,x
         clc
         adc     #$000c
         cmp     #$00c0
         bcc     @skipIfVar0008caBelow192
         lda     #$0000
 @skipIfVar0008caBelow192:
-        sta     f:$0008ca,x
+        sta     f:wBoardScroll,x
         plx
         phx
         dex
@@ -72,7 +77,7 @@ L_8082D8:
         txa
         and     #$003e
         tax
-        lda     $d0c0,x
+        lda     .loword(wBoardOffsets),x
         sec
         adc     #$0004
         and     #$000f
@@ -82,7 +87,7 @@ L_8082D8:
         ora     #$a000
         ldy     #$000c
 @countLoop:
-        sta     $d0c0,x
+        sta     .loword(wBoardOffsets),x
         inx
         inx
         dey
@@ -152,15 +157,16 @@ L_8082D8:
         beq     @ifCountZero
         jmp     @loop
 @ifCountZero:
-        jsl     L_80D035
+        jsl     DrawCeiling
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8083C1 ]  $8083C1
+; [ UpdateBoardOffsets ]  $8083C1
+; adds the shaking to the scroll offsets of the current player, for the next vblank
 
-L_8083C1:
+UpdateBoardOffsets:
         php
         phb
         shorta
@@ -172,20 +178,20 @@ L_8083C1:
         asl     a
         ora     f:wPlayer
         tax
-        lda     f:D_808292,x
+        lda     f:BoardMapOffsets,x
         tax
         lda     f:wPlayer
         tay
-        jsr     L_8083E5
+        jsr     UpdateBoardOffsetsAt
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8083E5 ]  $8083E5
+; [ UpdateBoardOffsetsAt ]  $8083E5
 
-L_8083E5:
+UpdateBoardOffsetsAt:
         dex
         dex
         txa
@@ -195,12 +201,12 @@ L_8083E5:
         tax
         lda     f:wShakeOffset,x
         clc
-        adc     $d0c0,y
+        adc     .loword(wBoardOffsets),y
         and     #$00ff
         ora     #$a000
         ldx     #$000c
 @countLoop:
-        sta     $d1c0,y
+        sta     .loword(wBoardOffsetsOut),y
         iny
         iny
         dex

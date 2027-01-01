@@ -125,9 +125,16 @@ wBtnStepLeft           = $0ae8                  ; button mask: one step per pres
 wBtnFire               = $0aea                  ; button mask
 
 ; bank $7f
+wCellTilePicture       = $7fd000                ; addresses of the 9 tiles of a cell: in the picture
+wCellTileVram          = $7fd040                ; in VRAM
+wCellTileCopy          = $7fd080                ; in the copy buffer
+wBoardOffsets          = $7fd0c0                ; scroll offset of each tile column
+wHdmaBg2Scroll         = $7fd100
+wHdmaBg3Scroll         = $7fd140
 wBgAnimStep            = $7fd184                ; background animation position
 wBgAnimAccum           = $7fd186                ; style 1 only
 wBgAnimCount           = $7fd188                ; style 2: frame within step (low byte)
+wBoardOffsetsOut       = $7fd1c0                ; the same with the shaking, sent to VRAM
 wBoard                 = $7fd200                ; P1 board, P2 at +$100; 16 bytes per row
 wBoardVisited          = $7fd400                ; flood fill marks
 
@@ -155,6 +162,14 @@ wFlightFrames          = $0886                  ; frames left in flight
 wShakeOffset           = $08a6
 wShakeCounter          = $08aa
 wColorCountBonus       = $08b2                  ; colors in the mask, added to the drop countdown
+wArrowTiles            = $08c2                  ; address and bank of the arrow tiles to send
+wArrowTilesBank        = $08c6
+wBoardScroll           = $08ca                  ; line of the board picture that is at the top
+wPillarFlip            = $08d8                  ; bits to flip for the right pillar
+wCeilingMap            = $08da                  ; far pointer to the picture of the ceiling
+wCeilingMapRow         = $08de                  ; how often DrawCeiling has drawn
+wWheelStep             = $08fa                  ; 0-7, for the character at the wheel
+wCellsToSend           = $081a                  ; bits: 1 first or only board, 2 second board
 wWheelFrame            = $08b6                  ; launcher wheel animation
 wRemovingBalls         = $08e6
 wAttackNew             = $08ea                  ; attack earned by the current shot

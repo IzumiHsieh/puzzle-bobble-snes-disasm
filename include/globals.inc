@@ -5,12 +5,12 @@
 ; | description: symbols shared between modules                                |
 
 ; defined in "game"
-.global L_80862F
+.global PlayfieldVBlank
 .global RedrawCell
 .global BallSpriteTiles
-.global L_80A856
-.global D_80AC5A
-.global D_80AD5A
+.global GetCellPositionFar
+.global ArrowOffsetTbl
+.global ArrowPosTbl
 .global CountMatchGroup
 .global FindFloating
 .global L_80DD2B
@@ -135,22 +135,9 @@
 .global Gfx_82F339
 .global D_82FE1C
 .global D_82FE5C
-.global D_8383A2
-.global D_8389A2
-.global D_839002
-.global D_839004
-.global D_839006
-.global D_839008
-.global D_83900A
-.global D_83900C
-.global D_83900E
-.global D_839010
-.global D_839012
-.global D_839014
-.global D_839016
-.global D_839018
-.global D_83901A
-.global D_83901C
+.global BallMask
+.global LauncherTiles
+.global WheelMaps
 .global ArrowTiles
 .global EndingLauncherPal
 .global BgPal7Round

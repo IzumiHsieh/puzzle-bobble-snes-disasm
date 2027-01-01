@@ -72,7 +72,7 @@ LoadLevel_Cells:
         beq     @skipFirstNibble
         jsr     LevelCellValue
         sta     $b4
-        jsr     L_80D816
+        jsr     PlaceLevelCell
 @skipFirstNibble:
         lda     $01,s
         inc     a
@@ -87,7 +87,7 @@ LoadLevel_Cells:
         beq     @skipSecondNibble
         jsr     LevelCellValue
         sta     $b4
-        jsr     L_80D816
+        jsr     PlaceLevelCell
 @skipSecondNibble:
         lda     $01,s
         inc     a
@@ -108,9 +108,10 @@ LoadLevel_Cells:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80D816 ]  $80D816
+; [ PlaceLevelCell ]  $80D816
+; puts ball $b4 in the next cell of the level and draws it
 
-L_80D816:
+PlaceLevelCell:
         ldx     wPlayer
         inc     wBallCount,x
         lda     $03,s
@@ -119,19 +120,19 @@ L_80D816:
         lda     wPlayer
         lsr     a
         xba
-        ora     f:D_80DA83,x
+        ora     f:LevelCellOffset,x
         tax
         lda     $b4
         sta     f:wBoard,x              ; write level cell to board
         plx
-        lda     f:D_80D937,x
+        lda     f:LevelCellX,x
         sta     $b0
-        lda     f:D_80D9DD,x
+        lda     f:LevelCellY,x
         sta     $b2
         phy
         jsl     RedrawCell
         phb
-        jsl     L_808622
+        jsl     SendCell
         plb
         ply
         rts

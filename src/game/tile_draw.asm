@@ -39,9 +39,9 @@ BallPhase0:
 ; ($c0 and $c4). BallPhase1Blit..3Blit are the same for the other phases.
 
 BallPhase0Blit:
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -278,9 +278,9 @@ BallPhase0Blit:
         clc
         adc     #$0040
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -517,9 +517,9 @@ BallPhase0Blit:
         clc
         adc     #$0040
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -678,9 +678,9 @@ BallPhase1:
 ; phase-1 unrolled masked blit (see BallPhase0Blit)
 
 BallPhase1Blit:
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -893,9 +893,9 @@ BallPhase1Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -1188,9 +1188,9 @@ BallPhase1Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -1381,9 +1381,9 @@ BallPhase2:
 ; phase-2 unrolled masked blit (see BallPhase0Blit)
 
 BallPhase2Blit:
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -1572,9 +1572,9 @@ BallPhase2Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -1867,9 +1867,9 @@ BallPhase2Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -2084,9 +2084,9 @@ BallPhase3:
 ; phase-3 unrolled masked blit (see BallPhase0Blit)
 
 BallPhase3Blit:
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -2251,9 +2251,9 @@ BallPhase3Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx
@@ -2546,9 +2546,9 @@ BallPhase3Blit:
         clc
         adc     #$0010
         sta     $cc
-        lda     $7fd000,x
+        lda     wCellTilePicture,x
         sta     $c0
-        lda     $7fd080,x
+        lda     wCellTileCopy,x
         sta     $c4
         inx
         inx

@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C0A3 ]  $80C0A3
+; [ LoadRoundSprites ]  $80C0A3
+; loads the sprite palettes, the sprite sheet and the art of the computer opponent, and
+; sets wBossFlag in round 100
 
-L_80C0A3:
+LoadRoundSprites:
         php
         phb
         shorta
@@ -68,7 +70,7 @@ L_80C0A3:
         lda     #$6000
         ldy     #$2000
         ldx     #$a634
-        jsr     L_80C138
+        jsr     UnpackToVram
         jsl     LoadOppArt
         plb
         plp
@@ -76,9 +78,10 @@ L_80C0A3:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_80C138 ]  $80C138
+; [ UnpackToVram ]  $80C138
+; unpacks Y x 2 bytes of graphics from X (in the current data bank) to VRAM address A
 
-L_80C138:
+UnpackToVram:
         sta     hVMADDL
         phy
         shorta
