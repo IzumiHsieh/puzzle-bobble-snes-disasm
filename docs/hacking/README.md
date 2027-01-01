@@ -1,7 +1,14 @@
 # Making ROM hacks
 
 Build the project once (see the [main README](../../README.md#building)). That creates `assets`,
-with the files below. Edit them, run `make`, and play `build/rom/puzzle-bobble.sfc`.
+with the files below. There are two ways to go on:
+
+- **Quick:** edit the files in `assets`, run `make`, and play `build/rom/puzzle-bobble.sfc`.
+- **In its own folder:** put what you change in `hacks/mine` and run `make hack HACK=mine`. The
+  original game stays as it is, you can have several hacks, and git can track them. See
+  [a hack in its own folder](own-folder.md).
+
+## What to edit
 
 | To change | Edit | Read |
 |---|---|---|
@@ -14,7 +21,8 @@ with the files below. Edit them, run `make`, and play `build/rom/puzzle-bobble.s
 
 ## What goes for all of them
 
-- **Back up your files.** `assets` is not tracked by git, and `make distclean` deletes it.
+- **Back up your files.** `assets` is not tracked by git, and `make distclean` deletes it. Folders
+  in `hacks` are safe from that.
 - Files that you do not change give the original data, byte for byte. `make verify` tells you
   whether the whole ROM is still the original.
 - To get an original file back, delete it and run `make rip`. It only creates files that are missing.
@@ -25,7 +33,8 @@ with the files below. Edit them, run `make`, and play `build/rom/puzzle-bobble.s
 - `assets/gfx` and `assets/sound/spc` are only to look at and listen to. The build does not use
   changes there.
 - `assets` is made from the original ROM, so do not publish it. Share your hack as a patch
-  (IPS or BPS) against the original ROM.
+  (IPS or BPS) against the original ROM. What can go on the internet from a folder in `hacks` is
+  [here](own-folder.md#publishing).
 
 ## Known traps
 

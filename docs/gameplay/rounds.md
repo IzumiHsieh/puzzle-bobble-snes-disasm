@@ -20,9 +20,36 @@ With one board.
   | up to 120 | 1000 |
   | more | 500 |
 
+## Game level
+The difficulty of the one-player rounds. It is ゲームレベル in the options and only changes one thing:
+how many shots you have before the ceiling comes down. Every shot counts, also those that pop
+something.
+
+**Shots = colors on the board + a number for the game level** (`wDropSetting`, `$0b38`):
+
+| Game level | `wDropSetting` | 1 color | 2 | 3 | 4 | 5 | 6 | 7 | 8 colors |
+|---|---|---|---|---|---|---|---|---|---|
+| 1, やさしい (easy) | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| 2, ふつう (normal), the default | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| 3, むずかしい (hard) | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+
+- Only colors that the [color mask scan](../glitches/flood-fills.md) reaches count, so not those that
+  are enclosed by other bubbles. Special bubbles are not a color.
+- The number is set when the round starts and again at each drop, and not in between. So if you
+  remove a color, it gets shorter only after the next drop.
+- At a drop, the game counts the colors before it looks at what the last shot changed. If that
+  shot removes a color, the color still counts once more.
+- The ceiling shakes when one or two shots are left.
+- In round 100 the ceiling does not come down. Super Drunk sends bubbles from below instead.
+- The setting stays after a reset, as long as the saved options are valid.
+- The strength of the computer (敵のつよさ) is a separate option and has no effect here. Survival has
+  [its own rule](#ceiling-drop-interval), and so do matches.
+- Tested with 389 drops in the original levels, with all three settings. All came at the shot in the
+  table. 8 colors were not checked, and neither was 1 color with game level 1.
+
 ## Special bonus
-- After round 100: 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3
-  (`wDropSetting` 5, 4 and 2). Only 500000 if any round was lost on the way.
+- After round 100: 1000000, 10000000 or 50000000 points for game levels 1, 2 and 3.
+  Only 500000 if any round was lost on the way.
 - Survival, for an empty board: 500000 the first time, 1000000 the second time,
   10000000 from then on.
 

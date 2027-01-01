@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the backgrounds of the sunset hack into hack/assets/graphics/backgrounds.
+"""Draw the backgrounds of the sunset hack into hacks/sunset/assets/graphics/backgrounds.
 
 The evening goes on from one group of rounds to the next. Every picture follows the rules in
 docs/hacking/graphics.md: 8x8 squares with 3 colors and the one behind everything (here the
 dark foreground, FRONT), and few different squares. That is why the hills are mirrored and
 repeat: an equal or mirrored square is stored once.
 
-usage: hack/draw_backgrounds.py [name ...]
+usage: hacks/sunset/draw_backgrounds.py [name ...]
 """
 import math
 import os
@@ -14,7 +14,7 @@ import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
 from graphics_codec import picture      # noqa: E402
 
 OUT = os.path.join(HERE, 'assets', 'graphics', 'backgrounds')

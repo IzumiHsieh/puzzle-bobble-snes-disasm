@@ -44,7 +44,7 @@ SOUND_STAMP := $(BUILD_DIR)/sound/.built
 # sprites, bubbles and backgrounds, converted from assets/graphics
 GRAPHICS_STAMP := $(BUILD_DIR)/graphics/.built
 
-.PHONY: all rip text tutorial levels credits title graphics sound editor sunset verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title graphics sound editor hack verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -63,14 +63,13 @@ $(ROM_PATH): $(CFG_FILE) $(OBJ_FILES)
 verify: $(ROM_PATH)
 	$(PYTHON) tools/verify.py $(ROM_PATH)
 
-# edit the levels of the sunset hack in the web browser. for the ones in the assets folder, run
-# tools/level_editor.py instead
-editor:
-	$(PYTHON) hack/editor.py
+# edit levels in the web browser. HACK=name starts with those of a hack
+editor: $(RIP_STAMP)
+	$(PYTHON) tools/level_editor.py $(if $(HACK),--hack $(HACK))
 
-# the example hack, see hack/README.md. needs the ROM in the vanilla directory
-sunset:
-	$(PYTHON) hack/build.py
+# build the hack in hacks/name: make hack HACK=name. needs the ROM in the vanilla directory
+hack:
+	$(PYTHON) tools/build_hack.py $(HACK)
 
 # count the routines without a name and write the numbers to the readme
 progress:

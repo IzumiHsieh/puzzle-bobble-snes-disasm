@@ -1,23 +1,16 @@
 # The sunset hack
 
-An example of what the tools in this project can do. It is only in this branch and not finished
-yet. What is left is in the [roadmap](../docs/roadmap.md#5-an-example-rom-hack).
+An example of what the tools in this project can do. It is not finished yet. What is left is in
+the [roadmap](../../docs/roadmap.md#5-an-example-rom-hack).
 
 ```
-make sunset
+make hack HACK=sunset
+make editor HACK=sunset
 ```
 
-builds it as `build/rom/sunset.sfc`. It needs the original ROM in `vanilla`, like the rest of the
-project. The hack gets its own copy of everything in `build/sunset`, so your `assets` folder is
-not touched, and `make` and `make verify` still build the original game.
-
-```
-make editor
-```
-
-opens the [level editor](../docs/hacking/levels.md#the-level-editor) with the levels and graphics
-of the hack. It saves to `hack/levels.json`, and its button for the ROM builds the hack. To edit
-the levels in your `assets` folder instead, run `python3 tools/level_editor.py`.
+The first one builds it as `build/rom/sunset.sfc`. The second one opens the level editor with its
+levels and graphics. How hacks in their own folder work is in
+[this page](../../docs/hacking/own-folder.md).
 
 ## Levels
 
@@ -62,14 +55,13 @@ shots in `demos.json` miss.
   original ones. You can edit the pictures there with any drawing program.
 - `draw_backgrounds.py` drew them. If you run it, it draws them again over your changes.
 - `recolor.py` changes the colors of the original art: dragons, boxes, signs, 1UP and 2UP. It has
-  the new colors only, so the branch has no data of the original ROM. Then it draws the pictures
-  in `build/sunset/assets/graphics` again, in the new colors.
-- `levels.json` has the levels of the hack. `build.py` adds the original ones that it does not
-  change. The editor also leaves those out when it saves.
+  the new colors only, so the folder has no data of the original ROM. Then it draws the pictures
+  again in the new colors, so that the level editor shows them too.
+- `levels.json` has the new levels. The others are the original ones.
 - `demos.json` has the balls and buttons for the demos of rounds 12, 17 and 19. They were recorded
-  with the [recorder](../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
+  with the [recorder](../../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
   the game. `demos.py` puts them in.
-- `build.py` puts it all together, and `editor.py` starts the level editor.
+- `hack.py` runs the two scripts when the hack is built.
 
 ## What was hard to do with the tools
 

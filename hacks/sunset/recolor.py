@@ -2,14 +2,11 @@
 the evening. Only colors change, so this script has no original data in it."""
 import json
 import os
-import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
-from build_graphics import AssetData                            # noqa: E402
-from graphics_codec import MAGENTA, address, pictures           # noqa: E402
-from layout_codec import BOXES, SIGN_COLORS                     # noqa: E402
-from romfile import parse_range                                 # noqa: E402
+from build_graphics import AssetData
+from graphics_codec import MAGENTA, address, pictures
+from layout_codec import BOXES, SIGN_COLORS
+from romfile import parse_range
 
 # {number in their palette: color}
 BUB = {5: '6b1c08', 6: 'a8380c', 7: 'dc5c14', 8: 'ff8c28', 9: 'ffcc7c'}      # dark to light
@@ -50,7 +47,7 @@ def _rgb(text):
 def _patch(name, colors):
     """Change colors in the extracted data. name: their address in the ROM. colors: {number: new
     color as text, or percent of red, green and blue}"""
-    with open(os.path.join(HERE, '..', 'tools', 'rip_list.json')) as f:
+    with open('tools/rip_list.json') as f:
         files = [(parse_range(i['range']), i['asset_path'])
                  for i in json.load(f)['assets'] if i['type'] == 'raw']
     place = address(name)
