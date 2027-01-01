@@ -14,31 +14,31 @@
 ; per-frame display update in vertical blank (runs while paused too); entry point not confirmed
 
 VBlank_Update:
-        lda     $09ae
+        lda     wUseM7
         beq     @skipIfVar09aeZero
-        lda     $09a2
+        lda     wM7A
         sta     hM7A
-        lda     $09a3
+        lda     wM7A+1
         sta     hM7A
-        lda     $09a4
+        lda     wM7B
         sta     hM7B
-        lda     $09a5
+        lda     wM7B+1
         sta     hM7B
-        lda     $09a6
+        lda     wM7C
         sta     hM7C
-        lda     $09a7
+        lda     wM7C+1
         sta     hM7C
-        lda     $09a8
+        lda     wM7D
         sta     hM7D
-        lda     $09a9
+        lda     wM7D+1
         sta     hM7D
-        lda     $09aa
+        lda     wM7X
         sta     hM7X
-        lda     $09ab
+        lda     wM7X+1
         sta     hM7X
-        lda     $09ac
+        lda     wM7Y
         sta     hM7Y
-        lda     $09ad
+        lda     wM7Y+1
         sta     hM7Y
 @skipIfVar09aeZero:
         lda     wMOSAIC

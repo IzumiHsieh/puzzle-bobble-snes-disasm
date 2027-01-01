@@ -19,7 +19,7 @@ L_80B85A:
 @newGame:
         jsl     InitDemoBalls
         stz     wStartHeld
-        stz     $09ae
+        stz     wUseM7
         lda     #$0001
         sta     wAimGuide
         lda     wDemoMode
@@ -203,10 +203,10 @@ L_80B9E3:
         sta     $03ba
         jsl     WaitFrame
         longai
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$0000
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         longai
         phk
         plb

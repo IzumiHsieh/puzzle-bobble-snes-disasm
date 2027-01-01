@@ -327,10 +327,10 @@ InitLauncherScene:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_8DECB9)
+        lda     #.loword(EndingBubPal)
         sta     $c0
         shorta
-        lda     #^D_8DECB9
+        lda     #^EndingBubPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -338,10 +338,10 @@ InitLauncherScene:
         sta     $b0
         lda     #$0120
         sta     $b2
-        lda     #.loword(D_82D2FF)
+        lda     #.loword(FallingMonsterPals)
         sta     $c0
         shorta
-        lda     #^D_82D2FF
+        lda     #^FallingMonsterPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -360,10 +360,10 @@ InitLauncherScene:
         sta     $b0
         lda     #$01e0
         sta     $b2
-        lda     #.loword(D_83EAC2)
+        lda     #.loword(EndingLauncherPal)
         sta     $c0
         shorta
-        lda     #^D_83EAC2
+        lda     #^EndingLauncherPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1035,10 +1035,10 @@ InitTreasureScene:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DECF1)
+        lda     #.loword(CongratulationsPal)
         sta     $c0
         shorta
-        lda     #^D_8DECF1
+        lda     #^CongratulationsPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1046,10 +1046,10 @@ InitTreasureScene:
         sta     $b0
         lda     #$0180
         sta     $b2
-        lda     #.loword(D_8DECD9)
+        lda     #.loword(BookSparklePal)
         sta     $c0
         shorta
-        lda     #^D_8DECD9
+        lda     #^BookSparklePal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1718,10 +1718,10 @@ TreasureScene:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8DECE5)
+        lda     #.loword(TreasureSparklePal)
         sta     $c0
         shorta
-        lda     #^D_8DECE5
+        lda     #^TreasureSparklePal
         sta     $c2
         longa
         jsl     FadePaletteUp
@@ -1821,10 +1821,10 @@ InitFallScene:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_83FBBE)
+        lda     #.loword(MenuBubPal)
         sta     $c0
         shorta
-        lda     #^D_83FBBE
+        lda     #^MenuBubPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1843,10 +1843,10 @@ InitFallScene:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DECAF)
+        lda     #.loword(DustPal)
         sta     $c0
         shorta
-        lda     #^D_8DECAF
+        lda     #^DustPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1873,10 +1873,10 @@ EndFallScene:
         sta     $b0
         lda     #$0028
         sta     $b2
-        lda     #.loword(D_8DF30B)
+        lda     #.loword(CreditsTextPals)
         sta     $c0
         shorta
-        lda     #^D_8DF30B
+        lda     #^CreditsTextPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -2460,10 +2460,10 @@ LoadParadePals:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_8DECB9)
+        lda     #.loword(EndingBubPal)
         sta     $c0
         shorta
-        lda     #^D_8DECB9
+        lda     #^EndingBubPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -2482,10 +2482,10 @@ LoadParadePals:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DECFD)
+        lda     #.loword(FlyingMonsterPals)
         sta     $c0
         shorta
-        lda     #^D_8DECFD
+        lda     #^FlyingMonsterPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -3045,10 +3045,10 @@ InitBookSprites:
         sta     $b0
         lda     #$0100
         sta     $b2
-        lda     #.loword(D_8DECB9)
+        lda     #.loword(EndingBubPal)
         sta     $c0
         shorta
-        lda     #^D_8DECB9
+        lda     #^EndingBubPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -3067,10 +3067,10 @@ InitBookSprites:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DECAF)
+        lda     #.loword(DustPal)
         sta     $c0
         shorta
-        lda     #^D_8DECAF
+        lda     #^DustPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -3078,10 +3078,10 @@ InitBookSprites:
         sta     $b0
         lda     #$0160
         sta     $b2
-        lda     #.loword(D_8DED5D)
+        lda     #.loword(BookMonsterPal)
         sta     $c0
         shorta
-        lda     #^D_8DED5D
+        lda     #^BookMonsterPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -3374,10 +3374,10 @@ BookScene:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8DFB25)
+        lda     #.loword(LetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DFB25
+        lda     #^LetteringPal
         sta     $c2
         longa
         jsl     FadePaletteUp

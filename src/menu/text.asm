@@ -310,7 +310,7 @@ DrawPortrait:
 ; [ L_8F9904 ]  $8F9904
 
 L_8F9904:
-        jsl     L_8F8000
+        jsl     SetupScreen
         shorta
         lda     #$11
         sta     hBG12NBA
@@ -319,7 +319,7 @@ L_8F9904:
         longa
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         lda     #$001f
         sta     hTM
         lda     #$0001

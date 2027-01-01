@@ -38,7 +38,7 @@ CREDITS_STAMP := $(BUILD_DIR)/credits/.built
 # title screen, converted from assets/title
 TITLE_STAMP := $(BUILD_DIR)/title/.built
 
-.PHONY: all rip text levels credits title verify clean distclean
+.PHONY: all rip text levels credits title verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -56,6 +56,10 @@ $(ROM_PATH): $(CFG_FILE) $(OBJ_FILES)
 # compare the result with the ROM in the vanilla directory
 verify: $(ROM_PATH)
 	$(PYTHON) tools/verify.py $(ROM_PATH)
+
+# count the routines without a name and write the numbers to the readme
+progress:
+	$(PYTHON) tools/progress.py
 
 # -----------------------------------------------------------------------------
 # assembly modules

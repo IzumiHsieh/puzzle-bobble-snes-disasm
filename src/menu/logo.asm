@@ -10,30 +10,37 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F9A9C ]  $8F9A9C
+; [ LogoScreen ]  $8F9A9C
+; the TAITO logo at power-on. $051a counts the steps down:
+; 5: a plain blue screen for 40 frames
+; 4: the logo shrinks from very large to normal size (mode 7)
+; 3: TAITO fades in below it, one step every 2 frames
+; 2: wait 96 frames
+; 1: fade to black
+; start, A or B on either joypad skips it after 50 frames
 
-L_8F9A9C:
+LogoScreen:
         shorta
         lda     #$80
         sta     hINIDISP
         longa
-        jsl     L_8F8068
+        jsl     SetupScreenMode7
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         stz     hM7A
         stz     hM7A
         stz     hM7C
         stz     hM7C
-        stz     $09a2
-        stz     $09a4
-        stz     $09a6
-        stz     $09a8
+        stz     wM7A
+        stz     wM7B
+        stz     wM7C
+        stz     wM7D
         lda     #$0080
-        sta     $09aa
+        sta     wM7X
         lda     #$0070
-        sta     $09ac
-        inc     $09ae
+        sta     wM7Y
+        inc     wUseM7
         shorta
         lda     #$8a
         sta     $c2
@@ -71,7 +78,7 @@ L_8F9A9C:
         lda     #$8a
         sta     $c2
         longa
-        lda     #.loword(D_8AF84C)
+        lda     #.loword(TaitoLogoMap)
         sta     $c0
         lda     #$0000
         sta     $c4
@@ -131,7 +138,7 @@ L_8F9A9C:
         lda     #$8a
         sta     $c2
         longa
-        lda     #.loword(D_8AFBCC)
+        lda     #.loword(TaitoLogoPal)
         sta     $c0
         jsl     LoadPalette
         lda     #$0007
@@ -144,11 +151,11 @@ L_8F9A9C:
 @skipIfVar051cPositive:
         jmp     @ifVar053cNonZero
 @ifCountZero:
-        lda     $09a2
+        lda     wM7A
         clc
         adc     #$0004
-        sta     $09a2
-        sta     $09a8
+        sta     wM7A
+        sta     wM7D
         cmp     #$0100
         bcc     @skipIfVar09a2Belowx100
         dec     $051a
@@ -165,10 +172,10 @@ L_8F9A9C:
         sta     $b0
         lda     #$0007
         sta     $b2
-        lda     #.loword(D_8AFBDE)
+        lda     #.loword(TaitoTextPal)
         sta     $c0
         shorta
-        lda     #^D_8AFBDE
+        lda     #^TaitoTextPal
         sta     $c2
         longa
         jsl     FadePaletteDown
@@ -206,33 +213,30 @@ L_8F9A9C:
 
 ; $8F9C5E-$8F9DF8 (411 bytes)
 
-D_8F9C5E:
+; frames of the intro: offset in IntroMaps (upper 12 bits) + frames to show it. $ffff ends it
+IntroAnim:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0000, $004e
-D_8F9CAC:
+; frames until the name under the picture goes on or off. $ffff ends it
+IntroNameTimes:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $004e, $0010
-D_8F9CBC:
+; animations: frames, sprite list, x, y. frames = 0 starts again
+TitleBobAnim:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $005e, $0002
-D_8F9CBE:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0060, $0002
-D_8F9CC0:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0062, $0002
-D_8F9CC2:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0064, $0014
-D_8F9CD6:
+TitleBubAnim:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0078, $0002
-D_8F9CD8:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $007a, $0002
-D_8F9CDA:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $007c, $0002
-D_8F9CDC:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $007e, $004c
-D_8F9D28:
+TitleShadowList:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $00ca, $008e
-D_8F9DB6:
+TitlePromptText:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0158, $000b
-D_8F9DC1:
+TitleBlankText:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0163, $000b
-D_8F9DCC:
+TitleCopyright1Text:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $016e, $0019
-D_8F9DE5:
+TitleCopyright2Text:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $0187

@@ -10,9 +10,11 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8000 ]  $8F8000
+; [ SetupScreen ]  $8F8000
+; turns the screen off and sets the registers for the menus: mode 1 with BG3 in front, BG1
+; map at VRAM $5000, BG2 $5800, BG3 $5c00, tiles at $0000 (BG3 $4000), sprites at $6000
 
-L_8F8000:
+SetupScreen:
         shorta
         stz     hSETINI
         stz     hCGWSEL
@@ -55,9 +57,10 @@ L_8F8000:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8068 ]  $8F8068
+; [ SetupScreenMode7 ]  $8F8068
+; the same for the logo: mode 7
 
-L_8F8068:
+SetupScreenMode7:
         shorta
         stz     hSETINI
         stz     hCGWSEL
@@ -84,19 +87,21 @@ L_8F8068:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F80A6 ]  $8F80A6
+; [ ClearScreen ]  $8F80A6
+; clears VRAM and both tilemap buffers and hides the sprites. $b0 goes to every word of
+; wOamHiBuf ($aaaa = all sprites large)
 
-L_8F80A6:
+ClearScreen:
 .i16
         stz     hVMADDL
-        lda     #.loword(D_8F810C)
+        lda     #.loword(ZeroWord)
         sta     hA1TL0
         shorta
         lda     #$09
         sta     hDMAP0
         lda     #$18
         sta     hBBAD0
-        lda     #^D_8F810C
+        lda     #^ZeroWord
         sta     hA1B0
         lda     #$00
         sta     hDASL0
@@ -142,5 +147,5 @@ L_8F80A6:
 
 ; $8F810C-$8F810D (2 bytes)
 
-D_8F810C:
+ZeroWord:
         .incbin "assets/data/bank_8f/8f810c.bin"

@@ -6,6 +6,26 @@ ROM. The layout follows <https://github.com/everything8215/ff6>.
 The source contains code only. All graphics, sound, levels and tables are
 extracted from your own ROM, so no ROM data needs to be distributed.
 
+## Progress
+
+All code is disassembled and the build is identical to the original ROM. What is left is
+giving everything a name and a description:
+
+<!-- progress: written by "make progress" -->
+**237 of 522 routines have no name yet** (54% named).
+
+| Part | Contents | Routines | Unnamed | Named |
+|---|---|---|---|---|
+| `src/game` | gameplay | 220 | 143 | 35% |
+| `src/system` | system, sound, computer player | 158 | 47 | 70% |
+| `src/demo` | demos, bonuses | 19 | 5 | 73% |
+| `src/menu` | title, menus, ending | 125 | 42 | 66% |
+
+242 data labels have no name yet either.
+<!-- /progress -->
+
+`make progress` updates these numbers. The next steps are in [`notes/roadmap.md`](notes/roadmap.md).
+
 ## Build Instructions
 
 Install:
@@ -23,6 +43,7 @@ Copy an unmodified Puzzle Bobble (J) ROM into `vanilla`, then:
 | `make` | extracts the data the first time, then builds `build/rom/puzzle-bobble.sfc` |
 | `make verify` | compares the build with your ROM, byte for byte |
 | `make rip` | extracts any missing data files again, keeps the ones you edited |
+| `make progress` | counts what has no name yet and updates the numbers above |
 | `make clean` | deletes `build` |
 | `make distclean` | also deletes `assets`, including edited files |
 

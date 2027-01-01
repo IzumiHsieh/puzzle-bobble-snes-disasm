@@ -26,19 +26,19 @@ PortraitPals:
 ; 4935 bytes, 7168 unpacked. preview: assets/gfx/8DD968.png
 Gfx_8DD968:
         .incbin "assets/gfx/8DD968.lz"
-D_8DECAF:
+DustPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6caf, $000a
-D_8DECB9:
+EndingBubPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6cb9, $0020
-D_8DECD9:
+BookSparklePal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6cd9, $000c
-D_8DECE5:
+TreasureSparklePal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6ce5, $000c
-D_8DECF1:
+CongratulationsPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6cf1, $000c
-D_8DECFD:
+FlyingMonsterPals:
         .incbin "assets/data/bank_8d/8d8000.bin", $6cfd, $0060
-D_8DED5D:
+BookMonsterPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $6d5d, $0020
 ; compressed graphics: font
 ; 1414 bytes, 1536 unpacked. preview: assets/gfx/8DED7D.png
@@ -46,7 +46,7 @@ Gfx_8DED7D:
         .incbin "assets/gfx/8DED7D.lz"
 AsciiFontPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7303, $0008
-D_8DF30B:
+CreditsTextPals:
         .incbin "assets/data/bank_8d/8d8000.bin", $730b, $0018
 ; compressed graphics: "VS." lettering
 ; 357 bytes, 1024 unpacked. preview: assets/gfx/8DF323.png
@@ -64,5 +64,5 @@ GoodNightMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a49, $004c
 D_8DFA95:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a95, $0090
-D_8DFB25:
+LetteringPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7b25

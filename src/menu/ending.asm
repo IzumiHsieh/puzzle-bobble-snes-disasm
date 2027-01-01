@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FBB6D ]  $8FBB6D
+; [ FadeOutVersusEnding ]  $8FBB6D
+; fades the palettes and the sky gradient to black in 64 frames, and turns the window off
 
-L_8FBB6D:
+FadeOutVersusEnding:
 .a16
 .i16
         ldx     #$0020
@@ -59,21 +60,26 @@ L_8FBB6D:
 ; ------------------------------------------------------------------------------
 
 ; [ VersusEnding ]  $8FBBC3
+; credits over a night sky, $1842 frames. $04d2 is the frame:
+; $0348-$1715  the credits scroll
+; $133c        the house on the hill starts to rise into view
+; $16f8        the lights in the house go out
+; $1716        THE END
 
 VersusEnding:
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         jsl     LoadAsciiFont
         lda     #$000c
         sta     $b0
         lda     #$0028
         sta     $b2
-        lda     #.loword(D_8DF30B)
+        lda     #.loword(CreditsTextPals)
         sta     $c0
         shorta
-        lda     #^D_8DF30B
+        lda     #^CreditsTextPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -109,10 +115,10 @@ VersusEnding:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8EC4A9)
+        lda     #.loword(NightHousePal)
         sta     $c0
         shorta
-        lda     #^D_8EC4A9
+        lda     #^NightHousePal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -124,10 +130,10 @@ VersusEnding:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_8EBB59)
+        lda     #.loword(NightHouseMap)
         sta     $c0
         shorta
-        lda     #^D_8EBB59
+        lda     #^NightHouseMap
         sta     $c2
         longa
         lda     #$5224
@@ -141,10 +147,10 @@ VersusEnding:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_8EBCA9)
+        lda     #.loword(NightStarsMap)
         sta     $c0
         shorta
-        lda     #^D_8EBCA9
+        lda     #^NightStarsMap
         sta     $c2
         longa
         lda     #$5800
@@ -160,7 +166,7 @@ VersusEnding:
         sta     $04da
         ldx     #$0000
 @loop:
-        lda     f:D_8FBAFD,x
+        lda     f:NightSkyGradient,x
         sta     $0446,x
         inx
         inx
@@ -182,7 +188,7 @@ VersusEnding:
         lda     #$8f
         sta     hA1B6
         longa
-        lda     #.loword(D_8FBB58)
+        lda     #.loword(NightSkyWindowHdma)
         sta     hA1TL6
         shorta
         lda     #$03
@@ -236,10 +242,10 @@ VersusEnding:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8EC4C9)
+        lda     #.loword(NightHouseDarkPal)
         sta     $c0
         shorta
-        lda     #^D_8EC4C9
+        lda     #^NightHouseDarkPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -261,7 +267,7 @@ VersusEnding:
         lda     $04d2
         cmp     #$1842
         bne     @ifVar04d2IsNotx1842
-        jmp     L_8FBB6D
+        jmp     FadeOutVersusEnding
 @ifVar04d2IsNotx1842:
         jsl     WaitFrame
         inc     $04d2
@@ -272,10 +278,10 @@ VersusEnding:
 ; [ StoryEnding ]  $8FBDC4
 
 StoryEnding:
-        jsl     L_8F8000
+        jsl     SetupScreen
         lda     #$aaaa
         sta     $b0
-        jsl     L_8F80A6
+        jsl     ClearScreen
         jsl     LoadAsciiFont
         lda     #$001f
         sta     hTM
@@ -458,10 +464,10 @@ StoryEnding:
         sta     $b0
         lda     #$00e0
         sta     $b2
-        lda     #.loword(D_8DFB25)
+        lda     #.loword(LetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DFB25
+        lda     #^LetteringPal
         sta     $c2
         longa
         jsl     LoadPalette

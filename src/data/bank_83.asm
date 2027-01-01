@@ -55,13 +55,13 @@ D_83901C:
 ; graphics: aim arrow, 64 frames of 11 4-bit sprite tiles
 ArrowTiles:
         .incbin "assets/data/bank_83/838000.bin", $12c2, $5800
-D_83EAC2:
+EndingLauncherPal:
         .incbin "assets/data/bank_83/838000.bin", $6ac2, $00dc
 ; palette
 BgPal7Round:
         .incbin "assets/gfx/83EB9E.pal"
         .incbin "assets/data/bank_83/838000.bin", $6bbe, $1000
-D_83FBBE:
+MenuBubPal:
         .incbin "assets/data/bank_83/838000.bin", $7bbe, $0020
 ; palette
 ObjPalBob:

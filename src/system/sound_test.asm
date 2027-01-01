@@ -180,13 +180,19 @@ SoundTestClearMap:
 ; ------------------------------------------------------------------------------
 
 ; [ PutHexWord ]  $85B85D
-; adds A in hex to the text at Y. PutHexByte adds only the low byte
+; adds A in hex to the text at Y
 
 PutHexWord:
         pha
         xba
         jsr     PutHexByte
         pla
+
+; ------------------------------------------------------------------------------
+
+; [ PutHexByte ]  $85B863
+; adds the low byte of A in hex to the text at Y
+
 PutHexByte:
         pha
         and     #$00f0

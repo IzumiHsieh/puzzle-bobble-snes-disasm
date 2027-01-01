@@ -44,7 +44,7 @@ D_82A614:
 ; 11467 bytes, 16384 unpacked. preview: assets/gfx/82A634.png
 Gfx_82A634:
         .incbin "assets/gfx/82A634.lz"
-D_82D2FF:
+FallingMonsterPals:
         .incbin "assets/data/bank_82/828000.bin", $52ff, $0080
 ; palette
 ObjPal4:

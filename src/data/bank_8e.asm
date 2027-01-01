@@ -34,13 +34,14 @@ D_8EB78C:
 ; 941 bytes, 1632 unpacked. preview: assets/gfx/8EB7AC.png
 Gfx_8EB7AC:
         .incbin "assets/gfx/8EB7AC.lz"
-D_8EBB59:
+NightHouseMap:
         .incbin "assets/data/bank_8e/8e8000.bin", $3b59, $0150
-D_8EBCA9:
+NightStarsMap:
         .incbin "assets/data/bank_8e/8e8000.bin", $3ca9, $0800
-D_8EC4A9:
+NightHousePal:
         .incbin "assets/data/bank_8e/8e8000.bin", $44a9, $0020
-D_8EC4C9:
+; NightHousePal with the lights in the house off
+NightHouseDarkPal:
         .incbin "assets/data/bank_8e/8e8000.bin", $44c9
 ; unused space, holds the menu font if an edit makes it outgrow bank $89
         .include "build/text/font_overflow.inc"
