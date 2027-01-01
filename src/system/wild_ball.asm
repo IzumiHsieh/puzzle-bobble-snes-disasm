@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E8B5 ]  $85E8B5
+; [ CountRemovedBall ]  $85E8B5
+; the score of survival, in BCD. it stops at 9999
 
-L_85E8B5:
+CountRemovedBall:
         pha
         php
         longai
@@ -30,9 +31,10 @@ L_85E8B5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E8CC ]  $85E8CC
+; [ InitSurvival ]  $85E8CC
+; does nothing outside survival
 
-L_85E8CC:
+InitSurvival:
         php
         longai
         lda     wSurvival
@@ -40,16 +42,17 @@ L_85E8CC:
         lda     #$0004
         sta     wSurvivalDropShots
         stz     wSurvivalClears
-        stz     $0a5a
+        stz     wRemovedForDrop
         stz     $0a5c
         stz     wAimGuide
         plp
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85E8E7 ]  $85E8E7
+; [ ClearColorRemoved ]  $85E8E7
+; the counts for the wild ball
 
-L_85E8E7:
+ClearColorRemoved:
         php
         stz     wColorRemoved
         stz     wColorRemoved+2
@@ -86,12 +89,12 @@ CountForWildBall:
         asl     a
         tax
         inc     wColorRemoved,x
-        inc     $0a5a
+        inc     wRemovedForDrop
         inc     $0a5c
-        lda     $0a5a
+        lda     wRemovedForDrop
         eor     #$0100
         bne     @checkColor
-        sta     $0a5a
+        sta     wRemovedForDrop
         lda     wSurvivalDropShots
         dec     a                       ; every 256 removed balls: one less. only a result of 0
                                         ; is reset to 2, so it goes 4, 3, 2, 1, 2, 1, ...
@@ -107,7 +110,7 @@ CountForWildBall:
         sta     wColorRemoved,x
         dec     a
         sta     wWildBallPending        ; grant the wild ball
-        jsl     L_85E8E7
+        jsl     ClearColorRemoved
 @done:
         plb
         plp

@@ -194,13 +194,13 @@ Init:
         lda     #$0001
         sta     wSendBg3Map
         lda     #$061a
-        sta     $03bc
+        sta     wPaletteSrc
         lda     #$0000
-        sta     $03be
+        sta     wPaletteStart
         lda     #$0200
-        sta     $03c0
+        sta     wPaletteSize
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         longa
         php
         longai
@@ -247,11 +247,11 @@ FrameEnd:
         lda     #$01
         sta     $03b6
         longa
-        lda     $03ba
+        lda     wSendPalette
         beq     @skipIfVar03baZero
-        lda     $03c0
+        lda     wPaletteSize
         sta     hDASL1
-        lda     $03bc
+        lda     wPaletteSrc
         sta     hA1TL1
         shorta
         stz     hA1B1
@@ -275,7 +275,7 @@ FrameEnd:
         longa
         stz     hOAMADDL
         shorta
-        lda     $03be
+        lda     wPaletteStart
         sta     hCGADD
         lda     #$80
         sta     hVMAIN

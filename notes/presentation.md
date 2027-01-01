@@ -83,6 +83,17 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
 - **Super Drunk bubbles** are cell value 12. Only
   colors 64-79 change (`ObjPalBoss`, `UpdateBossBubbleColors`). *Checked* in Snes9x: a hit
   flashes for 5 frames, then shows the color for the new health: 9-12, 5-8, 1-4 or 0.
+- **Super Drunk** (`boss.asm`) has 8 pictures made of sprites and 4 animations (`BossAnims`).
+  *Checked* in Snes9x:
+  - idle: two pictures, 16 frames each
+  - attack, after 8 shots since the last one, or after every third hit: he waves his staff, and after 69 frames
+    balls rise from below
+  - hit: he shakes for 32 frames
+  - beaten: he shakes for 96 frames, turns blue for 90, then flips upside down, jumps and
+    falls off the screen. While he shakes, the 16 bubbles around him pop one by one, and
+    the rest of the board falls
+- Round 100 ends with a fade to white and then to black, 32 steps each (`UpdateWhiteFade`).
+  Then the ending starts.
 - **Balls as sprites** (`BallSpriteTiles`, `$80:9e82`): one word per value, tile and palette.
   The colors are stored in pairs that share a palette: red/orange, yellow/green,
   blue/purple and white/black, at tiles `$108`-`$10e` and `$120`-`$126`.

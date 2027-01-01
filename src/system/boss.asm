@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EECF ]  $85EECF
+; [ InitBoss ]  $85EECF
+; round 100: resets the variables of Super Drunk and loads his colors and graphics
 
-L_85EECF:
+InitBoss:
         php
         phb
         phk
@@ -22,25 +23,25 @@ L_85EECF:
         bne     @ifBossFlagNonZero
         jmp     @return
 @ifBossFlagNonZero:
-        stz     $0a98
-        stz     $0a9a
+        stz     wWhiteFade
+        stz     wBossClearPos
         stz     $0a9c
         stz     $0a9e
-        stz     $0aa0
+        stz     wBossClearPhase
         lda     #$0001
-        sta     $0aa2
-        stz     $0aa4
-        stz     $0aa6
-        stz     $0ab2
-        stz     $0ab4
-        stz     $0aba
+        sta     wBossAnimTimer
+        stz     wBossAnimPos
+        stz     wBossNextAnim
+        stz     wBossAttack
+        stz     wBossFlash
+        stz     wBossTurnBlue
         lda     #$000c
         sta     wBossHP
         stz     wBossShots
         stz     wBossHits
         lda     #$1800
-        sta     $0ab6
-        stz     $0ab8
+        sta     wBossY
+        stz     wBossSpeedY
         lda     wPlayer
         eor     #$0002
         asl     a
@@ -51,7 +52,7 @@ L_85EECF:
         tay
         ldx     #$001e
 @countLoop:
-        lda     f:D_82FE1C,x
+        lda     f:BossPal,x
         sta     wPalBuf+$1a0,y
         dey
         dey
@@ -62,7 +63,7 @@ L_85EECF:
         sta     $c2
         lda     #$007e
         sta     $c6
-        lda     #.loword(Gfx_82F339)
+        lda     #.loword(BossGfx)
         sta     $c0
         lda     #$8000
         sta     $c4
@@ -90,9 +91,10 @@ L_85EECF:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EF7A ]  $85EF7A
+; [ UpdateBoss ]  $85EF7A
+; one frame of Super Drunk, and the fade to white at the end of the round
 
-L_85EF7A:
+UpdateBoss:
         php
         phb
         phk
@@ -100,10 +102,10 @@ L_85EF7A:
         longai
         lda     wBossFlag
         beq     @return
-        jsr     L_85EFDF
-        jsr     L_85F004
-        jsr     L_85F075
-        jsr     L_85F0F0
+        jsr     MoveBoss
+        jsr     UpdateBossAnim
+        jsr     DrawBoss
+        jsr     UpdateBossBubbleColors
 @return:
         plb
         plp
@@ -111,113 +113,120 @@ L_85EF7A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EF94 ]  $85EF94
+; [ StartBossAttack ]  $85EF94
+; he waves his staff once the current animation is over. wBossAttack is negative when it is
+; time to send the balls
 
-L_85EF94:
+StartBossAttack:
         php
         phb
         phk
         plb
         longai
         lda     #$000a
-        sta     $0aa6
+        sta     wBossNextAnim
         lda     #$0001
-        sta     $0ab2
+        sta     wBossAttack
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EFA9 ]  $85EFA9
+; [ StartBossDefeat ]  $85EFA9
+; the last hit: he shakes, turns blue, and falls off the screen
 
-L_85EFA9:
+StartBossDefeat:
         php
         phb
         phk
         plb
         longai
         lda     #$003c
-        sta     $0aa4
-        stz     $0aa6
-        stz     $0ab2
+        sta     wBossAnimPos
+        stz     wBossNextAnim
+        stz     wBossAttack
         lda     #$0001
-        sta     $0aa2
+        sta     wBossAnimTimer
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EFC4 ]  $85EFC4
+; [ StartBossHit ]  $85EFC4
+; he shakes for a moment
 
-L_85EFC4:
+StartBossHit:
         php
         phb
         phk
         plb
         longai
         lda     #$002a
-        sta     $0aa4
-        stz     $0aa6
-        stz     $0ab2
+        sta     wBossAnimPos
+        stz     wBossNextAnim
+        stz     wBossAttack
         lda     #$0001
-        sta     $0aa2
+        sta     wBossAnimTimer
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85EFDF ]  $85EFDF
+; [ MoveBoss ]  $85EFDF
+; the jump and fall at the end. off the screen it sets the ball counts to 0, which clears
+; the round
 
-L_85EFDF:
-        lda     $0ab8
+MoveBoss:
+        lda     wBossSpeedY
         beq     @return
         clc
         adc     #$0040
-        sta     $0ab8
+        sta     wBossSpeedY
         clc
-        adc     $0ab6
+        adc     wBossY
         cmp     #$e000
         bcc     @skipIfABelowxE000
         stz     wBallCount
         stz     wBallCount+2
-        stz     $0ab8
+        stz     wBossSpeedY
         lda     #$e000
 @skipIfABelowxE000:
-        sta     $0ab6
+        sta     wBossY
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F004 ]  $85F004
+; [ UpdateBossAnim ]  $85F004
+; steps through BossAnims
 
-L_85F004:
-        lda     $0aa2
+UpdateBossAnim:
+        lda     wBossAnimTimer
         beq     @return
         dec     a
-        sta     $0aa2
+        sta     wBossAnimTimer
         bne     @return
 @loop:
-        ldy     $0aa4
+        ldy     wBossAnimPos
 @loop2:
-        lda     .loword(D_85F3A8),y
+        lda     .loword(BossAnims),y
         bpl     @ifTbl85F3A8Positive
         tay
         iny
         bne     @ifCountNonZero
-        ldy     $0aa6
-        stz     $0aa6
+        ldy     wBossNextAnim
+        stz     wBossNextAnim
         bra     @loop2
 @ifCountNonZero:
         iny
         bne     @ifCountNonZero2
         lda     #$ffff
-        sta     $0ab2
-        inc     $0aa4
-        inc     $0aa4
+        sta     wBossAttack
+        inc     wBossAnimPos
+        inc     wBossAnimPos
         bra     @loop
 @ifCountNonZero2:
         iny
@@ -229,34 +238,35 @@ L_85F004:
         stz     $b0
         jsl     QueueSound
         lda     #$fdff
-        sta     $0ab8
-        inc     $0aa4
-        inc     $0aa4
+        sta     wBossSpeedY
+        inc     wBossAnimPos
+        inc     wBossAnimPos
         bra     @loop
 @ifCountNonZero3:
         lda     #$ffff
-        sta     $0aba
-        inc     $0aa4
-        inc     $0aa4
+        sta     wBossTurnBlue
+        inc     wBossAnimPos
+        inc     wBossAnimPos
         bra     @loop
 @ifTbl85F3A8Positive:
         dec     a
-        sta     $0aa8
+        sta     wBossFrame
         iny
         iny
-        lda     .loword(D_85F3A8),y
+        lda     .loword(BossAnims),y
         iny
         iny
-        sta     $0aa2
-        sty     $0aa4
+        sta     wBossAnimTimer
+        sty     wBossAnimPos
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F075 ]  $85F075
+; [ DrawBoss ]  $85F075
+; in front of everything once he has no health left
 
-L_85F075:
+DrawBoss:
         lda     wPlayer
         eor     #$0002
         xba
@@ -268,14 +278,14 @@ L_85F075:
         lda     #$3000
         tsb     $b2
 @skipIfBossHPNonZero:
-        lda     $0ab6
+        lda     wBossY
         and     #$ff00
         ora     #$0060
         sta     $b0
-        lda     $0aa8
+        lda     wBossFrame
         asl     a
         tay
-        ldx     .loword(D_85F398),y
+        ldx     .loword(BossFrames),y
 @loop:
         lda     a:$0000,x
         bmi     @return
@@ -306,11 +316,10 @@ L_85F075:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F0D1 ]  $85F0D1
+; [ BossBubbleColorOfs ]  $85F0D1
 
 ; returns the ObjPalBoss offset (last word of a block) for wBossHP
 BossBubbleColorOfs:
-L_85F0D1:
         lda     wBossHP
         ldx     #$019e
         cmp     #$0009
@@ -327,28 +336,28 @@ L_85F0D1:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F0F0 ]  $85F0F0
+; [ UpdateBossBubbleColors ]  $85F0F0
 
-; $0ab4 negative: show the flash for that many frames, then the health colors
+; wBossFlash negative: show the flash for that many frames, then the health colors. $8000 stops
+; all of it, which LoseSequence uses
 UpdateBossBubbleColors:
-L_85F0F0:
-        lda     $0ab4
+        lda     wBossFlash
         beq     @join2
         bpl     @ifVar0ab4Positive
         eor     #$ffff
         inc     a
-        sta     $0ab4
+        sta     wBossFlash
         bmi     @return
         ldx     #$011e
         bra     @join
 @ifVar0ab4Positive:
         dec     a
-        sta     $0ab4
+        sta     wBossFlash
         bne     @join2
-        jsr     L_85F0D1
+        jsr     BossBubbleColorOfs
 @join:
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         ldy     #$001e
 @countLoop:
         lda     f:ObjPalBoss,x
@@ -358,31 +367,32 @@ L_85F0F0:
         dey
         dey
         bpl     @countLoop
-        jsr     L_85F13F
+        jsr     TurnBossBlue
         rts
 @join2:
-        lda     $0a98
+        lda     wWhiteFade
         beq     @ifVar0a98Zero
         lda     #$0001
-        sta     $03ba
-        jsl     L_8CFA53
+        sta     wSendPalette
+        jsl     UpdateWhiteFade
         rts
 @ifVar0a98Zero:
-        stz     $03ba
-        jsr     L_85F13F
+        stz     wSendPalette
+        jsr     TurnBossBlue
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F13F ]  $85F13F
+; [ TurnBossBlue ]  $85F13F
+; if wBossTurnBlue is set
 
-L_85F13F:
-        lda     $0aba
+TurnBossBlue:
+        lda     wBossTurnBlue
         beq     @return
-        stz     $0aba
+        stz     wBossTurnBlue
         lda     #$0001
-        sta     $03ba
+        sta     wSendPalette
         lda     wPlayer
         eor     #$0002
         asl     a
@@ -393,7 +403,7 @@ L_85F13F:
         tay
         ldx     #$001e
 @countLoop:
-        lda     f:D_82FE5C,x
+        lda     f:BossBluePal,x
         sta     wPalBuf+$1a0,y
         dey
         dey
@@ -407,11 +417,15 @@ L_85F13F:
 
 ; $85F16C-$85F439 (718 bytes)
 
-D_85F16C:
+; 8 sprite lists: y and x, tile and attributes, $8000 = 16x16. a negative word ends a list
+BossSprites:
         .incbin "assets/data/bank_85/85f16c.bin", $0000, $022c
-D_85F398:
+; frames 0, 1 idle, 2, 3 waving his staff, 4, 6 hit, 5 beaten, 7 upside down
+BossFrames:
         .incbin "assets/data/bank_85/85f16c.bin", $022c, $0010
-D_85F3A8:
+; frame + 1 and duration. offsets: $00 idle, $0a attack, $2a hit, $3c defeat.
+; $ffff goes on at wBossNextAnim, $fffe = attack now, $fffd = jump, $fffc = turn blue
+BossAnims:
         .incbin "assets/data/bank_85/85f16c.bin", $023c, $007a
 D_85F422:
         .incbin "assets/data/bank_85/85f16c.bin", $02b6, $0002

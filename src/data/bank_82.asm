@@ -71,9 +71,11 @@ TutorialTextPal:
         .incbin "assets/data/bank_82/828000.bin", $7333, $0006
 ; compressed graphics: characters
 ; 2787 bytes, 4096 unpacked. preview: assets/gfx/82F339.png
-Gfx_82F339:
+BossGfx:
         .incbin "assets/gfx/82F339.lz"
-D_82FE1C:
+; colors of Super Drunk
+BossPal:
         .incbin "assets/data/bank_82/828000.bin", $7e1c, $0040
-D_82FE5C:
+; and after the last hit
+BossBluePal:
         .incbin "assets/data/bank_82/828000.bin", $7e5c, $00b0

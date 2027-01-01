@@ -248,13 +248,13 @@ State02_Flight:
         pla
         pla
         lda     #$fffb
-        sta     $0ab4
+        sta     wBossFlash
         dec     wBossHP                 ; boss health -1
         bne     @bossStillAlive
-        jsl     L_85EFA9
+        jsl     StartBossDefeat
         bra     @toResolve
 @bossStillAlive:
-        jsl     L_85EFC4
+        jsl     StartBossHit
         bra     @toResolve
 
 ; ------------------------------------------------------------------------------
@@ -1006,16 +1006,16 @@ State16_BossCheck:
         lda     wBossShots              ; drop after $0AAE >= 8
         cmp     #$0008
         bcc     @toIdle
-        lda     $0ab2
+        lda     wBossAttack
         bmi     @bossAttack
         bne     @stayInState
-        jsl     L_85EF94
+        jsl     StartBossAttack
 @stayInState:
         lda     #$0010
         sta     wPlayerState,y
         rts
 @bossAttack:
-        stz     $0ab2
+        stz     wBossAttack
         stz     wBossShots
         jmp     L_80A555
 @toIdle:
@@ -1078,7 +1078,7 @@ State04_S04:
         phy
         tyx
         dec     wBallCount,x
-        jsl     L_85E8B5
+        jsl     CountRemovedBall
         jsl     RedrawCell
         ply
         lda     wAttackNew,y
@@ -1164,7 +1164,7 @@ State06_DropFloating:
         phy
         tyx
         dec     wBallCount,x            ; ball count -1
-        jsl     L_85E8B5
+        jsl     CountRemovedBall
         inc     $0896,x                 ; number fallen this shot
         jsl     RedrawCell
         ply
