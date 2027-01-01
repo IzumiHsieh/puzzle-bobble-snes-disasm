@@ -602,7 +602,7 @@ L_80B9E3:
         ldx     wPlayer                ; same slot as the human playing: this
         sta     wCpuLevel,x            ; is not a separate CPU opponent, it's
         bra     @checkPaused            ; CpuUpdate driving this player's own
-                                        ; shots (see notes/findings.md)
+                                        ; shots (see notes/findings.md, "The Dance glitch")
 @toggleGuide:
         lda     wAimGuide
         eor     #$0001
