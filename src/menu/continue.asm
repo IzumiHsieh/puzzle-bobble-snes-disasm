@@ -73,7 +73,7 @@ L_8FB039:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
 @join:
         lda     $04da
         asl     a
@@ -84,7 +84,7 @@ L_8FB039:
         sta     $b0
         lda     #$2010
         sta     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         lda     #$0038
         sta     $b0
         lda     $04da
@@ -99,7 +99,7 @@ L_8FB039:
         sta     $b4
         stz     $b6
         ldx     $04e0
-        lda     f:D_8F8671,x
+        lda     f:BubCursorAnim,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -192,7 +192,7 @@ L_8FB164:
         stz     $036e
         sta     wSendBg2Map
         sta     wSendBg3Map
-        jsr     L_8F97B2
+        jsr     DrawMenuBackground
         lda     #$0202
         sta     wOamHiBuf
         lda     #.loword(Gfx_89CA5D)
@@ -222,10 +222,10 @@ L_8FB164:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_89CAA9)
+        lda     #.loword(MenuPatternPal)
         sta     $c0
         shorta
-        lda     #^D_89CAA9
+        lda     #^MenuPatternPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -336,10 +336,10 @@ L_8FB164:
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89FDDF)
+        lda     #.loword(MenuTextPal)
         sta     $c0
         shorta
-        lda     #^D_89FDDF
+        lda     #^MenuTextPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -390,7 +390,7 @@ L_8FB164:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     #$0009
         sta     $b0
         lda     #$0001
@@ -398,15 +398,15 @@ L_8FB164:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     #$0008
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89FDDF)
+        lda     #.loword(MenuTextPal)
         sta     $c0
         shorta
-        lda     #^D_89FDDF
+        lda     #^MenuTextPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -414,10 +414,10 @@ L_8FB164:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_89CAA9)
+        lda     #.loword(MenuPatternPal)
         sta     $c0
         shorta
-        lda     #^D_89CAA9
+        lda     #^MenuPatternPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -522,7 +522,7 @@ L_8FB164:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         jsr     L_8F8F39
         lda     $b0
         sta     $052e
@@ -548,7 +548,7 @@ L_8FB164:
         adc     #$0514
         sta     $c0
         phx
-        jsr     L_8F96E7
+        jsr     DrawGlyph
         plx
         inx
         inx
@@ -563,12 +563,12 @@ L_8FB164:
         inc     $04e0
 @loop3:
         ldx     $04e0
-        lda     f:D_8F8671,x
+        lda     f:BubCursorAnim,x
         bne     @ifTbl8F8671NonZero
         stz     $04e0
         bra     @loop3
 @ifTbl8F8671NonZero:
-        lda     f:D_8F8673,x
+        lda     f:BubCursorAnim+2,x
         sta     $04de
 @join5:
         jmp     @loop

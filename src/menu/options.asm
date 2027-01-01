@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA781 ]  $8FA781
+; [ StoreOptions ]  $8FA781
+; writes the options on the screen back and tells the sound driver the sound mode
 
-L_8FA781:
+StoreOptions:
 .a16
         lda     #$0005
         sec
@@ -39,9 +40,10 @@ L_8FA781:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA7B3 ]  $8FA7B3
+; [ DrawOptionsSprites ]  $8FA7B3
+; draws Bub beside the chosen line, or Bub and Bob at the top of the button settings
 
-L_8FA7B3:
+DrawOptionsSprites:
         dec     $04e4
         bne     @skipIfVar04e4NonZero
         inc     $04e6
@@ -50,14 +52,14 @@ L_8FA7B3:
         inc     $04e6
 @loop:
         ldx     $04e6
-        lda     f:D_8F8671,x
+        lda     f:BubCursorAnim,x
         bne     @ifTbl8F8671NonZero
         stz     $04e6
         bra     @loop
 @ifTbl8F8671NonZero:
 .i16
         sta     $04e2
-        lda     f:D_8F8673,x
+        lda     f:BubCursorAnim+2,x
         sta     $04e4
 @skipIfVar04e4NonZero:
         lda     $052a
@@ -103,13 +105,13 @@ L_8FA7B3:
         inc     $04ee
 @loop3:
         ldx     $04ee
-        lda     f:D_8F86AB,x
+        lda     f:BobCursorAnim,x
         bne     @ifTbl8F86ABNonZero
         stz     $04ee
         bra     @loop3
 @ifTbl8F86ABNonZero:
         sta     $04de
-        lda     f:D_8F86AD,x
+        lda     f:BobCursorAnim+2,x
         sta     $04ec
 @skipIfVar04ecNonZero:
         lda     #$0020
@@ -141,9 +143,10 @@ L_8FA7B3:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA892 ]  $8FA892
+; [ DrawOptionsBox ]  $8FA892
+; draws the speech bubble at the chosen line. the button settings have none
 
-L_8FA892:
+DrawOptionsBox:
         jsl     ClearBg2Map
         lda     $04d8
         asl     a
@@ -161,15 +164,17 @@ L_8FA892:
         sta     $b0
         lda     #$2010
         sta     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA8BD ]  $8FA8BD
+; [ DrawOptionValues ]  $8FA8BD
+; draws the current choice of each option, or of each button. in the button settings the
+; chosen line is yellow
 
-L_8FA8BD:
+DrawOptionValues:
         lda     $052a
         bne     @ifVar052aNonZero
         lda     #$0006
@@ -194,7 +199,7 @@ L_8FA8BD:
 @skipIfXIsNot6:
         lda     $0538,x
         sta     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         pla
         inc     a
@@ -237,12 +242,12 @@ L_8FA8BD:
         lsr     a
         and     #$fffe
         tax
-        lda     $0b20,x
+        lda     wButtonSettings,x
 @skipIfXNoBits0002:
         sta     $b6
         plx
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         pla
         inc     a
@@ -288,12 +293,12 @@ L_8FA8BD:
         lsr     a
         and     #$fffe
         tax
-        lda     $0b2c,x
+        lda     wButtonSettings+12,x
 @skipIfXNoBits00022:
         sta     $b6
         plx
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         pla
         inc     a
@@ -312,9 +317,11 @@ L_8FA8BD:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA99A ]  $8FA99A
+; [ HandleOptionsInput ]  $8FA99A
+; moves the cursor and changes the choices. in the button settings each player has a cursor.
+; returns $b4: 0 = leave, 1 = open the button settings, 2 = stay
 
-L_8FA99A:
+HandleOptionsInput:
         lda     #$0002
         sta     $b4
         lda     wJoy1Press
@@ -394,7 +401,7 @@ L_8FA99A:
         lda     $0538,x
         dec     a
         bpl     @skipIfCountPositive
-        lda     f:D_8FA72B,x
+        lda     f:OptionChoices,x
         dec     a
 @skipIfCountPositive:
         sta     $0538,x
@@ -413,7 +420,7 @@ L_8FA99A:
         tax
         lda     $0538,x
         inc     a
-        cmp     f:D_8FA72B,x
+        cmp     f:OptionChoices,x
         bcc     @skipIfCountBelowTbl8FA72B
         lda     #$0000
 @skipIfCountBelowTbl8FA72B:
@@ -436,7 +443,7 @@ L_8FA99A:
         cmp     #$0003
         beq     @return
         inc     $b4
-        jsr     L_8FA781
+        jsr     StoreOptions
 @return:
         rts
 @ifVar052aNonZero:
@@ -489,13 +496,13 @@ L_8FA99A:
         lda     $04d8
         asl     a
         tax
-        lda     $0b20,x
+        lda     wButtonSettings,x
         dec     a
         bpl     @skipIfCountPositive2
-        lda     f:D_8FA735,x
+        lda     f:ButtonChoices,x
         dec     a
 @skipIfCountPositive2:
-        sta     $0b20,x
+        sta     wButtonSettings,x
 @skipIfVar04e0NoBits02002:
         lda     $04e0
         and     #$8180
@@ -509,13 +516,13 @@ L_8FA99A:
         lda     $04d8
         asl     a
         tax
-        lda     $0b20,x
+        lda     wButtonSettings,x
         inc     a
-        cmp     f:D_8FA735,x
+        cmp     f:ButtonChoices,x
         bcc     @skipIfCountBelowTbl8FA735
         lda     #$0000
 @skipIfCountBelowTbl8FA735:
-        sta     $0b20,x
+        sta     wButtonSettings,x
 @join6:
         lda     $04e0
         and     #$9080
@@ -576,13 +583,13 @@ L_8FA99A:
         lda     $04f0
         asl     a
         tax
-        lda     $0b2c,x
+        lda     wButtonSettings+12,x
         dec     a
         bpl     @skipIfCountPositive3
-        lda     f:D_8FA735,x
+        lda     f:ButtonChoices,x
         dec     a
 @skipIfCountPositive3:
-        sta     $0b2c,x
+        sta     wButtonSettings+12,x
 @skipIfVar04dcNoBits0200:
         lda     $04dc
         and     #$8180
@@ -596,13 +603,13 @@ L_8FA99A:
         lda     $04f0
         asl     a
         tax
-        lda     $0b2c,x
+        lda     wButtonSettings+12,x
         inc     a
-        cmp     f:D_8FA735,x
+        cmp     f:ButtonChoices,x
         bcc     @skipIfCountBelowTbl8FA7352
         lda     #$0000
 @skipIfCountBelowTbl8FA7352:
-        sta     $0b2c,x
+        sta     wButtonSettings+12,x
 @join10:
         lda     $04dc
         and     #$9080

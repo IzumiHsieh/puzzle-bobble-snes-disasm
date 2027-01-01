@@ -88,6 +88,19 @@ wBossHP                = $0aac
 wBossShots             = $0aae
 wBossHits              = $0ab0
 wCpuLevel              = $0abc                  ; 0 = human
+wBestStage             = $0b40                  ; records, kept on reset. one player
+wBestScoreLo           = $0b42                  ; BCD
+wBestScoreHi           = $0b44
+wBestComWins           = $0b46                  ; best result against the computer, BCD
+wBestComLosses         = $0b48                  ; BCD
+wBestComDraws          = $0b4a
+wBestVsWins            = $0b4c                  ; the same for two players
+wBestVsLosses          = $0b4e
+wBestVsDraws           = $0b50
+wBestSurvival          = $0b52                  ; survival: bubbles, BCD
+wBestSurvivalLo        = $0b54
+wBestSurvivalHi        = $0b56
+wNewRecord             = $0b58                  ; bits: 1 one player, 2 computer, 4 two players, 8 survival
 wWarmBootSig           = $0b5a                  ; matches WarmBootSig after a warm boot
 
 wClearTimer            = $098e                  ; frames since clear; $8000 = stage cleared
@@ -151,6 +164,7 @@ wForcedShot            = $08f6                  ; set by a launcher animation to
 wCpuChar               = $08fe                  ; computer opponent's character, 0-10 (P2 at +2)
 wWins                  = $095c                  ; rounds won in this match (P2 at +2)
 wTotalWins             = $0960                  ; BCD (P2 at +2)
+wTotalDraws            = $096c
 wSurvivalScore         = $0972                  ; bubbles busted, BCD
 wStartCountdown        = $098c                  ; frames before the round starts
 wStage                 = $0992                  ; current round number
@@ -179,6 +193,7 @@ wPauseCodeBuf          = $0aee                  ; last 8 buttons pressed while p
 wPauseCodeIndex        = $0afe
 wSurvivalAutoPlay      = $0b00                  ; set by the pause code
 wButtonMap             = $0b04                  ; button settings
+wButtonSettings        = $0b20                  ; choices for pad, L and R, A, B, Y, X (P2 at +12)
 wDropSetting           = $0b38
 wDifficulty            = $0b3a                  ; computer difficulty, 0-2
 wMatchLength           = $0b3c

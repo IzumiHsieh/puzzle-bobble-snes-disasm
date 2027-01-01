@@ -12,16 +12,16 @@ All code is disassembled and the build is identical to the original ROM. What is
 giving everything a name and a description:
 
 <!-- progress: written by "make progress" -->
-**237 of 522 routines have no name yet** (54% named).
+**218 of 523 routines have no name yet** (58% named).
 
 | Part | Contents | Routines | Unnamed | Named |
 |---|---|---|---|---|
 | `src/game` | gameplay | 220 | 143 | 35% |
-| `src/system` | system, sound, computer player | 158 | 47 | 70% |
+| `src/system` | system, sound, computer player | 158 | 45 | 71% |
 | `src/demo` | demos, bonuses | 19 | 5 | 73% |
-| `src/menu` | title, menus, ending | 125 | 42 | 66% |
+| `src/menu` | title, menus, ending | 126 | 25 | 80% |
 
-242 data labels have no name yet either.
+207 data labels have no name yet either.
 <!-- /progress -->
 
 `make progress` updates these numbers. The next steps are in [`notes/roadmap.md`](notes/roadmap.md).

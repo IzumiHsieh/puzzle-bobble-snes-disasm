@@ -52,7 +52,7 @@ L_8FEE91:
         lda     $053a,x
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         inc     $04de
 @return:
         rts
@@ -79,7 +79,7 @@ L_8FEEE5:
         dec     $c0
         dec     $c0
 @join:
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 
 ; ------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ L_8FEF0D:
 @join:
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         inc     $04e2
         inc     $04e2
         lda     $04e6
@@ -138,7 +138,7 @@ L_8FEF0D:
         dec     $b6
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 @ifTmpB0Zero:
         inc     $04e2
@@ -172,7 +172,7 @@ L_8FEF0D:
         stz     $b6
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 
 ; ------------------------------------------------------------------------------
@@ -199,7 +199,7 @@ L_8FEFE2:
         stz     $b6
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         inc     $04e2
         inc     $04e2
         lda     $04e6
@@ -234,7 +234,7 @@ L_8FF029:
         dec     $b6
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         inc     $04e2
         inc     $04e2
         lda     $04e6
@@ -252,7 +252,7 @@ L_8FF029:
         dec     $b6
         lda     $04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 
 ; ------------------------------------------------------------------------------
@@ -266,7 +266,7 @@ L_8FF085:
         lda     #$0003
         sta     $b2
         stz     $b6
-        jsr     L_8F970A
+        jsr     DrawNumber
         rts
 
 ; ------------------------------------------------------------------------------
@@ -330,28 +330,28 @@ L_8FF097:
 ; [ L_8FF0F8 ]  $8FF0F8
 
 L_8FF0F8:
-        lda     $0b40
+        lda     wBestStage
         sta     $b0
         jsl     BinToBcd
         lda     $b2
         sta     $051a
-        lda     $0b42
+        lda     wBestScoreLo
         sta     $051e
-        lda     $0b44
+        lda     wBestScoreHi
         sta     $051c
-        lda     $0b46
+        lda     wBestComWins
         sta     $0520
         sta     $b0
         jsl     BcdToBin
         lda     $b2
         sta     $04e2
-        lda     $0b48
+        lda     wBestComLosses
         sta     $0522
         sta     $b0
         jsl     BcdToBin
         lda     $b2
         sta     $04e4
-        lda     $0b4a
+        lda     wBestComDraws
         sta     $b0
         sta     $04e6
         jsl     BinToBcd
@@ -374,19 +374,19 @@ L_8FF0F8:
         jsl     BinToBcd
         lda     $b2
         sta     $0528
-        lda     $0b4c
+        lda     wBestVsWins
         sta     $052a
         sta     $b0
         jsl     BcdToBin
         lda     $b2
         sta     $04e2
-        lda     $0b4e
+        lda     wBestVsLosses
         sta     $052c
         sta     $b0
         jsl     BcdToBin
         lda     $b2
         sta     $04e4
-        lda     $0b50
+        lda     wBestVsDraws
         sta     $b0
         sta     $04e6
         jsl     BinToBcd
@@ -409,11 +409,11 @@ L_8FF0F8:
         jsl     BinToBcd
         lda     $b2
         sta     $0532
-        lda     $0b52
+        lda     wBestSurvival
         sta     $0534
-        lda     $0b54
+        lda     wBestSurvivalLo
         sta     $0538
-        lda     $0b56
+        lda     wBestSurvivalHi
         sta     $0536
         lda     #$2000
         sta     $053a
@@ -425,28 +425,28 @@ L_8FF0F8:
         sta     $0546
         sta     $0548
         sta     $054a
-        lda     $0b58
+        lda     wNewRecord
         and     #$0001
         beq     @skipIfVar0b58NoBits0001
         lda     #$2800
         sta     $053a
         sta     $053c
 @skipIfVar0b58NoBits0001:
-        lda     $0b58
+        lda     wNewRecord
         and     #$0002
         beq     @skipIfVar0b58NoBits0002
         lda     #$2800
         sta     $053e
         sta     $0540
 @skipIfVar0b58NoBits0002:
-        lda     $0b58
+        lda     wNewRecord
         and     #$0004
         beq     @skipIfVar0b58NoBits0004
         lda     #$2800
         sta     $0542
         sta     $0544
 @skipIfVar0b58NoBits0004:
-        lda     $0b58
+        lda     wNewRecord
         and     #$0008
         beq     @return
         lda     #$2800
@@ -468,7 +468,7 @@ L_8FF24B:
         jsl     WaitFrame
         dex
         bne     @countLoop
-        stz     $0b58
+        stz     wNewRecord
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -485,8 +485,8 @@ L_8FF24B:
 ; [ L_8FF281 ]  $8FF281
 
 L_8FF281:
-        jsr     L_8F9904
-        jsr     L_8F97B2
+        jsr     LoadMenuScreen
+        jsr     DrawMenuBackground
         lda     #$ff18
         sta     wBG3VOFS
         lda     #$0001
@@ -548,10 +548,10 @@ L_8FF281:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_89FDDF)
+        lda     #.loword(MenuTextPal)
         sta     $c0
         shorta
-        lda     #^D_89FDDF
+        lda     #^MenuTextPal
         sta     $c2
         longa
         jsl     LoadPalette

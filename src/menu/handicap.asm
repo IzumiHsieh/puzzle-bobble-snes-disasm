@@ -51,7 +51,7 @@ L_8FEB35:
         lda     #$0000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     $04da
         inc     a
         sta     $b0
@@ -71,7 +71,7 @@ L_8FEB35:
         clc
         adc     #$04c6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
 @join:
         lda     $04e2
         beq     @return
@@ -89,7 +89,7 @@ L_8FEB35:
         lda     #$0000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         lda     $04dc
         inc     a
         sta     $b0
@@ -109,7 +109,7 @@ L_8FEB35:
         clc
         adc     #$04e6
         sta     $c0
-        jsr     L_8F970A
+        jsr     DrawNumber
 @return:
         rts
 
@@ -146,7 +146,7 @@ L_8FEBEC:
         sta     $b4
         stz     $b6
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         inx
         cpx     #$0005
@@ -168,7 +168,7 @@ L_8FEBEC:
         sta     $b4
         stz     $b6
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         inx
         cpx     #$0005
@@ -248,7 +248,7 @@ L_8FEC89:
         sta     $b4
         stz     $b6
         phx
-        jsr     L_8F969E
+        jsr     DrawMessage
         plx
         inx
         cpx     #$0007
@@ -257,10 +257,10 @@ L_8FEC89:
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89FDDF)
+        lda     #.loword(MenuTextPal)
         sta     $c0
         shorta
-        lda     #^D_89FDDF
+        lda     #^MenuTextPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -268,10 +268,10 @@ L_8FEC89:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_89CAA9)
+        lda     #.loword(MenuPatternPal)
         sta     $c0
         shorta
-        lda     #^D_89CAA9
+        lda     #^MenuPatternPal
         sta     $c2
         longa
         jsl     LoadPalette

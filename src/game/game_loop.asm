@@ -69,7 +69,7 @@ L_80B85A:
         jsl     WaitFrame
         lda     wDemoMode
         bne     @checkExit
-        jsl     L_85BAB7
+        jsl     UpdateRecords
 @checkExit:
         lda     wRoundExit
         bit     #$a000

@@ -931,17 +931,15 @@ CalcPercent:
 
 D_8F866B:
         .incbin "assets/data/bank_8f/8f866b.bin", $0000, $0006
-D_8F8671:
+BubCursorAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0006, $0002
-D_8F8673:
         .incbin "assets/data/bank_8f/8f866b.bin", $0008, $0028
 D_8F869B:
         .incbin "assets/data/bank_8f/8f866b.bin", $0030, $0002
 D_8F869D:
         .incbin "assets/data/bank_8f/8f866b.bin", $0032, $000e
-D_8F86AB:
+BobCursorAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0040, $0002
-D_8F86AD:
         .incbin "assets/data/bank_8f/8f866b.bin", $0042, $0028
 EndingCrankLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $006a, $0010

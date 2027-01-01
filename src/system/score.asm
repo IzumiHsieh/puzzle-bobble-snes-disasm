@@ -65,9 +65,11 @@ L_85BA4A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BAB7 ]  $85BAB7
+; [ UpdateRecords ]  $85BAB7
+; at the end of a game: keeps the best result of the mode in the records, and sets its bit
+; in wNewRecord. against the computer only the player counts, otherwise both are tried
 
-L_85BAB7:
+UpdateRecords:
         php
         phb
         phk
@@ -86,92 +88,92 @@ L_85BAB7:
 @ifSurvivalNonZero:
         ldy     wPlayer
         lda     wSurvivalScore
-        cmp     $0b52
+        cmp     wBestSurvival
         beq     @ifSurvivalScoreIsVar0b52
         bcs     @join
         jmp     @return
 @ifSurvivalScoreIsVar0b52:
         ldy     wPlayer
         lda     wScoreHi,y
-        cmp     $0b56
+        cmp     wBestSurvivalHi
         beq     @ifScoreHiIsVar0b56
         bcs     @join
         jmp     @return
 @ifScoreHiIsVar0b56:
         lda     wScoreLo,y
-        cmp     $0b54
+        cmp     wBestSurvivalLo
         beq     @skipIfScoreLoIsVar0b54
         bcs     @join
 @skipIfScoreLoIsVar0b54:
         jmp     @return
 @join:
         lda     wScoreLo,y
-        sta     $0b54
+        sta     wBestSurvivalLo
         lda     wScoreHi,y
-        sta     $0b56
+        sta     wBestSurvivalHi
         lda     wSurvivalScore
-        sta     $0b52
+        sta     wBestSurvival
         lda     #$0008
-        tsb     $0b58
+        tsb     wNewRecord
         jmp     @return
 @ifTwoBoardsZero:
         ldy     wPlayer
         lda     wScoreHi,y
-        cmp     $0b44
+        cmp     wBestScoreHi
         beq     @ifScoreHiIsVar0b44
         bcs     @join2
         jmp     @return
 @ifScoreHiIsVar0b44:
         lda     wScoreLo,y
-        cmp     $0b42
+        cmp     wBestScoreLo
         beq     @skipIfScoreLoIsVar0b42
         bcs     @join2
 @skipIfScoreLoIsVar0b42:
         jmp     @return
 @join2:
         lda     wScoreLo,y
-        sta     $0b42
+        sta     wBestScoreLo
         lda     wScoreHi,y
-        sta     $0b44
+        sta     wBestScoreHi
         lda     wStage
-        sta     $0b40
+        sta     wBestStage
         lda     #$0001
-        tsb     $0b58
+        tsb     wNewRecord
         jmp     @return
 @join3:
-        lda     $0b4c
+        lda     wBestVsWins
         sta     $b6
-        lda     $0b4e
+        lda     wBestVsLosses
         sta     $b8
-        lda     $0b50
+        lda     wBestVsDraws
         sta     $ba
         lda     wTotalWins
         sta     $b0
         lda     wTotalWins+2
         sta     $b2
-        lda     $096c
+        lda     wTotalDraws
         sta     $b4
         lda     #$0004
-        jsr     L_85BBDD
+        jsr     UpdateVersusRecord
         lda     $b0
         ldy     $b2
         sta     $b2
         sty     $b0
         lda     #$0004
-        jsr     L_85BBDD
+        jsr     UpdateVersusRecord
         lda     $b6
-        sta     $0b4c
+        sta     wBestVsWins
         lda     $b8
-        sta     $0b4e
+        sta     wBestVsLosses
         lda     $ba
-        sta     $0b50
+        sta     wBestVsDraws
         jmp     @return
 @ifCpuLevelNonZero:
-        lda     $0b46
+        lda     wBestComWins
         sta     $b6
-        lda     $0b48
+        lda     wBestComLosses
         sta     $b8
-        lda     $0b4a
+        lda     wBestComDraws
         sta     $ba
         lda     wCpuLevel
         beq     @skipIfCpuLevelZero
@@ -185,16 +187,16 @@ L_85BAB7:
         tay
         lda     wTotalWins,y
         sta     $b2
-        lda     $096c
+        lda     wTotalDraws
         sta     $b4
         lda     #$0002
-        jsr     L_85BBDD
+        jsr     UpdateVersusRecord
         lda     $b6
-        sta     $0b46
+        sta     wBestComWins
         lda     $b8
-        sta     $0b48
+        sta     wBestComLosses
         lda     $ba
-        sta     $0b4a
+        sta     wBestComDraws
 @return:
         plb
         plp
@@ -202,9 +204,11 @@ L_85BAB7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BBDD ]  $85BBDD
+; [ UpdateVersusRecord ]  $85BBDD
+; keeps result $b0-$b5 (wins, losses, draws) in $b6-$bb if it is better: more wins, or as
+; many in fewer games. A is the bit for wNewRecord
 
-L_85BBDD:
+UpdateVersusRecord:
         pha
         lda     $b0
         cmp     $b6
@@ -228,7 +232,7 @@ L_85BBDD:
         lda     $b4
         sta     $ba
         lda     $01,s
-        tsb     $0b58
+        tsb     wNewRecord
 @return:
         pla
         rts

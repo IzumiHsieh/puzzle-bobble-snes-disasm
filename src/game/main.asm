@@ -259,7 +259,7 @@ ModeDispatch:
         stz     wP2UsesPad1
         stz     wPlayer
         sta     wTwoBoards
-        stz     $096c
+        stz     wTotalDraws
         stz     wTotalWins
         stz     wTotalWins+2
         jsl     L_80B85A

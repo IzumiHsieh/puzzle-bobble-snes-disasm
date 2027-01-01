@@ -10,17 +10,17 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F969E ]  $8F969E
+; [ DrawMessage ]  $8F969E
+; draws menu text $b2 of group $b0, in variant $b6, on BG3 with tile attributes $b4.
+; see MessageGroupTbl
 
-; $b0 group, $b2 message, $b6 variant
 DrawMessage:
-L_8F969E:
 .a16
 .i16
         lda     $b0
         asl     a
         tax
-        lda     f:D_8F9678,x
+        lda     f:MessageGroupTbl,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -50,30 +50,29 @@ L_8F969E:
         iny
         lda     [$c0],y
         clc
-        adc     #.loword(D_89E8C1)
+        adc     #.loword(TextMaps)
         sta     $c0
-        lda     #^D_89E8C1
+        lda     #^TextMaps
         sta     $c2
         jsl     CopyTileRectBg3
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F96E7 ]  $8F96E7
+; [ DrawGlyph ]  $8F96E7
+; draws the password character $b0 at byte offset $c0 of BG3
 
-; $b0 character code, $c0 position
 DrawGlyph:
-L_8F96E7:
         lda     $c0
         sta     $c4
         lda     $b0
         asl     a
         tax
-        lda     f:D_8F9304,x
+        lda     f:GlyphTbl,x
         clc
-        adc     #.loword(D_89E8C1)
+        adc     #.loword(TextMaps)
         sta     $c0
-        lda     #^D_89E8C1
+        lda     #^TextMaps
         sta     $c2
         lda     #$0002
         sta     $b0
@@ -83,11 +82,11 @@ L_8F96E7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F970A ]  $8F970A
+; [ DrawNumber ]  $8F970A
+; draws the last $b2 + 1 digits of the 4-digit BCD number $b0 at byte offset $c0 of BG3.
+; leading zeros are left out, except in the last digit, or all drawn if $b6 is nonzero
 
-; four bits per digit
 DrawNumber:
-L_8F970A:
         lda     $b0
         sta     $be
         lda     $b4
@@ -126,11 +125,11 @@ L_8F970A:
         lsr     a
         xba
         tax
-        lda     f:D_8F92F0,x
+        lda     f:DigitGlyphTbl,x
         clc
-        adc     #.loword(D_89E8C1)
+        adc     #.loword(TextMaps)
         sta     $c0
-        lda     #^D_89E8C1
+        lda     #^TextMaps
         sta     $c2
         lda     #$0002
         sta     $b0
@@ -153,15 +152,16 @@ L_8F970A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F9780 ]  $8F9780
+; [ DrawMenuBox ]  $8F9780
+; draws the speech bubble around a menu line on BG2: shape $b0, byte offset $c0
 
-L_8F9780:
+DrawMenuBox:
         lda     $c0
         sta     $c4
         lda     $b0
         asl     a
         tax
-        lda     f:D_8F968E,x
+        lda     f:MenuBoxTbl,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -184,9 +184,10 @@ L_8F9780:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F97B2 ]  $8F97B2
+; [ DrawMenuBackground ]  $8F97B2
+; fills BG1 with the blue pattern, 8x8 blocks of 4x4 tiles. turns the screen off
 
-L_8F97B2:
+DrawMenuBackground:
         lda     #$5000
         sta     $05ea
         lda     #$0008
@@ -202,10 +203,10 @@ L_8F97B2:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_89CA89)
+        lda     #.loword(MenuPatternMap)
         sta     $c0
         shorta
-        lda     #^D_89CA89
+        lda     #^MenuPatternMap
         sta     $c2
         longa
         lda     $05ea
@@ -307,9 +308,10 @@ DrawPortrait:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F9904 ]  $8F9904
+; [ LoadMenuScreen ]  $8F9904
+; sets up the screen and loads the graphics that the menus share
 
-L_8F9904:
+LoadMenuScreen:
         jsl     SetupScreen
         shorta
         lda     #$11
@@ -353,10 +355,10 @@ L_8F9904:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_89CAA9)
+        lda     #.loword(MenuPatternPal)
         sta     $c0
         shorta
-        lda     #^D_89CAA9
+        lda     #^MenuPatternPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -467,10 +469,10 @@ L_8F9904:
         sta     $b0
         lda     #$0000
         sta     $b2
-        lda     #.loword(D_89FDDF)
+        lda     #.loword(MenuTextPal)
         sta     $c0
         shorta
-        lda     #^D_89FDDF
+        lda     #^MenuTextPal
         sta     $c2
         longa
         jsl     LoadPalette

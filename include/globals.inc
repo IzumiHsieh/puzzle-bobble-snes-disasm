@@ -29,7 +29,7 @@
 .global WaitFrame
 .global RngNext
 .global QueueSound
-.global L_85BAB7
+.global UpdateRecords
 .global AddScore
 .global L_85BC3E
 .global L_85BD10
@@ -103,7 +103,7 @@
 .global LogoScreen
 .global TitleScreen
 .global ModeMenu
-.global L_8FAF97
+.global InitSavedData
 .global L_8FB164
 .global StoryEnding
 .global L_8FE770
@@ -176,13 +176,13 @@
 .global IntroBubPal
 .global IntroBobPal
 .global Gfx_89CA5D
-.global D_89CA89
-.global D_89CAA9
+.global MenuPatternMap
+.global MenuPatternPal
 .global Gfx_89CAB1
 .global TitleSpritePals
 .global Gfx_89D886
-.global D_89E8C1
-.global D_89FDDF
+.global TextMaps
+.global MenuTextPal
 .global D_89FDEF
 .global Gfx_8A8000
 .global TreasureMap

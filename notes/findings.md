@@ -479,6 +479,19 @@ plain address has a purpose that is not known yet.
 NMI and IRQ jump through `$00a8` and `$00ac`; the handlers' entry points are not
 confirmed.
 
+## Settings and records after a reset
+
+The settings and records (`$0b20`-`$0b57`) stay in RAM when reset is pressed, if the signature at
+`$0b5a` is intact. `InitSavedData` (`$8f:af97`) then checks every value, and sets all of them back
+to the defaults if one is not possible.
+
+Bug: `CheckBcd` (`$8f:ae6b`) rejects the digit 9 as well. One 9 in a best score, in a number of
+wins or losses, or in the bubbles of the survival record is enough to lose all records and settings.
+*Checked* in Snes9x: 18 wins against the computer survive a reset, 19 do not.
+
+The options have a fourth value, the sound mode (`wSoundMode`), which goes to the sound driver as
+command `$fd` or `$fc`. The options screen neither shows it nor lets the player change it.
+
 ## Interrupts, tasks and frames
 
 - **No interrupts are enabled.** `NMITIMEN` is only ever written with 1 (joypad

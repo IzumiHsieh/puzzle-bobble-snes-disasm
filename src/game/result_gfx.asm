@@ -317,10 +317,10 @@ L_80FB5C:
         jsr     L_80F521
         rts
 @join:
-        lda     $096c
+        lda     wTotalDraws
         cmp     #$0063
         bcs     @return
         inc     a
-        sta     $096c
+        sta     wTotalDraws
 @return:
         rts

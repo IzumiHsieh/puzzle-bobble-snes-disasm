@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FA459 ]  $8FA459
+; [ DrawModeBox ]  $8FA459
+; draws the speech bubble at the chosen line
 
-L_8FA459:
+DrawModeBox:
 .a16
         jsl     ClearBg2Map
         lda     $04d8
@@ -28,7 +29,7 @@ L_8FA459:
         sta     $b0
         lda     #$2010
         sta     $b4
-        jsr     L_8F9780
+        jsr     DrawMenuBox
         rts
 
 ; ------------------------------------------------------------------------------
@@ -56,7 +57,7 @@ ModeMenu:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsr     L_8F9904
+        jsr     LoadMenuScreen
         lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
@@ -91,8 +92,8 @@ ModeMenu:
         sta     $c2
         longa
         jsl     LoadPalette
-        jsr     L_8F97B2
-        stz     $0b58
+        jsr     DrawMenuBackground
+        stz     wNewRecord
 @skipIfTmpB0Zero:
         stz     $04d6
         stz     $04d8
@@ -105,17 +106,17 @@ ModeMenu:
         lda     $051a
         asl     a
         tax
-        lda     f:D_8FA415,x
+        lda     f:ModeLastMessage,x
         sta     $051c
-        lda     f:D_8FA41B,x
+        lda     f:ModeBoxShape,x
         sta     $051e
-        lda     f:D_8FA421,x
+        lda     f:ModeItems,x
         sta     $0520
-        lda     f:D_8FA427,x
+        lda     f:ModeCursorX,x
         sta     $0522
-        lda     f:D_8FA42D,x
+        lda     f:ModeBoxPosTbl,x
         sta     $0526
-        lda     f:D_8FA433,x
+        lda     f:ModeCursorYTbl,x
         sta     $0524
         jsl     ClearBg3Map
         lda     #$ffff
@@ -130,11 +131,11 @@ ModeMenu:
         lda     #$2000
         sta     $b4
         stz     $b6
-        jsr     L_8F969E
+        jsr     DrawMessage
         pla
         cmp     $051c
         bne     @loop
-        jsr     L_8FA459
+        jsr     DrawModeBox
         stz     wPasswordValue
         lda     #$000f
         sta     wINIDISP
@@ -176,7 +177,7 @@ ModeMenu:
         cmp     #$0003
         bne     @ifAIsNot3
         stz     $b4
-        jsr     L_8FAD60
+        jsr     OptionsScreen
         jmp     @skipIfTmpB0Zero
 @ifAIsNot3:
         sta     $b4
@@ -256,7 +257,7 @@ ModeMenu:
         bne     @join5
         stz     $04d8
 @join5:
-        jsr     L_8FA459
+        jsr     DrawModeBox
         lda     #$0078
         sta     $04e4
         stz     $04e6
@@ -272,13 +273,13 @@ ModeMenu:
         inc     $04e6
 @loop3:
         ldx     $04e6
-        lda     f:D_8F8671,x
+        lda     f:BubCursorAnim,x
         bne     @ifTbl8F8671NonZero
         stz     $04e6
         bra     @loop3
 @ifTbl8F8671NonZero:
         sta     $04e2
-        lda     f:D_8F8673,x
+        lda     f:BubCursorAnim+2,x
         sta     $04e4
 @skipIfVar04e4NonZero:
         lda     $0522
@@ -306,37 +307,47 @@ ModeMenu:
 
 ; $8FA6F9-$8FA780 (136 bytes)
 
-D_8FA6F9:
+; tables of OptionsScreen, one word for the options and one for the button settings.
+; number of the last text line
+OptionsLastMessage:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0000, $0004
-D_8FA6FD:
+; list of speech bubble shapes (0 = none)
+OptionsBoxShapeTbl:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0004, $0004
-D_8FA701:
+; number of lines to choose from
+OptionsItems:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0008, $0004
-D_8FA705:
+; list of speech bubble positions
+OptionsBoxPosTbl:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $000c, $0004
-D_8FA709:
+; list of the y of Bub. the lists follow
+OptionsCursorYTbl:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0010, $0022
-D_8FA72B:
+; number of choices of each option
+OptionChoices:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0032, $000a
-D_8FA735:
+; number of choices of each button: pad, L and R, A, B, Y, X
+ButtonChoices:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $003c, $000e
-D_8FA743:
+; wDropSetting, wDifficulty, wMatchLength, wSoundMode
+DefaultOptions:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $004a, $0008
-D_8FA74B:
+; wButtonSettings of both players
+DefaultButtons:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0052, $0018
-D_8FA763:
+; where a button goes in wButtonMap: left, right, fine left, fine right, fire
+ButtonMapOffsets:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $006a, $000a
-D_8FA76D:
+; joypad bits: right, left, up, down
+PadMasks:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0074, $0002
-D_8FA76F:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0076, $0002
-D_8FA771:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0078, $0002
-D_8FA773:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $007a, $0002
-D_8FA775:
+; R, L
+ShoulderMasks:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $007c, $0002
-D_8FA777:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $007e, $0002
-D_8FA779:
+; A, B, Y, X
+ButtonMasks:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0080
