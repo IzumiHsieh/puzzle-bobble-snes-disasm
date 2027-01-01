@@ -39,12 +39,12 @@ LEVEL_DATA := $(BUILD_DIR)/levels/level_data.bin
 CREDITS_STAMP := $(BUILD_DIR)/credits/.built
 # title screen, converted from assets/title
 TITLE_STAMP := $(BUILD_DIR)/title/.built
-# sound samples, converted from assets/sound/samples
-SAMPLES_STAMP := $(BUILD_DIR)/sound/.built
+# music and sound samples, converted from assets/sound
+SOUND_STAMP := $(BUILD_DIR)/sound/.built
 # sprites, bubbles and backgrounds, converted from assets/graphics
 GRAPHICS_STAMP := $(BUILD_DIR)/graphics/.built
 
-.PHONY: all rip text tutorial levels credits title graphics samples verify progress clean distclean
+.PHONY: all rip text tutorial levels credits title graphics sound verify progress clean distclean
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
@@ -83,7 +83,7 @@ $(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA) $(CREDITS_STAMP)
 $(OBJ_DIR)/menu.o: $(CREDITS_STAMP) $(TITLE_STAMP)
 $(OBJ_DIR)/data.o: $(TITLE_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/system.o $(OBJ_DIR)/demo.o: $(TUTORIAL_STAMP)
-$(OBJ_DIR)/data.o $(OBJ_DIR)/demo.o: $(SAMPLES_STAMP)
+$(OBJ_DIR)/data.o $(OBJ_DIR)/demo.o: $(SOUND_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/game.o $(OBJ_DIR)/menu.o: $(GRAPHICS_STAMP)
 
 # -----------------------------------------------------------------------------
@@ -150,14 +150,15 @@ $(GRAPHICS_STAMP): $(RIP_STAMP) $(wildcard assets/graphics/*.png assets/graphics
 	@touch $@
 
 # -----------------------------------------------------------------------------
-# sound samples
+# music and sound samples
 # -----------------------------------------------------------------------------
 
-samples: $(SAMPLES_STAMP)
+sound: $(SOUND_STAMP)
 
-$(SAMPLES_STAMP): $(RIP_STAMP) $(wildcard assets/sound/samples/*) tools/build_samples.py \
-		tools/sample_codec.py tools/sound.py tools/seq.py tools/text_codec.py
-	$(PYTHON) tools/build_samples.py
+$(SOUND_STAMP): $(RIP_STAMP) $(wildcard assets/sound/samples/* assets/sound/music/*) \
+		tools/build_sound.py \
+		tools/sample_codec.py tools/sound.py tools/seq.py tools/spc_export.py tools/text_codec.py
+	$(PYTHON) tools/build_sound.py
 	@touch $@
 
 # -----------------------------------------------------------------------------

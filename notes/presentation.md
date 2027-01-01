@@ -500,7 +500,37 @@ a byte stream:
 | `$80`-`$c7` | note (C1 upwards) |
 | `$c8`-`$db` | drum: instrument `drum_base` + n |
 | `$e9`, `$ea` | tie, rest |
-| `$e3`-`$ff` | commands: instrument, tempo, volume, pan, vibrato, echo and so on (names and argument counts in `tools/seq.py`) |
+| `$e3`-`$ff` | commands, see below |
+
+`tools/seq.py` converts sequences to text and back. The commands, with the names it uses. From the
+driver code, and *checked* in Snes9x for tempo, pan, transpose and the order of patterns:
+
+| Command | Meaning |
+|---|---|
+| `tempo(n)`, `tempo_fade(ticks, n)` | quarter notes (24 ticks) per minute |
+| `master_volume(n)`, `master_fade(ticks, n)` | volume of the whole sequence, 0-255 |
+| `transpose_all(n)` | semitones, for the whole sequence |
+| `instrument(n)` | the entry at `$3200`, 0-17 |
+| `volume(n)`, `volume_fade(ticks, n)` | volume of the track, 0-255 |
+| `pan(n)`, `pan_fade(ticks, n)` | 0 right, 10 middle, 20 left |
+| `transpose(n)`, `fine_tune(n)` | semitones, and 1/256 of a semitone upwards |
+| `vibrato(delay, speed, depth)`, `vibrato_fade(n)`, `vibrato_off` | trembling pitch |
+| `tremolo(delay, speed, depth)`, `tremolo_off` | trembling volume |
+| `pitch_slide(delay, ticks, note)` | right after a note: slides to another one |
+| `pitch_envelope_to(delay, ticks, n)`, `pitch_envelope_from(delay, ticks, n)`, `pitch_envelope_off` | every note slides by n semitones, away from its pitch or towards it |
+| `drum_base(n)` | instrument of `drum0`. drums play like a `c4` |
+| `echo...` | there, but the echo buffer has no size, and no sequence uses them |
+| `sync` | counts up a variable of the driver. no sequence uses it |
+
+`gate` picks the part of the length that sounds: 20, 40, 50, 60, 70, 80, 90 or 98%. `vel` picks one
+of 16 volumes. Both tables are at `$3300`.
+
+Each track goes through the list of patterns on its own. At the end of its data it goes to its next
+pattern at once, whatever the others do. If it has no data there, it skips that pattern instead of
+waiting, and two such patterns in a row end it (*checked* for one pattern).
+
+An effect gets up to four voices, from the last one down: its tracks 0 to 3 replace tracks 7 to 4 of
+the music while they sound (*checked* with a test tune that has a different note in each track).
 
 ### What the numbers are
 

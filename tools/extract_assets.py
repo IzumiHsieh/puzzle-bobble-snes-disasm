@@ -7,7 +7,7 @@ import os
 import sys
 
 from level_codec import to_json
-from seq import MUSIC, NAMES, to_text as sequence_text
+from seq import COUNT, MUSIC, file_name, title, to_text as sequence_text
 from sound import boot_ram, samples as sound_samples, wav
 from spc_export import spc_file
 from title_codec import logo_png, text_file as title_text
@@ -166,9 +166,10 @@ def main():
     write_new('assets/sound/samples/samples.txt', samples_text(streams))
 
     aram = boot_ram(streams)
-    for n in range(1, 41):
-        write_new('assets/sound/sequences/%02d.txt' % n, sequence_text(aram, n).encode())
-        name = NAMES.get(n, 'sequence %d' % n)
+    for n in range(1, COUNT + 1):
+        # music and effects to edit: the build reads these back
+        write_new('assets/sound/music/%s.txt' % file_name(n), sequence_text(aram, n).encode())
+        name = title(n)
         write_new('assets/sound/spc/%02d %s.spc' % (n, name),
                   spc_file(aram, 0 if n in MUSIC else 9, n, name, 120 if n in MUSIC or n == 25 else 4))
 

@@ -8,8 +8,8 @@ extracted from your own ROM, so no ROM data needs to be distributed.
 
 ## Progress
 
-All code is disassembled and the build is identical to the original ROM. What is left is
-giving everything a name and a description:
+All code is disassembled, everything has a name, and the build is identical to the original
+ROM. Graphics, text, levels, music and samples can be edited (see below).
 
 <!-- progress: written by "make progress" -->
 **0 of 530 routines have no name yet** (100% named).
@@ -24,7 +24,7 @@ giving everything a name and a description:
 0 data labels have no name yet either.
 <!-- /progress -->
 
-`make progress` updates these numbers. The next steps are in [`notes/roadmap.md`](notes/roadmap.md).
+`make progress` updates these numbers. What was done is in [`notes/roadmap.md`](notes/roadmap.md).
 
 ## Build Instructions
 
@@ -303,15 +303,58 @@ Things to know:
 - Sound data that outgrows its place moves to the unused end of bank $8E.
 - Back up your files: `assets` is not tracked.
 
-## Music
+## Editing the Music and Effects
 
-`make rip` writes the 40 music and effect sequences to `assets/sound/sequences` (text) and
-`assets/sound/spc` (to play in any SPC player, or convert with an ffmpeg that has
-libgme: `ffmpeg -i "35 title.spc" -t 60 title.mp3`), always with the original samples. The
-build does not read them back yet. The format is in
-[notes/presentation.md](notes/presentation.md#sequences).
+`make rip` writes the 40 pieces of music and sound effects to `assets/sound/music` as text
+files, and `make` builds them back in. Unedited, they give the original ROM. The music is
+32 to 40.
 
-What is still to be done: [notes/roadmap.md](notes/roadmap.md).
+```
+order 0 1 0 2
+loop 1
+
+pattern 0
+track 0:
+  tempo(120) instrument(3) len=24,gate=7,vel=15 c4 e4 g4 rest
+  len=48 c5 tie
+track 1:
+  instrument(11) len=96 c3 rest
+```
+
+- `order` lists the patterns in the order they play. `loop` is the place in that list where
+  it goes on after the end, counted from 0. Without it, the piece plays once.
+- A pattern has up to 8 tracks, which play together. Line breaks and `|` mean nothing, and
+  lines that start with `#` are comments.
+- `len` is the length of the notes that follow: 24 is a quarter note. `gate` (0-7) is how
+  much of it sounds, and `vel` (0-15) how loud it is. Both can be left out.
+- Notes go from `c1` to `b6`, with `#` for sharps: `c#4`. `tie` makes the note before it
+  longer.
+- `instrument(7)` plays sample 07. `drum_base(10)` makes `drum0` play sample 10, `drum1`
+  sample 11 and so on.
+- `tempo` is in quarter notes per minute. The other commands are described in
+  [notes/presentation.md](notes/presentation.md#sequences).
+- `same as 1` uses another piece. To give that number its own music, replace the line.
+
+To listen without an emulator, open the files in `build/sound/spc` with any SPC player.
+They are there after an edit, with your music and samples. The original ones are in
+`assets/sound/spc`. An ffmpeg that has libgme can convert them:
+`ffmpeg -i "35 title.spc" -t 60 title.mp3`.
+
+Things to know:
+
+- If a piece has several patterns or loops, give all tracks of a pattern the same length. The
+  driver plays each track on its own, so they drift apart otherwise. The build warns.
+- A track cannot pause for a pattern. Fill it with rests (or leave it out for the rest of the
+  piece, if that does not loop).
+- All pieces together can be about 16600 bytes, and the original ones leave 1566. Equal
+  tracks are stored once. The build says how much is left. This memory is separate from the
+  one for samples.
+- Effects (1 to 31) can only use tracks 0 to 3. While they sound, those replace tracks 7, 6, 5
+  and 4 of the music, in that order. A long note there stays silent until the next one, so
+  the melody is safer in tracks 0 to 3.
+- There is no echo: the chip has no memory left for it.
+- Older versions of these tools wrote `assets/sound/sequences`. You can delete that folder.
+- Back up your files: `assets` is not tracked.
 
 ## Conventions
 
