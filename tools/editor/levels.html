@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level editor</title>
+<link rel="icon" href="data:,">
+<style>
+/* the indigo and the lilac are the colors of the game's signs */
+:root {
+  --indigo: #5a4acd; --lilac: #8b7bee; --mist: #e4e0fa; --paper: #f6f5fe; --ink: #221a4d;
+  --red: #c4123f; --yellow: #ffd33d;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-columns: 366px minmax(0, 1fr) 272px;
+  color: var(--ink); background: var(--mist);
+  font: 15px/1.45 ui-rounded, "Hiragino Maru Gothic ProN", "Trebuchet MS", "DejaVu Sans", sans-serif;
+}
+h2 { font-size: 15px; margin: 0 0 8px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+canvas { image-rendering: pixelated; display: block; }
+
+/* levels: one row for each background, as the game shares them */
+#levels { overflow-y: auto; padding: 16px 8px 24px 16px; background: var(--paper); }
+.block { display: grid; grid-template-columns: repeat(8, 38px); gap: 4px; margin-bottom: 4px; }
+.level {
+  position: relative; padding: 0; width: 38px; border: 2px solid transparent; border-radius: 4px;
+  background: var(--mist); text-align: center; font-size: 12px; line-height: 17px;
+}
+.level canvas { width: 34px; height: 38px; background: #37306b; border-radius: 2px 2px 0 0; }
+.level:hover { border-color: var(--lilac); }
+.level[aria-current="true"] { border-color: var(--indigo); background: var(--indigo); color: #fff; }
+.level.edited::after, .key i {
+  content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow);
+  border: 1.5px solid var(--ink);
+}
+.level.edited::after { position: absolute; top: -4px; right: -4px; }
+.key { margin: 10px 0 0; font-size: 13px; }
+.key i { display: inline-block; margin-right: 6px; }
+
+/* screen */
+main { display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: auto; padding: 16px; }
+.head { display: flex; align-items: center; gap: 20px; width: 100%; max-width: 768px; margin-bottom: 14px; }
+#sign { width: 144px; height: 84px; flex: none; }
+#sign-text { flex: none; width: 144px; height: 84px; display: grid; place-items: center; font-size: 22px;
+  color: #fff; background: var(--indigo); border: 6px solid #fff; border-radius: 6px; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tools button, .panel button.plain, dialog button {
+  padding: 5px 11px; border: 2px solid var(--indigo); border-radius: 6px; background: #fff;
+}
+.tools button:hover:enabled, .panel button.plain:hover:enabled, dialog button:hover { background: var(--mist); }
+button:disabled { opacity: .45; cursor: default; }
+#screen { width: 100%; max-width: 768px; aspect-ratio: 256 / 224; cursor: crosshair; touch-action: none; }
+#note { min-height: 48px; width: 100%; max-width: 768px; margin: 10px 0 0; padding: 0; list-style: none; }
+#note li { padding-left: 20px; position: relative; }
+#note li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 10px; height: 10px;
+  border-radius: 50%; border: 2px solid var(--red); }
+#note li.info::before { border-color: var(--lilac); }
+
+/* balls, colors, file */
+.panel { overflow-y: auto; padding: 16px; background: var(--paper); display: flex; flex-direction: column; gap: 22px; }
+.balls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ball { padding: 6px 2px 2px; border: 2px solid transparent; border-radius: 6px; background: none; font-size: 12px; }
+.ball canvas { width: 36px; height: 42px; margin: 0 auto 2px; }
+.ball:hover { background: var(--mist); }
+.ball[aria-pressed="true"] { background: var(--indigo); color: #fff; }
+.ball { line-height: 1.3; }
+.ball kbd { display: block; font: inherit; opacity: .8; }
+.random { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.random label { display: flex; align-items: center; gap: 4px; }
+.random canvas { width: 24px; height: 28px; }
+.random input { width: 17px; height: 17px; accent-color: var(--indigo); margin: 0; }
+.small { font-size: 13px; margin: 8px 0 0; }
+.file { display: grid; gap: 8px; }
+#save { padding: 9px; border: 0; border-radius: 6px; background: var(--indigo); color: #fff; font-weight: bold; }
+#save:hover:enabled { background: #4638ad; }
+#state { margin: 0; min-height: 22px; font-size: 13px; }
+#state.bad { color: var(--red); font-weight: bold; }
+pre { margin: 0; max-height: 220px; overflow: auto; padding: 8px; font-size: 12px; background: #fff; border-radius: 6px; white-space: pre-wrap; }
+details summary { cursor: pointer; font-weight: bold; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; margin: 8px 0 0; }
+dt { font-weight: bold; } dd { margin: 0; }
+dialog { max-width: 420px; border: 6px solid var(--indigo); border-radius: 10px; color: var(--ink); }
+dialog p { margin: 0 0 14px; } dialog div { display: flex; gap: 8px; flex-wrap: wrap; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 1180px) {
+  body { grid-template-columns: minmax(0, 1fr) 272px; grid-template-rows: auto auto; height: auto; }
+  main { order: -2; } .panel { order: -1; } #levels { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  body { display: flex; flex-direction: column; } .head { flex-wrap: wrap; } .block { grid-template-columns: repeat(auto-fill, 38px); }
+}
+</style>
+</head>
+<body>
+<nav id="levels" aria-label="Levels"></nav>
+
+<main>
+  <div class="head">
+    <h1 class="hidden" id="title">Level editor</h1>
+    <canvas id="sign" width="96" height="56" aria-hidden="true"></canvas>
+    <div id="sign-text" aria-hidden="true" hidden>Demo</div>
+    <div class="tools">
+      <button id="undo">Undo</button>
+      <button id="redo">Redo</button>
+      <button id="mirror">Mirror</button>
+      <button id="clear">Clear</button>
+      <button id="copy">Copy level</button>
+      <button id="paste" disabled>Paste level</button>
+      <button id="revert">Back to saved</button>
+    </div>
+  </div>
+  <canvas id="screen" width="256" height="224" tabindex="0" role="application"
+    aria-label="Board. Arrow keys move, space places the chosen ball, delete removes."></canvas>
+  <ul id="note" aria-live="polite"></ul>
+</main>
+
+<aside class="panel">
+  <section>
+    <h2>Balls</h2>
+    <div class="balls" id="balls"></div>
+  </section>
+  <section>
+    <h2>Colors for random balls</h2>
+    <div class="random" id="random"></div>
+    <p class="small" id="random-note"></p>
+  </section>
+  <section class="file">
+    <button id="save">Save levels</button>
+    <button id="build" class="plain">Save and build the ROM</button>
+    <p id="state" role="status"></p>
+    <pre id="output" hidden tabindex="0"></pre>
+  </section>
+  <details>
+    <summary>Mouse and keys</summary>
+    <dl>
+      <dt>Click, drag</dt><dd>place balls</dd>
+      <dt>Right button</dt><dd>remove balls</dd>
+      <dt>Alt + click</dt><dd>choose the ball under the mouse</dd>
+      <dt>Shift + click</dt><dd>replace all balls of that kind</dd>
+      <dt>1 to 8, ?</dt><dd>choose a color, or random</dd>
+      <dt>F W T S</dt><dd>choose a special ball</dd>
+      <dt>0</dt><dd>choose the eraser</dd>
+      <dt>Page Up, Down</dt><dd>other level</dd>
+      <dt>Ctrl + Z, Y</dt><dd>undo, redo</dd>
+      <dt>Ctrl + S</dt><dd>save</dd>
+    </dl>
+  </details>
+</aside>
+
+<dialog id="conflict">
+  <p>Another program has changed levels.json since you opened it. Saving now replaces those changes.</p>
+  <div>
+    <button id="overwrite">Replace with my levels</button>
+    <button id="reload">Load the file, drop my changes</button>
+    <button id="later">Cancel</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// symbol in the file -> name, place in bubbles.png, color in the small pictures
+const BALLS = {
+  '1': ['black', 1, '#55504d'], '2': ['red', 2, '#c9304f'], '3': ['yellow', 3, '#e0b51e'],
+  '4': ['green', 4, '#46b04a'], '5': ['purple', 5, '#a06fc4'], '6': ['orange', 6, '#e8832a'],
+  '7': ['blue', 7, '#4f8fe8'], '8': ['white', 8, '#d9d9e2'], '?': ['random', 0, '#8b7bee'],
+  'F': ['fire', 9, '#ff6a2b'], 'W': ['water', 11, '#9fd4ff'], 'T': ['thunder', 10, '#fff04a'],
+  'S': ['boss', 12, '#ff9ad5'], '.': ['eraser', 0, '']
+};
+const LEFT = 80, TOP = 32, STEP = 12, ROWS = 9;     // the board on the screen
+const CELLS = [];
+for (let r = 0; r < ROWS; r++) for (let h = r % 2; h < 15; h += 2) CELLS.push([r, h]);
+const index = new Map(CELLS.map(([r, h], i) => [r * 16 + h, i]));
+const at = (r, h) => index.get(r * 16 + h);
+const near = CELLS.map(([r, h]) => [[0, -2], [0, 2], [-1, -1], [-1, 1], [1, -1], [1, 1]]
+  .map(([a, b]) => h + b >= 0 && h + b < 15 ? at(r + a, h + b) : undefined).filter(i => i !== undefined));
+
+let levels = {}, saved = {}, names = [], blocks = [], wheel = [], colorNames = [], version = '';
+let current = '1', ball = '2', cursor = null, hover = null, stroke = null, copied = null, busy = false;
+let undone = [], done = [];
+const pictures = {}, scenes = {}, buttons = {};
+
+// ---- levels ----------------------------------------------------------------
+
+const unpack = l => ({ colors: l.colors.slice(), cells: CELLS.map(([r, h]) => (l.rows[r] || '')[h] || '.') });
+const copyOf = l => ({ colors: l.colors.slice(), cells: l.cells.slice() });
+const same = (a, b) => a.cells.join('') === b.cells.join('') && a.colors.join() === b.colors.join();
+function pack(l) {
+  const rows = Array.from({ length: ROWS }, (_, r) => {
+    const line = Array(15).fill(' ');
+    for (let h = r % 2; h < 15; h += 2) line[h] = l.cells[at(r, h)];
+    return line.join('').trimEnd();
+  });
+  return { colors: l.colors, rows };
+}
+
+/** The balls that are not connected to the ceiling. */
+function hanging(cells) {
+  const held = new Set(), todo = CELLS.map((_, i) => i).filter(i => CELLS[i][0] === 0 && cells[i] !== '.');
+  while (todo.length) {
+    const i = todo.pop();
+    if (held.has(i)) continue;
+    held.add(i);
+    for (const n of near[i]) if (cells[n] !== '.') todo.push(n);
+  }
+  return CELLS.map((_, i) => i).filter(i => cells[i] !== '.' && !held.has(i));
+}
+
+function change(name, edit) {
+  const before = copyOf(levels[name]);
+  edit(levels[name]);
+  if (same(before, levels[name])) return;
+  done.push([name, before, copyOf(levels[name])]);
+  if (done.length > 500) done.shift();
+  undone = [];
+  show();
+}
+function step(from, to, which) {
+  const entry = from.pop();
+  if (!entry) return;
+  to.push(entry);
+  levels[entry[0]] = copyOf(entry[which]);
+  current = entry[0];
+  show();
+}
+
+// ---- pictures ----------------------------------------------------------------
+
+/** A picture from the server with magenta and the unused gray taken out. */
+function picture(name) {
+  pictures[name] ??= new Promise(done => {
+    const image = new Image();
+    image.onload = () => {
+      const c = canvas(image.width, image.height), g = c.getContext('2d');
+      g.drawImage(image, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4)
+        if ((p[i] > 250 && p[i + 1] < 5 && p[i + 2] > 250) || (p[i] === 110 && p[i + 1] === 110 && p[i + 2] === 110)) p[i + 3] = 0;
+      g.putImageData(d, 0, 0);
+      done(c);
+    };
+    image.onerror = () => done(null);
+    image.src = '/pictures/' + name + '.png';
+  });
+  return pictures[name];
+}
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function flipped(g, image, sx, sy, size, flips, x, y, h = size) {
+  g.save();
+  g.translate(x + (flips & 1 ? size : 0), y + (flips & 2 ? h : 0));
+  g.scale(flips & 1 ? -1 : 1, flips & 2 ? -1 : 1);
+  g.drawImage(image, sx, sy, size, h, 0, 0, size, h);
+  g.restore();
+}
+
+const blockOf = name => blocks.find(b => +name >= b[0] && +name <= b[1]) || blocks[0];
+
+/** Background, box and launcher of a level, as the game draws them. */
+function scene(name) {
+  const [, , bg, box, mirrored] = blockOf(name), two = n => String(n).padStart(2, '0');
+  scenes[bg] ??= (async () => {
+    const [back, frame, launcher, arrow] = await Promise.all(['backgrounds/bg' + two(bg),
+      'boxes/frame' + two(box), 'boxes/launcher', 'sprites/arrow'].map(picture));
+    const c = canvas(256, 224), g = c.getContext('2d');
+    g.fillStyle = '#37306b';
+    g.fillRect(0, 0, 256, 224);
+    // the game shows this layer one line higher
+    if (back) { g.drawImage(back, 0, 0); g.drawImage(back, 0, -1); }
+    if (frame) {
+      const f = canvas(256, 232), q = f.getContext('2d');
+      q.drawImage(frame, 0, -16);
+      q.clearRect(80, 56, 96, 32);                  // the ceiling that comes down later
+      flipped(q, frame, 72, 48, 8, mirrored, 176, 32, 136);
+      g.drawImage(f, 0, 0);
+    }
+    if (launcher) for (const [tile, flips, x, y] of wheel)
+      flipped(g, launcher, tile % 16 * 8, 24 + (tile >> 4) * 8, 8, flips, x, y);
+    if (arrow) g.drawImage(arrow, 1, 1, 64, 64, 100, 147, 64, 64);
+    return c;
+  })();
+  return scenes[bg];
+}
+
+const QUESTION = ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'];
+function drawBall(g, sheet, symbol, x, y) {
+  const n = BALLS[symbol][1];
+  if (symbol === '.') return;
+  if (sheet && n) { g.drawImage(sheet, 1 + 13 * (n - 1), 1, 12, 14, x, y, 12, 14); return; }
+  // random balls are not in the game's pictures
+  g.fillStyle = '#221a4d'; g.fillRect(x + 2, y, 8, 14); g.fillRect(x, y + 3, 12, 8); g.fillRect(x + 1, y + 1, 10, 12);
+  g.fillStyle = BALLS[symbol][2]; g.fillRect(x + 2, y + 2, 8, 10); g.fillRect(x + 1, y + 4, 10, 6);
+  if (symbol !== '?') return;
+  g.fillStyle = '#fff';
+  QUESTION.forEach((line, r) => [...line].forEach((c, i) => c === '#' && g.fillRect(x + 4 + i, y + 3 + r, 1, 1)));
+}
+
+// ---- drawing ----------------------------------------------------------------
+
+let drawing = 0;
+async function drawScreen() {
+  const turn = ++drawing, name = current;
+  const [back, sheet] = await Promise.all([scene(name), picture('bubbles')]);
+  if (turn !== drawing) return;
+  const g = $('screen').getContext('2d'), cells = levels[name].cells;
+  g.drawImage(back, 0, 0);
+  g.fillStyle = 'rgba(255,255,255,.28)';
+  CELLS.forEach(([r, h], i) => { if (cells[i] === '.') g.fillRect(LEFT + 6 * h + 5, TOP + STEP * r + 6, 2, 2); });
+  CELLS.forEach(([r, h], i) => drawBall(g, sheet, cells[i], LEFT + 6 * h, TOP + STEP * r));
+  g.lineWidth = 1;
+  for (const i of hanging(cells)) ring(g, i, '#ff2450');
+  if (hover !== null) ring(g, hover, '#fff');
+  if (cursor !== null && document.activeElement === $('screen')) ring(g, cursor, '#ffd33d');
+}
+function ring(g, i, color) {
+  const [r, h] = CELLS[i], x = LEFT + 6 * h, y = TOP + STEP * r;
+  g.strokeStyle = color;
+  g.strokeRect(x + .5, y + .5, 11, 13);
+}
+
+function drawSmall(name) {
+  const c = buttons[name].querySelector('canvas'), g = c.getContext('2d'), cells = levels[name].cells;
+  g.clearRect(0, 0, c.width, c.height);
+  CELLS.forEach(([r, h], i) => {
+    if (cells[i] === '.') return;
+    g.fillStyle = BALLS[cells[i]][2];
+    g.beginPath(); g.arc(9 + 8 * h * .5 + 1, 6 + 8 * r, 4, 0, 7); g.fill();
+  });
+  buttons[name].classList.toggle('edited', !same(levels[name], saved[name]));
+}
+
+/** The game's own ROUND sign, with the number where the game puts it. */
+async function drawSign() {
+  const name = current, signs = name === 'demo' ? null : await picture('hud/signs');
+  if (name !== current) return;
+  $('sign').hidden = !signs;
+  $('sign-text').hidden = !!signs;
+  $('sign-text').textContent = name === 'demo' ? 'Demo' : 'Round ' + name;
+  if (!signs) return;
+  const g = $('sign').getContext('2d');
+  g.drawImage(signs, 232, 16, 96, 56, 0, 0, 96, 56);
+  const left = 48 - 8 * name.length;
+  [...name].forEach((d, i) => g.drawImage(signs, 232 + 16 * d, 312, 16, 16, left + 16 * i, 32, 16, 16));
+}
+
+function notes() {
+  const list = [], level = levels[current], lost = hanging(level.cells).length;
+  const count = s => level.cells.filter(c => c === s).length;
+  if (current !== 'demo' && level.cells.every(c => c === '.')) list.push(['This round has no balls. It is cleared as soon as it starts.']);
+  if (lost) list.push([(lost === 1 ? '1 ball does' : lost + ' balls do') + ' not hang from the ceiling. ' +
+    (lost === 1 ? 'It stays' : 'They stay') + ' in the air until the player pops something.']);
+  if (current !== '100' && count('S')) list.push(['Super Drunk’s balls belong in round 100.']);
+  if (current === 'demo') list.push(['The how-to-play demo. Its shots are recorded, so they only fit its own balls.', 'info']);
+  if (['12', '17', '19'].includes(current)) list.push(['The title screen also plays this round, with recorded shots. They will miss after a change.', 'info']);
+  if (current === '100') list.push(['Super Drunk stands between the balls. He is not shown here.', 'info']);
+  $('note').replaceChildren(...list.map(([text, kind]) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    if (kind) li.className = kind;
+    return li;
+  }));
+  const random = count('?');
+  $('random-note').textContent = !random ? 'This level has no random balls, so these have no effect.'
+    : level.colors.length ? '' : 'None chosen: random balls can have all eight colors.';
+}
+
+function show() {
+  $('title').textContent = document.title = current === 'demo' ? 'Demo' : 'Round ' + current;
+  document.title += ' | Level editor';
+  for (const n of names) {
+    buttons[n].setAttribute('aria-current', n === current);
+    drawSmall(n);
+  }
+  for (const b of $('balls').children) b.setAttribute('aria-pressed', b.dataset.ball === ball);
+  for (const i of $('random').querySelectorAll('input')) i.checked = levels[current].colors.includes(i.value);
+  const edited = names.filter(n => !same(levels[n], saved[n])).length;
+  $('undo').disabled = !done.length;
+  $('redo').disabled = !undone.length;
+  $('revert').disabled = same(levels[current], saved[current]);
+  $('save').disabled = busy || !edited;
+  $('build').disabled = busy;
+  if (edited && !busy) state(edited === 1 ? '1 level is not saved' : edited + ' levels are not saved');
+  notes(); drawScreen(); drawSign();
+}
+function state(text, bad) { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; }
+
+function choose(name) {
+  if (!levels[name]) return;
+  current = name;
+  hover = null;
+  show();
+  buttons[name].scrollIntoView({ block: 'nearest' });
+}
+
+// ---- editing ----------------------------------------------------------------
+
+function cellAt(event) {
+  const box = $('screen').getBoundingClientRect();
+  const x = (event.clientX - box.left) * 256 / box.width - LEFT, y = (event.clientY - box.top) * 224 / box.height - TOP;
+  let best = null, distance = 64;
+  CELLS.forEach(([r, h], i) => {
+    const d = (x - 6 * h - 6) ** 2 + (y - STEP * r - 7) ** 2;
+    if (d < distance) { distance = d; best = i; }
+  });
+  return best;
+}
+function endStroke() {
+  if (!stroke) return;
+  const { name, before } = stroke;
+  stroke = null;
+  if (!same(before, levels[name])) { done.push([name, before, copyOf(levels[name])]); undone = []; }
+  show();
+}
+$('screen').addEventListener('pointerdown', e => {
+  const i = cellAt(e);
+  if (stroke || i === null || e.button === 1) return;
+  const cells = levels[current].cells;
+  cursor = i;
+  if (e.altKey) { pick(cells[i]); return; }
+  if (e.shiftKey) {
+    const old = cells[i];
+    if (old !== '.') change(current, l => { l.cells = l.cells.map(c => c === old ? ball : c); });
+    return;
+  }
+  $('screen').setPointerCapture(e.pointerId);
+  stroke = { name: current, before: copyOf(levels[current]), symbol: e.button === 2 ? '.' : ball, last: i };
+  cells[i] = stroke.symbol;
+  drawScreen();
+});
+$('screen').addEventListener('pointermove', e => {
+  const i = cellAt(e);
+  if (stroke && i !== null) levels[stroke.name].cells[i] = stroke.symbol;
+  if (i !== hover || stroke) { hover = i; drawScreen(); }
+});
+$('screen').addEventListener('pointerleave', () => { hover = null; drawScreen(); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('screen').addEventListener(type, endStroke);
+$('screen').addEventListener('contextmenu', e => e.preventDefault());
+$('screen').addEventListener('focus', () => { cursor ??= 0; drawScreen(); });
+$('screen').addEventListener('blur', drawScreen);
+
+function pick(symbol) { ball = symbol; show(); }
+
+$('undo').onclick = () => step(done, undone, 1);
+$('redo').onclick = () => step(undone, done, 2);
+$('clear').onclick = () => change(current, l => l.cells.fill('.'));
+$('mirror').onclick = () => change(current, l => { const old = l.cells.slice(); CELLS.forEach(([r, h], i) => { l.cells[i] = old[at(r, 14 - h)]; }); });
+$('copy').onclick = () => { copied = copyOf(levels[current]); $('paste').disabled = false; };
+$('paste').onclick = () => change(current, l => Object.assign(l, copyOf(copied)));
+$('revert').onclick = () => change(current, l => Object.assign(l, copyOf(saved[current])));
+
+document.addEventListener('keydown', e => {
+  if ($('conflict').open || stroke) return;
+  const key = e.key.toLowerCase(), command = e.ctrlKey || e.metaKey;
+  if (command && !e.altKey) {
+    if (key === 's') { e.preventDefault(); save(); }
+    else if (key === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); }
+    else if (key === 'y' || key === 'z') { e.preventDefault(); $('redo').click(); }
+    return;
+  }
+  if (command || e.altKey) return;
+  if (key === 'pageup' || key === 'pagedown') {
+    e.preventDefault();
+    choose(names[names.indexOf(current) + (key === 'pageup' ? -1 : 1)]);
+    return;
+  }
+  if (document.activeElement === $('screen') && cursor !== null) {
+    const [r, h] = CELLS[cursor];
+    const move = { arrowleft: [0, -2], arrowright: [0, 2], arrowup: [-1, r % 2 ? -1 : 1], arrowdown: [1, r % 2 ? -1 : 1] }[key];
+    if (move) {
+      e.preventDefault();
+      const [nr, nh] = [r + move[0], h + move[1]];
+      const next = nh >= 0 && nh < 15 ? at(nr, nh) : nh > 14 ? at(nr, 13) : undefined;
+      if (next !== undefined) { cursor = next; drawScreen(); }
+      return;
+    }
+    if (key === ' ' || key === 'enter') { e.preventDefault(); change(current, l => { l.cells[cursor] = ball; }); return; }
+    if (key === 'delete' || key === 'backspace') { e.preventDefault(); change(current, l => { l.cells[cursor] = '.'; }); return; }
+  }
+  const symbol = key === '0' ? '.' : key.toUpperCase();
+  if (key !== '.' && BALLS[symbol]) pick(symbol);
+});
+
+// ---- file ----------------------------------------------------------------
+
+async function ask(path, body) {
+  const options = body && { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Level-Editor': '1' }, body: JSON.stringify(body) };
+  let answer;
+  try { answer = await fetch(path, options || {}); }
+  catch { throw new Error('The editor is not running any more. Start it again with make editor, then save.'); }
+  const data = await answer.json();
+  if (!answer.ok) throw Object.assign(new Error(data.error), { status: answer.status });
+  return data;
+}
+
+async function save(overwrite = false) {
+  if (busy) return false;
+  endStroke();
+  const sent = Object.fromEntries(names.map(n => [n, copyOf(levels[n])]));
+  if (!overwrite && names.every(n => same(sent[n], saved[n]))) return true;
+  busy = true; show(); state('Saving');
+  let ok = false, text = 'Saved';
+  try {
+    const answer = await ask('/save', { version, overwrite, levels: Object.fromEntries(names.map(n => [n, pack(sent[n])])) });
+    version = answer.version;
+    saved = sent;
+    ok = true;
+  } catch (e) {
+    text = e.message;
+    if (e.status === 409) $('conflict').showModal();
+  }
+  busy = false; show();
+  if (!ok || names.every(n => same(levels[n], saved[n]))) state(text, !ok);
+  return ok;
+}
+
+$('save').onclick = () => save();
+$('build').onclick = async () => {
+  if (!await save()) return;
+  busy = true; show(); state('Building the ROM');
+  $('output').hidden = true;
+  let text, bad = false;
+  try {
+    const answer = await ask('/build', {});
+    bad = !answer.ok;
+    text = bad ? 'The build stopped. The reason is below.' : 'Built build/rom/puzzle-bobble.sfc';
+    $('output').textContent = answer.output;
+    $('output').hidden = !bad;
+    if (bad) $('output').scrollTop = $('output').scrollHeight;
+  } catch (e) { text = e.message; bad = true; }
+  busy = false; show(); state(text, bad);
+};
+$('later').onclick = () => $('conflict').close();
+$('overwrite').onclick = () => { $('conflict').close(); save(true); };
+$('reload').onclick = () => { $('conflict').close(); load().then(() => state('Loaded the file'), e => state(e.message, true)); };
+addEventListener('beforeunload', e => { if (names.some(n => !same(levels[n], saved[n]))) e.preventDefault(); });
+
+// ---- start ----------------------------------------------------------------
+
+async function load() {
+  const data = await ask('/levels');
+  ({ version, blocks, wheel, colors: colorNames } = data);
+  names = ['demo', ...Object.keys(data.levels).filter(n => n !== 'demo').sort((a, b) => a - b)];
+  levels = Object.fromEntries(names.map(n => [n, unpack(data.levels[n])]));
+  saved = Object.fromEntries(names.map(n => [n, copyOf(levels[n])]));
+  done = []; undone = [];
+  if (!$('levels').firstChild) makePage();
+  show();
+}
+
+function makePage() {
+  const groups = [...blocks.map(b => names.filter(n => +n >= b[0] && +n <= b[1])), ['demo']];
+  for (const group of groups) {
+    const row = document.createElement('div');
+    row.className = 'block';
+    for (const name of group) {
+      const b = buttons[name] = document.createElement('button');
+      b.className = 'level';
+      b.setAttribute('aria-label', name === 'demo' ? 'Demo' : 'Round ' + name);
+      b.append(canvas(76, 84), name === 'demo' ? 'Demo' : name);
+      b.onclick = () => choose(name);
+      row.append(b);
+    }
+    $('levels').append(row);
+  }
+  const key = document.createElement('p');
+  key.className = 'key';
+  key.append(document.createElement('i'), 'not saved. Each row shares a background.');
+  $('levels').append(key);
+  for (const [symbol, [name]] of Object.entries(BALLS)) {
+    const b = document.createElement('button'), c = canvas(12, 14), k = document.createElement('kbd');
+    b.className = 'ball'; b.dataset.ball = symbol;
+    k.textContent = symbol === '.' ? '0' : symbol;
+    b.append(c, name, k);
+    b.onclick = () => pick(symbol);
+    $('balls').append(b);
+    picture('bubbles').then(sheet => {
+      const g = c.getContext('2d');
+      if (symbol !== '.') drawBall(g, sheet, symbol, 0, 0);
+      else { g.strokeStyle = '#8b7bee'; g.setLineDash([2, 2]); g.strokeRect(1.5, 1.5, 9, 11); }
+    });
+  }
+  colorNames.forEach((name, i) => {
+    const label = document.createElement('label'), box = document.createElement('input'), c = canvas(12, 14);
+    box.type = 'checkbox'; box.value = name; box.setAttribute('aria-label', name); label.title = name;
+    box.onchange = () => change(current, l => { l.colors = colorNames.filter(n => n === name ? box.checked : l.colors.includes(n)); });
+    label.append(box, c);
+    $('random').append(label);
+    picture('bubbles').then(sheet => drawBall(c.getContext('2d'), sheet, String(i + 1), 0, 0));
+  });
+}
+load().catch(e => state(e.message, true));
+</script>
+</body>
+</html>
