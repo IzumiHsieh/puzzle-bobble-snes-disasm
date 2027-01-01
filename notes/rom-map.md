@@ -26,7 +26,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$80C539` | `src/game/round_bg.asm` | round background and border tilemaps |
 | `$80CEC0` | `src/game/launcher_tiles.asm` | launcher tilemap for the current aim |
 | `$80D035` | `src/game/ceiling_gfx.asm` | ceiling tilemap |
-| `$80D18D` | `src/game/warning.asm` | warning blink and ceiling shake timing *(tentative)* |
+| `$80D18D` | `src/game/warning.asm` | warning blink and ceiling shake timing, background wait |
 | `$80D29A` | `src/game/hud.asm` | score and counter tilemaps |
 | `$80D44A` | `src/game/match.asm` | same-color group search |
 | `$80D53A` | `src/game/floating.asm` | floating ball search (flood fill from the ceiling) |

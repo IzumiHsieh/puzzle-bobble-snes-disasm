@@ -3,7 +3,7 @@
 ; +----------------------------------------------------------------------------+
 ; | file: warning.asm                                                          |
 ; |                                                                            |
-; | description: warning blink and ceiling shake timing (tentative)            |
+; | description: warning blink and ceiling shake timing, background wait       |
 ; +----------------------------------------------------------------------------+
 
 .segment "game_code"
@@ -19,7 +19,7 @@
 ;      of step 0 ends the wait, so it is 0-30 frames: (4-step/$40)*10 - wBgAnimCount
 ;      when the step is not 0. only rounds 51-57 (gears) use this style.
 ; no RNG calls here (the glint still calls it during the wait).
-; static reading, not yet timed in an emulator
+; timed in Snes9x: see "Stage end" in notes/findings.md
 BackgroundAnim:
         php
         longai
@@ -42,7 +42,7 @@ BackgroundAnim:
         bpl     @addAccum
         eor     #$ffff
 @addAccum:
-        and     $7f00
+        and     $7f00                   ; bug: #$7f00 was surely meant. reads open bus, $7f7f
         lsr     a
         lsr     a
         lsr     a

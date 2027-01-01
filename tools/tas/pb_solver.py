@@ -88,7 +88,8 @@ def main():
         pop, fall = effect(board, land, a.ball) if a.ball else (0, 0)
         rows.append((-(pop+fall), t, land, ang, hit, pop, fall, [s[1] for s in shots]))
     for _, t, land, ang, hit, pop, fall, angs in sorted(rows, key=lambda r: r[:3]):
-        flag = '  (LOSES)' if land[0] >= 12 else ''
+        # a ball that stays in row 11 loses. without --ball it is not known if it pops
+        flag = '' if land[0] < 11 or pop else '  (LOSES)' if a.ball else '  (LOSES unless it pops)'
         print(f'{str(land):14} | {ang:3} | {2*t+1:4} | {str(hit or "ceiling"):8} | {pop:2} {fall:2} | {angs}{flag}')
 
 if __name__ == '__main__':

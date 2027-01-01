@@ -21,10 +21,13 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
       sound test (`presentation.md`) and a routine of the computer player (`CpuAddFalling`)
 - [x] Name all routines and all data labels
 
-## 3. Testing what we claim
+## 3. Testing what we claim: done
 
-- [ ] Check the round and RNG prediction scripts against the running game
-- [ ] Check the claims in `findings.md` that come only from reading the code
+- [x] Check the round and RNG prediction scripts against the running game. `pb_round.py` and
+      the losing row in `pb_solver.py` needed a fix
+- [x] Check the claims in `findings.md` that come only from reading the code. What was run is
+      marked *checked*. Claims that something is never used or never written cannot be proven
+      this way
 
 ## 4. ROM hacking (optional)
 

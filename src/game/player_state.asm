@@ -50,8 +50,8 @@ CancelShot:
 
 ; [ State01_Aim ]  $80A00C
 
-; state 1 = shot requested. it stays here while the launch is blocked (round
-; start, clear in progress...). state 2 is written only when the ball leaves
+; state 1 = shot requested. while the launch is blocked (round start, clear in
+; progress...) it goes back to 0. state 2 is written only when the ball leaves
 State01_Aim:
         lda     #$ffff
         sta     wHoldLossCheck,y
