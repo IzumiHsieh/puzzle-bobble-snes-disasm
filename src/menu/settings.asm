@@ -199,9 +199,9 @@ OptionsScreen:
         stz     $04d6
         stz     $04d8
         stz     $04f0
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
-        lda     #.loword(D_8F8915)
+        lda     #.loword(BobCursorList)
         sta     $04de
         lda     #$0078
         sta     $04e4
@@ -472,9 +472,11 @@ InitSavedData:
 
 ; $8FB010-$8FB01B (12 bytes)
 
-D_8FB010:
+; ContinueScreen: y of Bub, his tile attributes (Bub or Bob), and position of the speech
+; bubble, two each
+ContinueCursorY:
         .incbin "assets/data/bank_8f/8fb010.bin", $0000, $0004
-D_8FB014:
+ContinueCursorAttr:
         .incbin "assets/data/bank_8f/8fb010.bin", $0004, $0004
-D_8FB018:
+ContinueBoxPos:
         .incbin "assets/data/bank_8f/8fb010.bin", $0008

@@ -97,7 +97,7 @@ ModeMenu:
 @skipIfTmpB0Zero:
         stz     $04d6
         stz     $04d8
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
         lda     #$0078
         sta     $04e4
@@ -261,7 +261,7 @@ ModeMenu:
         lda     #$0078
         sta     $04e4
         stz     $04e6
-        lda     #.loword(D_8F8A47)
+        lda     #.loword(BubCursorList)
         sta     $04e2
         bra     @skipIfVar04e4NonZero
 @ifVar04e0Zero:

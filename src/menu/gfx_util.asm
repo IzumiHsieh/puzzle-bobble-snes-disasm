@@ -927,16 +927,16 @@ CalcPercent:
 ; $8F866B-$8F8EBE (2132 bytes)
 ; animations and sprite lists of the menus and the ending.
 ; an animation is pairs of words (sprite list, frames), ended by 0. other tables hold
-; only the addresses of sprite lists. the lists for DrawSpriteList start at D_8F8915
+; only the addresses of sprite lists. the lists for DrawSpriteList start at BobCursorList
 
-D_8F866B:
+; not used: Bub beside the cursor, without moving
+UnusedCursorAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0000, $0006
 BubCursorAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0006, $0002
         .incbin "assets/data/bank_8f/8f866b.bin", $0008, $0028
-D_8F869B:
+BubWrongAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0030, $0002
-D_8F869D:
         .incbin "assets/data/bank_8f/8f866b.bin", $0032, $000e
 BobCursorAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0040, $0002
@@ -992,7 +992,7 @@ BookMonsterLeaveList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02a6, $0002
 BookMonsterHiddenList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02a8, $0002
-D_8F8915:
+BobCursorList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02aa, $0132
-D_8F8A47:
+BubCursorList:
         .incbin "assets/data/bank_8f/8f866b.bin", $03dc

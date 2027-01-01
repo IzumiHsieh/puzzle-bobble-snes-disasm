@@ -49,5 +49,5 @@ TextMaps:
         .incbin "build/text/text_maps.bin"
 MenuTextPal:
         .incbin "assets/data/bank_89/898000.bin", $7ddf, $0010
-D_89FDEF:
+RankingBlinkPal:
         .incbin "assets/data/bank_89/898000.bin", $7def

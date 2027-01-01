@@ -3400,7 +3400,9 @@ BookScene:
 
 ; $8FE35A-$8FE38D (52 bytes)
 
-D_8FE35A:
+; portrait to draw for each character: normal, beaten
+VersusExpressions:
         .incbin "assets/data/bank_8f/8fe35a.bin", $0000, $0030
-D_8FE38A:
+; positions of the box at start and quit
+VersusChoiceBoxPos:
         .incbin "assets/data/bank_8f/8fe35a.bin", $0030

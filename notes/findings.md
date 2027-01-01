@@ -225,6 +225,9 @@ color = the k-th color (from 0) in the mask, counting from 8 (white) down to 1 (
 - Total deaths (`$09f8`) goes up when a stage is lost (*checked*) and the game stops
   it at 99. The decoder accepts up to 999.
 - Characters on the password screen are words at `$052a`-`$0534`.
+- Entering the same wrong password again changes the message: 1st time "the password is
+  wrong" (パスワードがちがうよ), 2nd time "I told you, the password is wrong"
+  (パスワードがちがうってば), from the 3rd time on only dots. Another password starts over.
 
 ## Stage end
 - Clear (not survival): `wBallCount` = 0, background wait (`BackgroundAnim`), then

@@ -52,17 +52,17 @@ CreditsTextPals:
 ; 357 bytes, 1024 unpacked. preview: assets/gfx/8DF323.png
 Gfx_8DF323:
         .incbin "assets/gfx/8DF323.lz"
-D_8DF488:
+VersusLetteringPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7488, $0020
 ; compressed graphics: large lettering
 ; 1369 bytes, 1600 unpacked. preview: assets/gfx/8DF4A8.png
 Gfx_8DF4A8:
         .incbin "assets/gfx/8DF4A8.lz"
-D_8DFA01:
+ContinueMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a01, $0048
 GoodNightMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a49, $004c
-D_8DFA95:
+GameOverMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a95, $0090
 LetteringPal:
         .incbin "assets/data/bank_8d/8d8000.bin", $7b25

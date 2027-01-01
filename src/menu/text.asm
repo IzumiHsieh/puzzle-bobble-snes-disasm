@@ -232,7 +232,8 @@ DrawMenuBackground:
 
 ; $8F9813-$8F9892 (128 bytes)
 
-D_8F9813:
+; not used: byte offset of each tilemap row, in steps of 2 rows
+UnusedRowOffsets:
         .incbin "assets/data/bank_8f/8f9813.bin", $0000, $0040
 PortraitPos:
         .incbin "assets/data/bank_8f/8f9813.bin", $0040, $0010
@@ -362,13 +363,13 @@ LoadMenuScreen:
         sta     $c2
         longa
         jsl     LoadPalette
-        lda     #.loword(D_8E8000)
+        lda     #.loword(Gfx_8E8000)
         sta     $c0
         stz     $c4
         lda     #$0006
         sta     $b0
         shorta
-        lda     #^D_8E8000
+        lda     #^Gfx_8E8000
         sta     $c2
         lda     #$7f
         sta     $c6
@@ -435,10 +436,10 @@ LoadMenuScreen:
         sta     $b0
         lda     #$0140
         sta     $b2
-        lda     #.loword(D_8DF488)
+        lda     #.loword(VersusLetteringPal)
         sta     $c0
         shorta
-        lda     #^D_8DF488
+        lda     #^VersusLetteringPal
         sta     $c2
         longa
         jsl     LoadPalette

@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEE91 ]  $8FEE91
+; [ DrawRankingLine ]  $8FEE91
+; clears the row that scrolls in from below, and draws the next text there
 
-L_8FEE91:
+DrawRankingLine:
 .a16
 .i16
         lda     $04d6
@@ -40,14 +41,14 @@ L_8FEE91:
         asl     a
         asl     a
         tax
-        lda     f:D_8FEE11,x
+        lda     f:RankingTexts,x
         cmp     wBG3VOFS
         bne     @return
         lda     #$000a
         sta     $b0
         lda     $04de
         sta     $b2
-        lda     f:D_8FEE13,x
+        lda     f:RankingTexts+2,x
         tax
         lda     $053a,x
         sta     $b4
@@ -59,9 +60,10 @@ L_8FEE91:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEEE5 ]  $8FEEE5
+; [ DrawRankingCount ]  $8FEEE5
+; draws a number of up to 3 digits, centered. offset in $051a in $b0, position $c0
 
-L_8FEEE5:
+DrawRankingCount:
         ldx     $b0
         lda     $051a,x
         sta     $b0
@@ -84,9 +86,10 @@ L_8FEEE5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEF0D ]  $8FEF0D
+; [ DrawRankingScore ]  $8FEF0D
+; draws a score of up to 8 digits, centered
 
-L_8FEF0D:
+DrawRankingScore:
         lda     $b0
         sta     $04e2
         lda     $b4
@@ -177,9 +180,10 @@ L_8FEF0D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FEFE2 ]  $8FEFE2
+; [ DrawRankingResult ]  $8FEFE2
+; draws wins, losses and draws
 
-L_8FEFE2:
+DrawRankingResult:
         lda     $b0
         sta     $04e2
         lda     $b4
@@ -214,9 +218,10 @@ L_8FEFE2:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FF029 ]  $8FF029
+; [ DrawRankingRate ]  $8FF029
+; draws a win rate with two decimals
 
-L_8FF029:
+DrawRankingRate:
         lda     $b0
         sta     $04e2
         lda     $b4
@@ -257,9 +262,10 @@ L_8FF029:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FF085 ]  $8FF085
+; [ DrawRankingBubbles ]  $8FF085
+; draws the bubbles of the survival record
 
-L_8FF085:
+DrawRankingBubbles:
         ldx     $b0
         lda     $051a,x
         sta     $b0
@@ -271,9 +277,11 @@ L_8FF085:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FF097 ]  $8FF097
+; [ DrawRankingNumber ]  $8FF097
+; draws the next number of RankingNumbers when its row has scrolled in. the kinds are
+; 0 count, 1 score, 2 wins, losses and draws, 3 win rate, 4 bubbles
 
-L_8FF097:
+DrawRankingNumber:
         lda     $04d6
         bne     @return
         lda     $04e0
@@ -283,14 +291,14 @@ L_8FF097:
         asl     a
         asl     a
         tax
-        lda     f:D_8FEE51,x
+        lda     f:RankingNumbers,x
         cmp     wBG3VOFS
         bne     @return
-        lda     f:D_8FEE53,x
+        lda     f:RankingNumbers+2,x
         sta     $c0
-        lda     f:D_8FEE55,x
+        lda     f:RankingNumbers+4,x
         sta     $b2
-        lda     f:D_8FEE57,x
+        lda     f:RankingNumbers+6,x
         sta     $b0
         lda     $04e0
         asl     a
@@ -299,27 +307,27 @@ L_8FF097:
         sta     $b4
         lda     $b2
         bne     @ifTmpB2NonZero
-        jsr     L_8FEEE5
+        jsr     DrawRankingCount
         bra     @join
 @ifTmpB2NonZero:
         dec     a
         bne     @ifCountNonZero
-        jsr     L_8FEF0D
+        jsr     DrawRankingScore
         bra     @join
 @ifCountNonZero:
         dec     a
         bne     @ifCountNonZero2
-        jsr     L_8FEFE2
+        jsr     DrawRankingResult
         bra     @join
 @ifCountNonZero2:
         dec     a
         bne     @ifCountNonZero3
-        jsr     L_8FF029
+        jsr     DrawRankingRate
         bra     @join
 @ifCountNonZero3:
         dec     a
         bne     @return
-        jsr     L_8FF085
+        jsr     DrawRankingBubbles
 @join:
         inc     $04e0
 @return:
@@ -327,9 +335,11 @@ L_8FF097:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FF0F8 ]  $8FF0F8
+; [ PrepareRanking ]  $8FF0F8
+; copies the records to $051a and works out the win rates. $053a holds the colors of the
+; 9 numbers: new records blink
 
-L_8FF0F8:
+PrepareRanking:
         lda     wBestStage
         sta     $b0
         jsl     BinToBcd
@@ -455,7 +465,12 @@ L_8FF0F8:
 @return:
         rts
 
-L_8FF24B:
+; ------------------------------------------------------------------------------
+
+; [ LeaveRanking ]  $8FF24B
+; fades out and forgets which records are new
+
+LeaveRanking:
         ldx     #$0020
 @countLoop:
         phx
@@ -482,9 +497,11 @@ L_8FF24B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FF281 ]  $8FF281
+; [ RankingScreen ]  $8FF281
+; scrolls through the records of all modes. returns $b0 = $ffff if it was skipped with
+; start, A or B
 
-L_8FF281:
+RankingScreen:
         jsr     LoadMenuScreen
         jsr     DrawMenuBackground
         lda     #$ff18
@@ -498,7 +515,7 @@ L_8FF281:
         stz     $04de
         stz     $04e0
         stz     $04e8
-        jsr     L_8FF0F8
+        jsr     PrepareRanking
         jsl     WaitFrame
         lda     #$000f
         sta     wINIDISP
@@ -510,10 +527,10 @@ L_8FF281:
         and     #$9080
         beq     @ifJoy1PressNoBits9080
         dec     $04e8
-        jmp     L_8FF24B
+        jmp     LeaveRanking
 @ifJoy1PressNoBits9080:
         ldx     $04dc
-        lda     f:D_8FEE0F,x
+        lda     f:RankingEnd,x
         cmp     wBG3VOFS
         bpl     @join
         dec     $04d8
@@ -525,7 +542,7 @@ L_8FF281:
         lda     $04dc
         cmp     #$0002
         bne     @join
-        jmp     L_8FF24B
+        jmp     LeaveRanking
 @join:
         lda     $04d6
         bne     @skipIfVar04d6NonZero
@@ -535,8 +552,8 @@ L_8FF281:
 @skipIfVar04d6NonZero:
         dec     $04d6
 @skipIfVar04d8NonZero:
-        jsr     L_8FEE91
-        jsr     L_8FF097
+        jsr     DrawRankingLine
+        jsr     DrawRankingNumber
         inc     $04da
         lda     $04da
         and     #$0007
@@ -561,10 +578,10 @@ L_8FF281:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_89FDEF)
+        lda     #.loword(RankingBlinkPal)
         sta     $c0
         shorta
-        lda     #^D_89FDEF
+        lda     #^RankingBlinkPal
         sta     $c2
         longa
         jsl     LoadPalette
