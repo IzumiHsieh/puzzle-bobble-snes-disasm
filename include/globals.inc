@@ -363,6 +363,9 @@
 .global TheEndText
 .global TitlePrompt
 .global TitleBlank
+.global TitleBackArt
+.global TitleBackMaps
+.global TitleBackPals
 .global TitleCopyright1
 .global TitleCopyright2
 .global TitlePromptText

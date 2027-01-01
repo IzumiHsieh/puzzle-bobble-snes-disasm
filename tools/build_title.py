@@ -6,7 +6,7 @@ import sys
 
 from gfx import decompress
 from text_codec import TextError, compress
-from title_codec import TitleError, parse_text, read_logo
+from title_codec import TitleError, parse_text, read_background, read_logo
 
 OUT = 'build/title'
 LOGO_SLOT = 7165        # bytes the compressed logo has in bank $8E
@@ -36,9 +36,13 @@ def main():
     bank = read('assets/data/bank_8e/8e8000.bin')
     tilemap, palette = bank[0x1FB3:0x1FB3 + 0x280], bank[0x2233:0x2233 + 0x20]
     menu = read('assets/data/bank_8f/8f9c5e.bin')
+    stars = read('assets/data/bank_8a/8a8000.bin')[0x609F:0x70DF]
     path = 'assets/title/logo.png'
     try:
         logo = read_logo(read(path), decompress(art_lz), tilemap, palette)
+        path = 'assets/title/background.png'
+        background = read_background(read(path), decompress(read('assets/gfx/8ADFAD.lz')),
+                                     stars[:0x1000], stars[0x1000:])
         path = 'assets/title/title.txt'
         lines = parse_text(read(path).decode('utf-8'))
     except (TitleError, TextError, OSError, UnicodeDecodeError) as e:
@@ -63,6 +67,20 @@ def main():
         overflow += label
 
     defines = NOTE
+    size = 352
+    if background:
+        # the sound menu also uses the original stars, so they stay
+        art, tilemaps, palettes = background
+        size = len(art)
+        for label, name, data in (('TitleBackArt', 'back.lz', compress(art)),
+                                  ('TitleBackMaps', 'back_maps.bin', tilemaps),
+                                  ('TitleBackPals', 'back_palettes.bin', palettes)):
+            write(name, data)
+            overflow += '%s:\n        .incbin "build/title/%s"\n' % (label, name)
+    else:
+        defines += ('TitleBackArt = Gfx_8ADFAD\nTitleBackMaps = TitleStarMaps\n'
+                    'TitleBackPals = TitleStarPals\n')
+    defines += 'TitleBackTiles = %d\nTitleBackSize = $%04x\n' % (size // 32, size)
     original = [menu[a - 0x9C5E:menu.index(b'\0', a - 0x9C5E)] for _, _, a in STRINGS]
     texts = [text.encode('ascii') for _, _, text in lines]
     for (row, column, _), name in zip(lines, ('Prompt', 'Copyright1', 'Copyright2')):

@@ -103,6 +103,10 @@ The picture is an arcade lever and button, not a joypad. Titled あそび方, "h
   over 245 4-bit tiles (`Gfx_8E83B6`). The loader adds palette 2
   (`TitleLogoPalette`, `$8e:a233`). The tiles end where the star tiles begin in
   video memory (`$0f60`).
+- **Background**: two tilemaps of 32x32 (`TitleStarMaps`, `$8a:e09f`) on BG2, shown in turn for 16
+  frames each, over 11 tiles (`Gfx_8ADFAD`) with palettes 4 and 5 (`TitleStarPals`, `$8a:f09f`). It moves
+  one pixel per frame, down and to the left. Video memory from `$1010` to `$1fff` is free on this
+  screen, so an edited background has room for 266 tiles.
 - **English lines**: ASCII on BG3, drawn by `DrawAsciiString` at fixed offsets
   (row x 64 + column x 2). The prompt blinks by drawing spaces over it.
 - The logo fades in from the hand-drawn intro of Bub and Bob, which has its own
