@@ -13,90 +13,96 @@
 ; $878000-$87FFFF (32768 bytes, trailing $ff padding is trimmed)
 
         packed_gfx BgTiles_878000, "878000"
-        .incbin "assets/data/bank_87/878000.bin", $0316, $0240
+        .incbin "build/graphics/878316.bin"
 BgPal_878556:
         .incbin "build/graphics/878556.bin"
         packed_gfx BgTiles_878596, "878596"
-        .incbin "assets/data/bank_87/878000.bin", $05c2, $0022
+        .incbin "build/graphics/8785C2.bin"
 BgPal_8785E4:
         .incbin "assets/gfx/8785E4.pal"
         packed_gfx BgTiles_878644, "878644"
-        .incbin "assets/data/bank_87/878000.bin", $06df, $00c0
+        .incbin "build/graphics/8786DF.bin"
+        .incbin "assets/data/bank_87/878000.bin", $073f, $0060
         packed_gfx BgTiles_87879F, "87879F"
 BgMap_878AA7:
         .incbin "build/graphics/878AA7.bin"
 BgPal_8791A7:
         .incbin "build/graphics/8791A7.bin"
         packed_gfx BgTiles_8791E7, "8791E7"
-        .incbin "assets/data/bank_87/878000.bin", $153b, $0240
+        .incbin "build/graphics/87953B.bin"
 BgPal_87977B:
         .incbin "build/graphics/87977B.bin"
         packed_gfx BgTiles_8797BB, "8797BB"
-        .incbin "assets/data/bank_87/878000.bin", $17e2, $0022
+        .incbin "build/graphics/8797E2.bin"
 BgPal_879804:
         .incbin "assets/gfx/879804.pal"
         packed_gfx BgTiles_879864, "879864"
-        .incbin "assets/data/bank_87/878000.bin", $18f2, $00c0
+        .incbin "build/graphics/8798F2.bin"
+        .incbin "assets/data/bank_87/878000.bin", $1952, $0060
         packed_gfx BgTiles_8799B2, "8799B2"
 BgMap_879BF9:
         .incbin "build/graphics/879BF9.bin"
 BgPal_87A2F9:
         .incbin "build/graphics/87A2F9.bin"
         packed_gfx BgTiles_87A339, "87A339"
-        .incbin "assets/data/bank_87/878000.bin", $279a, $0240
+        .incbin "build/graphics/87A79A.bin"
 BgPal_87A9DA:
         .incbin "build/graphics/87A9DA.bin"
         packed_gfx BgTiles_87AA1A, "87AA1A"
-        .incbin "assets/data/bank_87/878000.bin", $2ac6, $0022
+        .incbin "build/graphics/87AAC6.bin"
 BgPal_87AAE8:
         .incbin "assets/gfx/87AAE8.pal"
         packed_gfx BgTiles_87AB48, "87AB48"
-        .incbin "assets/data/bank_87/878000.bin", $2bbe, $00c0
+        .incbin "build/graphics/87ABBE.bin"
+        .incbin "assets/data/bank_87/878000.bin", $2c1e, $0060
         packed_gfx BgTiles_87AC7E, "87AC7E"
 BgMap_87B04D:
         .incbin "build/graphics/87B04D.bin"
 BgPal_87B74D:
         .incbin "build/graphics/87B74D.bin"
         packed_gfx BgTiles_87B78D, "87B78D"
-        .incbin "assets/data/bank_87/878000.bin", $3b53, $0240
+        .incbin "build/graphics/87BB53.bin"
 BgPal_87BD93:
         .incbin "build/graphics/87BD93.bin"
         packed_gfx BgTiles_87BDD3, "87BDD3"
-        .incbin "assets/data/bank_87/878000.bin", $3e2d, $0022
+        .incbin "build/graphics/87BE2D.bin"
 BgPal_87BE4F:
         .incbin "assets/gfx/87BE4F.pal"
         packed_gfx BgTiles_87BEAF, "87BEAF"
-        .incbin "assets/data/bank_87/878000.bin", $3f70, $00c0
+        .incbin "build/graphics/87BF70.bin"
+        .incbin "assets/data/bank_87/878000.bin", $3fd0, $0060
         packed_gfx BgTiles_87C030, "87C030"
 BgMap_87C328:
         .incbin "build/graphics/87C328.bin"
 BgPal_87CA28:
         .incbin "build/graphics/87CA28.bin"
         packed_gfx BgTiles_87CA68, "87CA68"
-        .incbin "assets/data/bank_87/878000.bin", $4d54, $0240
+        .incbin "build/graphics/87CD54.bin"
 BgPal_87CF94:
         .incbin "build/graphics/87CF94.bin"
         packed_gfx BgTiles_87CFD4, "87CFD4"
-        .incbin "assets/data/bank_87/878000.bin", $5000, $0022
+        .incbin "build/graphics/87D000.bin"
 BgPal_87D022:
         .incbin "assets/gfx/87D022.pal"
         packed_gfx BgTiles_87D082, "87D082"
-        .incbin "assets/data/bank_87/878000.bin", $511d, $00c0
+        .incbin "build/graphics/87D11D.bin"
+        .incbin "assets/data/bank_87/878000.bin", $517d, $0060
         packed_gfx BgTiles_87D1DD, "87D1DD"
 BgMap_87D4DD:
         .incbin "build/graphics/87D4DD.bin"
 BgPal_87DBDD:
         .incbin "build/graphics/87DBDD.bin"
         packed_gfx BgTiles_87DC1D, "87DC1D"
-        .incbin "assets/data/bank_87/878000.bin", $5f71, $0240
+        .incbin "build/graphics/87DF71.bin"
 BgPal_87E1B1:
         .incbin "build/graphics/87E1B1.bin"
         packed_gfx BgTiles_87E1F1, "87E1F1"
-        .incbin "assets/data/bank_87/878000.bin", $626f, $0022
+        .incbin "build/graphics/87E26F.bin"
 BgPal_87E291:
         .incbin "assets/gfx/87E291.pal"
         packed_gfx BgTiles_87E2F1, "87E2F1"
-        .incbin "assets/data/bank_87/878000.bin", $63e2, $00c0
+        .incbin "build/graphics/87E3E2.bin"
+        .incbin "assets/data/bank_87/878000.bin", $6442, $0060
         packed_gfx BgTiles_87E4A2, "87E4A2"
 BgMap_87E90E:
         .incbin "build/graphics/87E90E.bin"

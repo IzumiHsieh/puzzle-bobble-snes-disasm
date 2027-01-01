@@ -84,7 +84,7 @@ $(OBJ_DIR)/menu.o: $(CREDITS_STAMP) $(TITLE_STAMP)
 $(OBJ_DIR)/data.o: $(TITLE_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/system.o $(OBJ_DIR)/demo.o: $(TUTORIAL_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/demo.o: $(SOUND_STAMP)
-$(OBJ_DIR)/data.o $(OBJ_DIR)/game.o $(OBJ_DIR)/menu.o: $(GRAPHICS_STAMP)
+$(OBJ_DIR)/data.o $(OBJ_DIR)/game.o $(OBJ_DIR)/menu.o $(OBJ_DIR)/system.o: $(GRAPHICS_STAMP)
 
 # -----------------------------------------------------------------------------
 # menu text and font
@@ -145,7 +145,8 @@ $(TITLE_STAMP): $(RIP_STAMP) $(wildcard assets/title/*) tools/build_title.py \
 graphics: $(GRAPHICS_STAMP)
 
 $(GRAPHICS_STAMP): $(RIP_STAMP) $(wildcard assets/graphics/*.png assets/graphics/*/*.png) \
-		tools/build_graphics.py tools/graphics_codec.py tools/text_codec.py
+		tools/build_graphics.py tools/graphics_codec.py tools/layout_codec.py \
+		tools/text_codec.py
 	$(PYTHON) tools/build_graphics.py
 	@touch $@
 
@@ -172,7 +173,8 @@ rip:
 $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
 		tools/text_codec.py tools/level_codec.py \
 		tools/seq.py tools/sound.py tools/spc_export.py tools/credits_codec.py tools/title_codec.py \
-		tools/tutorial_codec.py tools/graphics_codec.py tools/sample_codec.py \
+		tools/tutorial_codec.py tools/graphics_codec.py tools/layout_codec.py \
+		tools/sample_codec.py \
 		$(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 

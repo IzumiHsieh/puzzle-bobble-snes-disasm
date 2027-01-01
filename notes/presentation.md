@@ -204,7 +204,8 @@ the text and font to `assets/text` that the build reads back (see the README).
 - **Single characters** (password entry) go through `GlyphTbl` and `DrawGlyph`;
   numbers through `DigitGlyphTbl` and `DrawNumber`.
 - **English text** (title screen, "THE END") is ASCII, drawn by `DrawAsciiString`.
-- In-game HUD lettering is separate tile art, not this font.
+- In-game HUD lettering is separate tile art (`ScoreTiles`), not this font. The signs are
+  tilemaps (`SignTbl`, `SignMaps`) of their own 76 tiles (`SignTiles`), drawn into the scenery layer.
 
 Password characters (code = row x 8 + column, as on the entry screen):
 

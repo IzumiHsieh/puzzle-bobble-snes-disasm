@@ -9,6 +9,7 @@ from gfx import decompress
 from graphics_codec import (BACKGROUNDS, BALL_COUNT, BALL_SIZE, BALLS, MASK, ARROW, address,
                             build_arrow, build_background, build_bubbles, build_sheet, sheets,
                             streams)
+from layout_codec import paths, plain_items, titles
 from romfile import parse_range
 from text_codec import TextError, compress
 
@@ -58,36 +59,56 @@ class AssetData:
 def convert(data):
     """{address: tiles}, {address: other data} of everything that was edited."""
     tiles, plain, palettes = {}, {}, {}
-    items = [(b.path, b) for b in BACKGROUNDS] + [(s.path, s) for s in sheets(data)]
-    # the pictures with colors of their own before the ones that borrow them
-    items.sort(key=lambda i: bool(getattr(i[1], 'owner', None)))
-    items += [('sprites/arrow', build_arrow), ('bubbles', build_bubbles)]
-    for path, item in items:
-        path = '%s/%s.png' % (IN, path)
-        notes = []
+
+    def load(path, build):
+        """Run a converter. build: takes the PNG files, returns (tiles, other data, notes)."""
+        path = ['%s/%s.png' % (IN, p) for p in path]
         try:
-            png = read(path)
-            if callable(item):
-                result, notes = item(data, png, palettes)
-                plain.update(result)
-            elif hasattr(item, 'tilemap'):
-                result = build_background(item, data, png)
-                if result:
-                    tiles[item.tiles], plain[item.tilemap], plain[item.colors] = result
-            else:
-                result, notes = build_sheet(item, data, png, palettes)
-                for zone in item.zones:
-                    if zone.name in result:
-                        (plain if zone.size else tiles)[zone.name] = result[zone.name]
+            one, two, notes = build([read(p) for p in path])
         except (TextError, OSError) as e:
-            sys.exit('%s: %s' % (path, e))
+            sys.exit('%s: %s' % (' or '.join(path), e))
+        tiles.update(one)
+        plain.update(two)
         for note in notes:
-            print('%s: %s' % (path, note))
+            print('%s: %s' % (path[0], note))
+
+    def background(item):
+        def build(pngs):
+            result = build_background(item, data, pngs[0])
+            if not result:
+                return {}, {}, []
+            return ({item.tiles: result[0]},
+                    {item.tilemap: result[1], item.colors: result[2]}, [])
+        return build
+
+    def sheet(item):
+        def build(pngs):
+            result, notes = build_sheet(item, data, pngs[0], palettes)
+            sized = {z.name for z in item.zones if z.size}
+            return ({n: d for n, d in result.items() if n not in sized},
+                    {n: d for n, d in result.items() if n in sized}, notes)
+        return build
+
+    def simple(build):
+        return lambda pngs: ({},) + build(data, pngs[0], palettes)
+
+    if os.path.exists(IN + '/boxes/box00.png'):
+        print('%s/boxes/box00.png to box13.png are not used any more, frame00.png to frame13.png '
+              'took their place. You can delete them' % IN)
+    for item in BACKGROUNDS:
+        load([item.path], background(item))
+    for names, _, build in paths():
+        load(names, lambda pngs, f=build: f(data, pngs, palettes))
+    # the pictures with colors of their own before the ones that borrow them
+    for item in sorted(sheets(data), key=lambda s: bool(s.owner)):
+        load([item.path], sheet(item))
+    load(['sprites/arrow'], simple(build_arrow))
+    load(['bubbles'], simple(build_bubbles))
     plain.update(palettes)
     return tiles, plain
 
 
-def place(packed, rooms, titles):
+def place(packed, rooms, names):
     """Give every stream that outgrew its place another one: the unused ends of the banks, and
     the places that others have left. Returns {name: (place, offset)}."""
     moved = sorted((n for n in packed if len(packed[n]) > rooms[n]), key=lambda n: -len(packed[n]))
@@ -99,7 +120,7 @@ def place(packed, rooms, titles):
         if space is None:
             sys.exit('%s: the edited graphics do not fit in the ROM. %s needs %d bytes, and the '
                      'largest free space left has %d. Use fewer details, or more equal and '
-                     'plain squares of 8x8 pixels' % (IN, titles[name], size, max(f[2] for f in free)))
+                     'plain squares of 8x8 pixels' % (IN, names[name], size, max(f[2] for f in free)))
         result[name] = space[0], space[1]
         space[1] += size
         space[2] -= size
@@ -113,9 +134,10 @@ def main():
 
     rooms = {n: i['packed'] for n, i in streams().items() if n not in ELSEWHERE}
     packed = {n: compress(tiles[n]) if n in tiles else read('assets/gfx/%s.lz' % n) for n in rooms}
-    titles = {b.tiles: b.path for b in BACKGROUNDS}
-    titles.update((z.name, s.path) for s in sheets(data) for z in s.zones)
-    places = place(packed, rooms, titles)
+    names = titles()
+    names.update((b.tiles, b.path) for b in BACKGROUNDS)
+    names.update((z.name, s.path) for s in sheets(data) for z in s.zones)
+    places = place(packed, rooms, names)
     contents = {n: b'' if n in places else packed[n] for n in rooms}
     contents.update({'end_' + bank: b'' for bank, _ in SPACE})
     for name, (where, offset) in places.items():
@@ -133,7 +155,10 @@ def main():
     # the game loads a fixed number of bytes of the bubble background in the ending
     sky = tiles.get('86B38D')
     write('defines.inc', (NOTE + 'BubbleSkyBytes = $%04x\nSpritesMoved = %d\n'
-                          % (len(sky or data.stream('86B38D')), '82A634' in places)).encode())
+                          # words of the signs with two boards. the original leaves out a tile
+                          'SignWords = $%04x\n'
+                          % (len(sky or data.stream('86B38D')), '82A634' in places,
+                             0x260 if '828BB5' in tiles else 0x258)).encode())
 
     # data that keeps its size
     for background in BACKGROUNDS:
@@ -147,7 +172,7 @@ def main():
         for zone in sheet.zones:
             if zone.size:
                 write(zone.name + '.bin', plain.get(zone.name) or data.plain(zone.name, zone.size))
-    for name, size in ((ARROW, 0x5800), (MASK, BALL_SIZE), (BALLS, BALL_SIZE * (BALL_COUNT + 1))):
+    for name, size in plain_items() + [(ARROW, 0x5800), (MASK, BALL_SIZE), (BALLS, BALL_SIZE * (BALL_COUNT + 1))]:
         write(name + '.bin', plain.get(name) or data.plain(name, size))
 
 

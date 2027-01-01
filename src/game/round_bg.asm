@@ -337,29 +337,29 @@ LoadPlayfieldGfx:
         shorta
         lda     #$80
         sta     hVMAIN
-        lda     #$83
+        lda     #^LauncherTiles
         pha
         plb
         longai
-        ldx     #$89a2
+        ldx     #.loword(LauncherTiles)
         ldy     #$0330
         lda     #$0040
         jsr     CopyWordsToVram
         shorta
-        lda     #$82
+        lda     #^ScoreTiles
         pha
         plb
         longa
-        ldx     #$d3df
+        ldx     #.loword(ScoreTiles)
         ldy     #$01a0
         lda     #$0e60
         jsr     UnpackToVramKeep
         shorta
-        lda     #$82
+        lda     #^SignTiles
         pha
         plb
         longa
-        ldx     #$8bb5
+        ldx     #.loword(SignTiles)
         ldy     #$0260
         lda     #$0380
         jsr     UnpackToVramKeep
@@ -406,48 +406,48 @@ LoadPlayfieldGfx:
         shorta
         lda     #$80
         sta     hVMAIN
-        lda     #$83
+        lda     #^LauncherTiles
         pha
         plb
         longai
-        ldx     #$89a2
+        ldx     #.loword(LauncherTiles)
         ldy     #$0330
         lda     #$0040
         jsr     CopyWordsToVram
         shorta
-        lda     #$82
+        lda     #^ScoreTiles
         pha
         plb
         longa
-        ldx     #$d3df
+        ldx     #.loword(ScoreTiles)
         ldy     #$0180
         lda     #$0c00
         jsr     UnpackToVramKeep
         shorta
-        lda     #$82
+        lda     #^WinGemTiles
         pha
         plb
         longa
-        ldx     #$fe7c
+        ldx     #.loword(WinGemTiles)
         ldy     #$0040
         lda     #$0ca0
         jsr     UnpackToVramKeep
         shorta
-        lda     #$83
+        lda     #^AttackGaugeTiles
         pha
         plb
         longa
-        ldx     #$eae2
+        ldx     #.loword(AttackGaugeTiles)
         ldy     #$0080
         lda     #$0e40
         jsr     UnpackToVramKeep
         shorta
-        lda     #$82
+        lda     #^SignTiles
         pha
         plb
         longa
-        ldx     #$8bb5
-        ldy     #$0258
+        ldx     #.loword(SignTiles)
+        ldy     #SignWords
         lda     #$0380
         jsr     UnpackToVramKeep
         shorta
@@ -648,11 +648,11 @@ LoadRoundPalettes:
         lda     #$0020
         jsr     CopyPaletteWords
         shorta
-        lda     #$82
+        lda     #^SignPal
         pha
         plb
         longa
-        ldx     #$9b63
+        ldx     #.loword(SignPal)
         ldy     #$0038
         lda     #$0004
         jsr     CopyPaletteWords

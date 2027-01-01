@@ -34,6 +34,7 @@ Everything planned so far is done.
 ## 4. ROM hacking: done
 
 - [x] Build edited sprites and backgrounds back into the ROM
+- [x] The signs (ROUND, READY, GO), the score lettering, the TOTAL plate and the layout of the boxes
 - [x] Build edited samples back into the ROM
 - [x] Build edited music back into the ROM
 - [x] Editable tutorial text

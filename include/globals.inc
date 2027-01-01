@@ -374,6 +374,11 @@
 .global UnusedCursorAnim
 .global BubCursorList
 .global MenuBubTiles
+.global SignTiles
+.global SignPal
+.global ScoreTiles
+.global WinGemTiles
+.global AttackGaugeTiles
 .global TotalPlateGfx
 .global CopyToVram
 .global LoadPalette
