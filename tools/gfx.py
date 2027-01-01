@@ -314,7 +314,7 @@ def bubbles_png(rom):
         boss = list(colors)
         boss[64:80] = _palette(rom, BOSS_PALETTES + block)
         _draw_ball(rows, rom, 12, n * 20 + 2, 22, boss)
-    # HeldBallTiles gives value 12 tile $166, sprite palette 2. $082c adds 0, 2 or 4
+    # BallSpriteTiles gives value 12 tile $166, sprite palette 2. $082c adds 0, 2 or 4
     common = _stream(rom, 0x82A634)
     for n in range(3):
         _draw(rows, common, 0x166 + 2 * n, n * 20 + 2, 42,

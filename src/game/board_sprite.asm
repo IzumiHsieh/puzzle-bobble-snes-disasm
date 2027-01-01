@@ -121,7 +121,7 @@ L_80F686:
         dec     a
         asl     a
         tax
-        lda     f:D_809E82,x
+        lda     f:BallSpriteTiles,x
         ora     #$3000
         bra     @join
 @ifBoardNegative:
@@ -129,7 +129,7 @@ L_80F686:
         dec     a
         asl     a
         tax
-        lda     f:D_809E82,x
+        lda     f:BallSpriteTiles,x
         ora     #$3e00
 @join:
         sta     wOamBuf+2,y

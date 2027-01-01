@@ -96,7 +96,7 @@ L_80DD2B:
         dec     a
         asl     a
         tax
-        lda     f:D_809E82,x
+        lda     f:BallSpriteTiles,x
         sta     $f200,y
         bra     @return
 
@@ -164,7 +164,7 @@ L_80DD7D:
         dec     a
         asl     a
         tax
-        lda     f:D_809E82,x
+        lda     f:BallSpriteTiles,x
         sta     $f200,y
         bra     @return
 

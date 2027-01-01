@@ -73,7 +73,23 @@ Not checked closely: menu, ending, pause and other round-end sprite code.
 - **Super Drunk bubbles** are cell value 12. Only
   colors 64-79 change (`ObjPalBoss`, `UpdateBossBubbleColors`). *Checked* in Snes9x: a hit
   flashes for 5 frames, then shows the color for the new health: 9-12, 5-8, 1-4 or 0.
-- **Wild shot**: also value 12, but drawn as a sprite (`HeldBallTiles`, tiles `$166`,
+- **Balls as sprites** (`BallSpriteTiles`, `$80:9e82`): one word per value, tile and palette.
+  The colors are stored in pairs that share a palette: red/orange, yellow/green,
+  blue/purple and white/black, at tiles `$108`-`$10e` and `$120`-`$126`.
+- **Loaded and next ball** (`DrawHeldBalls`): two sprites next to each other, at a fixed
+  place in `wOamBuf` (`HeldBallOamOffsets`). The low byte of their tile numbers is at:
+
+  | | Loaded | Next |
+  |---|---|---|
+  | One board, player 1 | `$0214` | `$0218` |
+  | One board, player 2 | `$021c` | `$0220` |
+  | Two boards, player 1 | `$0194` | `$0198` |
+  | Two boards, player 2 | `$019c` | `$01a0` |
+
+  So `$0214`, known from RAM watching as the "current bubble color" (red 8, orange 10,
+  yellow 12, green 14, blue 32, purple 34, white 36, black 38), is a tile number. The
+  color itself is in `wCurBall` and `wNextBall`. *Checked* in Snes9x.
+- **Wild shot**: also value 12, but drawn as a sprite (`BallSpriteTiles`, tiles `$166`,
   `$168` and `$16a`, sprite palette 2), changing every 8 frames. It never uses the board
   image of value 12. *Checked* in Snes9x.
 - **Box**: the top bar and floor are 4-bit tiles (`BgHudTilesTbl`) placed by `BoxMapTbl`.
