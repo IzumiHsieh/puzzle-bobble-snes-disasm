@@ -21,17 +21,17 @@ DrawAimGuide:
         lda     wAltSprites
         beq     @ifVar0a02Zero
         plp
-        jml     L_85DF95
+        jml     DrawAimGuideAlt
 @ifVar0a02Zero:
         ldy     wPlayer
         lda     wAimAngle,y
         sta     $b0
         lda     wShotTime,y
         sta     $c0
-        lda     $081c
+        lda     wAimGuideStep
         sta     $b2
         inc     a
-        sta     $081c
+        sta     wAimGuideStep
         lda     $b0
         and     #$007f
         asl     a

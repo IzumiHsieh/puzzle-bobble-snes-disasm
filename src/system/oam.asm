@@ -65,7 +65,7 @@ SpriteSlotFinish:
         bne     @countLoop
         sta     $b0
         ply
-        lda     .loword(D_85DED5-2),y
+        lda     .loword(SlotMasks-2),y
         ldy     wSprHiOffset
         and     wOamHiBuf,y
         ora     $b0
@@ -78,7 +78,8 @@ SpriteSlotFinish:
 
 ; $85DED5-$85DEE2 (14 bytes)
 
-D_85DED5:
+; high table bits of the last 1 to 7 sprites of a group
+SlotMasks:
         .incbin "assets/data/bank_85/85ded5.bin"
 
 ; ------------------------------------------------------------------------------
@@ -172,14 +173,14 @@ SpriteSlotStore:
         sta     wSprHiBits
         ldy     wSprLeft
         dey
-        bne     L_85DF5B
+        bne     SpriteSlotAdvance
         ldy     wSprHiOffset
         sta     wOamHiBuf,y
         ldy     wSprListPtr
 
-L_85DF32:
+SpriteSlotNextGroup:
         lda     a:$0000,y
-        bpl     L_85DF43
+        bpl     SpriteSlotUseGroup
         sta     wSprWrapped
 
 ; ------------------------------------------------------------------------------
@@ -192,9 +193,9 @@ SpriteSlotRewind:
         ldy     wTwoBoards
         lda     .loword(SpriteSlotLists),y
         tay
-        bra     L_85DF32
+        bra     SpriteSlotNextGroup
 
-L_85DF43:
+SpriteSlotUseGroup:
 .a16
         iny
         iny
@@ -211,7 +212,7 @@ L_85DF43:
         sta     wSprLeft
         rts
 
-L_85DF5B:
+SpriteSlotAdvance:
         sty     wSprLeft
         lda     wSprOffset
         clc

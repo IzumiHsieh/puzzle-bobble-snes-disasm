@@ -15,4 +15,4 @@
 SoundData1:
         .incbin "assets/data/bank_8b/8b8000.bin", $0000, $5f58
 SoundData3:
-        .incbin "assets/data/bank_8b/8b8000.bin", $5f58
+        .incbin "assets/data/bank_8b/8b8000.bin", $5f58, $16a0

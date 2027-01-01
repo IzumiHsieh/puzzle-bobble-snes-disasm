@@ -204,7 +204,7 @@ def sprite_pngs(rom):
             lambda frame, tile: (swapped if frame in result_frames else common, tile),
             lambda attr: palettes[attr >> 9 & 7])
 
-    # opponents: two frame tables each (D_85DDA4), own art at tile $180
+    # opponents: two frame tables each (OppFrameTbls), own art at tile $180
     starts = [word(0x85DDA4 + 2 * i) for i in range(20)]
     base = word(0x85C2C8)
     for n in range(1, 11):
@@ -245,7 +245,7 @@ def _long(rom, address):
 
 
 def _screen_colors(rom, index):
-    """The 256 colors of a one-player round, as L_80CCC5 and the sprites set them."""
+    """The 256 colors of a one-player round, as LoadRoundPalettes and the sprites set them."""
     words = [0] * 256
 
     def put(first, address, count):

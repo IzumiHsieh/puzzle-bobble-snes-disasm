@@ -476,7 +476,7 @@ HideBoardEffects:
 
 WaitResult:
         phx
-        jsl     L_85F43A
+        jsl     DrawWins
         jsr     HideTubePuff
         jsr     CheckDemoExit
         lda     wDemoSkipped
@@ -497,7 +497,7 @@ WaitResult:
 
 RunRoundEnd:
         phx
-        jsl     L_85F43A
+        jsl     DrawWins
         lda     wTwoBoards
         beq     @skipIfTwoBoardsZero
         lda     wPlayer
@@ -542,7 +542,7 @@ RunRoundEnd:
 
 RunResult:
         phx
-        jsl     L_85F43A
+        jsl     DrawWins
         lda     wTwoBoards
         beq     @skipIfTwoBoardsZero
         lda     wPlayer

@@ -153,7 +153,7 @@ DrawWheel:
         adc     #$4c03
         sta     $7fb880,x
 
-L_80D032:
+LauncherTilesReturn:
         plb
         plp
         rtl

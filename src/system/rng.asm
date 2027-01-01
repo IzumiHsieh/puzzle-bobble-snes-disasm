@@ -70,9 +70,10 @@ ByteToHexAscii:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_858924 ]  $858924
+; [ CountFrame ]  $858924
+; counts frames. $0336-$033c get the count / 2, 4, 8 and 16, which nothing reads
 
-L_858924:
+CountFrame:
         longai
         inc     wFrameCounter
         lda     wFrameCounter

@@ -97,9 +97,10 @@ LoadOppArt:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BF87 ]  $85BF87
+; [ GetOppScripts ]  $85BF87
+; the first scripts of opponent wCpuChar in $b0 (loader) and $b2 (wheel). keeps them for a human
 
-L_85BF87:
+GetOppScripts:
         php
         phb
         phk
@@ -112,9 +113,9 @@ L_85BF87:
         asl     a
         asl     a
         tax
-        lda     .loword(D_85DDCE),x
+        lda     .loword(OppScripts+2),x
         sta     $b0
-        lda     .loword(D_85DDCC),x
+        lda     .loword(OppScripts),x
         sta     $b2
 @return:
         plb
@@ -123,9 +124,10 @@ L_85BF87:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85BFA4 ]  $85BFA4
+; [ OppAnimScripts ]  $85BFA4
+; CharacterAnimScripts for a computer opponent
 
-L_85BFA4:
+OppAnimScripts:
         php
         phb
         phk
@@ -138,11 +140,11 @@ L_85BFA4:
         asl     a
         asl     a
         tax
-        lda     .loword(D_85DDCC),x
+        lda     .loword(OppScripts),x
         sta     $b4
-        lda     .loword(D_85DDCE),x
+        lda     .loword(OppScripts+2),x
         sta     $b0
-        lda     .loword(D_85DDD0),x
+        lda     .loword(OppScripts+4),x
         sta     $b2
         lda     wCharTimer,y
         dec     a
@@ -244,10 +246,10 @@ OppStartResultAnim:
         adc     $01,s
         tax
         pla
-        lda     .loword(D_85DE1C),x
+        lda     .loword(OppResultScripts),x
         sta     wWheelScript,y
         sta     wResultWheelLoop,y
-        lda     .loword(D_85DE20),x
+        lda     .loword(OppResultScripts+4),x
         sta     wCharScript,y
         sta     wResultCharLoop,y
         lda     #$0000
@@ -263,9 +265,10 @@ OppStartResultAnim:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85C096 ]  $85C096
+; [ OppStartAnim ]  $85C096
+; StartCharacterAnim for a computer opponent. A = opponent, X = animation
 
-L_85C096:
+OppStartAnim:
         phk
         plb
         phx
@@ -279,7 +282,7 @@ L_85C096:
         adc     $01,s
         tax
         pla
-        lda     .loword(D_85DDCE),x
+        lda     .loword(OppScripts+2),x
         sta     wCharScript,y
         pla
         and     #$0001
@@ -292,9 +295,10 @@ L_85C096:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85C0BE ]  $85C0BE
+; [ OppSetWheelTurning ]  $85C0BE
+; SetWheelTurning for a computer opponent
 
-L_85C0BE:
+OppSetWheelTurning:
         phk
         plb
         lda     $b0
@@ -306,7 +310,7 @@ L_85C0BE:
         asl     a
         asl     a
         tax
-        lda     .loword(D_85DDCC),x
+        lda     .loword(OppScripts),x
         sta     wWheelScript,y
         lda     #$0001
         sta     wWheelTimer,y
@@ -326,16 +330,16 @@ OppDraw:
         longai
         lda     #$a834
         sta     $b0
-        lda     .loword(D_85C2C8),y
+        lda     .loword(OppAttributes),y
         sta     $b2
         lda     wCpuChar,y
         dec     a
         asl     a
         asl     a
         tax
-        lda     .loword(D_85DDA4),x
+        lda     .loword(OppFrameTbls),x
         sta     $c0
-        lda     .loword(D_85DDA6),x
+        lda     .loword(OppFrameTbls+2),x
         sta     $c4
         lda     wWheelTurning,y
         beq     @ifVar0930Zero
@@ -352,7 +356,7 @@ OppDraw:
         lda     #$a808
         sta     $b0
         ldy     wPlayer
-        lda     .loword(D_85C2C8),y
+        lda     .loword(OppAttributes),y
         sta     $b2
         lda     wCharFrame,y
         sta     $ba
@@ -363,7 +367,7 @@ OppDraw:
         lda     #$a808
         sta     $b0
         ldy     wPlayer
-        lda     .loword(D_85C2C8),y
+        lda     .loword(OppAttributes),y
         sta     $b2
         lda     #$ffff
         sta     $bc
@@ -371,12 +375,12 @@ OppDraw:
         lda     wCpuChar,y
         cmp     #$0002
         bne     @ifCpuCharIsNot2
-        lda     #.loword(D_85C7E2)
+        lda     #.loword(OppExtraSprites)
         bra     @join2
 @ifCpuCharIsNot2:
         cmp     #$0008
         bne     @join3
-        lda     #.loword(D_85C7E2)
+        lda     #.loword(OppExtraSprites)
 @join2:
         sta     $c0
         lda     wCharFrame,y
@@ -428,7 +432,7 @@ BuildOppSprites:
         asl     a
         ora     wPlayer
         tax
-        lda     .loword(D_85C2C0),x
+        lda     .loword(OppPositions),x
         adc     $b0
         sta     $b0
         lda     $bc
@@ -440,7 +444,7 @@ BuildOppSprites:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_85C2B0),y
+        lda     .loword(OppSpriteSlots),y
         lsr     a
         lsr     a
         clc
@@ -514,7 +518,7 @@ BuildOppSprites:
         asl     a
         ora     wPlayer
         tay
-        lda     .loword(D_85C2B8),y
+        lda     .loword(OppExtraSlots),y
         lsr     a
         lsr     a
         tay
@@ -571,28 +575,34 @@ BuildOppSprites:
 
 ; $85C2B0-$85DE6B (7100 bytes)
 
-D_85C2B0:
+; first sprite of an opponent. the next three tables are also read by wTwoBoards * 2 + wPlayer
+OppSpriteSlots:
         .incbin "assets/data/bank_85/85c2b0.bin", $0000, $0008
-D_85C2B8:
+; first sprite of the group with the extra sprites
+OppExtraSlots:
         .incbin "assets/data/bank_85/85c2b0.bin", $0008, $0008
-D_85C2C0:
+; added to the position (y, x)
+OppPositions:
         .incbin "assets/data/bank_85/85c2b0.bin", $0010, $0008
-D_85C2C8:
-        .incbin "assets/data/bank_85/85c2b0.bin", $0018, $051a
-D_85C7E2:
+; first tile and attributes, for each player
+OppAttributes:
+        .incbin "assets/data/bank_85/85c2b0.bin", $0018, $0004
+; frame tables and scripts of the opponents, found through the tables after OppExtraSprites
+        .incbin "assets/data/bank_85/85c2b0.bin", $001c, $0516
+; 2 more sprites for opponents 2 and 8, in frames 12 to 14 of the result. then more frames
+; and scripts
+OppExtraSprites:
         .incbin "assets/data/bank_85/85c2b0.bin", $0532, $15c2
 ; per opponent 1-10: addresses of its two frame tables (body, second layer)
-D_85DDA4:
+OppFrameTbls:
         .incbin "assets/data/bank_85/85c2b0.bin", $1af4, $0002
-D_85DDA6:
         .incbin "assets/data/bank_85/85c2b0.bin", $1af6, $0026
-D_85DDCC:
+; per opponent 1-10, addresses of 4 scripts: at the wheel, standing, impatient, shooting
+OppScripts:
         .incbin "assets/data/bank_85/85c2b0.bin", $1b1c, $0002
-D_85DDCE:
         .incbin "assets/data/bank_85/85c2b0.bin", $1b1e, $0002
-D_85DDD0:
         .incbin "assets/data/bank_85/85c2b0.bin", $1b20, $004c
-D_85DE1C:
+; and 4 more: at the wheel after winning and losing, loading after winning and losing
+OppResultScripts:
         .incbin "assets/data/bank_85/85c2b0.bin", $1b6c, $0004
-D_85DE20:
         .incbin "assets/data/bank_85/85c2b0.bin", $1b70

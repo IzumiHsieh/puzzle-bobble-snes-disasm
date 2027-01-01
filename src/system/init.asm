@@ -85,7 +85,7 @@ Init:
         bne     @loop3
         lda     #$0080
         sta     hINIDISP
-        jsr     L_8587F1
+        jsr     ResetRegisters
         lda     #$0001
         sta     hMEMSEL
         shorta
@@ -157,7 +157,7 @@ Init:
         lda     #^SoundData3
         sta     $c2
         jsl     UploadSoundData
-        jsl     L_85BA4A
+        jsl     ResetSound
         jsr     InitTaskStackMarks
         shorta
         lda     #$09

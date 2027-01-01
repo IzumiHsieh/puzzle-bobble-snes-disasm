@@ -38,7 +38,7 @@ InitSurvival:
         php
         longai
         lda     wSurvival
-        beq     L_85E900
+        beq     InitSurvivalReturn
         lda     #$0004
         sta     wSurvivalDropShots
         stz     wSurvivalClears
@@ -63,7 +63,7 @@ ClearColorRemoved:
         stz     wColorRemoved+$0c
         stz     wColorRemoved+$0e
 
-L_85E900:
+InitSurvivalReturn:
         plp
         rtl
 

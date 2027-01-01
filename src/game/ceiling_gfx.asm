@@ -25,9 +25,9 @@ DrawCeiling:
         plb
         longai
         lda     wSurvival
-        bne     L_80D032
+        bne     LauncherTilesReturn
         lda     wTwoBoards
-        bne     L_80D032
+        bne     LauncherTilesReturn
         ldy     wPlayer
         lda     wCeilingMapRow,y
         clc

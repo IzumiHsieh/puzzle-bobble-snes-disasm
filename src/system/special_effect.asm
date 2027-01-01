@@ -12,7 +12,8 @@
 
 ; $85E2EF-$85E2F8 (10 bytes)
 
-D_85E2EF:
+; y, x of the rows of DrawBottomRowsAlt, by wTwoBoards * 2 + wPlayer
+BottomRowPositions:
         .incbin "assets/data/bank_85/85e2ef.bin", $0000, $0008
 ; the effects use sprites 100-111
 EffectFirstSprite:
@@ -82,7 +83,7 @@ StartSpecialEffect:
         longai
         pha
         lda     wTwoBoards
-        bne     L_85E3A2
+        bne     StartEffectSkip
         clc
         lda     $b0
         sta     wEffectCellX
@@ -120,12 +121,12 @@ StartSpecialEffect:
         beq     Water_Setup
         stz     wEffectBusy
 
-L_85E39F:
+StartEffectReturn:
         plb
         plp
         rtl
 
-L_85E3A2:
+StartEffectSkip:
         pla
         plb
         plp
@@ -150,7 +151,7 @@ Fire_Setup:
         sta     wEffectScript
         stz     wEffectValue
         stz     wEffectColor
-        bra     L_85E43F
+        bra     StoreEffectPos
 
 ; ------------------------------------------------------------------------------
 
@@ -181,11 +182,11 @@ Thunder_Setup:
         bne     @ifAimHasBits0040
         lda     #.loword(ThunderScriptR)
         sta     wEffectScript
-        bra     L_85E43F
+        bra     StoreEffectPos
 @ifAimHasBits0040:
         lda     #.loword(ThunderScriptL)
         sta     wEffectScript
-        bra     L_85E43F
+        bra     StoreEffectPos
 
 ; ------------------------------------------------------------------------------
 
@@ -213,7 +214,7 @@ Water_Setup:
         jsr     WaterPickColor          ; color for water ball
         sta     wEffectColor
 
-L_85E43F:
+StoreEffectPos:
         lda     wEffectX
         and     #$00ff
         pha
@@ -223,7 +224,7 @@ L_85E43F:
         ora     $01,s
         sta     wEffectPos
         pla
-        jmp     L_85E39F
+        jmp     StartEffectReturn
 
 ; ------------------------------------------------------------------------------
 
@@ -262,19 +263,19 @@ RunSpecialEffect:
         plb
         longai
         lda     wTwoBoards
-        bne     L_85E49D
+        bne     RunEffectReturn
         lda     wEffectBusy
-        beq     L_85E49D
+        beq     RunEffectReturn
         jsr     Effect_ApplyCell
         cmp     #$0009
         beq     Fire_Animate
         cmp     #$000a
         beq     Thunder_Animate
         cmp     #$000b
-        bne     L_85E49D
+        bne     RunEffectReturn
         jmp     Water_Animate
 
-L_85E49D:
+RunEffectReturn:
         plb
         plp
         rtl
@@ -290,7 +291,7 @@ Fire_Animate:
         lda     .loword(FireAnim),y
         bne     @ifTbl85E70BNonZero
         stz     wEffectBusy
-        bra     L_85E49D
+        bra     RunEffectReturn
 @ifTbl85E70BNonZero:
         dec     a
         asl     a
@@ -306,7 +307,7 @@ Fire_Animate:
 @skipIfVar0a20NonZero:
         dec     a
         sta     wEffectAnimTimer
-        bra     L_85E49D
+        bra     RunEffectReturn
 
 ; ------------------------------------------------------------------------------
 
@@ -358,7 +359,7 @@ Thunder_Animate:
 @join:
         ora     $b0
         sta     wEffectPos
-        jmp     L_85E49D
+        jmp     RunEffectReturn
 
 ; ------------------------------------------------------------------------------
 
@@ -383,7 +384,7 @@ Water_Animate:
         cmp     #$e000
         bcc     @ifABelowxE000
         stz     wEffectBusy
-        jmp     L_85E49D
+        jmp     RunEffectReturn
 @ifABelowxE000:
         lda     #$0000
 @skipIfCountIsNot2:
@@ -398,9 +399,9 @@ Water_Animate:
         lda     #$0000
 @skipIfCountIsNot3:
         sta     wEffectFrame
-        jmp     L_85E49D
+        jmp     RunEffectReturn
 
-L_85E570:
+EffectCellWait:
         pla
         rts
 
@@ -412,10 +413,10 @@ L_85E570:
 Effect_ApplyCell:
         pha
         lda     wEffectCellTimer
-        beq     L_85E570
+        beq     EffectCellWait
         dec     a
         sta     wEffectCellTimer
-        bne     L_85E570
+        bne     EffectCellWait
         ldx     wEffectCell
         lda     f:wBoard,x
         beq     @join2

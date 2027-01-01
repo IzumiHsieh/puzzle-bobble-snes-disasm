@@ -11,9 +11,9 @@
 ; ------------------------------------------------------------------------------
 
 ; $8584EA-$8584F9 (16 bytes)
-; 8 words that nothing refers to, purpose unknown
+; 8 words that nothing refers to. as x and y they would be points spread over the screen
 
-D_8584EA:
+UnusedWords:
         .incbin "assets/data/bank_85/8584ea.bin", $0000, $0010
 
 ; ------------------------------------------------------------------------------
@@ -458,9 +458,10 @@ AddSpriteBack:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8587F1 ]  $8587F1
+; [ ResetRegisters ]  $8587F1
+; screen off, and a start value for every PPU and CPU register
 
-L_8587F1:
+ResetRegisters:
         php
         shorta
         lda     #$8f

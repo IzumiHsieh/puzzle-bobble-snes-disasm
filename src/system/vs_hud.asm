@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F43A ]  $85F43A
+; [ DrawWins ]  $85F43A
+; two boards: one gem for each round won in this match, next to 1UP and 2UP
 
-L_85F43A:
+DrawWins:
         php
         phb
         phk
@@ -20,7 +21,7 @@ L_85F43A:
         longai
         lda     wTwoBoards
         beq     @return
-        jsr     L_85F44B
+        jsr     UpdateWins
 @return:
         plb
         plp
@@ -28,36 +29,38 @@ L_85F43A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F44B ]  $85F44B
+; [ UpdateWins ]  $85F44B
+; the gems change color every 5 frames
 
-L_85F44B:
-        lda     $0964
+UpdateWins:
+        lda     wGemTimer
         inc     a
         cmp     #$0005
         bcc     @skipIfCountBelow5
-        lda     $0968
+        lda     wGemFrame
         inc     a
         cmp     #$0006
         bcc     @skipIfCountBelow6
         lda     #$0000
 @skipIfCountBelow6:
-        sta     $0968
+        sta     wGemFrame
         lda     #$0000
 @skipIfCountBelow5:
-        sta     $0964
+        sta     wGemTimer
         ldx     #$0004
         ldy     wWins
         lda     #$1cd0
-        jsr     L_85F47E
+        jsr     DrawWinsOfPlayer
         ldx     #$0024
         ldy     wWins+2
         lda     #$1cd3
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F47E ]  $85F47E
+; [ DrawWinsOfPlayer ]  $85F47E
+; tiles of 1UP or 2UP from A on, then Y gems (5 at most), at offset X of the top row
 
-L_85F47E:
+DrawWinsOfPlayer:
         sta     $7fb800,x
         inx
         inx
@@ -69,7 +72,7 @@ L_85F47E:
         sta     $7fb800,x
         inx
         inx
-        lda     $0968
+        lda     wGemFrame
         asl     a
         asl     a
         sta     $b0
@@ -89,9 +92,9 @@ L_85F47E:
         sta     $b0
         phy
         tay
-        lda     .loword(D_85F422),y
+        lda     .loword(GemTiles),y
         sta     $7fb800,x
-        lda     .loword(D_85F424),y
+        lda     .loword(GemTiles+2),y
         sta     $7fb802,x
         inx
         inx
@@ -104,9 +107,10 @@ L_85F47E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F4CC ]  $85F4CC
+; [ DrawTotalWins ]  $85F4CC
+; the TOTAL plate under the boards: its tilemap, and its tiles with the numbers in them
 
-L_85F4CC:
+DrawTotalWins:
         php
         phb
         phk
@@ -119,28 +123,29 @@ L_85F4CC:
         ldx     #$000e
         clc
 @countLoop:
-        lda     .loword(D_85F5F2),x
+        lda     .loword(TotalPlateMap),x
         adc     #$0cec
         sta     $7fb8d8,x
-        lda     .loword(D_85F602),x
+        lda     .loword(TotalPlateMap+16),x
         adc     #$0cec
         sta     $7fb918,x
-        lda     .loword(D_85F612),x
+        lda     .loword(TotalPlateMap+32),x
         adc     #$0cec
         sta     $7fb958,x
         dex
         dex
         bpl     @countLoop
-        jsr     L_85F507
+        jsr     DrawTotalDigits
         plb
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F507 ]  $85F507
+; [ DrawTotalDigits ]  $85F507
+; copies the plate to $7f:f800 and draws the four digits of $b0 into it
 
-L_85F507:
+DrawTotalDigits:
         shorta
         lda     #$7f
         pha
@@ -157,26 +162,27 @@ L_85F507:
         lda     $b0
         and     #$f000
         xba
-        jsr     L_85F549
+        jsr     DrawTotalDigitHigh
         ldy     #$0014
         lda     $b0
         and     #$0f00
         xba
-        jsr     L_85F54D
+        jsr     DrawTotalDigit
         ldy     #$001a
         lda     $b0
         and     #$00f0
-        jsr     L_85F549
+        jsr     DrawTotalDigitHigh
         ldy     #$001c
         lda     $b0
         and     #$000f
-        bra     L_85F54D
+        bra     DrawTotalDigit
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F549 ]  $85F549
+; [ DrawTotalDigitHigh ]  $85F549
+; digit in bits 4-7 of A
 
-L_85F549:
+DrawTotalDigitHigh:
         lsr     a
         lsr     a
         lsr     a
@@ -184,14 +190,15 @@ L_85F549:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F54D ]  $85F54D
+; [ DrawTotalDigit ]  $85F54D
+; digit A. Y = offset in TotalPlateMap of its top half
 
-L_85F54D:
+DrawTotalDigit:
         asl     a
         tax
         phx
         phy
-        jsr     L_85F55F
+        jsr     CopyDigitTile
         clc
         pla
         adc     #$0010
@@ -202,17 +209,18 @@ L_85F54D:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F55F ]  $85F55F
+; [ CopyDigitTile ]  $85F55F
+; one tile, from offset X of TotalDigitTiles to offset Y of TotalPlateMap
 
-L_85F55F:
-        lda     f:D_85F622,x
+CopyDigitTile:
+        lda     f:TotalDigitTiles,x
         xba
         lsr     a
         lsr     a
         lsr     a
         pha
         tyx
-        lda     f:D_85F5F2,x
+        lda     f:TotalPlateMap,x
         xba
         lsr     a
         lsr     a
@@ -234,9 +242,10 @@ L_85F55F:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F587 ]  $85F587
+; [ SendTotalPlate ]  $85F587
+; sends the plate to VRAM at once, for a screen that is off
 
-L_85F587:
+SendTotalPlate:
         php
         longai
         lda     #$0ec0
@@ -255,16 +264,17 @@ L_85F587:
         lda     #$01
         sta     hDMAP0
         sta     hMDMAEN
-        stz     $0964
-        stz     $0968
+        stz     wGemTimer
+        stz     wGemFrame
         plp
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_85F5BD ]  $85F5BD
+; [ QueueTotalPlate ]  $85F5BD
+; sends it in the next vblank
 
-L_85F5BD:
+QueueTotalPlate:
         php
         longai
         lda     #$0280
@@ -290,11 +300,11 @@ L_85F5BD:
 
 ; $85F5F2-$85F649 (88 bytes)
 
-D_85F5F2:
+; 3 rows of 8 tiles
+TotalPlateMap:
         .incbin "assets/data/bank_85/85f5f2.bin", $0000, $0010
-D_85F602:
         .incbin "assets/data/bank_85/85f5f2.bin", $0010, $0010
-D_85F612:
         .incbin "assets/data/bank_85/85f5f2.bin", $0020, $0010
-D_85F622:
+; tiles of the digits: 10 top halves, then 10 bottom halves
+TotalDigitTiles:
         .incbin "assets/data/bank_85/85f5f2.bin", $0030

@@ -25,5 +25,6 @@
 .include "bank_89.asm"
 .include "bank_8a.asm"
 .include "bank_8b.asm"
+.include "../menu/sound_menu.asm"
 .include "bank_8d.asm"
 .include "bank_8e.asm"

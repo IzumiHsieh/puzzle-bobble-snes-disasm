@@ -316,8 +316,8 @@ CountMatchResult:
         sta     wTotalWins,y
 @skipIfTotalWinsAtLeast153:
         cld
-        jsl     L_85F4CC
-        jsl     L_85F5BD
+        jsl     DrawTotalWins
+        jsl     QueueTotalPlate
         ldx     #$0001
         jsr     RunRoundEnd
         rts

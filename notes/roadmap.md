@@ -8,17 +8,18 @@ Tick items off as they are done. Details of finished work go in `findings.md`.
       [izumi's TAS](https://toolassisted.run/runs/M100320/), summarized in `findings.md`, "ACE".
       Nothing is left to do here.
 
-## 2. Finishing the disassembly
+## 2. Finishing the disassembly: done
 
 - [x] Identify the large unnamed data blocks, in case any of them is code.
       Three are graphics: the character portraits (`Gfx_8D8000`), the aim arrow (`ArrowTiles`)
-      and the rest of `BallTiles` (`D_88A8C9`). The fourth, `UnusedSoundData`, is sound data
+      and the rest of `BallTiles`. The fourth, `UnusedSoundData`, is sound data
       that nothing uses, followed by a leftover program (`sound_test.asm`)
 - [x] Disassemble the code that was still included as data. The copy protection
       (`presentation.md`) runs at boot, and `reset.asm` has the interrupt handlers (a `brk` stops
       the game). The rest is never called
-- [ ] Name the remaining `L_xxxxxx` routines, one subsystem at a time
-      (only `src/system` is left)
+- [x] Two pieces of code were still hidden in the data and came up in a later search: a second
+      sound test (`presentation.md`) and a routine of the computer player (`CpuAddFalling`)
+- [x] Name all routines and all data labels
 
 ## 3. Testing what we claim
 

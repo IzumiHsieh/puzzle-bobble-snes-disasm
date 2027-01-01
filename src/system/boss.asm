@@ -427,7 +427,7 @@ BossFrames:
 ; $ffff goes on at wBossNextAnim, $fffe = attack now, $fffd = jump, $fffc = turn blue
 BossAnims:
         .incbin "assets/data/bank_85/85f16c.bin", $023c, $007a
-D_85F422:
+; the gem of DrawWins in its 6 colors, two tiles each
+GemTiles:
         .incbin "assets/data/bank_85/85f16c.bin", $02b6, $0002
-D_85F424:
         .incbin "assets/data/bank_85/85f16c.bin", $02b8

@@ -43,7 +43,7 @@ InitCharacter:
         sta     $b0
         lda     #.loword(WheelStandScript)
         sta     $b2
-        jsl     L_85BF87
+        jsl     GetOppScripts
         lda     $b0
         sta     wCharScript,y
         lda     #$0001
@@ -77,7 +77,7 @@ CharacterAnimScripts:
         beq     @ifCpuCharZero
         plb
         plp
-        jml     L_85BFA4
+        jml     OppAnimScripts
 @ifCpuCharZero:
         lda     wCharTimer,y
         dec     a
@@ -523,7 +523,7 @@ StartCharacterAnim:
         tax
         lda     wCpuChar,y
         beq     @ifCpuCharZero
-        jsl     L_85C096
+        jsl     OppStartAnim
         bra     @return
 @ifCpuCharZero:
         txa
@@ -560,7 +560,7 @@ SetWheelTurning:
         ldy     wPlayer
         lda     wCpuChar,y
         beq     @ifCpuCharZero
-        jsl     L_85C0BE
+        jsl     OppSetWheelTurning
         bra     @return
 @ifCpuCharZero:
         lda     $b0

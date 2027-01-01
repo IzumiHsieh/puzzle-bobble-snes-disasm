@@ -44,10 +44,10 @@ ShowSpecialBonus:
         lda     #$0003
 @join:
         ldx     wPasswordValue
-        beq     L_8CF0A9
+        beq     ShowBonusSign
         lda     #$0003
 
-L_8CF0A9:
+ShowBonusSign:
         pha
         clc
         adc     #$000d
@@ -104,4 +104,4 @@ ShowSurvivalBonus:
         sta     wSurvivalClears
         pla
         eor     #$0003
-        jmp     L_8CF0A9
+        jmp     ShowBonusSign

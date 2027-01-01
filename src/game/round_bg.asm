@@ -478,11 +478,11 @@ LoadPlayfieldGfx:
         lda     #$05e0
         jsr     UnpackToVramKeep
         shorta
-        lda     #$83
+        lda     #^TotalPlateGfx
         pha
         plb
         longa
-        ldx     #$8000
+        ldx     #.loword(TotalPlateGfx)
         ldy     #$0140
         lda     #$0ec0
         jsr     UnpackVersusGfx
