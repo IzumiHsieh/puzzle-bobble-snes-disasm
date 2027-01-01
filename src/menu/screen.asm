@@ -44,13 +44,13 @@ L_8F8000:
         stz     hWOBJSEL
         longa
         stz     $03b6
-        stz     $03b8
-        stz     $0368
-        stz     $0362
-        stz     $036a
-        stz     $0364
-        stz     $036c
-        stz     $0366
+        stz     wHDMAEN
+        stz     wBG1HOFS
+        stz     wBG1VOFS
+        stz     wBG2HOFS
+        stz     wBG2VOFS
+        stz     wBG3HOFS
+        stz     wBG3VOFS
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -77,9 +77,9 @@ L_8F8068:
         stz     hWOBJSEL
         longa
         stz     $03b6
-        stz     $03b8
-        stz     $0368
-        stz     $0362
+        stz     wHDMAEN
+        stz     wBG1HOFS
+        stz     wBG1VOFS
         rtl
 
 ; ------------------------------------------------------------------------------

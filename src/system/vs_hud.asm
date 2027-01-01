@@ -268,21 +268,21 @@ L_85F5BD:
         php
         longai
         lda     #$0280
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0ec0
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$f800
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0001
-        sta     $0374
+        sta     wVramDma
         plp
         rtl
 

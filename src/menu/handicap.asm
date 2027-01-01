@@ -193,8 +193,8 @@ L_8FEC4D:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         lda     $04da
         inc     a
         sta     wHandicap
@@ -226,8 +226,8 @@ L_8FEC89:
         lda     #$001f
         sta     hTM
         lda     #$0001
-        sta     $0370
-        sta     $0372
+        sta     wSendBg2Map
+        sta     wSendBg3Map
         lda     #$e000
         sta     wOamBuf+$20
         lda     #$e000

@@ -16,33 +16,36 @@
 ; 21275 bytes, 25312 unpacked. preview: assets/gfx/8A8000.png
 Gfx_8A8000:
         .incbin "assets/gfx/8A8000.lz"
-D_8AD31B:
+TreasureMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $531b, $0270
-D_8AD58B:
+EndingGrassMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $558b, $0080
-D_8AD60B:
+FallingBookMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $560b, $0060
-D_8AD66B:
+EndingNightMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $566b, $0038
-D_8AD6A3:
-        .incbin "assets/data/bank_8a/8a8000.bin", $56a3, $00a4
-D_8AD747:
+EndingLauncherMap:
+        .incbin "assets/data/bank_8a/8a8000.bin", $56a3, $0038
+; the row of monsters, two pictures of 18x3 tiles
+ParadeMap1:
+        .incbin "assets/data/bank_8a/8a8000.bin", $56db, $006c
+ParadeMap2:
         .incbin "assets/data/bank_8a/8a8000.bin", $5747, $06e8
-D_8ADE2F:
+EndingBagMap:
         .incbin "assets/data/bank_8a/8a8000.bin", $5e2f, $001e
-D_8ADE4D:
+TreasurePal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5e4d, $0020
-D_8ADE6D:
+EndingNightPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5e6d, $0040
-D_8ADEAD:
+EndingNightPal2:
         .incbin "assets/data/bank_8a/8a8000.bin", $5ead, $0020
-D_8ADECD:
+FallingBookPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5ecd, $0020
-D_8ADEED:
+ParadePal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5eed, $0080
-D_8ADF6D:
+PanelPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5f6d, $0020
-D_8ADF8D:
+BookPal:
         .incbin "assets/data/bank_8a/8a8000.bin", $5f8d, $0020
 ; compressed graphics: stars
 ; 242 bytes, 352 unpacked. preview: assets/gfx/8ADFAD.png

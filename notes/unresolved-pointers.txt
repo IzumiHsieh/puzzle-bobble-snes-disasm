@@ -109,6 +109,5 @@ address  instruction          next instruction
 8FD617   LDA #$FFF0           STA $0362
 8FDAA4   LDA #$FF20           STA $04DC
 8FDADA   LDA #$FF20           STA $0368
-8FDC8C   LDA #$D6DB           BRA L_8FDC94
 8FE06E   LDA #$AA8A           STA $0314
 8FF287   LDA #$FF18           STA $0366

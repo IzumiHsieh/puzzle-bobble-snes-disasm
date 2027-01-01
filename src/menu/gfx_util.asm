@@ -943,61 +943,56 @@ D_8F86AB:
         .incbin "assets/data/bank_8f/8f866b.bin", $0040, $0002
 D_8F86AD:
         .incbin "assets/data/bank_8f/8f866b.bin", $0042, $0028
-D_8F86D5:
+EndingCrankLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $006a, $0010
-D_8F86E5:
+EndingLoaderLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $007a, $000c
-D_8F86F1:
+EndingTubeLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $0086, $000c
-D_8F86FD:
+EndingBallLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $0092, $0010
-D_8F870D:
+FallingMonsterLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $00a2, $0040
-D_8F874D:
+FallingBubBobLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $00e2, $0008
-D_8F8755:
+LandingDustLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $00ea, $0008
-D_8F875D:
+BubWaitAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $00f2, $0002
-D_8F875F:
         .incbin "assets/data/bank_8f/8f866b.bin", $00f4, $006a
-D_8F87C9:
+BobWaitAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $015e, $0002
-D_8F87CB:
         .incbin "assets/data/bank_8f/8f866b.bin", $0160, $0066
-D_8F8831:
+BubJumpLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $01c6, $0008
-D_8F8839:
+BobJumpLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $01ce, $0008
-D_8F8841:
+BubBobCheerLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $01d6, $0008
-D_8F8849:
+SparkleLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $01de, $0024
-D_8F886D:
+FlyingMonsterLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $0202, $000c
-D_8F8879:
+ParadeWalkLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $020e, $0008
-D_8F8881:
+ParadeWalkBackLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $0216, $0008
-D_8F8889:
+ParadeBobLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $021e, $0008
-D_8F8891:
+ParadeBobWaitAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0226, $0002
-D_8F8893:
         .incbin "assets/data/bank_8f/8f866b.bin", $0228, $001a
-D_8F88AD:
+BookBubBobAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $0242, $0002
-D_8F88AF:
         .incbin "assets/data/bank_8f/8f866b.bin", $0244, $002a
-D_8F88D9:
+BookDustAnim:
         .incbin "assets/data/bank_8f/8f866b.bin", $026e, $0002
-D_8F88DB:
         .incbin "assets/data/bank_8f/8f866b.bin", $0270, $0032
-D_8F890D:
+BookMonsterLists:
         .incbin "assets/data/bank_8f/8f866b.bin", $02a2, $0004
-D_8F8911:
+BookMonsterLeaveList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02a6, $0002
-D_8F8913:
+BookMonsterHiddenList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02a8, $0002
 D_8F8915:
         .incbin "assets/data/bank_8f/8f866b.bin", $02aa, $0132

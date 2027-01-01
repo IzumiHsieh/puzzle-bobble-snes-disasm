@@ -147,8 +147,8 @@ L_8FB127:
         jsl     WaitFrame
         dex
         bne     @countLoop
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         lda     $04da
         sta     $b0
         beq     @return
@@ -190,8 +190,8 @@ L_8FB164:
         sta     hTM
         lda     #$0001
         stz     $036e
-        sta     $0370
-        sta     $0372
+        sta     wSendBg2Map
+        sta     wSendBg3Map
         jsr     L_8F97B2
         lda     #$0202
         sta     wOamHiBuf

@@ -62,7 +62,7 @@ L_80B85A:
         shorta
         lda     #$80
         sta     wINIDISP
-        stz     $03b8
+        stz     wHDMAEN
         longai
         lda     #$0001
         sta     $03ba
@@ -197,7 +197,7 @@ L_80B9E3:
         shorta
         lda     #$80
         sta     wINIDISP
-        stz     $03b8
+        stz     wHDMAEN
         longai
         lda     #$0001
         sta     $03ba

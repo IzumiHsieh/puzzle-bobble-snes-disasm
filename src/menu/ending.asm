@@ -53,7 +53,7 @@ L_8FBB6D:
         lda     #$00
         sta     hTMW
         longa
-        stz     $03b8
+        stz     wHDMAEN
         rtl
 
 ; ------------------------------------------------------------------------------
@@ -80,8 +80,8 @@ VersusEnding:
         lda     #$001f
         sta     hTM
         stz     $036e
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         lda     #.loword(Gfx_8EB7AC)
         sta     $c0
         stz     $c4
@@ -151,7 +151,7 @@ VersusEnding:
         sta     $c4
         jsl     CopyTileRectVram
         lda     #$ffc8
-        sta     $0362
+        sta     wBG1VOFS
         stz     $04d2
         lda     #$0001
         sta     $04d6
@@ -195,7 +195,7 @@ VersusEnding:
         lda     #$0446
         sta     hA1TL7
         lda     #$00c0
-        sta     $03b8
+        sta     wHDMAEN
         jsl     WaitFrame
         lda     #$0025
         sta     $b6
@@ -205,7 +205,7 @@ VersusEnding:
         lda     #$000f
         sta     wINIDISP
         lda     #$0001
-        sta     $0372
+        sta     wSendBg3Map
 @loop2:
         lda     $04d2
         cmp     #$0348
@@ -217,17 +217,17 @@ VersusEnding:
         lda     $04d2
         and     #$0003
         bne     @skipIfVar04d2HasBits0003
-        dec     $0364
+        dec     wBG2VOFS
 @skipIfVar04d2HasBits0003:
         lda     $04d2
         cmp     #$133c
         bcc     @join2
-        lda     $0362
+        lda     wBG1VOFS
         beq     @join2
         lda     $04d2
         and     #$0007
         bne     @join2
-        inc     $0362
+        inc     wBG1VOFS
 @join2:
         lda     $04d2
         cmp     #$16f8
@@ -247,7 +247,7 @@ VersusEnding:
         lda     $04d2
         cmp     #$1716
         bne     @skipIfVar04d2IsNotx1716
-        stz     $0366
+        stz     wBG3VOFS
         lda     #.loword(TheEndText)
         sta     $c0
         lda     #$05a8
@@ -280,8 +280,8 @@ StoryEnding:
         lda     #$001f
         sta     hTM
         stz     $036e
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         stz     wPalBuf
         lda     #.loword(Gfx_8DD968)
         sta     $c0
@@ -489,16 +489,16 @@ StoryEnding:
         lda     #$000f
         sta     wINIDISP
         lda     #$0001
-        sta     $0372
+        sta     wSendBg3Map
 @join:
         lda     $04d4
         bne     @ifVar04d4NonZero
-        jsr     L_8FD7E3
+        jsr     FallScene
         jmp     @join2
 @ifVar04d4NonZero:
         dec     a
         bne     @ifCountNonZero
-        jsr     L_8FD3D7
+        jsr     TreasureScene
         jmp     @join2
 @ifCountNonZero:
         pha
@@ -508,43 +508,43 @@ StoryEnding:
         bne     @ifCountNonZero2
         lda     #$0000
         sta     $b0
-        jsr     L_8FC581
+        jsr     PanelScene
         jmp     @join2
 @ifCountNonZero2:
         dec     a
         bne     @ifCountNonZero3
-        jsr     L_8FCCD0
+        jsr     LauncherScene
         jmp     @join2
 @ifCountNonZero3:
         dec     a
         bne     @ifCountNonZero4
         lda     #$0001
         sta     $b0
-        jsr     L_8FC581
+        jsr     PanelScene
         jmp     @join2
 @ifCountNonZero4:
         dec     a
         bne     @ifCountNonZero5
         lda     #$0002
         sta     $b0
-        jsr     L_8FC581
+        jsr     PanelScene
         jmp     @join2
 @ifCountNonZero5:
         dec     a
         bne     @ifCountNonZero6
-        jsr     L_8FDF0C
+        jsr     ParadeScene
         jmp     @join2
 @ifCountNonZero6:
         dec     a
         bne     @ifCountNonZero7
         lda     #$0003
         sta     $b0
-        jsr     L_8FC581
+        jsr     PanelScene
         jmp     @join2
 @ifCountNonZero7:
         dec     a
         bne     @return
-        jsr     L_8FE2AA
+        jsr     BookScene
         jmp     @join2
 @return:
         rtl
@@ -647,11 +647,11 @@ ScrollCredits:
         lda     wFrameCounter
         and     #$0003
         sta     $b0
-        lda     $0366
+        lda     wBG3VOFS
         and     #$0007
         ora     $b0
         bne     @join
-        lda     $0366
+        lda     wBG3VOFS
         asl     a
         asl     a
         asl     a
@@ -703,6 +703,6 @@ ScrollCredits:
         lda     wFrameCounter
         and     #$0003
         bne     @return
-        inc     $0366
+        inc     wBG3VOFS
 @return:
         rts

@@ -301,14 +301,14 @@ L_8FE5E3:
         beq     @return
         cmp     #$0001
         beq     @ifAIs1
-        inc     $0362
-        inc     $0362
+        inc     wBG1VOFS
+        inc     wBG1VOFS
         bra     @join
 @ifAIs1:
-        dec     $0362
-        dec     $0362
+        dec     wBG1VOFS
+        dec     wBG1VOFS
 @join:
-        lda     $0362
+        lda     wBG1VOFS
         and     #$01ff
         beq     @skipIfVar0362NoBits01FF
         cmp     #$0121
@@ -384,8 +384,8 @@ L_8FE66B:
         stz     $b0
         jsl     QueueSound
 @skipIfCpuLevelNonZero:
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         lda     $04de
         and     $04d2
         sta     $b0

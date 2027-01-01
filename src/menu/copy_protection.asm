@@ -43,7 +43,7 @@ CheckCopier:
         jsl     L_8F80A6
         jsl     LoadAsciiFont
         lda     #$0001
-        sta     $0372
+        sta     wSendBg3Map
         lda     #.loword(CopierText1)
         sta     $c0
         lda     #$01d2

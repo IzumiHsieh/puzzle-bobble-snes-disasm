@@ -324,8 +324,8 @@ L_8F9904:
         sta     hTM
         lda     #$0001
         stz     $036e
-        sta     $0370
-        sta     $0372
+        sta     wSendBg2Map
+        sta     wSendBg3Map
         lda     #.loword(Gfx_89CA5D)
         sta     $c0
         stz     $c4

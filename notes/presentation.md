@@ -143,6 +143,21 @@ Two endings share the credits (`ScrollCredits`):
 
 "CONGRATULATIONS" and "GOOD NIGHT" are not stored as strings.
 
+The story ending is a list of 9 scenes. `$04d4` is the scene and `$04d2` the frame in it. The
+credits scroll from scene 2 on.
+
+| Scene | Routine | Frames | Contents |
+|---|---|---|---|
+| 0 | `FallScene` | 600 | Bub and Bob fall through bubbles onto the grass |
+| 1 | `TreasureScene` | 1920 | a treasure chest, a book that comes down, CONGRATULATIONS |
+| 2 | `PanelScene` | 840 | picture 0: Bub and Bob hold up the book |
+| 3 | `LauncherScene` | 900 | Bub and Bob at the launcher, monsters floating down |
+| 4 | `PanelScene` | 840 | picture 1 |
+| 5 | `PanelScene` | 840 | picture 2 |
+| 6 | `ParadeScene` | 960 | a parade of monsters, then Bub and Bob |
+| 7 | `PanelScene` | 840 | picture 3: group photo |
+| 8 | `BookScene` | 1200 | the book shuts on Bub, Bob and a monster, GOOD NIGHT |
+
 **Credits script** (`CreditsScript`, `$8f:c10a`): 46 entries of four words, then the
 strings (804 bytes together).
 
