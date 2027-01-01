@@ -138,6 +138,7 @@ wTotalWins             = $0960                  ; BCD (P2 at +2)
 wSurvivalScore         = $0972                  ; bubbles busted, BCD
 wStartCountdown        = $098c                  ; frames before the round starts
 wStage                 = $0992                  ; current round number
+wAsciiAttr             = $09fa                  ; added to the tiles of DrawAsciiString
 wAimGuide              = $09fc                  ; nonzero: draw the aim guide
 wMessageActive         = $09fe
 wEffectBusy            = $0a18

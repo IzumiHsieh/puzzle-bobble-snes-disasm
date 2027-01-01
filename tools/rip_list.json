@@ -274,11 +274,6 @@
   },
   {
    "type": "raw",
-   "asset_path": "assets/data/bank_85/85b947.bin",
-   "range": "0x85B947-0x85BA49"
-  },
-  {
-   "type": "raw",
    "asset_path": "assets/data/bank_85/85bc98.bin",
    "range": "0x85BC98-0x85BD0F"
   },
@@ -749,8 +744,24 @@
    "sha1": "396c7f546496dc73d20a56cb269746a10b531c5c"
   },
   {
+   "range": "0x85B6F5-0x85B77D",
+   "sha1": "1aa0818e9adcf99495d7c0f3d5feef2277cb24a8"
+  },
+  {
+   "range": "0x85B7C6-0x85B885",
+   "sha1": "2d6a31d066ce8c368e3fd9be09cf2610de7f2c07"
+  },
+  {
+   "range": "0x85B897-0x85B8BA",
+   "sha1": "1bb60236554693fe1c3d4b912619bb35e70bdc3f"
+  },
+  {
    "range": "0x85B8BB-0x85B946",
    "sha1": "ebe88ea9283e1979c6b3ff0ee72f1204fc8c7c6d"
+  },
+  {
+   "range": "0x85B947-0x85BA49",
+   "sha1": "5f8985c6cb295cb0bbe75016a7a37e9c131d5eb1"
   },
   {
    "range": "0x85BA4A-0x85BC97",

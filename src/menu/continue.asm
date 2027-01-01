@@ -24,7 +24,7 @@ L_8FB01C:
         clc
         adc     #$0006
         sta     $b4
-        jsr     L_8F9893
+        jsr     DrawPortrait
         rts
 
 ; ------------------------------------------------------------------------------
@@ -63,7 +63,7 @@ L_8FB039:
         longa
         lda     #$018e
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         bra     @join
 @ifVar04dcIs2:
         lda     #$0009
@@ -103,7 +103,7 @@ L_8FB039:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         rts
 @ifVar051aNonZero:
         stz     $b6
@@ -121,7 +121,7 @@ L_8FB039:
         longa
         lda     #$038e
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         jsr     L_8FB01C
         lda     #$e000
         sta     wOamBuf
@@ -142,7 +142,7 @@ L_8FB127:
         sta     $b0
         lda     #$0100
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         plx
         jsl     WaitFrame
         dex
@@ -217,7 +217,7 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0004
         sta     $b0
         lda     #$0040
@@ -228,7 +228,7 @@ L_8FB164:
         lda     #^D_89CAA9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(D_8E8000)
         sta     $c0
         stz     $c4
@@ -251,14 +251,14 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
-        lda     #.loword(D_8D8000)
+        jsl     CopyToVram
+        lda     #.loword(Gfx_8D8000)
         sta     $c0
         stz     $c4
         lda     #$02c6
         sta     $b0
         shorta
-        lda     #^D_8D8000
+        lda     #^Gfx_8D8000
         sta     $c2
         lda     #$7f
         sta     $c6
@@ -274,7 +274,7 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8DF4A8)
         sta     $c0
         stz     $c4
@@ -297,7 +297,7 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$00a0
@@ -308,7 +308,7 @@ L_8FB164:
         lda     #^D_8DFB25
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(Gfx_89D886)
         sta     $c0
         stz     $c4
@@ -331,7 +331,7 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0008
         sta     $b0
         lda     #$0000
@@ -342,7 +342,7 @@ L_8FB164:
         lda     #^D_89FDDF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
@@ -365,7 +365,7 @@ L_8FB164:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0020
         sta     $b0
         lda     #$0100
@@ -376,7 +376,7 @@ L_8FB164:
         lda     #^D_83FBBE
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         stz     $04da
         lda     #$0078
         sta     $04de
@@ -409,7 +409,7 @@ L_8FB164:
         lda     #^D_89FDDF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0004
         sta     $b0
         lda     #$0040
@@ -420,7 +420,7 @@ L_8FB164:
         lda     #^D_89CAA9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -431,7 +431,7 @@ L_8FB164:
         lda     #^D_8DF488
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$000f
         sta     wINIDISP
         lda     #$0024
@@ -512,7 +512,7 @@ L_8FB164:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         lda     $04dc
         bne     @skipIfVar04dcNonZero
         lda     #$0009

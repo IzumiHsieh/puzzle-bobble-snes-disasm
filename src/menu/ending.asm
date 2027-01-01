@@ -22,7 +22,7 @@ L_8FBB6D:
         sta     $b0
         lda     #$0100
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         ldx     #$0000
 @loop:
         lda     $0449,x
@@ -65,7 +65,7 @@ VersusEnding:
         lda     #$aaaa
         sta     $b0
         jsl     L_8F80A6
-        jsl     L_8F8130
+        jsl     LoadAsciiFont
         lda     #$000c
         sta     $b0
         lda     #$0028
@@ -76,7 +76,7 @@ VersusEnding:
         lda     #^D_8DF30B
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$001f
         sta     hTM
         stz     $036e
@@ -104,7 +104,7 @@ VersusEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$0040
@@ -115,7 +115,7 @@ VersusEnding:
         lda     #^D_8EC4A9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0018
         sta     $b0
         lda     #$0007
@@ -132,7 +132,7 @@ VersusEnding:
         longa
         lda     #$5224
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     #$0020
         sta     $b0
         lda     #$0020
@@ -149,7 +149,7 @@ VersusEnding:
         longa
         lda     #$5800
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     #$ffc8
         sta     $0362
         stz     $04d2
@@ -242,7 +242,7 @@ VersusEnding:
         lda     #^D_8EC4C9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
 @skipIfVar04d2IsNotx16F8:
         lda     $04d2
         cmp     #$1716
@@ -256,7 +256,7 @@ VersusEnding:
         lda     #^TheEndText
         sta     $c2
         longa
-        jsl     L_8F8337
+        jsl     DrawAsciiString
 @skipIfVar04d2IsNotx1716:
         lda     $04d2
         cmp     #$1842
@@ -276,7 +276,7 @@ StoryEnding:
         lda     #$aaaa
         sta     $b0
         jsl     L_8F80A6
-        jsl     L_8F8130
+        jsl     LoadAsciiFont
         lda     #$001f
         sta     hTM
         stz     $036e
@@ -305,7 +305,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_82A634)
         sta     $c0
         stz     $c4
@@ -328,7 +328,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0c00
         sta     $b0
         lda     #$1800
@@ -339,7 +339,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0100
         sta     $b0
         lda     #$2400
@@ -350,7 +350,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0100
         sta     $b0
         lda     #$2600
@@ -361,7 +361,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(OppArt00)
         sta     $c0
         stz     $c4
@@ -384,7 +384,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8A8000)
         sta     $c0
         stz     $c4
@@ -407,7 +407,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_86B38D)
         sta     $c0
         stz     $c4
@@ -430,7 +430,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #.loword(Gfx_8DF4A8)
         sta     $c0
         stz     $c4
@@ -453,7 +453,7 @@ StoryEnding:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0010
         sta     $b0
         lda     #$00e0
@@ -464,7 +464,7 @@ StoryEnding:
         lda     #^D_8DFB25
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0660
         sta     $b0
         lda     #.loword(D_8389A2)
@@ -475,7 +475,7 @@ StoryEnding:
         lda     #^D_8389A2
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         stz     $04d2
         stz     $04d4
         lda     #$0001
@@ -688,7 +688,7 @@ ScrollCredits:
         inx
         inx
         lda     f:CreditsScript,x
-        sta     $09fa
+        sta     wAsciiAttr
         inx
         inx
         lda     f:CreditsScript,x
@@ -696,7 +696,7 @@ ScrollCredits:
         inx
         inx
         stx     $04d8
-        jsl     L_8F8337
+        jsl     DrawAsciiString
         lda     $04d6
         beq     @loop
 @join:

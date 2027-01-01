@@ -82,9 +82,10 @@ DecompressByte:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8F18 ]  $8F8F18
+; [ Divide ]  $8F8F18
+; $b0 / $b2 (up to $8000): quotient in $b4, remainder in $b0
 
-L_8F8F18:
+Divide:
 .a16
         lda     #$0010
         sta     $b6

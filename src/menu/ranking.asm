@@ -332,7 +332,7 @@ L_8FF097:
 L_8FF0F8:
         lda     $0b40
         sta     $b0
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $051a
         lda     $0b42
@@ -342,19 +342,19 @@ L_8FF0F8:
         lda     $0b46
         sta     $0520
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $04e2
         lda     $0b48
         sta     $0522
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $04e4
         lda     $0b4a
         sta     $b0
         sta     $04e6
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $0524
         lda     $04e2
@@ -363,33 +363,33 @@ L_8FF0F8:
         sta     $b2
         lda     $04e6
         sta     $b4
-        jsl     L_8F8626
+        jsl     CalcPercent
         lda     $b2
         sta     $04e2
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $0526
         lda     $04e2
         sta     $b0
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $0528
         lda     $0b4c
         sta     $052a
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $04e2
         lda     $0b4e
         sta     $052c
         sta     $b0
-        jsl     L_8F85C4
+        jsl     BcdToBin
         lda     $b2
         sta     $04e4
         lda     $0b50
         sta     $b0
         sta     $04e6
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $052e
         lda     $04e2
@@ -398,15 +398,15 @@ L_8FF0F8:
         sta     $b2
         lda     $04e6
         sta     $b4
-        jsl     L_8F8626
+        jsl     CalcPercent
         lda     $b2
         sta     $04e2
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $0530
         lda     $04e2
         sta     $b0
-        jsl     L_8F856F
+        jsl     BinToBcd
         lda     $b2
         sta     $0532
         lda     $0b52
@@ -463,7 +463,7 @@ L_8FF24B:
         sta     $b0
         lda     #$0100
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         plx
         jsl     WaitFrame
         dex
@@ -554,7 +554,7 @@ L_8FF281:
         lda     #^D_89FDDF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         bra     @skipIfVar04daHasBits0007
 @ifVar04daNoBits0008:
         lda     #$0004
@@ -567,7 +567,7 @@ L_8FF281:
         lda     #^D_89FDEF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
 @skipIfVar04daHasBits0007:
         jmp     @loop
 

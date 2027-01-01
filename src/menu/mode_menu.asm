@@ -14,7 +14,7 @@
 
 L_8FA459:
 .a16
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     $04d8
         asl     a
         tay
@@ -79,7 +79,7 @@ ModeMenu:
         lda     #$7f
         sta     $c2
         longa
-        jsl     L_8F818F
+        jsl     CopyToVram
         lda     #$0020
         sta     $b0
         lda     #$0100
@@ -90,7 +90,7 @@ ModeMenu:
         lda     #^D_83FBBE
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         jsr     L_8F97B2
         stz     $0b58
 @skipIfTmpB0Zero:
@@ -117,7 +117,7 @@ ModeMenu:
         sta     $0526
         lda     f:D_8FA433,x
         sta     $0524
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         lda     #$ffff
 @loop:
         inc     a
@@ -299,7 +299,7 @@ ModeMenu:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         jmp     @loop2
 
 ; ------------------------------------------------------------------------------

@@ -20,14 +20,14 @@ L_8FEB10:
         sta     $b2
         lda     #$0004
         sta     $b4
-        jsr     L_8F9893
+        jsr     DrawPortrait
         lda     #$0001
         sta     $b0
         lda     $04dc
         sta     $b2
         lda     #$0005
         sta     $b4
-        jsr     L_8F9893
+        jsr     DrawPortrait
         rts
 
 ; ------------------------------------------------------------------------------
@@ -183,7 +183,7 @@ L_8FEC4D:
         sta     $b0
         lda     #$0100
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         plx
         jsl     WaitFrame
         dex
@@ -214,7 +214,7 @@ L_8FEC89:
         lda     wHandicap+2
         dec     a
         sta     $04dc
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         ldx     #$0000
         lda     #$0010
 @loop:
@@ -263,7 +263,7 @@ L_8FEC89:
         lda     #^D_89FDDF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0004
         sta     $b0
         lda     #$0040
@@ -274,7 +274,7 @@ L_8FEC89:
         lda     #^D_89CAA9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -285,7 +285,7 @@ L_8FEC89:
         lda     #^D_8DF488
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$000f
         sta     wINIDISP
         bra     @join

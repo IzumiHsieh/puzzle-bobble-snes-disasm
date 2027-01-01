@@ -95,6 +95,7 @@
 .global CheckPauseCode
 ; defined in "menu"
 .global L_8F8000
+.global DrawAsciiString
 .global L_8F80A6
 .global DecompressGfx
 .global L_8F9A9C
@@ -148,7 +149,7 @@
 .global D_839018
 .global D_83901A
 .global D_83901C
-.global D_8392C2
+.global ArrowTiles
 .global D_83EAC2
 .global BgPal7Round
 .global D_83FBBE
@@ -205,7 +206,9 @@
 .global D_8AFBDE
 .global SoundData1
 .global SoundData3
-.global D_8D8000
+.global Gfx_8D8000
+.global PortraitMaps
+.global PortraitPals
 .global Gfx_8DD968
 .global D_8DECAF
 .global D_8DECB9
@@ -215,7 +218,7 @@
 .global D_8DECFD
 .global D_8DED5D
 .global Gfx_8DED7D
-.global D_8DF303
+.global AsciiFontPal
 .global D_8DF30B
 .global Gfx_8DF323
 .global D_8DF488

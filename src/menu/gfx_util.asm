@@ -10,9 +10,10 @@
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F810E ]  $8F810E
+; [ ClearBg2Map ]  $8F810E
+; clears the BG2 tilemap buffer ($7f:b000, sent to VRAM $5800)
 
-L_8F810E:
+ClearBg2Map:
 .a16
 .i16
         ldy     #$0400
@@ -28,9 +29,10 @@ L_8F810E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F811F ]  $8F811F
+; [ ClearBg3Map ]  $8F811F
+; clears the BG3 tilemap buffer ($7e:2000, sent to VRAM $5c00)
 
-L_8F811F:
+ClearBg3Map:
         ldy     #$0400
         lda     #$0000
         tax
@@ -44,9 +46,11 @@ L_8F811F:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8130 ]  $8F8130
+; [ LoadAsciiFont ]  $8F8130
+; loads the font of DrawAsciiString to VRAM $4d00 and its 4 colors to BG3 palette 7.
+; needs the screen off
 
-L_8F8130:
+LoadAsciiFont:
         lda     #.loword(Gfx_8DED7D)
         sta     $c0
         stz     $c4
@@ -78,21 +82,22 @@ L_8F8130:
         sta     $b0
         ldx     #$0000
 @countLoop:
-        lda     f:D_8DF303,x
+        lda     f:AsciiFontPal,x
         sta     wPalBuf+$38,x
         inx
         inx
         dec     $b0
         bne     @countLoop
         lda     #$3c00
-        sta     $09fa
+        sta     wAsciiAttr
         rtl
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F818F ]  $8F818F
+; [ CopyToVram ]  $8F818F
+; copies $b0 bytes from [$c0] to VRAM address $c4. needs the screen off
 
-L_8F818F:
+CopyToVram:
         lda     $b0
         sta     hDASL0
         lda     $c4
@@ -113,9 +118,11 @@ L_8F818F:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F81B7 ]  $8F81B7
+; [ CopyToVramHigh ]  $8F81B7
+; copies $b0 bytes from [$c0] to the high bytes at VRAM address $c4 (mode 7 tiles).
+; needs the screen off
 
-L_8F81B7:
+CopyToVramHigh:
         lda     $b0
         sta     hDASL0
         lda     $c4
@@ -138,9 +145,10 @@ L_8F81B7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F81E4 ]  $8F81E4
+; [ LoadPalette ]  $8F81E4
+; copies $b0 colors from [$c0] to wPalBuf + $b2 ($b2 in bytes)
 
-L_8F81E4:
+LoadPalette:
         ldx     $b2
         ldy     #$0000
 @countLoop:
@@ -156,9 +164,10 @@ L_8F81E4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F81F7 ]  $8F81F7
+; [ FillPalette ]  $8F81F7
+; sets $b0 colors from wPalBuf + $b2 on to color $b4
 
-L_8F81F7:
+FillPalette:
         lda     $b4
         ldx     $b0
         ldy     $b2
@@ -172,9 +181,11 @@ L_8F81F7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8206 ]  $8F8206
+; [ CopyTileRectVram ]  $8F8206
+; draws a tilemap of $b0 x $b2 tiles from [$c0] at VRAM address $c4, and turns the screen off.
+; $b4 is added to each word. $b6 nonzero mirrors the picture left to right
 
-L_8F8206:
+CopyTileRectVram:
         shorta
         lda     #$80
         sta     hINIDISP
@@ -241,9 +252,11 @@ L_8F8206:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8275 ]  $8F8275
+; [ CopyMode7Map ]  $8F8275
+; draws a mode 7 tilemap of $b0 x $b2 tiles (bytes) from [$c0] at VRAM address $c4.
+; needs the screen off
 
-L_8F8275:
+CopyMode7Map:
         lda     $c4
         sta     hVMADDL
         ldx     $b0
@@ -272,9 +285,11 @@ L_8F8275:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F82A7 ]  $8F82A7
+; [ CopyTileRectBg2 ]  $8F82A7
+; draws a tilemap of $b0 x $b2 tiles from [$c0] in the BG2 buffer, at byte offset $c4.
+; $b4 is added to each word. $b6 nonzero mirrors the picture left to right
 
-L_8F82A7:
+CopyTileRectBg2:
         lda     $b6
         bne     @ifTmpB6NonZero
         ldx     $c4
@@ -336,11 +351,10 @@ L_8F82A7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F830B ]  $8F830B
+; [ CopyTileRectBg3 ]  $8F830B
+; the same in the BG3 buffer, without mirroring
 
-; copies $b0 x $b2 tilemap words from [$c0] to the buffer at $7e:2000
-CopyTileRect:
-L_8F830B:
+CopyTileRectBg3:
         ldx     $c4
         ldy     #$0000
         lda     $b0
@@ -369,11 +383,11 @@ L_8F830B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8337 ]  $8F8337
+; [ DrawAsciiString ]  $8F8337
+; draws the zero-terminated ASCII text at [$c0] in the BG3 buffer, at byte offset $c4.
+; tile = $180 + character, with the palette and priority in wAsciiAttr
 
-; zero-terminated ASCII at [$c0]; tile = $180 + character
 DrawAsciiString:
-L_8F8337:
         ldx     $c4
         ldy     #$0000
 @loop:
@@ -384,7 +398,7 @@ L_8F8337:
         and     #$00ff
         clc
         adc     #$0180
-        ora     $09fa
+        ora     wAsciiAttr
         sta     $7e2000,x
         inx
         inx
@@ -396,9 +410,11 @@ L_8F8337:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F835A ]  $8F835A
+; [ FadePaletteDown ]  $8F835A
+; one step of a fade: lowers red, green and blue of $b2 colors from wPalBuf + $b0 on by 1,
+; but not below the palette at [$c0]. a part that is already 0 wraps around
 
-L_8F835A:
+FadePaletteDown:
         ldx     $b0
         ldy     #$0000
 @countLoop:
@@ -449,9 +465,11 @@ L_8F835A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F83B5 ]  $8F83B5
+; [ FadePaletteUp ]  $8F83B5
+; one step of a fade: raises red, green and blue of $b2 colors from wPalBuf + $b0 on by 1,
+; but not above the palette at [$c0]
 
-L_8F83B5:
+FadePaletteUp:
         ldx     $b0
         ldy     #$0000
 @countLoop:
@@ -502,9 +520,10 @@ L_8F83B5:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8410 ]  $8F8410
+; [ FadePaletteToBlack ]  $8F8410
+; one step of a fade: lowers red, green and blue of $b2 colors from wPalBuf + $b0 on by 1
 
-L_8F8410:
+FadePaletteToBlack:
         ldy     $b0
 @countLoop:
         lda     wPalBuf,y
@@ -540,9 +559,11 @@ L_8F8410:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F844E ]  $8F844E
+; [ FadePaletteToColor ]  $8F844E
+; one step of a fade: moves $b2 colors from wPalBuf + $b0 on toward color $b4.
+; bug: red can rise but never falls (the dec is followed by the inc)
 
-L_8F844E:
+FadePaletteToColor:
         ldx     $b0
         ldy     #$0000
 @countLoop:
@@ -603,9 +624,16 @@ L_8F844E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F84B8 ]  $8F84B8
+; [ DrawSpriteList ]  $8F84B8
+; draws the sprites listed at [$c0] at x = $b0, y = $b2, from OAM slot $b6 on.
+; each entry is x, y (bytes) and a tile word, to which $b4 is added. $ffff ends the list,
+; and a tile word of $ffff hides that sprite.
+; bugs, harmless with the lists of the game: bit 8 of x goes to the high table entry of
+; slot $b6 for every sprite, and is only right if $b6 is a multiple of 4. a hidden sprite
+; in slot n clears bit 6 of wOamHiBuf + 8n, which is past the table from slot 4 on
+; (slot 4 would hit wRngSeed)
 
-L_8F84B8:
+DrawSpriteList:
         lda     $c0
         inc     a
         inc     a
@@ -730,16 +758,17 @@ L_8F84B8:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F856F ]  $8F856F
+; [ BinToBcd ]  $8F856F
+; $b0 to 4 decimal digits in $b2. leaves $b0 / 10000 in $b0
 
-L_8F856F:
+BinToBcd:
         lda     $b0
         sta     hWRDIVL
-        jsr     L_8F85B0
+        jsr     DivideBy10
         sta     $b2
         lda     hRDDIVL
         sta     hWRDIVL
-        jsr     L_8F85B0
+        jsr     DivideBy10
         asl     a
         asl     a
         asl     a
@@ -748,13 +777,13 @@ L_8F856F:
         sta     $b2
         lda     hRDDIVL
         sta     hWRDIVL
-        jsr     L_8F85B0
+        jsr     DivideBy10
         xba
         ora     $b2
         sta     $b2
         lda     hRDDIVL
         sta     hWRDIVL
-        jsr     L_8F85B0
+        jsr     DivideBy10
         xba
         asl     a
         asl     a
@@ -768,9 +797,10 @@ L_8F856F:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F85B0 ]  $8F85B0
+; [ DivideBy10 ]  $8F85B0
+; divides the number in hWRDIVL by 10: remainder in A, quotient in hRDDIVL
 
-L_8F85B0:
+DivideBy10:
         shorta
         lda     #$0a
         sta     hWRDIVB
@@ -787,9 +817,10 @@ L_8F85B0:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F85C4 ]  $8F85C4
+; [ BcdToBin ]  $8F85C4
+; 4 decimal digits in $b0 to a number in $b2
 
-L_8F85C4:
+BcdToBin:
         lda     $b0
         and     #$f000
         xba
@@ -799,14 +830,14 @@ L_8F85C4:
         lsr     a
         sta     $b4
         lda     #$03e8
-        jsr     L_8F860E
+        jsr     Multiply
         sta     $b6
         lda     $b0
         and     #$0f00
         xba
         sta     $b4
         lda     #$0064
-        jsr     L_8F860E
+        jsr     Multiply
         clc
         adc     $b6
         sta     $b6
@@ -834,9 +865,10 @@ L_8F85C4:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F860E ]  $8F860E
+; [ Multiply ]  $8F860E
+; A * $b4 (8-bit), low 16 bits in A. uses the mode 7 multiplier
 
-L_8F860E:
+Multiply:
         shorta
         sta     hM7A
         xba
@@ -851,9 +883,11 @@ L_8F860E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8F8626 ]  $8F8626
+; [ CalcPercent ]  $8F8626
+; percentage of $b0 in $b0 + $b2 + $b4: whole part in $b0, two decimals in $b2.
+; used by the ranking and versus screens
 
-L_8F8626:
+CalcPercent:
         lda     $b0
         clc
         adc     $b2
@@ -863,21 +897,21 @@ L_8F8626:
         lda     #$0064
         sta     $b4
         lda     $b0
-        jsr     L_8F860E
+        jsr     Multiply
         sta     $b0
         lda     $be
         sta     $b2
-        jsl     L_8F8F18
+        jsl     Divide
         lda     $b4
         sta     $bc
         lda     #$0064
         sta     $b4
         lda     $b0
-        jsr     L_8F860E
+        jsr     Multiply
         sta     $b0
         lda     $be
         sta     $b2
-        jsl     L_8F8F18
+        jsl     Divide
         lda     $b4
         sta     $b2
         lda     $bc
@@ -891,6 +925,9 @@ L_8F8626:
 ; ------------------------------------------------------------------------------
 
 ; $8F866B-$8F8EBE (2132 bytes)
+; animations and sprite lists of the menus and the ending.
+; an animation is pairs of words (sprite list, frames), ended by 0. other tables hold
+; only the addresses of sprite lists. the lists for DrawSpriteList start at D_8F8915
 
 D_8F866B:
         .incbin "assets/data/bank_8f/8f866b.bin", $0000, $0006

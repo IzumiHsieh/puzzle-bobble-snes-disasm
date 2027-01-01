@@ -33,7 +33,7 @@ DrawEndingPanel:
         sta     $d0
         lda     #^EndingPanels
         sta     $d2
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$0800
         sta     $b4
         ldy     #$0000
@@ -56,7 +56,7 @@ DrawEndingPanel:
         lda     [$d0],y
         sta     $c2
         stz     $b6
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$5000
         sta     $037e
         lda     #$ffff
@@ -79,7 +79,7 @@ DrawEndingPanel:
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         rts
 
 ; ------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ L_8FC581:
         lda     #^D_8ADF6D
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         bra     @skipIfABelowx328
 @ifVar04d2AtLeast32:
         cmp     #$0328
@@ -129,7 +129,7 @@ L_8FC581:
         sta     $b0
         lda     #$0010
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
 @skipIfABelowx328:
         inc     $04d2
 @return:
@@ -153,7 +153,7 @@ D_8FC5FC:
 L_8FC63C:
 .a16
 .i16
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -169,7 +169,7 @@ L_8FC63C:
         longa
         lda     #$01f4
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -185,7 +185,7 @@ L_8FC63C:
         longa
         lda     #$020c
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -201,7 +201,7 @@ L_8FC63C:
         longa
         lda     #$0214
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -217,7 +217,7 @@ L_8FC63C:
         longa
         lda     #$021c
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -233,7 +233,7 @@ L_8FC63C:
         longa
         lda     #$0224
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -249,7 +249,7 @@ L_8FC63C:
         longa
         lda     #$022c
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -265,7 +265,7 @@ L_8FC63C:
         longa
         lda     #$0234
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0014
         sta     $b0
@@ -281,7 +281,7 @@ L_8FC63C:
         longa
         lda     #$03cc
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$5000
         sta     $037e
         lda     #$ffff
@@ -308,7 +308,7 @@ L_8FC63C:
         lda     #^D_8ADE6D
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0100
@@ -319,7 +319,7 @@ L_8FC63C:
         lda     #^D_8DECB9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0040
         sta     $b0
         lda     #$0120
@@ -330,7 +330,7 @@ L_8FC63C:
         lda     #^D_82D2FF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$01c0
@@ -341,7 +341,7 @@ L_8FC63C:
         lda     #^ObjPalBob
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$01e0
@@ -352,7 +352,7 @@ L_8FC63C:
         lda     #^D_83EAC2
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         shorta
         lda     #$33
         sta     hW12SEL
@@ -426,14 +426,14 @@ L_8FC63C:
 ; [ L_8FC8E0 ]  $8FC8E0
 
 L_8FC8E0:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$00e0
         sta     $b0
         lda     #$0040
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$e000
         ldx     #$0000
 @loop:
@@ -486,9 +486,9 @@ L_8FC937:
         ldx     $04dc
         lda     f:D_80AC5A,x
         clc
-        adc     #.loword(D_8392C2)
+        adc     #.loword(ArrowTiles)
         sta     $0380
-        lda     #^D_8392C2
+        lda     #^ArrowTiles
         sta     $0382
         lda     #$6e00
         sta     $037e
@@ -592,7 +592,7 @@ L_8FC937:
         sta     $b4
         lda     #$0020
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04e0
         clc
         adc     $04e2
@@ -678,7 +678,7 @@ L_8FCAEE:
         sta     $b4
         lda     #$0024
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $04ec
         lda     f:D_8F86F1,x
         sta     $c0
@@ -692,7 +692,7 @@ L_8FCAEE:
         sta     $b4
         lda     #$001e
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04ec
         inc     a
         inc     a
@@ -774,7 +774,7 @@ L_8FCAEE:
         sta     $b4
         lda     #$0010
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $0528
         lda     f:D_8F86FD,x
         sta     $c0
@@ -789,7 +789,7 @@ L_8FCAEE:
         sta     $b4
         lda     #$0011
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $051a
         clc
         adc     $051e
@@ -858,7 +858,7 @@ L_8FCC59:
         lda     $0538
         sta     $b6
         phy
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ply
         inc     $0538
         lda     $0538
@@ -892,7 +892,7 @@ L_8FCCD0:
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2IsNotx383:
         dec     $0370
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         lda     #$0005
         sta     $b0
@@ -908,7 +908,7 @@ L_8FCCD0:
         longa
         lda     #$030e
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         jsr     L_8FC937
         jsr     L_8FCAEE
         jsr     L_8FCC59
@@ -929,7 +929,7 @@ L_8FCCD0:
         lda     #.loword(D_8ADEAD)
         sta     $c0
 @skipIfFrameCounterHasBits0002:
-        jsl     L_8F81E4
+        jsl     LoadPalette
 @skipIfFrameCounterHasBits0001:
         inc     $04d2
 @return:
@@ -951,7 +951,7 @@ D_8FCDF1:
 L_8FCE91:
 .a16
 .i16
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         lda     #$0018
         sta     $b0
@@ -967,7 +967,7 @@ L_8FCE91:
         longa
         lda     #$0348
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$51a0
         sta     $037e
         lda     #$ffff
@@ -994,7 +994,7 @@ L_8FCE91:
         lda     #^D_8ADECD
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$00a0
@@ -1005,7 +1005,7 @@ L_8FCE91:
         lda     #^D_8ADECD
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -1016,7 +1016,7 @@ L_8FCE91:
         lda     #^D_8DECF1
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0180
@@ -1027,7 +1027,7 @@ L_8FCE91:
         lda     #^D_8DECD9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         ldx     #$001e
         lda     #$ffe0
 @loop:
@@ -1080,7 +1080,7 @@ L_8FCFA7:
         longa
         lda     #$0000
         sta     $c4
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         lda     #.loword(Gfx_869F3F)
         sta     $c0
         stz     $c4
@@ -1122,7 +1122,7 @@ L_8FD019:
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$e000
         ldx     #$0000
 @loop:
@@ -1141,7 +1141,7 @@ L_8FD019:
         inx
         cpx     #$0208
         bcc     @loop2
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$5800
         sta     $037e
         lda     #$ffff
@@ -1187,7 +1187,7 @@ L_8FD086:
         sta     $b4
         lda     #$0020
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @skipIfVar04e8NonZero:
         lda     $04ec
         bne     @skipIfVar04ecNonZero
@@ -1210,7 +1210,7 @@ L_8FD086:
         sta     $b4
         lda     #$0024
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @skipIfVar04ecNonZero:
         dec     $04e8
         dec     $04ec
@@ -1259,7 +1259,7 @@ L_8FD11C:
         sta     $b4
         lda     #$0020
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04e6
         clc
         adc     #$0002
@@ -1293,7 +1293,7 @@ L_8FD11C:
         sta     $b4
         lda     #$0024
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     wFrameCounter
         and     #$0007
         bne     @return
@@ -1391,7 +1391,7 @@ L_8FD1C0:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04e0
         bne     @loop
 @skipIfVar04e4NonZero:
@@ -1425,7 +1425,7 @@ L_8FD278:
         sec
         sbc     #$0020
         sta     $04f0
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         dec     $b6
         lda     #$0006
@@ -1442,7 +1442,7 @@ L_8FD278:
         longa
         lda     #$001a
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$5a00
         clc
         adc     $04f0
@@ -1475,12 +1475,12 @@ L_8FD278:
         sta     $b0
         lda     #$0010
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         lda     #$01a0
         sta     $b0
         lda     #$0010
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
 @join2:
         ldx     #$0000
 @loop:
@@ -1550,7 +1550,7 @@ L_8FD278:
         lda     $be
         sta     $b6
         phx
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         plx
 @skipIfVar055cUnderxFFE0:
         inc     $be
@@ -1638,7 +1638,7 @@ L_8FD3D7:
         lda     $be
         sta     $b6
         phx
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         plx
         inc     $be
         txa
@@ -1668,7 +1668,7 @@ L_8FD3D7:
         lda     #^D_8ADE4D
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         lda     #$0000
         sta     $b0
         lda     #$0014
@@ -1679,7 +1679,7 @@ L_8FD3D7:
         lda     #^D_86AA94
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         lda     #$01a0
         sta     $b0
         lda     #$0010
@@ -1690,7 +1690,7 @@ L_8FD3D7:
         lda     #^D_8DECE5
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
 @join2:
         lda     $04d2
         cmp     #$0700
@@ -1699,12 +1699,12 @@ L_8FD3D7:
         sta     $b0
         lda     #$0014
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
         lda     #$0040
         sta     $b0
         lda     #$00e0
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
 @join3:
         inc     $0366
         inc     $04d2
@@ -1746,7 +1746,7 @@ L_8FD515:
         longa
         lda     #$0000
         sta     $c4
-        jsl     L_8F830B
+        jsl     CopyTileRectBg3
         lda     #$0020
         sta     $b0
         lda     #$0002
@@ -1763,14 +1763,14 @@ L_8FD515:
         longa
         lda     #$5340
         sta     $c4
-        jsl     L_8F8206
+        jsl     CopyTileRectVram
         lda     #$0018
         sta     $b0
         lda     #$0000
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$0010
         sta     $b0
         lda     #$0040
@@ -1781,7 +1781,7 @@ L_8FD515:
         lda     #^D_8ADE6D
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0100
@@ -1792,7 +1792,7 @@ L_8FD515:
         lda     #^D_83FBBE
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0120
@@ -1803,7 +1803,7 @@ L_8FD515:
         lda     #^ObjPalBob
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -1814,7 +1814,7 @@ L_8FD515:
         lda     #^D_8DECAF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$ffe0
         sta     $04dc
         stz     $04de
@@ -1831,7 +1831,7 @@ L_8FD515:
 ; [ L_8FD624 ]  $8FD624
 
 L_8FD624:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $0366
         lda     #$000c
         sta     $b0
@@ -1843,7 +1843,7 @@ L_8FD624:
         lda     #^D_8DF30B
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         dec     $0372
         rts
 
@@ -1852,14 +1852,14 @@ L_8FD624:
 ; [ L_8FD64A ]  $8FD64A
 
 L_8FD64A:
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         lda     #$0020
         sta     $b0
         lda     #$0000
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$e000
         ldx     #$0000
 @loop:
@@ -1915,7 +1915,7 @@ L_8FD6B7:
         sta     $b4
         lda     #$0020
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $04de
         lda     f:D_8F874D,x
         sta     $c0
@@ -1929,7 +1929,7 @@ L_8FD6B7:
         sta     $b4
         lda     #$0024
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04dc
         cmp     #$01a8
         bpl     @ifVar04dcNotUnderx1A8
@@ -1972,7 +1972,7 @@ L_8FD72A:
         sta     $b4
         lda     #$0000
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $04e2
         lda     f:D_8F8755,x
         sta     $c0
@@ -1986,7 +1986,7 @@ L_8FD72A:
         sta     $b4
         lda     #$0001
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $04e2
         lda     f:D_8F8755,x
         sta     $c0
@@ -2000,7 +2000,7 @@ L_8FD72A:
         sta     $b4
         lda     #$0002
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         ldx     $04e2
         lda     f:D_8F8755,x
         sta     $c0
@@ -2014,7 +2014,7 @@ L_8FD72A:
         sta     $b4
         lda     #$0003
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     wFrameCounter
         and     #$0003
         bne     @return
@@ -2069,7 +2069,7 @@ L_8FD7E3:
         lda     #^D_86BCCA
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         bra     @join2
 @ifVar04d2AtLeast128:
         lda     $04dc
@@ -2084,7 +2084,7 @@ L_8FD7E3:
         sta     $b0
         lda     #$0018
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
 @join:
         lda     $04dc
         cmp     #$0188
@@ -2120,7 +2120,7 @@ D_8FD8B3:
 L_8FD8CB:
 .a16
 .i16
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2136,7 +2136,7 @@ L_8FD8CB:
         longa
         lda     #$0200
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2152,7 +2152,7 @@ L_8FD8CB:
         longa
         lda     #$0208
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2168,7 +2168,7 @@ L_8FD8CB:
         longa
         lda     #$0210
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2184,7 +2184,7 @@ L_8FD8CB:
         longa
         lda     #$0218
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2200,7 +2200,7 @@ L_8FD8CB:
         longa
         lda     #$0220
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2216,7 +2216,7 @@ L_8FD8CB:
         longa
         lda     #$0228
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2232,7 +2232,7 @@ L_8FD8CB:
         longa
         lda     #$0230
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0004
         sta     $b0
@@ -2248,7 +2248,7 @@ L_8FD8CB:
         longa
         lda     #$0238
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b6
         lda     #$0020
         sta     $b0
@@ -2264,7 +2264,7 @@ L_8FD8CB:
         longa
         lda     #$03c0
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$5800
         sta     $037e
         lda     #$ffff
@@ -2371,7 +2371,7 @@ L_8FDAE1:
 ; [ L_8FDB2E ]  $8FDB2E
 
 L_8FDB2E:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$5000
         sta     $037e
         lda     #$ffff
@@ -2398,7 +2398,7 @@ L_8FDB2E:
         lda     #^D_8ADE6D
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0040
         sta     $b0
         lda     #$0080
@@ -2409,7 +2409,7 @@ L_8FDB2E:
         lda     #^D_8ADEED
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0100
@@ -2420,7 +2420,7 @@ L_8FDB2E:
         lda     #^D_8DECB9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0120
@@ -2431,7 +2431,7 @@ L_8FDB2E:
         lda     #^ObjPalBob
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0040
         sta     $b0
         lda     #$0140
@@ -2442,7 +2442,7 @@ L_8FDB2E:
         lda     #^D_8DECFD
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         rts
 
 ; ------------------------------------------------------------------------------
@@ -2450,14 +2450,14 @@ L_8FDB2E:
 ; [ L_8FDBEA ]  $8FDBEA
 
 L_8FDBEA:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$00e0
         sta     $b0
         lda     #$0040
         sta     $b2
         lda     #$0000
         sta     $b4
-        jsl     L_8F81F7
+        jsl     FillPalette
         lda     #$5800
         sta     $037e
         lda     #$ffff
@@ -2516,7 +2516,7 @@ L_8FDC54:
 ; [ L_8FDC71 ]  $8FDC71
 
 L_8FDC71:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         lda     #$0012
         sta     $b0
         lda     #$0003
@@ -2539,7 +2539,7 @@ L_8FDC71:
         lda     #$0000
         sta     $c4
         stz     $b6
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         stz     $b0
 @loop:
         lda     $0368
@@ -2617,7 +2617,7 @@ L_8FDC71:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         plx
 @skipIfVar051aAtLeastx100:
         inc     $be
@@ -2767,7 +2767,7 @@ L_8FDD80:
         sta     $b6
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @return:
         rts
 
@@ -2793,7 +2793,7 @@ L_8FDE8E:
         sta     $c0
         lda     #$008f
         sta     $c2
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04ea
         cmp     #$0000
         bcc     @return
@@ -2821,7 +2821,7 @@ L_8FDE8E:
         sta     $b4
         lda     #$0004
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @skipIfVar04ecNonZero:
         dec     $04ec
 @return:
@@ -2890,7 +2890,7 @@ L_8FDF0C:
         lda     #.loword(D_8ADEAD)
         sta     $c0
 @skipIfFrameCounterHasBits0002:
-        jsl     L_8F81E4
+        jsl     LoadPalette
 @skipIfFrameCounterHasBits0001:
         inc     $04d2
 @return:
@@ -2919,7 +2919,7 @@ D_8FDFBC:
 
 L_8FDFD6:
 .a16
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $b6
         lda     #$0013
         sta     $b0
@@ -2935,7 +2935,7 @@ L_8FDFD6:
         longa
         lda     #$028e
         sta     $c4
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
         lda     #$5000
         sta     $037e
         lda     #$ffff
@@ -2996,7 +2996,7 @@ L_8FE03B:
         lda     #^D_8DECB9
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0120
@@ -3007,7 +3007,7 @@ L_8FE03B:
         lda     #^ObjPalBob
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0140
@@ -3018,7 +3018,7 @@ L_8FE03B:
         lda     #^D_8DECAF
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         lda     #$0010
         sta     $b0
         lda     #$0160
@@ -3029,7 +3029,7 @@ L_8FE03B:
         lda     #^D_8DED5D
         sta     $c2
         longa
-        jsl     L_8F81E4
+        jsl     LoadPalette
         dec     $0370
         rts
 
@@ -3038,7 +3038,7 @@ L_8FE03B:
 ; [ L_8FE0E4 ]  $8FE0E4
 
 L_8FE0E4:
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         stz     $0370
         rts
 
@@ -3068,7 +3068,7 @@ L_8FE0EC:
         sta     $b4
         lda     #$0000
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @skipIfVar04e0NonZero:
         dec     $04e0
         rts
@@ -3099,7 +3099,7 @@ L_8FE12E:
         sta     $b4
         lda     #$0008
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @skipIfVar04e4NonZero:
         dec     $04e4
         rts
@@ -3133,7 +3133,7 @@ L_8FE170:
         sta     $b4
         lda     #$000b
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04e8
         beq     @return
         dec     $04e8
@@ -3170,7 +3170,7 @@ L_8FE1BB:
         sta     $b4
         lda     #$000b
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     f:D_8F8911
         sta     $c0
         lda     #$008f
@@ -3187,7 +3187,7 @@ L_8FE1BB:
         sta     $b4
         lda     #$000a
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
         lda     $04e8
         cmp     #$0010
         bcs     @return
@@ -3214,7 +3214,7 @@ L_8FE234:
         sta     $b4
         lda     #$000a
         sta     $b6
-        jsl     L_8F84B8
+        jsl     DrawSpriteList
 @return:
         rts
 
@@ -3225,7 +3225,7 @@ L_8FE234:
 L_8FE25A:
         lda     $04dc
         bne     @skipIfVar04dcNonZero
-        jsl     L_8F810E
+        jsl     ClearBg2Map
         ldx     $04de
         inc     $04de
         inc     $04de
@@ -3248,7 +3248,7 @@ L_8FE25A:
         lda     #$2800
         sta     $b4
         stz     $b6
-        jsl     L_8F82A7
+        jsl     CopyTileRectBg2
 @skipIfVar04dcNonZero:
         dec     $04dc
         rts
@@ -3299,7 +3299,7 @@ L_8FE2AA:
         lda     #^D_8ADF8D
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         bra     @join2
 @ifVar04d2AtLeast128:
         lda     $04d2
@@ -3317,7 +3317,7 @@ L_8FE2AA:
         lda     #^D_8DFB25
         sta     $c2
         longa
-        jsl     L_8F83B5
+        jsl     FadePaletteUp
         bra     @join2
 @join:
         lda     $04d2
@@ -3327,7 +3327,7 @@ L_8FE2AA:
         sta     $b0
         lda     #$0020
         sta     $b2
-        jsl     L_8F8410
+        jsl     FadePaletteToBlack
 @join2:
         inc     $04d2
 @return:

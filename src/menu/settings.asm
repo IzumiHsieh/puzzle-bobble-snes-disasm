@@ -200,7 +200,7 @@ L_8FAD60:
         stz     $04e6
         stz     $04ee
         stz     $04ea
-        jsl     L_8F811F
+        jsl     ClearBg3Map
         lda     #$ffff
 @loop:
         inc     a

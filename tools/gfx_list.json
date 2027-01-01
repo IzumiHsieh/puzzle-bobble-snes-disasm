@@ -165,6 +165,7 @@
 {"address": "8A8000", "packed": 21275, "size": 25312, "what": "round background art"},
 {"address": "8ADFAD", "packed": 242, "size": 352, "what": "stars"},
 {"address": "8AF0DF", "packed": 1901, "size": 4672, "what": "unknown format (possibly a tilemap)"},
+{"address": "8D8000", "packed": 18408, "size": 22720, "what": "character portraits"},
 {"address": "8DD968", "packed": 4935, "size": 7168, "what": "characters and large lettering"},
 {"address": "8DED7D", "packed": 1414, "size": 1536, "what": "font"},
 {"address": "8DF323", "packed": 357, "size": 1024, "what": "\"VS.\" lettering"},

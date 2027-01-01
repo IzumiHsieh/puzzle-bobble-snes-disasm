@@ -21,6 +21,7 @@
 .include "hw_regs.asm"
 .include "rng.asm"
 .include "spc_upload.asm"
+.include "sound_test.asm"
 .include "sound.asm"
 .include "score.asm"
 .include "cpu_char.asm"

@@ -52,6 +52,7 @@ Code banks, in ROM order. Anything not covered by the original listing is raw da
 | `$8584EA` | `src/system/hw_regs.asm` | PPU/CPU register clear |
 | `$8588E8` | `src/system/rng.asm` | frame counter and RNG |
 | `$8589C5` | `src/system/spc_upload.asm` | SPC700 upload and sound data |
+| `$85B6F5` | `src/system/sound_test.asm` | leftover sound test program, never called |
 | `$85B8BB` | `src/system/sound.asm` | sound command queue |
 | `$85BA4A` | `src/system/score.asm` | high score check, score addition, bonus tables |
 | `$85BEE9` | `src/system/cpu_char.asm` | VS CPU opponent characters |
