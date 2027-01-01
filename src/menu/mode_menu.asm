@@ -169,8 +169,8 @@ ModeMenu:
         sta     $b0
         lda     $04d4
         sta     $b2
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         rtl
 @ifVar04d8IsNot2:
         cmp     #$0003
@@ -217,8 +217,8 @@ ModeMenu:
         inc     a
         sta     wCpuLevel+2
 @join4:
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         rtl
 @ifJoy2PressNoBits9080:
         lda     wJoy1Press

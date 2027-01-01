@@ -60,7 +60,7 @@ Gfx_8DF4A8:
         .incbin "assets/gfx/8DF4A8.lz"
 D_8DFA01:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a01, $0048
-D_8DFA49:
+GoodNightMap:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a49, $004c
 D_8DFA95:
         .incbin "assets/data/bank_8d/8d8000.bin", $7a95, $0090

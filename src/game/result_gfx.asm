@@ -53,21 +53,21 @@ L_80F911:
         jsl     DecompressGfx
         longai
         lda     #$0a00
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$6a00
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$007e
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$8000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0001
-        sta     $0374
+        sta     wVramDma
         plb
         plp
         rts
@@ -113,21 +113,21 @@ L_80F998:
         jsl     DecompressGfx
         longai
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$6500
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$007e
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$8000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0001
-        sta     $0374
+        sta     wVramDma
         plb
         plp
         rts

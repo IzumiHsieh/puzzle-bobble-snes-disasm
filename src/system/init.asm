@@ -192,7 +192,7 @@ Init:
         sta     hOBSEL
         longa
         lda     #$0001
-        sta     $0372
+        sta     wSendBg3Map
         lda     #$061a
         sta     $03bc
         lda     #$0000
@@ -216,7 +216,7 @@ Init:
         plp
         lda     #$000f
         sta     wINIDISP
-        stz     $03b8
+        stz     wHDMAEN
         stz     $0348
         lda     #$0112
         sta     $034a
@@ -282,24 +282,24 @@ FrameEnd:
         lda     $03b6
         sta     hMDMAEN
         longa
-        lda     $0374
+        lda     wVramDma
         beq     @skipIfVar0374Zero
-        stz     $0374
+        stz     wVramDma
         shorta
-        lda     $037a
+        lda     wVramDmaVMAIN
         sta     hVMAIN
-        lda     $0378
+        lda     wVramDmaDMAP
         sta     hDMAP0
-        lda     $037c
+        lda     wVramDmaBBAD
         sta     hBBAD0
-        lda     $0382
+        lda     wVramDmaSrc+2
         sta     hA1B0
         longa
-        lda     $0380
+        lda     wVramDmaSrc
         sta     hA1TL0
-        lda     $037e
+        lda     wVramDmaDest
         sta     hVMADDL
-        lda     $0376
+        lda     wVramDmaSize
         sta     hDASL0
         shorta
         lda     #$01
@@ -309,7 +309,7 @@ FrameEnd:
         lda     #$80
         sta     hVMAIN
         longa
-        lda     $0370
+        lda     wSendBg2Map
         beq     @skipIfVar0370Zero
         lda     #$5800
         sta     hVMADDL
@@ -328,7 +328,7 @@ FrameEnd:
         sta     hMDMAEN
 @skipIfVar0370Zero:
         longa
-        lda     $0372
+        lda     wSendBg3Map
         beq     @skipIfVar0372Zero
         lda     #$5c00
         sta     hVMADDL
@@ -383,44 +383,44 @@ FrameEnd:
         jsl     L_80862F
 @skipIfVar036eZero:
         shorta
-        lda     $03b8
+        lda     wHDMAEN
         sta     hHDMAEN
         longa
         jsl     CallHook038C
         longai
-        lda     $0368
+        lda     wBG1HOFS
         shorta
         sta     hBG1HOFS
         xba
         sta     hBG1HOFS
         longa
-        lda     $0362
+        lda     wBG1VOFS
         dec     a
         shorta
         sta     hBG1VOFS
         xba
         sta     hBG1VOFS
         longa
-        lda     $036a
+        lda     wBG2HOFS
         shorta
         sta     hBG2HOFS
         xba
         sta     hBG2HOFS
         longa
-        lda     $0364
+        lda     wBG2VOFS
         dec     a
         shorta
         sta     hBG2VOFS
         xba
         sta     hBG2VOFS
         longa
-        lda     $036c
+        lda     wBG3HOFS
         shorta
         sta     hBG3HOFS
         xba
         sta     hBG3HOFS
         longa
-        lda     $0366
+        lda     wBG3VOFS
         shorta
         sta     hBG3VOFS
         xba

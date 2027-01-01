@@ -82,7 +82,7 @@ L_809AC9:
         sta     hA1B6
         sta     hA1B7
         lda     #$fc
-        sta     $03b8
+        sta     wHDMAEN
         plp
         rts
 

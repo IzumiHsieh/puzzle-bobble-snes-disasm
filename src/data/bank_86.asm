@@ -49,11 +49,11 @@ BgTiles_869CE8:
 ; 853 bytes, 1056 unpacked. preview: assets/gfx/869F3F.png
 Gfx_869F3F:
         .incbin "assets/gfx/869F3F.lz"
-D_86A294:
+StarSkyMap:
 BgMap_86A294:
         .incbin "assets/gfx/86A294.map"
         .incbin "assets/data/bank_86/868000.bin", $2994, $0100
-D_86AA94:
+StarSkyPal:
 BgPal_86AA94:
         .incbin "assets/gfx/86AA94.pal"
 BgTiles_86AABC:
@@ -73,11 +73,11 @@ BgTiles_86B23F:
 ; 317 bytes, 352 unpacked. preview: assets/gfx/86B38D.png
 Gfx_86B38D:
         .incbin "assets/gfx/86B38D.lz"
-D_86B4CA:
+BubbleSkyMap:
 BgMap_86B4CA:
         .incbin "assets/gfx/86B4CA.map"
         .incbin "assets/data/bank_86/868000.bin", $3bca, $0100
-D_86BCCA:
+BubbleSkyPal:
 BgPal_86BCCA:
         .incbin "assets/gfx/86BCCA.pal"
 BgTiles_86BD0A:

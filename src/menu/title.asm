@@ -19,7 +19,7 @@ L_8F9DF9:
 .a16
         lda     $b0
         sta     $04d2
-        inc     $0372
+        inc     wSendBg3Map
         lda     #$0000
         sta     $b6
         stz     $b4
@@ -31,9 +31,9 @@ L_8F9DF9:
         jsl     L_8F80A6
         jsl     LoadAsciiFont
         stz     $036e
-        stz     $0370
-        stz     $0372
-        inc     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
+        inc     wSendBg3Map
         lda     #$0114
         sta     hTM
         sta     $04da
@@ -446,7 +446,7 @@ L_8F9DF9:
         lda     #$0258
         sta     $04de
         jsl     WaitFrame
-        inc     $0370
+        inc     wSendBg2Map
         lda     #.loword(TitleCopyright1)
         sta     $c0
         lda     #TitleCopyright1Pos
@@ -507,7 +507,7 @@ L_8F9DF9:
         dec     $04d2
         bne     @countLoop
 @skipIfVar04deZero:
-        stz     $0370
+        stz     wSendBg2Map
         lda     $051a
         sta     $b0
         lda     $051c
@@ -641,8 +641,8 @@ L_8F9DF9:
         jsl     CopyTileRectBg2
 @skipIfVar04d2HasBits000F:
         dec     $04d2
-        inc     $036a
-        dec     $0364
+        inc     wBG2HOFS
+        dec     wBG2VOFS
         jmp     @loop2
 
 ; ------------------------------------------------------------------------------

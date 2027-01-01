@@ -143,6 +143,21 @@ Two endings share the credits (`ScrollCredits`):
 
 "CONGRATULATIONS" and "GOOD NIGHT" are not stored as strings.
 
+The story ending is a list of 9 scenes. `$04d4` is the scene and `$04d2` the frame in it. The
+credits scroll from scene 2 on.
+
+| Scene | Routine | Frames | Contents |
+|---|---|---|---|
+| 0 | `FallScene` | 600 | Bub and Bob fall through bubbles onto the grass |
+| 1 | `TreasureScene` | 1920 | a treasure chest, a book that comes down, CONGRATULATIONS |
+| 2 | `PanelScene` | 840 | picture 0: Bub and Bob hold up the book |
+| 3 | `LauncherScene` | 900 | Bub and Bob at the launcher, monsters floating down |
+| 4 | `PanelScene` | 840 | picture 1 |
+| 5 | `PanelScene` | 840 | picture 2 |
+| 6 | `ParadeScene` | 960 | a parade of monsters, then Bub and Bob |
+| 7 | `PanelScene` | 840 | picture 3: group photo |
+| 8 | `BookScene` | 1200 | the book shuts on Bub, Bob and a monster, GOOD NIGHT |
+
 **Credits script** (`CreditsScript`, `$8f:c10a`): 46 entries of four words, then the
 strings (804 bytes together).
 
@@ -199,9 +214,31 @@ the console, and stops until reset. To see it, set the save memory size in a cop
 file offsets `$7fd6` = 2 and `$7fd8` = 3.
 
 After the warning text comes `HiddenMessage` (`$8f:f460`), in romanized Japanese, which the game
-never shows. It scolds whoever is copying the game and jokes that anyone reading it must be up
-to no good too, then apologizes in case they were not copying. It asks children not to copy
-games, and ends by thanking everyone who bought this one.
+never shows. The exact text (380 characters with the space at the end, then a 0):
+
+```
+Nee Chotto, doushite kopii nanka suruno? ROM ni kawatte oshioki yo!! Kono bunshow wo yomu towa, onushimo nakanaka waru yo noo. E? Kopii surunja nakattanda. Korya mata shitsurei shimashita. Yoikono minna, geemuno kopii nante yatcha damedayo! Geemuno kopii nante, waruiojisanno surukoto dakarane. Sorekara, kono geemuwo kattekudasatta kata, arigato gozaimasu. Korekaramo yoroshiku! 
+```
+
+In Japanese script (our reading):
+
+> ねえ、ちょっと、どうしてコピーなんかするの？ ROMにかわっておしおきよ!!
+> この文章を読むとは、おぬしもなかなかワルよのぉ。え？ コピーするんじゃなかったんだ。
+> こりゃまた失礼しました。よい子のみんな、ゲームのコピーなんてやっちゃダメだよ！
+> ゲームのコピーなんて、悪いおじさんのすることだからね。
+> それから、このゲームを買ってくださった方、ありがとうございます。これからもよろしく！
+
+Translation:
+
+> Hey, wait a minute, why are you copying this? In the name of the ROM, I'll punish you!!
+> If you're reading this, you must be quite a rascal yourself. Huh? You weren't going to copy it?
+> Oh, I do beg your pardon. All you good children, you mustn't copy games! Copying games is
+> something bad old men do. And to everyone who bought this game: thank you very much.
+> We hope you'll keep supporting us!
+
+"In the name of the ROM, I'll punish you" is a play on Sailor Moon's catchphrase, with ROM in
+place of the moon. "You must be quite a rascal yourself" is a stock villain's line from
+Japanese period dramas.
 
 The rest of the bank is filled with a piece of text from the source of the sound data
 (`LeftoverSourceText`).

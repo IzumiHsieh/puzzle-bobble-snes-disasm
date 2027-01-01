@@ -17,7 +17,7 @@ L_8FEE91:
 .i16
         lda     $04d6
         bne     @return
-        lda     $0366
+        lda     wBG3VOFS
         clc
         adc     #$00f0
         asl     a
@@ -41,7 +41,7 @@ L_8FEE91:
         asl     a
         tax
         lda     f:D_8FEE11,x
-        cmp     $0366
+        cmp     wBG3VOFS
         bne     @return
         lda     #$000a
         sta     $b0
@@ -284,7 +284,7 @@ L_8FF097:
         asl     a
         tax
         lda     f:D_8FEE51,x
-        cmp     $0366
+        cmp     wBG3VOFS
         bne     @return
         lda     f:D_8FEE53,x
         sta     $c0
@@ -474,8 +474,8 @@ L_8FF24B:
         stz     $b4
         stz     $b0
         jsl     QueueSound
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         lda     $04e8
         sta     $b0
         rtl
@@ -488,7 +488,7 @@ L_8FF281:
         jsr     L_8F9904
         jsr     L_8F97B2
         lda     #$ff18
-        sta     $0366
+        sta     wBG3VOFS
         lda     #$0001
         sta     $04d6
         lda     #$003c
@@ -514,7 +514,7 @@ L_8FF281:
 @ifJoy1PressNoBits9080:
         ldx     $04dc
         lda     f:D_8FEE0F,x
-        cmp     $0366
+        cmp     wBG3VOFS
         bpl     @join
         dec     $04d8
         bne     @skipIfVar04d8NonZero
@@ -531,7 +531,7 @@ L_8FF281:
         bne     @skipIfVar04d6NonZero
         lda     #$0001
         sta     $04d6
-        inc     $0366
+        inc     wBG3VOFS
 @skipIfVar04d6NonZero:
         dec     $04d6
 @skipIfVar04d8NonZero:

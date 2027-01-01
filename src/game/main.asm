@@ -24,8 +24,8 @@ L_808004:
         longai
         lda     #$0001
         stz     $036e
-        stz     $0370
-        sta     $0372
+        stz     wSendBg2Map
+        sta     wSendBg3Map
         sta     $03ba
         jsl     L_8F9A9C
 
@@ -40,7 +40,7 @@ AttractLoop:
         lda     #$0001
         sta     wDemoMode
         stz     wSurvival
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -82,7 +82,7 @@ AttractLoop:
         lda     #$0002
         sta     wDemoMode
         stz     wSurvival
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         lda     #$0002
@@ -108,7 +108,7 @@ AttractLoop:
         lda     #$0003
         sta     wDemoMode
         stz     wSurvival
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -132,7 +132,7 @@ AttractLoop:
         lda     #$0004
         sta     wDemoMode
         stz     wSurvival
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -157,7 +157,7 @@ AttractLoop:
         lda     #$0005
         sta     wDemoMode
         stz     wSurvival
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -234,7 +234,7 @@ ModeDispatch:
         bne     @ifTmpB0NonZero
         lda     $b2
         bne     @ifTmpB2NonZero
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -242,7 +242,7 @@ ModeDispatch:
         jmp     L_808004
 @ifTmpB2NonZero:
         lda     #$0002
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards
@@ -255,7 +255,7 @@ ModeDispatch:
         stz     $b6
         jsl     L_8FE770
         lda     #$0002
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         sta     wTwoBoards
@@ -273,7 +273,7 @@ ModeDispatch:
         sta     wSurvival
         lda     $b2
         bne     @ifTmpB2NonZero2
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         stz     wPlayer
         stz     wTwoBoards
@@ -281,7 +281,7 @@ ModeDispatch:
         jmp     L_808004
 @ifTmpB2NonZero2:
         lda     #$0002
-        stz     $0372
+        stz     wSendBg3Map
         stz     wP2UsesPad1
         sta     wPlayer
         stz     wTwoBoards

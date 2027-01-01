@@ -8,16 +8,23 @@
 
 .segment "menu_code"
 
+; the story ending is a list of 9 scenes. $04d4 is the scene and $04d2 the frame in it.
+; StoryEnding calls the routine of the scene once per frame. a scene sets itself up in
+; its first frames, and its last frame clears $04d2 and adds 1 to $04d4
+
 ; ------------------------------------------------------------------------------
 
 ; $8FC4BA-$8FC4F9 (64 bytes)
 
+; 4 pictures of 8 words: tilemap offset, width, height, tilemap and palette address (each with
+; its bank), and 0. PanelScene does not use the palette address
 EndingPanels:
         .incbin "assets/data/bank_8f/8fc4ba.bin"
 
 ; ------------------------------------------------------------------------------
 
 ; [ DrawEndingPanel ]  $8FC4FA
+; draws picture $b0 in the BG2 buffer, sends it to BG1 and blanks the palettes
 
 DrawEndingPanel:
 .a16
@@ -58,21 +65,21 @@ DrawEndingPanel:
         stz     $b6
         jsl     CopyTileRectBg2
         lda     #$5000
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$0020
         sta     $b0
         lda     #$0040
@@ -84,16 +91,19 @@ DrawEndingPanel:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC580 ]  $8FC580
+; [ EndPanelScene ]  $8FC580
+; empty
 
-L_8FC580:
+EndPanelScene:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC581 ]  $8FC581
+; [ PanelScene ]  $8FC581
+; scenes 2, 4, 5 and 7: picture $b0 of EndingPanels beside the credits. $0348 frames, with a
+; fade at each end
 
-L_8FC581:
+PanelScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
         jsr     DrawEndingPanel
@@ -102,7 +112,7 @@ L_8FC581:
         lda     $04d2
         cmp     #$0348
         bne     @ifVar04d2IsNotx348
-        jsr     L_8FC580
+        jsr     EndPanelScene
         stz     $04d2
         inc     $04d4
         jmp     @return
@@ -114,10 +124,10 @@ L_8FC581:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8ADF6D)
+        lda     #.loword(PanelPal)
         sta     $c0
         shorta
-        lda     #^D_8ADF6D
+        lda     #^PanelPal
         sta     $c2
         longa
         jsl     FadePaletteUp
@@ -139,18 +149,22 @@ L_8FC581:
 
 ; $8FC5DC-$8FC63B (96 bytes)
 
-D_8FC5DC:
+; hdma table for the left and right edge of window 1: 64 lines off, 64 lines x = 48-207, off
+LauncherWindowHdma:
         .incbin "assets/data/bank_8f/8fc5dc.bin", $0000, $0010
-D_8FC5EC:
+; tile attributes of the balls and monsters, one word per color
+EndingBallPals:
         .incbin "assets/data/bank_8f/8fc5dc.bin", $0010, $0010
-D_8FC5FC:
+; x, y, list offset and color offset of the 8 monsters
+FallingMonsterInit:
         .incbin "assets/data/bank_8f/8fc5dc.bin", $0020
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC63C ]  $8FC63C
+; [ InitLauncherScene ]  $8FC63C
+; builds the background and palettes, and sets up the window that frames the picture
 
-L_8FC63C:
+InitLauncherScene:
 .a16
 .i16
         jsl     ClearBg2Map
@@ -161,10 +175,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$01f4
@@ -177,10 +191,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$020c
@@ -193,10 +207,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0214
@@ -209,10 +223,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD6A3)
+        lda     #.loword(EndingLauncherMap)
         sta     $c0
         shorta
-        lda     #^D_8AD6A3
+        lda     #^EndingLauncherMap
         sta     $c2
         longa
         lda     #$021c
@@ -225,10 +239,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0224
@@ -241,10 +255,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$022c
@@ -257,10 +271,10 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0234
@@ -273,39 +287,39 @@ L_8FC63C:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD58B)
+        lda     #.loword(EndingGrassMap)
         sta     $c0
         shorta
-        lda     #^D_8AD58B
+        lda     #^EndingGrassMap
         sta     $c2
         longa
         lda     #$03cc
         sta     $c4
         jsl     CopyTileRectBg2
         lda     #$5000
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$0020
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8ADE6D)
+        lda     #.loword(EndingNightPal)
         sta     $c0
         shorta
-        lda     #^D_8ADE6D
+        lda     #^EndingNightPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -369,10 +383,10 @@ L_8FC63C:
         lda     #$8f
         sta     hA1B7
         longa
-        lda     #.loword(D_8FC5DC)
+        lda     #.loword(LauncherWindowHdma)
         sta     hA1TL7
         lda     #$0080
-        sta     $03b8
+        sta     wHDMAEN
         lda     #$007e
         sta     $04dc
         lda     #$0002
@@ -409,7 +423,7 @@ L_8FC63C:
         stz     $0538
         ldx     #$0000
 @loop:
-        lda     f:D_8FC5FC,x
+        lda     f:FallingMonsterInit,x
         sta     $053a,x
         inx
         inx
@@ -423,9 +437,10 @@ L_8FC63C:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC8E0 ]  $8FC8E0
+; [ ClearLauncherScene ]  $8FC8E0
+; blanks the palettes, hides the sprites and makes the first 32 large, on the last frame
 
-L_8FC8E0:
+ClearLauncherScene:
         jsl     ClearBg2Map
         lda     #$00e0
         sta     $b0
@@ -456,9 +471,10 @@ L_8FC8E0:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC91A ]  $8FC91A
+; [ EndLauncherScene ]  $8FC91A
+; turns the window off
 
-L_8FC91A:
+EndLauncherScene:
         shorta
         stz     hW12SEL
         stz     hW34SEL
@@ -467,15 +483,17 @@ L_8FC91A:
         stz     hWOBJLOG
         stz     hTMW
         longa
-        stz     $03b8
-        stz     $0370
+        stz     wHDMAEN
+        stz     wSendBg2Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FC937 ]  $8FC937
+; [ DrawEndingLauncher ]  $8FC937
+; draws the arrow, the wheel and Bub at the crank, and turns them. the arrow swings from
+; angle 8 to $f8 (in $04dc, angle x 2) and back
 
-L_8FC937:
+DrawEndingLauncher:
         php
         phb
         shorta
@@ -487,21 +505,21 @@ L_8FC937:
         lda     f:D_80AC5A,x
         clc
         adc     #.loword(ArrowTiles)
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #^ArrowTiles
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$6e00
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0160
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         ldx     $04e0
         ldy     #$0000
 @loop:
@@ -580,7 +598,7 @@ L_8FC937:
         plb
         plp
         ldx     $04e8
-        lda     f:D_8F86D5,x
+        lda     f:EndingCrankLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -657,16 +675,18 @@ L_8FC937:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FCAEE ]  $8FCAEE
+; [ DrawEndingBob ]  $8FCAEE
+; draws Bob loading the launcher, the tube that blows the ball out, the flying ball
+; ($051a, $051c) and the next one. the ball flies along the arrow, by AimTbl1 and AimTbl2
 
-L_8FCAEE:
+DrawEndingBob:
         lda     wFrameCounter
         and     #$0007
         beq     @ifFrameCounterNoBits0007
         jmp     @join
 @ifFrameCounterNoBits0007:
         ldx     $04ec
-        lda     f:D_8F86E5,x
+        lda     f:EndingLoaderLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -680,7 +700,7 @@ L_8FCAEE:
         sta     $b6
         jsl     DrawSpriteList
         ldx     $04ec
-        lda     f:D_8F86F1,x
+        lda     f:EndingTubeLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -757,7 +777,7 @@ L_8FCAEE:
         sta     $0520
 @join:
         ldx     $0522
-        lda     f:D_8F86FD,x
+        lda     f:EndingBallLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -769,14 +789,14 @@ L_8FCAEE:
         xba
         and     #$00ff
         sta     $b2
-        lda     f:D_8FC5EC,x
+        lda     f:EndingBallPals,x
         ora     #$3000
         sta     $b4
         lda     #$0010
         sta     $b6
         jsl     DrawSpriteList
         ldx     $0528
-        lda     f:D_8F86FD,x
+        lda     f:EndingBallLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -784,7 +804,7 @@ L_8FCAEE:
         sta     $b0
         lda     $0526
         sta     $b2
-        lda     f:D_8FC5EC,x
+        lda     f:EndingBallPals,x
         ora     #$2000
         sta     $b4
         lda     #$0011
@@ -807,9 +827,10 @@ L_8FCAEE:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FCC59 ]  $8FCC59
+; [ DrawFallingMonsters ]  $8FCC59
+; draws the 8 monsters that float down. $053a holds x, y, list and colors of each
 
-L_8FCC59:
+DrawFallingMonsters:
         ldy     #$0000
 @loop:
         lda     $053a,y
@@ -830,7 +851,7 @@ L_8FCC59:
         iny
         lda     $053a,y
         tax
-        lda     f:D_8F870D,x
+        lda     f:FallingMonsterLists,x
         sta     $c0
         lda     wFrameCounter
         and     #$0003
@@ -852,7 +873,7 @@ L_8FCC59:
         ldx     $053a,y
         iny
         iny
-        lda     f:D_8FC5EC,x
+        lda     f:EndingBallPals,x
         ora     #$3000
         sta     $b4
         lda     $0538
@@ -869,18 +890,19 @@ L_8FCC59:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FCCD0 ]  $8FCCD0
+; [ LauncherScene ]  $8FCCD0
+; scene 3: Bub and Bob at the launcher in a small picture, under the credits. $0384 frames
 
-L_8FCCD0:
+LauncherScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
-        jsr     L_8FC63C
+        jsr     InitLauncherScene
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0384
         bne     @ifVar04d2IsNotx384
-        jsr     L_8FC91A
+        jsr     EndLauncherScene
         stz     $04d2
         inc     $04d4
         jmp     @return
@@ -888,10 +910,10 @@ L_8FCCD0:
         lda     $04d2
         cmp     #$0383
         bne     @ifVar04d2IsNotx383
-        jsr     L_8FC8E0
+        jsr     ClearLauncherScene
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2IsNotx383:
-        dec     $0370
+        dec     wSendBg2Map
         jsl     ClearBg2Map
         stz     $b6
         lda     #$0005
@@ -900,18 +922,18 @@ L_8FCCD0:
         sta     $b2
         lda     #$2c00
         sta     $b4
-        lda     #.loword(D_8ADE2F)
+        lda     #.loword(EndingBagMap)
         sta     $c0
         shorta
-        lda     #^D_8ADE2F
+        lda     #^EndingBagMap
         sta     $c2
         longa
         lda     #$030e
         sta     $c4
         jsl     CopyTileRectBg2
-        jsr     L_8FC937
-        jsr     L_8FCAEE
-        jsr     L_8FCC59
+        jsr     DrawEndingLauncher
+        jsr     DrawEndingBob
+        jsr     DrawFallingMonsters
         lda     wFrameCounter
         and     #$0001
         bne     @skipIfFrameCounterHasBits0001
@@ -919,14 +941,14 @@ L_8FCCD0:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8ADE6D)
+        lda     #.loword(EndingNightPal)
         sta     $c0
-        lda     #^D_8ADE6D
+        lda     #^EndingNightPal
         sta     $c2
         lda     wFrameCounter
         and     #$0002
         bne     @skipIfFrameCounterHasBits0002
-        lda     #.loword(D_8ADEAD)
+        lda     #.loword(EndingNightPal2)
         sta     $c0
 @skipIfFrameCounterHasBits0002:
         jsl     LoadPalette
@@ -939,16 +961,19 @@ L_8FCCD0:
 
 ; $8FCD65-$8FCE90 (300 bytes)
 
-D_8FCD65:
+; sprite lists of the 15 letters: addresses, then the lists
+CongratulationsLists:
         .incbin "assets/data/bank_8f/8fcd65.bin", $0000, $008c
-D_8FCDF1:
+; x, y, picture and first list of the 20 sparkles, 10 on the book and 10 on the treasure
+SparkleInit:
         .incbin "assets/data/bank_8f/8fcd65.bin", $008c
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FCE91 ]  $8FCE91
+; [ InitTreasureScene ]  $8FCE91
+; builds the treasure and sets up the book, its sparkles and the letters
 
-L_8FCE91:
+InitTreasureScene:
 .a16
 .i16
         jsl     ClearBg2Map
@@ -959,39 +984,39 @@ L_8FCE91:
         sta     $b2
         lda     #$0c00
         sta     $b4
-        lda     #.loword(D_8AD31B)
+        lda     #.loword(TreasureMap)
         sta     $c0
         shorta
-        lda     #^D_8AD31B
+        lda     #^TreasureMap
         sta     $c2
         longa
         lda     #$0348
         sta     $c4
         jsl     CopyTileRectBg2
         lda     #$51a0
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0340
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b340
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$0010
         sta     $b0
         lda     #$0080
         sta     $b2
-        lda     #.loword(D_8ADECD)
+        lda     #.loword(FallingBookPal)
         sta     $c0
         shorta
-        lda     #^D_8ADECD
+        lda     #^FallingBookPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -999,10 +1024,10 @@ L_8FCE91:
         sta     $b0
         lda     #$00a0
         sta     $b2
-        lda     #.loword(D_8ADECD)
+        lda     #.loword(FallingBookPal)
         sta     $c0
         shorta
-        lda     #^D_8ADECD
+        lda     #^FallingBookPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1037,7 +1062,7 @@ L_8FCE91:
         bne     @loop
         ldx     #$0000
 @loop2:
-        lda     f:D_8FCDF1,x
+        lda     f:SparkleInit,x
         sta     $055a,x
         inx
         inx
@@ -1058,24 +1083,25 @@ L_8FCE91:
         lda     #$0120
         sta     $04f0
         lda     #$00c8
-        sta     $0364
+        sta     wBG2VOFS
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FCFA7 ]  $8FCFA7
+; [ LoadStarSky ]  $8FCFA7
+; loads the sky with the constellations, in the second frame
 
-L_8FCFA7:
+LoadStarSky:
         lda     #$0020
         sta     $b0
         lda     #$0020
         sta     $b2
         lda     #$0000
         sta     $b4
-        lda     #.loword(D_86A294)
+        lda     #.loword(StarSkyMap)
         sta     $c0
         shorta
-        lda     #^D_86A294
+        lda     #^StarSkyMap
         sta     $c2
         longa
         lda     #$0000
@@ -1094,28 +1120,29 @@ L_8FCFA7:
         longa
         jsl     DecompressGfx
         lda     #$4008
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0490
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD019 ]  $8FD019
+; [ ClearTreasureScene ]  $8FD019
+; blanks the palettes, the sprites and BG2
 
-L_8FD019:
+ClearTreasureScene:
         lda     #$00e0
         sta     $b0
         lda     #$0040
@@ -1143,35 +1170,36 @@ L_8FD019:
         bcc     @loop2
         jsl     ClearBg2Map
         lda     #$5800
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
-        stz     $0364
+        sta     wVramDmaSrc+2
+        stz     wBG2VOFS
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD086 ]  $8FD086
+; [ DrawBubBobWaiting ]  $8FD086
+; draws Bub and Bob looking around, before the book comes
 
-L_8FD086:
+DrawBubBobWaiting:
         lda     $04e8
         bne     @skipIfVar04e8NonZero
         ldx     $04ea
-        lda     f:D_8F875D,x
+        lda     f:BubWaitAnim,x
         sta     $c0
-        lda     f:D_8F875F,x
+        lda     f:BubWaitAnim+2,x
         sta     $04e8
         inc     $04ea
         inc     $04ea
@@ -1192,9 +1220,9 @@ L_8FD086:
         lda     $04ec
         bne     @skipIfVar04ecNonZero
         ldx     $04ee
-        lda     f:D_8F87C9,x
+        lda     f:BobWaitAnim,x
         sta     $c0
-        lda     f:D_8F87CB,x
+        lda     f:BobWaitAnim+2,x
         sta     $04ec
         inc     $04ee
         inc     $04ee
@@ -1227,16 +1255,17 @@ L_8FD086:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD11C ]  $8FD11C
+; [ DrawBubBobJumping ]  $8FD11C
+; draws them jumping in turn, and side by side from frame $0440 on
 
-L_8FD11C:
+DrawBubBobJumping:
         ldx     $04e6
         lda     $04d2
         cmp     #$0440
         bcc     @ifVar04d2Belowx440
         lda     #$01a8
         sta     $b2
-        lda     f:D_8F8841,x
+        lda     f:BubBobCheerLists,x
         bra     @join2
 @ifVar04d2Belowx440:
         txa
@@ -1248,7 +1277,7 @@ L_8FD11C:
         lda     #$01a8
 @join:
         sta     $b2
-        lda     f:D_8F8831,x
+        lda     f:BubJumpLists,x
 @join2:
         sta     $c0
         lda     #$008f
@@ -1270,7 +1299,7 @@ L_8FD11C:
         bcc     @ifVar04d2Belowx4402
         lda     #$01a8
         sta     $b2
-        lda     f:D_8F8841,x
+        lda     f:BubBobCheerLists,x
         bra     @join4
 @ifVar04d2Belowx4402:
         txa
@@ -1282,7 +1311,7 @@ L_8FD11C:
         lda     #$01a8
 @join3:
         sta     $b2
-        lda     f:D_8F8839,x
+        lda     f:BobJumpLists,x
 @join4:
         sta     $c0
         lda     #$008f
@@ -1307,9 +1336,11 @@ L_8FD11C:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD1C0 ]  $8FD1C0
+; [ DrawCongratulations ]  $8FD1C0
+; draws the 15 letters. the first one moves, and each of the others follows the one before
+; it: down to $60, up to $10, and to rest at $18. $04de counts these three steps
 
-L_8FD1C0:
+DrawCongratulations:
         lda     $04e4
         beq     @ifVar04e4Zero
         jmp     @skipIfVar04e4NonZero
@@ -1387,7 +1418,7 @@ L_8FD1C0:
         lda     #$3400
         sta     $b4
         stx     $b6
-        lda     f:D_8FCD65,x
+        lda     f:CongratulationsLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1400,10 +1431,12 @@ L_8FD1C0:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD278 ]  $8FD278
+; [ LowerBook ]  $8FD278
+; moves the book down with its 10 sparkles, one pixel every 4 frames, and draws its tiles
+; 8 pixels at a time. darkens the treasure behind it at the end
 
-L_8FD278:
-        lda     $0364
+LowerBook:
+        lda     wBG2VOFS
         cmp     #$fffa
         beq     @skipIfVar0364IsxFFFA
         lda     wFrameCounter
@@ -1413,7 +1446,7 @@ L_8FD278:
 @skipIfVar0364IsxFFFA:
         jmp     @join3
 @ifCountZero:
-        lda     $0364
+        lda     wBG2VOFS
         and     #$0007
         beq     @ifVar0364NoBits0007
         jmp     @join
@@ -1434,10 +1467,10 @@ L_8FD278:
         sta     $b2
         lda     #$3000
         sta     $b4
-        lda     #.loword(D_8AD60B)
+        lda     #.loword(FallingBookMap)
         sta     $c0
         shorta
-        lda     #^D_8AD60B
+        lda     #^FallingBookMap
         sta     $c2
         longa
         lda     #$001a
@@ -1446,27 +1479,27 @@ L_8FD278:
         lda     #$5a00
         clc
         adc     $04f0
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0040
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
         clc
         adc     $04f0
         adc     $04f0
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
 @join:
-        dec     $0364
-        lda     $0364
+        dec     wBG2VOFS
+        lda     wBG2VOFS
         cmp     #$0060
         bcs     @join2
         and     #$000f
@@ -1491,7 +1524,7 @@ L_8FD278:
         tax
         cmp     #$0050
         bne     @loop
-        lda     $0364
+        lda     wBG2VOFS
         cmp     #$fffb
         bne     @join3
         ldx     #$0000
@@ -1540,7 +1573,7 @@ L_8FD278:
         adc     $0560,x
         phx
         tax
-        lda     f:D_8F8849,x
+        lda     f:SparkleLists,x
         sta     $c0
         plx
         lda     #$008f
@@ -1566,26 +1599,27 @@ L_8FD278:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD3D7 ]  $8FD3D7
+; [ TreasureScene ]  $8FD3D7
+; scene 1: the treasure, the book that comes down and CONGRATULATIONS. $0780 frames
 
-L_8FD3D7:
+TreasureScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
-        jsr     L_8FCE91
-        jsr     L_8FD086
+        jsr     InitTreasureScene
+        jsr     DrawBubBobWaiting
         jmp     @join3
 @ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0001
         bne     @ifVar04d2IsNot1
-        jsr     L_8FCFA7
-        jsr     L_8FD086
+        jsr     LoadStarSky
+        jsr     DrawBubBobWaiting
         jmp     @join3
 @ifVar04d2IsNot1:
         lda     $04d2
         cmp     #$0780
         bne     @ifVar04d2IsNotx780
-        jsr     L_8FD019
+        jsr     ClearTreasureScene
         stz     $04d2
         inc     $04d4
         jmp     @return
@@ -1593,16 +1627,16 @@ L_8FD3D7:
         lda     $04d2
         cmp     #$0180
         bcc     @ifVar04d2Belowx180
-        jsr     L_8FD278
-        jsr     L_8FD11C
+        jsr     LowerBook
+        jsr     DrawBubBobJumping
         bra     @join
 @ifVar04d2Belowx180:
-        jsr     L_8FD086
+        jsr     DrawBubBobWaiting
 @join:
-        lda     $0364
+        lda     wBG2VOFS
         cmp     #$fffa
         bne     @skipIfVar0364IsNotxFFFA
-        jsr     L_8FD1C0
+        jsr     DrawCongratulations
 @skipIfVar0364IsNotxFFFA:
         lda     wFrameCounter
         inc     a
@@ -1628,7 +1662,7 @@ L_8FD3D7:
         adc     $0560,x
         phx
         tax
-        lda     f:D_8F8849,x
+        lda     f:SparkleLists,x
         sta     $c0
         plx
         lda     #$008f
@@ -1662,10 +1696,10 @@ L_8FD3D7:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8ADE4D)
+        lda     #.loword(TreasurePal)
         sta     $c0
         shorta
-        lda     #^D_8ADE4D
+        lda     #^TreasurePal
         sta     $c2
         longa
         jsl     FadePaletteUp
@@ -1673,10 +1707,10 @@ L_8FD3D7:
         sta     $b0
         lda     #$0014
         sta     $b2
-        lda     #.loword(D_86AA94)
+        lda     #.loword(StarSkyPal)
         sta     $c0
         shorta
-        lda     #^D_86AA94
+        lda     #^StarSkyPal
         sta     $c2
         longa
         jsl     FadePaletteUp
@@ -1706,16 +1740,17 @@ L_8FD3D7:
         sta     $b2
         jsl     FadePaletteToBlack
 @join3:
-        inc     $0366
+        inc     wBG3VOFS
         inc     $04d2
 @return:
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD515 ]  $8FD515
+; [ InitFallScene ]  $8FD515
+; loads the bubbles and the grass
 
-L_8FD515:
+InitFallScene:
         shorta
         lda     #$80
         sta     hINIDISP
@@ -1738,10 +1773,10 @@ L_8FD515:
         sta     $b2
         lda     #$0000
         sta     $b4
-        lda     #.loword(D_86B4CA)
+        lda     #.loword(BubbleSkyMap)
         sta     $c0
         shorta
-        lda     #^D_86B4CA
+        lda     #^BubbleSkyMap
         sta     $c2
         longa
         lda     #$0000
@@ -1755,10 +1790,10 @@ L_8FD515:
         sta     $b4
         lda     #$0000
         sta     $b6
-        lda     #.loword(D_8AD58B)
+        lda     #.loword(EndingGrassMap)
         sta     $c0
         shorta
-        lda     #^D_8AD58B
+        lda     #^EndingGrassMap
         sta     $c2
         longa
         lda     #$5340
@@ -1775,10 +1810,10 @@ L_8FD515:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8ADE6D)
+        lda     #.loword(EndingNightPal)
         sta     $c0
         shorta
-        lda     #^D_8ADE6D
+        lda     #^EndingNightPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -1821,18 +1856,19 @@ L_8FD515:
         sta     $04e0
         stz     $04e2
         lda     #$fff0
-        sta     $0362
+        sta     wBG1VOFS
         lda     #$0202
         sta     wOamHiBuf+8
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD624 ]  $8FD624
+; [ EndFallScene ]  $8FD624
+; loads the colors of the credits text and turns on sending the BG3 buffer
 
-L_8FD624:
+EndFallScene:
         jsl     ClearBg2Map
-        stz     $0366
+        stz     wBG3VOFS
         lda     #$000c
         sta     $b0
         lda     #$0028
@@ -1844,14 +1880,15 @@ L_8FD624:
         sta     $c2
         longa
         jsl     LoadPalette
-        dec     $0372
+        dec     wSendBg3Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD64A ]  $8FD64A
+; [ ClearFallScene ]  $8FD64A
+; blanks the palette, the sprites and BG3, and loads sprite tiles for the next scene
 
-L_8FD64A:
+ClearFallScene:
         jsl     ClearBg3Map
         lda     #$0020
         sta     $b0
@@ -1879,31 +1916,32 @@ L_8FD64A:
         cpx     #$0208
         bne     @loop2
         lda     #$7000
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$1200
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0200
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
-        stz     $0372
+        sta     wVramDmaSrc+2
+        stz     wSendBg3Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD6B7 ]  $8FD6B7
+; [ DrawBubBobFalling ]  $8FD6B7
+; draws Bub and Bob at height $04dc, one pixel lower each frame until they land at $01a8
 
-L_8FD6B7:
+DrawBubBobFalling:
         ldx     $04de
-        lda     f:D_8F874D,x
+        lda     f:FallingBubBobLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1917,7 +1955,7 @@ L_8FD6B7:
         sta     $b6
         jsl     DrawSpriteList
         ldx     $04de
-        lda     f:D_8F874D,x
+        lda     f:FallingBubBobLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1951,16 +1989,17 @@ L_8FD6B7:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD72A ]  $8FD72A
+; [ DrawLandingDust ]  $8FD72A
+; draws the puffs of dust when they land
 
-L_8FD72A:
+DrawLandingDust:
         lda     $04dc
         cmp     #$01a8
         beq     @ifVar04dcIsx1A8
         jmp     @return
 @ifVar04dcIsx1A8:
         ldx     $04e2
-        lda     f:D_8F8755,x
+        lda     f:LandingDustLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1974,7 +2013,7 @@ L_8FD72A:
         sta     $b6
         jsl     DrawSpriteList
         ldx     $04e2
-        lda     f:D_8F8755,x
+        lda     f:LandingDustLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -1988,7 +2027,7 @@ L_8FD72A:
         sta     $b6
         jsl     DrawSpriteList
         ldx     $04e2
-        lda     f:D_8F8755,x
+        lda     f:LandingDustLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -2002,7 +2041,7 @@ L_8FD72A:
         sta     $b6
         jsl     DrawSpriteList
         ldx     $04e2
-        lda     f:D_8F8755,x
+        lda     f:LandingDustLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -2029,30 +2068,31 @@ L_8FD72A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD7E3 ]  $8FD7E3
+; [ FallScene ]  $8FD7E3
+; scene 0: Bub and Bob fall through the bubbles onto the grass. $0258 frames
 
-L_8FD7E3:
+FallScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
-        jsr     L_8FD515
+        jsr     InitFallScene
         jmp     @join2
 @ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0257
         bne     @ifVar04d2IsNotx257
-        jsr     L_8FD64A
+        jsr     ClearFallScene
         jmp     @join2
 @ifVar04d2IsNotx257:
         lda     $04d2
         cmp     #$0258
         bne     @ifVar04d2IsNotx258
-        jsr     L_8FD624
+        jsr     EndFallScene
         stz     $04d2
         inc     $04d4
         jmp     @return
 @ifVar04d2IsNotx258:
-        jsr     L_8FD6B7
-        jsr     L_8FD72A
+        jsr     DrawBubBobFalling
+        jsr     DrawLandingDust
         lda     $04d2
         cmp     #$0080
         bcs     @ifVar04d2AtLeast128
@@ -2063,10 +2103,10 @@ L_8FD7E3:
         sta     $b0
         lda     #$0018
         sta     $b2
-        lda     #.loword(D_86BCCA)
+        lda     #.loword(BubbleSkyPal)
         sta     $c0
         shorta
-        lda     #^D_86BCCA
+        lda     #^BubbleSkyPal
         sta     $c2
         longa
         jsl     FadePaletteUp
@@ -2092,13 +2132,13 @@ L_8FD7E3:
         lda     wFrameCounter
         and     #$0001
         beq     @join2
-        inc     $0362
+        inc     wBG1VOFS
 @join2:
         inc     $04d2
-        inc     $0366
-        inc     $0366
-        inc     $0366
-        inc     $0366
+        inc     wBG3VOFS
+        inc     wBG3VOFS
+        inc     wBG3VOFS
+        inc     wBG3VOFS
 @return:
         rts
 
@@ -2106,18 +2146,22 @@ L_8FD7E3:
 
 ; $8FD889-$8FD8CA (66 bytes)
 
-D_8FD889:
+; the same table as LauncherWindowHdma
+ParadeWindowHdma:
         .incbin "assets/data/bank_8f/8fd889.bin", $0000, $000a
-D_8FD893:
+; how far down a flying monster is, 16 steps
+FlyingMonsterBob:
         .incbin "assets/data/bank_8f/8fd889.bin", $000a, $0020
-D_8FD8B3:
+; x, y, step and list offset of the 3 flying monsters
+FlyingMonsterInit:
         .incbin "assets/data/bank_8f/8fd889.bin", $002a
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FD8CB ]  $8FD8CB
+; [ InitParadeScene ]  $8FD8CB
+; builds the background and sets up the window and the three flying monsters
 
-L_8FD8CB:
+InitParadeScene:
 .a16
 .i16
         jsl     ClearBg2Map
@@ -2128,10 +2172,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0200
@@ -2144,10 +2188,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0208
@@ -2160,10 +2204,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0210
@@ -2176,10 +2220,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0218
@@ -2192,10 +2236,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0220
@@ -2208,10 +2252,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0228
@@ -2224,10 +2268,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0230
@@ -2240,10 +2284,10 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD66B)
+        lda     #.loword(EndingNightMap)
         sta     $c0
         shorta
-        lda     #^D_8AD66B
+        lda     #^EndingNightMap
         sta     $c2
         longa
         lda     #$0238
@@ -2256,31 +2300,31 @@ L_8FD8CB:
         sta     $b2
         lda     #$0800
         sta     $b4
-        lda     #.loword(D_8AD58B)
+        lda     #.loword(EndingGrassMap)
         sta     $c0
         shorta
-        lda     #^D_8AD58B
+        lda     #^EndingGrassMap
         sta     $c2
         longa
         lda     #$03c0
         sta     $c4
         jsl     CopyTileRectBg2
         lda     #$5800
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         shorta
         lda     #$33
         sta     hW12SEL
@@ -2297,13 +2341,13 @@ L_8FD8CB:
         lda     #$8f
         sta     hA1B7
         longa
-        lda     #.loword(D_8FD889)
+        lda     #.loword(ParadeWindowHdma)
         sta     hA1TL7
         lda     #$0080
-        sta     $03b8
+        sta     wHDMAEN
         ldx     #$0000
 @loop:
-        lda     f:D_8FD8B3,x
+        lda     f:FlyingMonsterInit,x
         sta     $051a,x
         inx
         inx
@@ -2328,14 +2372,15 @@ L_8FD8CB:
         lda     #$aaaa
         sta     wOamHiBuf+8
         lda     #$ff20
-        sta     $0368
+        sta     wBG1HOFS
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDAE1 ]  $8FDAE1
+; [ LoadParadeArt ]  $8FDAE1
+; loads OppArt00 as sprite tiles again, in the second frame: ClearFallScene has replaced them
 
-L_8FDAE1:
+LoadParadeArt:
         lda     #.loword(OppArt00)
         sta     $c0
         stz     $c4
@@ -2349,53 +2394,54 @@ L_8FDAE1:
         longa
         jsl     DecompressGfx
         lda     #$7400
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$0000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDB2E ]  $8FDB2E
+; [ LoadParadePals ]  $8FDB2E
+; loads the palettes, in the third frame
 
-L_8FDB2E:
+LoadParadePals:
         jsl     ClearBg2Map
         lda     #$5000
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$0020
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8ADE6D)
+        lda     #.loword(EndingNightPal)
         sta     $c0
         shorta
-        lda     #^D_8ADE6D
+        lda     #^EndingNightPal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -2403,10 +2449,10 @@ L_8FDB2E:
         sta     $b0
         lda     #$0080
         sta     $b2
-        lda     #.loword(D_8ADEED)
+        lda     #.loword(ParadePal)
         sta     $c0
         shorta
-        lda     #^D_8ADEED
+        lda     #^ParadePal
         sta     $c2
         longa
         jsl     LoadPalette
@@ -2447,9 +2493,10 @@ L_8FDB2E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDBEA ]  $8FDBEA
+; [ ClearParadeScene ]  $8FDBEA
+; like ClearTreasureScene
 
-L_8FDBEA:
+ClearParadeScene:
         jsl     ClearBg2Map
         lda     #$00e0
         sta     $b0
@@ -2459,21 +2506,21 @@ L_8FDBEA:
         sta     $b4
         jsl     FillPalette
         lda     #$5800
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$e000
         ldx     #$0000
 @loop:
@@ -2496,9 +2543,10 @@ L_8FDBEA:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDC54 ]  $8FDC54
+; [ EndParadeScene ]  $8FDC54
+; turns the window off
 
-L_8FDC54:
+EndParadeScene:
         shorta
         stz     hW12SEL
         stz     hW34SEL
@@ -2507,15 +2555,17 @@ L_8FDC54:
         stz     hWOBJLOG
         stz     hTMW
         longa
-        stz     $03b8
-        stz     $0368
+        stz     wHDMAEN
+        stz     wBG1HOFS
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDC71 ]  $8FDC71
+; [ ScrollParade ]  $8FDC71
+; scrolls the row of monsters by one pixel, in two alternating pictures, and draws the
+; three that fly. $0368 goes from $ff20 to $80
 
-L_8FDC71:
+ScrollParade:
         jsl     ClearBg2Map
         lda     #$0012
         sta     $b0
@@ -2526,14 +2576,14 @@ L_8FDC71:
         lda     $04d2
         and     #$0004
         bne     @ifVar04d2HasBits0004
-        lda     #$d6db
+        lda     #.loword(ParadeMap1)
         bra     @join
 @ifVar04d2HasBits0004:
-        lda     #.loword(D_8AD747)
+        lda     #.loword(ParadeMap2)
 @join:
         sta     $c0
         shorta
-        lda     #^D_8AD747
+        lda     #^ParadeMap2
         sta     $c2
         longa
         lda     #$0000
@@ -2542,7 +2592,7 @@ L_8FDC71:
         jsl     CopyTileRectBg2
         stz     $b0
 @loop:
-        lda     $0368
+        lda     wBG1HOFS
         eor     #$ffff
         inc     a
         clc
@@ -2551,7 +2601,7 @@ L_8FDC71:
         cmp     #$00f0
         bcc     @skipIfABelow240
 @skipIfCountNegative:
-        jsr     L_8FDD6B
+        jsr     EraseParadeColumn
 @skipIfABelow240:
         lda     $b0
         clc
@@ -2560,21 +2610,21 @@ L_8FDC71:
         cmp     #$00f0
         bcc     @loop
         lda     #$5180
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$00c0
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         lda     #$0020
         sta     $be
         ldx     #$0000
@@ -2592,7 +2642,7 @@ L_8FDC71:
         sta     $051e,x
         phx
         tax
-        lda     f:D_8FD893,x
+        lda     f:FlyingMonsterBob,x
         plx
         clc
         adc     $051c,x
@@ -2613,7 +2663,7 @@ L_8FDC71:
 @join2:
         phx
         tax
-        lda     f:D_8F886D,x
+        lda     f:FlyingMonsterLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -2627,15 +2677,16 @@ L_8FDC71:
         tax
         cmp     #$0018
         bcc     @loop2
-        inc     $0368
+        inc     wBG1HOFS
         inc     $04dc
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDD6B ]  $8FDD6B
+; [ EraseParadeColumn ]  $8FDD6B
+; erases tile column $b0 / 8 of the row, where it is outside the picture
 
-L_8FDD6B:
+EraseParadeColumn:
         lda     $b0
         lsr     a
         lsr     a
@@ -2648,15 +2699,17 @@ L_8FDD6B:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDD80 ]  $8FDD80
+; [ DrawParadeBub ]  $8FDD80
+; draws Bub: he walks through the picture, comes back, waits, jumps three times and leaves.
+; $04e4 is the step
 
-L_8FDD80:
+DrawParadeBub:
         lda     $04e4
         bne     @ifVar04e4NonZero
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8879,x
+        lda     f:ParadeWalkLists,x
         sta     $c0
         dec     $04de
         dec     $04de
@@ -2682,7 +2735,7 @@ L_8FDD80:
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8881,x
+        lda     f:ParadeWalkBackLists,x
         sta     $c0
         inc     $04de
         inc     $04de
@@ -2701,7 +2754,7 @@ L_8FDD80:
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8881,x
+        lda     f:ParadeWalkBackLists,x
         sta     $c0
         dec     $04e6
         beq     @ifVar04e6Zero2
@@ -2718,7 +2771,7 @@ L_8FDD80:
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8881,x
+        lda     f:ParadeWalkBackLists,x
         sta     $c0
         lda     $04e6
         clc
@@ -2750,7 +2803,7 @@ L_8FDD80:
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8879,x
+        lda     f:ParadeWalkLists,x
         sta     $c0
         dec     $04de
         bpl     @join
@@ -2773,9 +2826,10 @@ L_8FDD80:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDE8E ]  $8FDE8E
+; [ DrawParadeBob ]  $8FDE8E
+; draws Bob, who follows, waits in the middle and leaves with Bub
 
-L_8FDE8E:
+DrawParadeBob:
         lda     $04ea
         cmp     #$0078
         beq     @ifVar04eaIs120
@@ -2789,7 +2843,7 @@ L_8FDE8E:
         lda     $04d2
         and     #$0006
         tax
-        lda     f:D_8F8889,x
+        lda     f:ParadeBobLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -2803,9 +2857,9 @@ L_8FDE8E:
         lda     $04ec
         bne     @skipIfVar04ecNonZero
         ldx     $04ee
-        lda     f:D_8F8891,x
+        lda     f:ParadeBobWaitAnim,x
         sta     $c0
-        lda     f:D_8F8893,x
+        lda     f:ParadeBobWaitAnim+2,x
         sta     $04ec
         inc     $04ee
         inc     $04ee
@@ -2829,31 +2883,32 @@ L_8FDE8E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDF0C ]  $8FDF0C
+; [ ParadeScene ]  $8FDF0C
+; scene 6: a parade of monsters, and then Bub and Bob. $03c0 frames
 
-L_8FDF0C:
+ParadeScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
-        jsr     L_8FD8CB
+        jsr     InitParadeScene
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2NonZero:
         lda     $04d2
         dec     a
         bne     @ifVar04d2IsNot1
-        jsr     L_8FDAE1
+        jsr     LoadParadeArt
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2IsNot1:
         lda     $04d2
         dec     a
         dec     a
         bne     @ifVar04d2IsNot2
-        jsr     L_8FDB2E
+        jsr     LoadParadePals
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2IsNot2:
         lda     $04d2
         cmp     #$03c0
         bne     @ifVar04d2IsNotx3C0
-        jsr     L_8FDC54
+        jsr     EndParadeScene
         stz     $04d2
         inc     $04d4
         jmp     @return
@@ -2861,17 +2916,17 @@ L_8FDF0C:
         lda     $04d2
         cmp     #$03bf
         bne     @ifVar04d2IsNotx3BF
-        jsr     L_8FDBEA
+        jsr     ClearParadeScene
         jmp     @skipIfFrameCounterHasBits0001
 @ifVar04d2IsNotx3BF:
-        lda     $0368
+        lda     wBG1HOFS
         cmp     #$0080
         beq     @ifVar0368Is128
-        jsr     L_8FDC71
+        jsr     ScrollParade
         bra     @join
 @ifVar0368Is128:
-        jsr     L_8FDD80
-        jsr     L_8FDE8E
+        jsr     DrawParadeBub
+        jsr     DrawParadeBob
 @join:
         lda     wFrameCounter
         and     #$0001
@@ -2880,14 +2935,14 @@ L_8FDF0C:
         sta     $b0
         lda     #$0040
         sta     $b2
-        lda     #.loword(D_8ADE6D)
+        lda     #.loword(EndingNightPal)
         sta     $c0
-        lda     #^D_8ADE6D
+        lda     #^EndingNightPal
         sta     $c2
         lda     wFrameCounter
         and     #$0002
         bne     @skipIfFrameCounterHasBits0002
-        lda     #.loword(D_8ADEAD)
+        lda     #.loword(EndingNightPal2)
         sta     $c0
 @skipIfFrameCounterHasBits0002:
         jsl     LoadPalette
@@ -2900,24 +2955,23 @@ L_8FDF0C:
 
 ; $8FDF96-$8FDFD5 (64 bytes)
 
-D_8FDF96:
+; pairs of picture (offset in BookPictures) and frames
+BookAnim:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0000, $0002
-D_8FDF98:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0002, $001e
-D_8FDFB6:
+; tilemap offset, width, height and address of the 4 pictures of the book
+BookPictures:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0020, $0002
-D_8FDFB8:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0022, $0002
-D_8FDFBA:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0024, $0002
-D_8FDFBC:
         .incbin "assets/data/bank_8f/8fdf96.bin", $0026
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FDFD6 ]  $8FDFD6
+; [ InitBookScene ]  $8FDFD6
+; draws GOOD NIGHT, still in black
 
-L_8FDFD6:
+InitBookScene:
 .a16
         jsl     ClearBg2Map
         stz     $b6
@@ -2927,41 +2981,42 @@ L_8FDFD6:
         sta     $b2
         lda     #$0c00
         sta     $b4
-        lda     #.loword(D_8DFA49)
+        lda     #.loword(GoodNightMap)
         sta     $c0
         shorta
-        lda     #^D_8DFA49
+        lda     #^GoodNightMap
         sta     $c2
         longa
         lda     #$028e
         sta     $c4
         jsl     CopyTileRectBg2
         lda     #$5000
-        sta     $037e
+        sta     wVramDmaDest
         lda     #$ffff
-        sta     $0374
+        sta     wVramDma
         lda     #$0800
-        sta     $0376
+        sta     wVramDmaSize
         lda     #$0001
-        sta     $0378
+        sta     wVramDmaDMAP
         lda     #$0080
-        sta     $037a
+        sta     wVramDmaVMAIN
         lda     #$2118
-        sta     $037c
+        sta     wVramDmaBBAD
         lda     #$b000
-        sta     $0380
+        sta     wVramDmaSrc
         lda     #$007f
-        sta     $0382
+        sta     wVramDmaSrc+2
         stz     $036e
-        stz     $0370
-        stz     $0372
+        stz     wSendBg2Map
+        stz     wSendBg3Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE03B ]  $8FE03B
+; [ InitBookSprites ]  $8FE03B
+; hides the sprites and loads their palettes
 
-L_8FE03B:
+InitBookSprites:
 .i16
         stz     $04dc
         stz     $04de
@@ -3030,29 +3085,31 @@ L_8FE03B:
         sta     $c2
         longa
         jsl     LoadPalette
-        dec     $0370
+        dec     wSendBg2Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE0E4 ]  $8FE0E4
+; [ EndBookScene ]  $8FE0E4
+; clears BG2
 
-L_8FE0E4:
+EndBookScene:
         jsl     ClearBg2Map
-        stz     $0370
+        stz     wSendBg2Map
         rts
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE0EC ]  $8FE0EC
+; [ DrawBookBubBob ]  $8FE0EC
+; draws Bub and Bob looking out of the book
 
-L_8FE0EC:
+DrawBookBubBob:
         lda     $04e0
         bne     @skipIfVar04e0NonZero
         ldx     $04e2
-        lda     f:D_8F88AD,x
+        lda     f:BookBubBobAnim,x
         sta     $c0
-        lda     f:D_8F88AF,x
+        lda     f:BookBubBobAnim+2,x
         sta     $04e0
         inc     $04e2
         inc     $04e2
@@ -3075,15 +3132,16 @@ L_8FE0EC:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE12E ]  $8FE12E
+; [ DrawBookDust ]  $8FE12E
+; draws a puff of dust each time the book shuts
 
-L_8FE12E:
+DrawBookDust:
         lda     $04e4
         bne     @skipIfVar04e4NonZero
         ldx     $04e6
-        lda     f:D_8F88D9,x
+        lda     f:BookDustAnim,x
         sta     $c0
-        lda     f:D_8F88DB,x
+        lda     f:BookDustAnim+2,x
         sta     $04e4
         inc     $04e6
         inc     $04e6
@@ -3106,9 +3164,10 @@ L_8FE12E:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE170 ]  $8FE170
+; [ DrawBookMonster ]  $8FE170
+; draws the monster that looks out of the book, frames $020c-$0253
 
-L_8FE170:
+DrawBookMonster:
         lda     $04d2
         cmp     #$020c
         bcc     @return
@@ -3117,7 +3176,7 @@ L_8FE170:
         lda     wFrameCounter
         and     #$0002
         tax
-        lda     f:D_8F890D,x
+        lda     f:BookMonsterLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -3143,9 +3202,10 @@ L_8FE170:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE1BB ]  $8FE1BB
+; [ DrawBookMonsterLeave ]  $8FE1BB
+; draws it going back in, frames $0254-$0257
 
-L_8FE1BB:
+DrawBookMonsterLeave:
         lda     $04d2
         cmp     #$0254
         bcc     @return
@@ -3154,7 +3214,7 @@ L_8FE1BB:
         lda     wFrameCounter
         and     #$0002
         tax
-        lda     f:D_8F890D,x
+        lda     f:BookMonsterLists,x
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -3171,7 +3231,7 @@ L_8FE1BB:
         lda     #$000b
         sta     $b6
         jsl     DrawSpriteList
-        lda     f:D_8F8911
+        lda     f:BookMonsterLeaveList
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -3198,13 +3258,14 @@ L_8FE1BB:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE234 ]  $8FE234
+; [ HideBookMonster ]  $8FE234
+; hides the monster, from frame $0258 on
 
-L_8FE234:
+HideBookMonster:
         lda     $04d2
         cmp     #$0258
         bcc     @return
-        lda     f:D_8F8913
+        lda     f:BookMonsterHiddenList
         sta     $c0
         lda     #$008f
         sta     $c2
@@ -3220,9 +3281,10 @@ L_8FE234:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE25A ]  $8FE25A
+; [ AnimateBook ]  $8FE25A
+; draws the book opening and closing
 
-L_8FE25A:
+AnimateBook:
         lda     $04dc
         bne     @skipIfVar04dcNonZero
         jsl     ClearBg2Map
@@ -3231,17 +3293,17 @@ L_8FE25A:
         inc     $04de
         inc     $04de
         inc     $04de
-        lda     f:D_8FDF98,x
+        lda     f:BookAnim+2,x
         sta     $04dc
-        lda     f:D_8FDF96,x
+        lda     f:BookAnim,x
         tax
-        lda     f:D_8FDFB6,x
+        lda     f:BookPictures,x
         sta     $c4
-        lda     f:D_8FDFB8,x
+        lda     f:BookPictures+2,x
         sta     $b0
-        lda     f:D_8FDFBA,x
+        lda     f:BookPictures+4,x
         sta     $b2
-        lda     f:D_8FDFBC,x
+        lda     f:BookPictures+6,x
         sta     $c0
         lda     #$008a
         sta     $c2
@@ -3255,34 +3317,35 @@ L_8FE25A:
 
 ; ------------------------------------------------------------------------------
 
-; [ L_8FE2AA ]  $8FE2AA
+; [ BookScene ]  $8FE2AA
+; scene 8: the book shuts on Bub, Bob and a monster. GOOD NIGHT. $04b0 frames
 
-L_8FE2AA:
+BookScene:
         lda     $04d2
         bne     @ifVar04d2NonZero
-        jsr     L_8FDFD6
+        jsr     InitBookScene
         jmp     @join2
 @ifVar04d2NonZero:
         lda     $04d2
         cmp     #$0001
         bne     @ifVar04d2IsNot1
-        jsr     L_8FE03B
+        jsr     InitBookSprites
         jmp     @join2
 @ifVar04d2IsNot1:
         lda     $04d2
         cmp     #$04b0
         bne     @ifVar04d2IsNotx4B0
-        jsr     L_8FE0E4
+        jsr     EndBookScene
         stz     $04d2
         inc     $04d4
         jmp     @return
 @ifVar04d2IsNotx4B0:
-        jsr     L_8FE0EC
-        jsr     L_8FE12E
-        jsr     L_8FE170
-        jsr     L_8FE1BB
-        jsr     L_8FE234
-        jsr     L_8FE25A
+        jsr     DrawBookBubBob
+        jsr     DrawBookDust
+        jsr     DrawBookMonster
+        jsr     DrawBookMonsterLeave
+        jsr     HideBookMonster
+        jsr     AnimateBook
         lda     wFrameCounter
         and     #$0003
         bne     @join2
@@ -3293,10 +3356,10 @@ L_8FE2AA:
         sta     $b0
         lda     #$0010
         sta     $b2
-        lda     #.loword(D_8ADF8D)
+        lda     #.loword(BookPal)
         sta     $c0
         shorta
-        lda     #^D_8ADF8D
+        lda     #^BookPal
         sta     $c2
         longa
         jsl     FadePaletteUp

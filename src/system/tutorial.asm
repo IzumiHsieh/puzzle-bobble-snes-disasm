@@ -31,9 +31,9 @@ InitDemoRound:
         jmp     @return
 @tutorial:
         lda     #$0040                  ; BG1-BG3 horizontal scroll
-        sta     $0368
-        sta     $036a
-        sta     $036c
+        sta     wBG1HOFS
+        sta     wBG2HOFS
+        sta     wBG3HOFS
         lda     f:TutorialTextPal       ; BG3 palette 7, colors 1-3
         sta     wPalBuf+$3a
         lda     f:TutorialTextPal+2
