@@ -73,11 +73,11 @@ Three files in `assets/title`:
   - At most 15 colors in each 8x8 square, and about 30 in all: the squares have to fit in two
     palettes of 15. The build says if they do not.
   - At most 266 different 8x8 squares in both pictures together (mirrored copies count once).
-  - To stop the scrolling, remove `inc wBG2HOFS` and `dec wBG2VOFS` from the end of `TitleScreen` in
-    `src/menu/title.asm`. Then the top 224 lines are on the screen, and the others are never seen.
-    `hacks/sunset` does that.
+  - With `scroll|off` in `title.txt` it stands still. Then the top 224 lines are on the screen, and
+    the others are never seen.
 - `title.txt`: `PUSH START` and the two copyright lines, each with its screen
-  row and column.
+  row and column. It also has two settings: `scroll`, on or off, and `intro_color`, the color around the
+  logo while it appears.
 
 The dragons and the hand-drawn intro before the logo are
 [gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits

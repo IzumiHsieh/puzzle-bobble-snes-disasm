@@ -1,34 +1,48 @@
-# Home before dark. After each round of the sunset hack.
+# Round clear in the sunset hack.
 #
-# It ends by itself, within the 4 seconds before the next round.
+# Drums end the music of the round, then a small band plays in D major. It has no flute and no
+# piano, so that it does not sound like the rounds. It ends before the next round starts.
 
 order 0
 
 pattern 0
 track 0:
-  tempo(112) master_volume(158) transpose_all(0) instrument(5) volume(178) transpose(0)
-    fine_tune(0) vibrato(20,32,40) pan(10)
-  len=12,gate=6,vel=13 c5 f5 len=24,gate=6,vel=14 a5 len=12,gate=6,vel=13 g5 f5
-    len=24,gate=6,vel=14 g5 len=60 c6 len=6 rest
+  tempo(138) master_volume(165) transpose_all(0) instrument(3) volume(188) transpose(0)
+    fine_tune(0) vibrato(10,40,30) pan(10)
+  len=36 rest len=18,gate=6,vel=15 d5 len=6,gate=6,vel=14 d5 len=12,gate=6,vel=15 f#5
+    len=12,gate=6,vel=14 a5 len=18,gate=6,vel=15 b5 len=6,gate=6,vel=14 b5 len=24,gate=6,vel=15
+    a#5 len=66 a5 len=6 rest
 track 1:
-  instrument(7) volume(150) transpose(7) fine_tune(64) vibrato_off pan(10)
-  len=24,gate=6,vel=14 f3 a#2 len=12,gate=6,vel=9 f3 len=24,gate=6,vel=14 a#2 len=12,gate=6,vel=9
-    f3 len=60,gate=6,vel=14 f3 len=6 rest
+  instrument(7) volume(165) transpose(7) fine_tune(64) vibrato_off pan(10)
+  len=36 rest len=18,gate=5,vel=15 d3 len=6,gate=5,vel=14 d3 len=12,gate=5,vel=15 d3
+    len=12,gate=5,vel=14 d3 len=18,gate=5,vel=15 g2 len=6,gate=5,vel=14 g2 len=24,gate=5,vel=15
+    g2 len=12 d3 len=12,gate=5,vel=14 a2 len=42,gate=5,vel=15 d3 len=6 rest
 track 2:
-  instrument(0) volume(200) transpose(0) fine_tune(0) vibrato_off pan(6)
-  len=18,gate=7,vel=13 a4 len=6 rest len=30 d4 len=6 rest len=30 c#4 len=6 rest len=60 c4 len=6
-    rest
+  instrument(1) volume(168) transpose(0) fine_tune(0) vibrato(10,40,30) pan(6)
+  len=36 rest len=18,gate=6,vel=15 a4 len=6,gate=6,vel=13 a4 len=12,gate=6,vel=15 d5
+    len=12,gate=6,vel=13 f#5 len=18,gate=6,vel=15 g5 len=6,gate=6,vel=13 g5 len=24,gate=6,vel=15
+    g5 len=66 f#5 len=6 rest
 track 3:
-  instrument(0) volume(200) transpose(0) fine_tune(0) vibrato_off pan(14)
-  len=18,gate=7,vel=13 c5 len=6 rest len=30 a4 len=6 rest len=30 f4 len=6 rest len=60 a4 len=6
-    rest
+  instrument(1) volume(168) transpose(0) fine_tune(0) vibrato(10,40,30) pan(14)
+  len=36 rest len=18,gate=6,vel=15 f#4 len=6,gate=6,vel=13 f#4 len=12,gate=6,vel=15 a4
+    len=12,gate=6,vel=13 d5 len=18,gate=6,vel=15 d5 len=6,gate=6,vel=13 d5 len=24,gate=6,vel=15
+    d5 len=66 d5 len=6 rest
 track 4:
-  instrument(0) volume(190) transpose(0) fine_tune(0) vibrato_off pan(13)
-  len=96 rest len=12 rest len=12,gate=7,vel=11 f5 g5 c6 len=18 f6
+  instrument(6) volume(135) transpose(0) fine_tune(49) vibrato_off pan(12)
+  len=36 rest len=18,gate=6,vel=15 d5 len=6,gate=6,vel=13 d5 len=12,gate=6,vel=15 f#5
+    len=12,gate=6,vel=13 a5 len=18,gate=6,vel=15 b5 len=6,gate=6,vel=13 b5 len=24,gate=6,vel=15
+    a#5 len=66 a5 len=6 rest
 track 5:
-  instrument(5) volume(118) transpose(0) fine_tune(0) vibrato(24,30,30) pan(7)
-  len=12,gate=6,vel=12 a4 c5 len=24,gate=6,vel=13 f5 len=12,gate=6,vel=12 d5 c#5
-    len=24,gate=6,vel=13 c#5 len=60 a5 len=6 rest
+  volume(185) transpose(0) fine_tune(0) vibrato_off pan(8)
+  instrument(14) len=3,gate=7,vel=9 d3 d3 len=3,gate=7,vel=13 d3 d3 d3 d3 len=3,gate=7,vel=15 d3
+    d3 d3 d3 d3 d3 len=18 d3 len=6,gate=7,vel=9 d3 len=12,gate=7,vel=13 d3 len=6,gate=7,vel=9 d3
+    d3 len=18,gate=7,vel=15 d3 len=6,gate=7,vel=9 d3 len=12,gate=7,vel=13 d3 len=6 d3 d3
+    len=12,gate=7,vel=15 d3 len=6,gate=7,vel=9 d3 d3 len=12,gate=7,vel=15 d3 len=36 rest
 track 6:
-  volume(150) transpose(0) fine_tune(0) vibrato_off pan(10)
-  instrument(9) len=24,gate=7,vel=13 c3 len=36 c3 c3 len=60 c3 len=6 rest
+  instrument(9) volume(190) transpose(0) fine_tune(0) vibrato_off pan(10)
+  len=36,gate=7,vel=15 c3 len=24 c3 c3 c3 c3 c3 len=42 c3 len=6 rest
+track 7:
+  volume(190) transpose(0) fine_tune(0) vibrato_off pan(13)
+  instrument(2) len=18 rest len=6,gate=7,vel=13 a3 d4 len=6,gate=7,vel=15 f#4 len=48 rest len=24
+    rest len=6,gate=7,vel=13 g4 f#4 e4 d4 len=12 rest len=6 a3 a3 len=12,gate=7,vel=15 d4 len=36
+    rest

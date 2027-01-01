@@ -1,0 +1,7 @@
+# Which music plays when: the number of a file in assets/sound/music.
+
+1|32
+51|31
+versus|38
+super drunk|39
+survival|40

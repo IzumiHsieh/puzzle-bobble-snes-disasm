@@ -68,6 +68,7 @@
 .global CpuInit
 .global CpuUpdate
 .global ReloadSoundBank
+.global PickRoundMusic, RoundMusic
 ; defined in "demo"
 .global SoundData2
 .global SoundData4

@@ -7,6 +7,7 @@ palette of 16 colors ($8EA233), color 0 being transparent.
 The background has two tilemaps of 32x32 ($8AE09F), shown in turn, over 4-bit tiles ($8ADFAD)
 with two palettes of 16 colors ($8AF09F). Its picture has one above the other.
 """
+import re
 import struct
 import zlib
 
@@ -16,6 +17,7 @@ WIDTH, HEIGHT = 160, 128
 TILES = 245                     # as many as fit in video memory
 CLEAR = (255, 0, 255)           # marks transparency in the picture
 ROWS, COLUMNS = 28, 32          # of the screen
+INTRO_COLOR = 0x4A54
 BACK_SIZE = 256, 512            # two pictures of 256x256
 BACK_FIRST = 246                # number of its first tile in video memory, after the logo
 BACK_TILES = 266                # as many as fit before the letters
@@ -200,17 +202,31 @@ def text_file(lines):
            '# Three lines, in this order: the blinking prompt, then two fixed lines.',
            '# Rows 0-27, columns 0-31. ASCII, plus \xa9.', '']
     out += ['%2d %2d|%s' % line for line in lines]
+    out += ['', '# scroll: does the background move, on or off',
+            '# intro_color: what is around the logo while it appears', 'scroll|on',
+            'intro_color|%02x%02x%02x' % _rgb(INTRO_COLOR)]
     return ('\n'.join(out) + '\n').encode('utf-8')
 
 
 def parse_text(text):
-    lines = []
+    """Return the three lines [(row, column, text)], and the settings."""
+    lines, settings = [], {'scroll': True, 'intro_color': INTRO_COLOR}
     for number, line in enumerate(text.lstrip('\ufeff').splitlines(), 1):
         if not line.strip() or line.startswith('#'):
             continue
         head, bar, content = line.partition('|')
         content = content.rstrip()
         fields = head.split()
+        if head.strip() in settings:
+            value = content.strip().lower()
+            if head.strip() == 'scroll' and value in ('on', 'off'):
+                settings['scroll'] = value == 'on'
+            elif head.strip() == 'intro_color' and re.fullmatch('[0-9a-f]{6}', value):
+                settings['intro_color'] = _word(bytes.fromhex(value))
+            else:
+                raise TitleError('line %d: expected scroll|on, scroll|off or a color like '
+                                 'intro_color|a59494' % number)
+            continue
         if not bar or len(fields) != 2 or not all(f.isdigit() for f in fields):
             raise TitleError('line %d: expected "row column|text"' % number)
         row, column = int(fields[0]), int(fields[1])
@@ -221,4 +237,4 @@ def parse_text(text):
         lines.append((row, column, content.replace('\xa9', '@')))
     if len(lines) != 3:
         raise TitleError('the file needs exactly three lines of text')
-    return lines
+    return lines, settings

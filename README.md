@@ -87,12 +87,12 @@ on. It is still being worked on. How to make your own is in
 All code is disassembled, everything has a name, and the build is identical to the original ROM.
 
 <!-- progress: written by "make progress" -->
-**0 of 530 routines have no name yet** (100% named).
+**0 of 531 routines have no name yet** (100% named).
 
 | Part | Contents | Routines | Unnamed | Named |
 |---|---|---|---|---|
 | `src/game` | gameplay | 221 | 0 | 100% |
-| `src/system` | system, sound, computer player | 159 | 0 | 100% |
+| `src/system` | system, sound, computer player | 160 | 0 | 100% |
 | `src/demo` | demos, bonuses | 19 | 0 | 100% |
 | `src/menu` | title, menus, ending | 131 | 0 | 100% |
 

@@ -12,6 +12,7 @@
 .include "hardware.inc"
 .include "ram.inc"
 .include "globals.inc"
+.include "build/sound/round_music.inc"
 
 ; ------------------------------------------------------------------------------
 

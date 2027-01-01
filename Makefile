@@ -91,7 +91,7 @@ $(OBJ_DIR)/data.o: $(TEXT_STAMP) $(LEVEL_DATA) $(CREDITS_STAMP)
 $(OBJ_DIR)/menu.o: $(CREDITS_STAMP) $(TITLE_STAMP)
 $(OBJ_DIR)/data.o: $(TITLE_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/system.o $(OBJ_DIR)/demo.o: $(TUTORIAL_STAMP)
-$(OBJ_DIR)/data.o $(OBJ_DIR)/demo.o: $(SOUND_STAMP)
+$(OBJ_DIR)/data.o $(OBJ_DIR)/demo.o $(OBJ_DIR)/game.o $(OBJ_DIR)/system.o: $(SOUND_STAMP)
 $(OBJ_DIR)/data.o $(OBJ_DIR)/game.o $(OBJ_DIR)/menu.o $(OBJ_DIR)/system.o: $(GRAPHICS_STAMP)
 
 # -----------------------------------------------------------------------------
@@ -164,8 +164,8 @@ $(GRAPHICS_STAMP): $(RIP_STAMP) $(wildcard assets/graphics/*.png assets/graphics
 
 sound: $(SOUND_STAMP)
 
-$(SOUND_STAMP): $(RIP_STAMP) $(wildcard assets/sound/samples/* assets/sound/music/*) \
-		tools/build_sound.py \
+$(SOUND_STAMP): $(RIP_STAMP) $(wildcard assets/sound/*.txt assets/sound/samples/* assets/sound/music/*) \
+		tools/build_sound.py tools/round_music.py \
 		tools/sample_codec.py tools/sound.py tools/seq.py tools/spc_export.py tools/text_codec.py
 	$(PYTHON) tools/build_sound.py
 	@touch $@

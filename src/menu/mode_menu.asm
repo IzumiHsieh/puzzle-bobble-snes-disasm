@@ -313,16 +313,22 @@ OptionsLastMessage:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0000, $0004
 ; list of speech bubble shapes (0 = none)
 OptionsBoxShapeTbl:
-        .incbin "assets/data/bank_8f/8fa6f9.bin", $0004, $0004
+        .addr   OptionsBoxShapes, 0
 ; number of lines to choose from
 OptionsItems:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0008, $0004
 ; list of speech bubble positions
 OptionsBoxPosTbl:
-        .incbin "assets/data/bank_8f/8fa6f9.bin", $000c, $0004
-; list of the y of Bub. the lists follow
+        .addr   OptionsBoxPositions, 0
+; list of the y of Bub
 OptionsCursorYTbl:
-        .incbin "assets/data/bank_8f/8fa6f9.bin", $0010, $0022
+        .addr   OptionsCursorY, 0
+OptionsBoxPositions:
+        .incbin "assets/data/bank_8f/8fa6f9.bin", $0014, $000a
+OptionsBoxShapes:
+        .incbin "assets/data/bank_8f/8fa6f9.bin", $001e, $000a
+OptionsCursorY:
+        .incbin "assets/data/bank_8f/8fa6f9.bin", $0028, $000a
 ; number of choices of each option
 OptionChoices:
         .incbin "assets/data/bank_8f/8fa6f9.bin", $0032, $000a

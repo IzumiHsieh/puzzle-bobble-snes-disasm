@@ -299,8 +299,13 @@ PlayRound:
         ora     wCpuLevel+2
         bne     @enterRound
 @playMusic:
+.if MusicByRound
+        jsl     PickRoundMusic
+        nop
+.else
         lda     .loword(RoundMusic),y
         sta     $b6
+.endif
         stz     $b4
         stz     $b0
         jsl     QueueSound
