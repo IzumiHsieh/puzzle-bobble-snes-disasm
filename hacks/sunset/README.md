@@ -35,6 +35,7 @@ shots in `demos.json` miss.
 | Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
 | First light | Super Drunk | `39_music_super_drunk.txt` |
 | The sun that never sets | survival | `40_music_survival.txt` |
+| Home before dark | a round is clear | `33_stage_clear.txt` |
 
 They are new and use the original instruments. The title, the menus, versus mode and the ending
 still have the original music. To listen without playing, build the hack and open the files with
@@ -42,6 +43,15 @@ the same names in `build/hacks/sunset/build/sound/spc`.
 
 The original game has one piece for all rounds. Number 31 is one that it never plays, and a small
 change to the code (`change_code.py` and `src/system/round_music.asm`) starts it from round 51 on.
+
+## Title screen
+
+The sun goes down into the sea behind the logo, with a balloon and the lighthouse from the rounds.
+The light on the water, the stars and the birds move. The letters and the cloud of the logo have
+new colors, and so do the drawings of Bub and Bob before the title.
+
+`draw_title.py` draws the background. `recolor.py` changes the colors, and `change_code.py` stops
+the scrolling.
 
 ## The story in the backgrounds
 
@@ -69,7 +79,8 @@ change to the code (`change_code.py` and `src/system/round_music.asm`) starts it
 
 - `assets` has the new files, in the same folders as the `assets` of the project. They replace the
   original ones. You can edit the pictures there with any drawing program.
-- `draw_backgrounds.py` drew them. If you run it, it draws them again over your changes.
+- `draw_backgrounds.py` and `draw_title.py` drew them. If you run one, it draws them again over your
+  changes.
 - `recolor.py` changes the colors of the original art: dragons, boxes, signs, 1UP and 2UP. It has
   the new colors only, so the folder has no data of the original ROM. Then it draws the pictures
   again in the new colors, so that the level editor shows them too.
@@ -77,7 +88,7 @@ change to the code (`change_code.py` and `src/system/round_music.asm`) starts it
 - `demos.json` has the balls and buttons for the demos of rounds 12, 17 and 19. They were recorded
   with the [recorder](../../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
   the game. `demos.py` puts them in.
-- `change_code.py` changes three places in the source code, for the music.
+- `change_code.py` changes a few places in the source code, for the music and the title.
 - `hack.py` runs the scripts when the hack is built.
 
 ## What was hard to do with the tools
@@ -86,6 +97,8 @@ change to the code (`change_code.py` and `src/system/round_music.asm`) starts it
   before it, portraits, credits). No picture in `assets/graphics` has those, so `recolor.py`
   changes them by address.
 - New levels in rounds 12, 17 and 19 need new demos, and there is no tool to record them.
+- The background of the title was not a picture that could be edited. Now it is one,
+  `assets/title/background.png`.
 - Two of the instruments are a little flat: 07 by 64/256 of a semitone and 06 by 49/256.
   `fine_tune` corrects that.
 - HURRY UP and the countdown share their yellow with the spikes of the dragon. With red spikes

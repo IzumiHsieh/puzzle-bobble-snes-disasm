@@ -1,6 +1,6 @@
 # First light. Super Drunk, in round 100 of the sunset hack.
 #
-# Patterns 0 1 2 1, 8 bars each. It is in D minor, and both halves end in D major: sunrise.
+# Patterns 0 1 2 1, 8 bars each. It is in D minor, and the middle part ends in D major: sunrise.
 
 order 0 1 2 1
 loop 0

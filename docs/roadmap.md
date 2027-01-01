@@ -48,7 +48,7 @@ A small finished hack that shows what the tools can do: [the sunset hack](../hac
 - [x] Backgrounds: the sun goes down from one background to the next, and comes up again in round 100
 - [x] Orange dragons: Bub in orange and Bob in violet
 - [x] Boxes and signs in matching colors. The bubbles keep theirs, they are easy to tell apart
-- [ ] A title screen that goes with it
+- [x] A title screen that goes with it
 - [x] A set of our own levels, and new demos for the title loop
 - [x] Our own music for the one-player rounds, Super Drunk and survival
 - [ ] Play it from start to end, and write down what was hard to do with the tools
