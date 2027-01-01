@@ -41,18 +41,18 @@ Parts 1 to 4 are done.
 
 ## 5. An example ROM hack
 
-A small finished hack that shows what the tools can do, in its own branch. Working title: the
-sunset hack.
+A small finished hack that shows what the tools can do: [the sunset hack](../hacks/sunset/README.md).
 
-- [x] A level editor, to support this hack and others. It stays in the main branch (`make editor`)
-- [ ] Backgrounds: an evening sky with the sun going down behind hills. A first version for round 1
-      was tried and works. The idea is that it gets darker from one background to the next
-- [ ] Orange dragons: Bub in orange, and a color for Bob that goes with it
-- [ ] Boxes, signs and bubbles in matching colors
-- [ ] A set of our own levels
+- [x] A level editor, for the original game and for hacks (`make editor`)
+- [x] A way to build hacks next to the original game, each from its own folder (`make hack`)
+- [x] Backgrounds: the sun goes down from one background to the next, and comes up again in round 100
+- [x] Orange dragons: Bub in orange and Bob in violet
+- [x] Boxes and signs in matching colors. The bubbles keep theirs, they are easy to tell apart
+- [ ] A title screen that goes with it
+- [x] A set of our own levels, and new demos for the title loop
 - [ ] Our own music for the one-player rounds
 - [ ] Play it from start to end, and write down what was hard to do with the tools
 
-The branch must not contain data from the original ROM. New pictures, levels and music can go in
-as files. Changes to original art, like the orange dragons, go in as a script that edits the files
-in `assets` after `make rip`.
+The hack must not contain data from the original ROM. New pictures, levels and music can go in
+as files. Changes to original art, like the orange dragons, go in as a script
+([more about that](hacking/own-folder.md#publishing)).

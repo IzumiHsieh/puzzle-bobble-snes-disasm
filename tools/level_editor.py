@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Level editor: a page in the web browser (standard library only).
 
-usage: python3 tools/level_editor.py [port]    or: make editor
+usage: python3 tools/level_editor.py [port] [--hack NAME]    or: make editor [HACK=NAME]
 
 It runs a small web server that only this computer can reach. The page is
-tools/editor/levels.html. Saving writes assets/levels/levels.json.
+tools/editor/levels.html. It edits the levels of the original game in the assets folder, or those
+of a hack in the hacks folder, and a menu on the page switches between them.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -15,13 +17,13 @@ import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
+import build_hack
 from layout_codec import WHEEL
 from level_codec import COLORS, LevelError, decode, encode, warnings
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-LEVELS = 'assets/levels/levels.json'
-PICTURES = 'assets/graphics'
 PICTURE_NAMES = re.compile(r'(bubbles|backgrounds/bg\d\d|boxes/frame\d\d|boxes/launcher'
                            r'|sprites/arrow|hud/signs)\.png')
 DEFAULT_PORT = 8642
@@ -32,7 +34,67 @@ BLOCKS = ((1, 8, 0, 0, 1), (9, 15, 4, 4, 0), (16, 22, 2, 2, 0), (23, 29, 3, 3, 0
           (30, 36, 8, 8, 0), (37, 43, 5, 5, 0), (44, 50, 7, 7, 1), (51, 57, 12, 12, 1),
           (58, 64, 9, 9, 0), (65, 71, 11, 11, 0), (72, 78, 10, 10, 1), (79, 85, 14, 11, 0),
           (86, 92, 6, 6, 1), (93, 99, 1, 1, 1), (100, 100, 13, 13, 0))
-lock = threading.Lock()
+
+
+class Project:
+    """The original game, with files in the assets folder."""
+    levels, build, rom = 'assets/levels/levels.json', ['make'], 'build/rom/puzzle-bobble.sfc'
+    data, pictures = 'assets/data', ['assets/graphics']
+
+    def get_ready(self):
+        pass
+
+    def read(self):
+        with open(self.levels, 'rb') as f:
+            return f.read()
+
+    def parse(self, data):
+        """All levels from the contents of the file."""
+        return json.loads(data.decode('utf-8-sig'))
+
+    def dump(self, levels):
+        """The contents of the file for all levels."""
+        return (json.dumps(levels, indent=1) + '\n').encode()
+
+
+class Hack(Project):
+    """A hack, with its own files in hacks/NAME. The other levels are the original ones, and
+    what its scripts make is in its copy of the project."""
+    def __init__(self, name):
+        self.name, self.work = name, build_hack.work_dir(name)
+        self.levels, self.rom = build_hack.levels_path(name), build_hack.rom_path(name)
+        self.build = ['make', 'hack', 'HACK=' + name]
+        self.data = self.work + '/assets/data'
+        self.pictures = ['hacks/%s/assets/graphics' % name, self.work + '/assets/graphics']
+        self.ready = False
+
+    def get_ready(self):
+        if self.ready and os.path.exists(self.work + '/original_levels.json'):
+            return
+        ok, output = run([sys.executable, 'tools/build_hack.py', self.name, '--prepare'])
+        if not ok:
+            raise build_hack.HackError(output[-1500:])
+        self.ready = True
+
+    def read(self):
+        return super().read() if os.path.exists(self.levels) else b''
+
+    def parse(self, data):
+        return build_hack.all_levels(self.name, data.decode('utf-8-sig'))
+
+    def dump(self, levels):
+        return super().dump(build_hack.changed_levels(self.name, levels))
+
+
+lock = threading.RLock()
+projects = {'': Project()}
+
+
+def project(name):
+    if name not in projects:
+        build_hack.check(name)
+        projects[name] = Hack(name)
+    return projects[name]
 
 
 def version(data):
@@ -44,15 +106,9 @@ def normal(levels):
     return decode(encode(levels))
 
 
-def read_levels():
-    with open(LEVELS, 'rb') as f:
-        data = f.read()
-    return normal(json.loads(data.decode('utf-8-sig'))), version(data)
-
-
-def wheel():
+def wheel(data):
     """Tiles of the launcher's wheel when it points straight up: (tile, flips, x, y)"""
-    with open('assets/data/bank_83/838000.bin', 'rb') as f:
+    with open(data + '/bank_83/838000.bin', 'rb') as f:
         f.seek(0x1002 + 28 * 8)
         data = f.read(28)
     result = []
@@ -64,32 +120,62 @@ def wheel():
     return result
 
 
-def save(request):
+def load(name):
+    with lock:
+        now = project(name)
+        now.get_ready()
+        data = now.read()
+        try:
+            levels = normal(now.parse(data))
+        except (ValueError, TypeError, LevelError) as e:
+            raise LevelError('%s: %s' % (now.levels, e))
+        return {'levels': levels, 'version': version(data), 'blocks': BLOCKS, 'file': now.levels,
+                'wheel': wheel(now.data), 'colors': COLORS, 'hacks': build_hack.names()}
+
+
+def save(name, request):
     """Write the levels, unless the file is not the one that the page has loaded."""
     levels = normal(request['levels'])
     with lock:
-        with open(LEVELS, 'rb') as f:
-            current = version(f.read())
-        if current != request['version'] and not request.get('overwrite'):
+        now = project(name)
+        now.get_ready()
+        if version(now.read()) != request['version'] and not request.get('overwrite'):
             return 409, {'error': 'The file was changed by another program.'}
-        data = (json.dumps(levels, indent=1) + '\n').encode()
+        data = now.dump(levels)
         # never leave half a file behind
-        with open(LEVELS + '.new', 'wb') as f:
+        with open(now.levels + '.new', 'wb') as f:
             f.write(data)
-        os.replace(LEVELS + '.new', LEVELS)
+        os.replace(now.levels + '.new', now.levels)
     return 200, {'version': version(data), 'warnings': warnings(levels)}
 
 
-def build():
+def run(command):
+    """(did it work, what it printed)"""
     # started by "make editor", make would take these as orders from there
-    env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL')}
+    env = {k: v for k, v in os.environ.items()
+           if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'HACK')}
+    try:
+        done = subprocess.run(command, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, str(e)
+    return done.returncode == 0, done.stdout.decode('utf-8', 'replace')
+
+
+def build(name):
     with lock:
-        try:
-            run = subprocess.run(['make'], env=env, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, timeout=600)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            return 200, {'ok': False, 'output': str(e)}
-    return 200, {'ok': run.returncode == 0, 'output': run.stdout.decode('utf-8', 'replace')[-6000:]}
+        now = project(name)
+        ok, output = run(now.build)
+    return 200, {'ok': ok, 'rom': now.rom, 'output': output[-6000:]}
+
+
+def picture(name, path):
+    """The contents of a picture, or None. What a hack has in its own folder comes first."""
+    for folder in project(name).pictures:
+        if os.path.exists('%s/%s' % (folder, path)):
+            with open('%s/%s' % (folder, path), 'rb') as f:
+                return f.read()
+    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -118,45 +204,55 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.is_own_page():
             return self.answer(403, {'error': 'not allowed'})
+        url = urlsplit(self.path)
+        name = parse_qs(url.query).get('hack', [''])[0]
         try:
-            if self.path == '/':
+            if url.path == '/':
                 with open(os.path.join('tools', 'editor', 'levels.html'), 'rb') as f:
                     return self.answer(200, f.read(), 'text/html; charset=utf-8')
-            if self.path == '/levels':
-                levels, name = read_levels()
-                return self.answer(200, {'levels': levels, 'version': name, 'blocks': BLOCKS,
-                                         'wheel': wheel(), 'colors': COLORS})
-            picture = self.path[len('/pictures/'):] if self.path.startswith('/pictures/') else ''
-            if PICTURE_NAMES.fullmatch(picture):
-                with open('%s/%s' % (PICTURES, picture), 'rb') as f:
-                    return self.answer(200, f.read(), 'image/png')
-        except (OSError, ValueError, TypeError, LevelError) as e:
-            return self.answer(500, {'error': '%s: %s' % (LEVELS, e)
-                                     if self.path == '/levels' else str(e)})
+            if url.path == '/levels':
+                return self.answer(200, load(name))
+            path = url.path[len('/pictures/'):] if url.path.startswith('/pictures/') else ''
+            data = picture(name, path) if PICTURE_NAMES.fullmatch(path) else None
+            if data is not None:
+                return self.answer(200, data, 'image/png')
+        except (OSError, ValueError, TypeError, LevelError, build_hack.HackError) as e:
+            return self.answer(500, {'error': str(e)})
         self.answer(404, {'error': 'not found'})
 
     def do_POST(self):
         if not self.is_own_page():
             return self.answer(403, {'error': 'not allowed'})
+        url = urlsplit(self.path)
+        name = parse_qs(url.query).get('hack', [''])[0]
         try:
             length = int(self.headers.get('Content-Length', 0))
             if not 0 <= length <= LARGEST:
                 raise ValueError('the request is too big')
             request = json.loads(self.rfile.read(length) or b'{}')
-            if self.path == '/save':
-                return self.answer(*save(request))
-            if self.path == '/build':
-                return self.answer(*build())
-        except (OSError, ValueError, TypeError, KeyError, AttributeError, LevelError) as e:
+            if url.path == '/save':
+                return self.answer(*save(name, request))
+            if url.path == '/build':
+                return self.answer(*build(name))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, LevelError,
+                build_hack.HackError) as e:
             return self.answer(400, {'error': str(e) or type(e).__name__})
         self.answer(404, {'error': 'not found'})
 
 
 def main():
+    parser = argparse.ArgumentParser(description='Level editor in the web browser')
+    parser.add_argument('port', type=int, nargs='?')
+    parser.add_argument('--hack', default='', help='start with the levels of hacks/HACK')
+    args = parser.parse_args()
     os.chdir(ROOT)
-    if not os.path.exists(LEVELS):
-        sys.exit('%s is missing. Run make rip first' % LEVELS)
-    ports = [int(sys.argv[1])] if len(sys.argv) > 1 else [DEFAULT_PORT, 0]
+    if not os.path.exists(Project.levels):
+        sys.exit('%s is missing. Run make rip first' % Project.levels)
+    try:
+        project(args.hack)
+    except build_hack.HackError as e:
+        sys.exit(str(e))
+    ports = [args.port] if args.port else [DEFAULT_PORT, 0]
     server = None
     for port in ports:
         try:
@@ -167,6 +263,8 @@ def main():
     if server is None:
         sys.exit('port %d: %s' % (ports[0], error))
     address = 'http://127.0.0.1:%d/' % server.server_address[1]
+    if args.hack:
+        address += '?hack=' + args.hack
     print('Level editor: %s\nOpen this address if no browser appears. Ctrl+C ends it.' % address,
           flush=True)
     if not os.environ.get('NO_BROWSER'):

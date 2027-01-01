@@ -9,9 +9,20 @@ make editor
 opens a page in your web browser, with the real graphics of each round, also the ones you have
 edited. Ctrl+C in the terminal ends it. It runs on your computer only, and nothing goes online.
 
+The menu at the top left chooses what you edit:
+
+- **the original game** is the `assets` folder. It saves to `assets/levels/levels.json` and builds
+  `build/rom/puzzle-bobble.sfc`.
+- **a hack** is a folder in `hacks` ([how that works](own-folder.md)). The editor shows its
+  graphics, saves to its `levels.json` and builds its ROM. That file only gets the levels that are
+  not the original ones.
+
+`make editor HACK=sunset` starts with a hack. To start a new one, make an empty folder in `hacks`
+first. If you edit the pictures of a hack while the editor runs, reload the page.
+
 - Choose a ball and click or drag on the board. The right mouse button removes balls. The other keys
   are listed on the page, under "Mouse and keys".
-- **Save levels** writes `assets/levels/levels.json`. **Save and build the ROM** also runs `make`.
+- **Save levels** writes the file. **Save and build the ROM** also runs the build.
 - Balls that do not hang from the ceiling get a red frame.
 - Random balls show a question mark. Their colors are chosen at the side, for each level.
 - If no page opens, go to the address that the terminal shows.
@@ -19,9 +30,11 @@ edited. Ctrl+C in the terminal ends it. It runs on your computer only, and nothi
 
 ## The file
 
-The editor is optional. `assets/levels/levels.json` is a text file with all the levels: `"1"` to `"99"`, `"100"` for Super Drunk, and
-`"demo"` for the how-to-play demo, whose moves are scripted for its own layout. The number of levels
-is fixed. Two-player and survival boards are random and not stored.
+The editor is optional. `assets/levels/levels.json` is a text file with all the levels: `"1"` to
+`"99"`, `"100"` for Super Drunk, and `"demo"` for the how-to-play demo, whose moves are scripted for
+its own layout. The number of levels is fixed. Two-player and survival boards are random and not
+stored. The `levels.json` of a [hack in its own folder](own-folder.md) looks the same, but only needs
+the levels that it changes.
 
 ```json
 "1": {
