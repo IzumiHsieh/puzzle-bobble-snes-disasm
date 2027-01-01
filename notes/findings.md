@@ -437,7 +437,8 @@ counted too. The boards have 37 and 25 balls.
 [`presentation.md`](presentation.md#endings-credits-and-tutorial-text).
 
 **Unused input recorder.** `wDemoRecord` (`$0a86`) is read by the demo code, but no code
-that sets it was found; it is 0 in normal play. It works in `wDemoMode` 2-5:
+that sets it was found; it is 0 in normal play. It works in
+`wDemoMode` 2-5, and with any other value except 0 and 1:
 
 | Value | Effect |
 |---|---|
@@ -450,7 +451,7 @@ with `$ffff` like a cleared buffer. So the demos were probably recorded with it.
 *Checked* in Snes9x on round 19: with 2 set in memory as the demo starts, input was
 recorded, and with 1 the recording gave the same aim, balls and board on all 904 frames.
 The end of a buffer is not checked: player 1's 65th entry goes into player 2's buffer.
-See [ACE](#ace) for a way to combine this with the Dance glitch.
+[ACE](#ace) turns it on with the Dance glitch.
 
 ## Presentation and assets
 
@@ -493,7 +494,7 @@ confirmed.
 - **One task** (the game) is ever started (`StartTask`, `WaitFrame`).
 - `BRK` and `ABORT` jump to an endless loop; `COP` returns.
 - Code in RAM: the two vectors, and an `MVN`+`RTL` stub built at `$7FE800`
-  before each use. `wVBlankHook` is never set.
+  before each use. The game never sets `wVBlankHook`, but [ACE](#ace) does.
 - `CountMatchGroup`, `FindFloating` and the color mask scan move the stack
   pointer to a private stack per player (`MatchStackBase`, `$80:D66A`): `$1BFF`
   for P1, `$13FF` for P2. "P1" here just means `wPlayer` = 0, which is not
@@ -748,8 +749,7 @@ step 2 below must freeze the planner specifically during the scoring of cells.
 Static analysis finds no symbol or address literal anywhere in `$0E00`-`$13FF`
 or `$1400`-`$1BFF` (the span below either private stack's base, down to
 `wDemoRecordBuf` at `$0C00`): as far as this disassembly's coverage shows,
-both stacks grow into unclaimed WRAM, for the roadmap's `$0E00`-`$1FFF`
-item.
+both stacks grow into unclaimed WRAM.
 
 Normally they never overlap: the planner stops when a ball is fired. The survival
 autoplay code breaks this, because turning it off freezes the planner and turning
@@ -808,7 +808,9 @@ it always holds a return address (`$D7xx`, negative) there, so the planner stops
 being called.
 
 Stack frames are 6 bytes, so each variable always gets the same kind of value:
-column (-3..18), row (-2..15) or return address.
+column (-3..18), row (-2..15) or return address. The kinds given in this section are for
+player 1. The two stacks start `$800` bytes apart, which is not a multiple of 6, so on player 2's stack each
+variable gets a different kind.
 
 Indirect jumps in the game, and whether the overlap can steer them:
 
@@ -817,7 +819,7 @@ Indirect jumps in the game, and whether the overlap can steer them:
 | `CpuDriveStateTbl` (cannon driver) | `wCpuDriveState` `$0AD6`, column | **no range check** |
 | `CpuPlanStateTbl` (planner) | `wCpuPlanState` `$0AC0`, return address | negative, skipped |
 | `PlayerStateTbl` | `wPlayerState` `$0852` | out of reach |
-| `wVBlankHook` | `$038C` | out of reach |
+| `wVBlankHook` | `$038C` | out of the stack's reach, but the input recorder gets there: see [ACE](#ace) |
 | `BallPhaseTbl` | masked | safe |
 
 `jsr (CpuDriveStateTbl,x)` with `$0AD6` =
@@ -840,10 +842,8 @@ The driver runs only if `$0AEC`, `wStartCountdown` and `wClearWait` are 0.
 - 17 with the driver enabled: 2 times in 19107 boards, both with `$0AD8` = `$D75F`.
   `$D76C` has not been seen.
 
-**Not ACE yet.** No path found leads to bytes the player chooses. It needs a board
-that leaves 17, `$D76C` and a useful row, then suitable bytes at the target.
-With the computer in control the button variables at `$0ADE-$0AEB` are fixed, so
-they cannot be used.
+This jump was not needed for [ACE](#ace), which uses the input recorder instead. No board was
+found that makes it run bytes the player chooses.
 
 ### Terminology: "the scan" and "the planner" are not CPU-vs-player
 
@@ -913,62 +913,28 @@ word, `CpuUpdate`'s BMI freezes the planner, and the total descent is
 `$1BFF - $0ABF = 4412` bytes (the measured `$0A6B` after ~33 frames is
 ~4500, about 135 bytes per frame either way).
 
-Recorder tie-in: the same sweep crosses `$0A6E-$0A96`, and the overlap
-already writes `wDemoMode`-class garbage there (`$FFFF`, checked above). To
-arm the input recorder, the sweep must also write a row word of 2 at
-`$0A86` (`wDemoRecord` = record) and a small pos word at `$0A94`, while
-`$0A6E` holds exactly 1 - the gate correction in the ACE section rules out
-`$FFFF` (rejected) and 2-14 (the dispatcher resets the pointer). With 6-byte
-frames the three line up only at stack phase SP = 3 (mod 6). That
-triple is the board-search target for the ACE proof of concept. *Checked*
-in `tools/pb_overlap.py`: 50 of 24000 random boards arm at mode == 1
-(primary: seed 3572, fill 0.10, frame 20, low water `$09E7`).
+The same descent crosses `$0A6E-$0A96`, where the input recorder's variables are. That is
+what [ACE](#ace) uses.
+
 ## ACE
-None found. Interrupt timing is ruled out (no interrupts). The closest leads are the
-survival Dance glitch above and, new here, the recorder × Dance glitch combination
-below. What is left to check is listed in `roadmap.md`.
+**Arbitrary code execution is possible, using only button presses.** izumi's TAS does it, and
+serves as the proof of concept: [Puzzle Bobble in 00:16.306](https://toolassisted.run/runs/M100320/).
+It goes from power-on to the credits with four shots. *Checked* in Snes9x and Mesen.
 
-### Recorder × the Dance glitch: a write primitive from it
+In short:
 
-The leftover input recorder (`wDemoRecord`, `$0A86`) has no code that sets it, but
-the survival Dance glitch writes small integers directly through its variables, and
-the recorder then turns joypad input into a repeating RAM write. Verified in the ROM:
+1. In survival mode, [the Dance glitch](#the-dance-glitch-survival-mode) grows the color mask
+   scan's stack down into the demo variables. The game is started with controller 2, because
+   player 2's stack is closer to them.
+2. That turns on the [unused input recorder](#demos-and-tutorial), with a pointer near the
+   start of RAM. Pausing on that exact frame keeps the game from ending the "demo".
+3. The recorder has no end check, so each change of buttons writes 4 more bytes, up to
+   `wVBlankHook` (`$038c`). The game jumps through that pointer once per frame when it is
+   not 0.
+4. It now points to the recorded buttons, which are a small program. The program marks the
+   round as cleared with the stage number past 100, and the game plays its own ending.
 
-- `DemoInputOverride` (`$85:EE70`) is called once per player per frame from
-  `$80:83E0C` (and once from `$80:BE0C`), the unconditional joypad refresh
-  (*checked* in the ROM). Its mode gate is `wDemoMode` == 1 exactly (`LDA $0A6E`,
-  `BEQ` out, `DEC`, `BNE` out), not "any nonzero": a swept `$FFFF` is rejected
-  here. The sibling per-frame gate at `$85:EE5B` (`DEC`/`BPL`, called from
-  `$80:9E53`/`$80:9E62`/`$80:A5F2`) accepts only `$0001-$8000`. The demo
-  dispatcher at `$85:E955` selects on `wDemoMode`: 0 off, 1 playback, anything
-  `>= 2` (including `$FFFF`) goes to the record-init at `$85:EA67`, which resets
-  `wDemoInputPtr` to `$0C00`/`$0D00` and clears the record buffers. The stable
-  arming value is therefore a swept row word of exactly 1; 2-14 only pay off if
-  the sweep lands after the dispatcher within the frame (ordering *unchecked*).
-- Nothing writes `$0A86` (the apparent `STZ $0A86` at `$80:87A6` is data inside a
-  jump table). Values 1 (playback) and 2 (record) both occur naturally as swept
-  column (0-18) or row (-2..15) values.
-- The record branch (`$8C:F26B`) has no end check: on each change of held input it
-  writes a 4-byte entry (frames held, buttons) at `wDemoInputPtr` (`$0A94`/`$0A96`,
-  per player) and advances it by 4. The pointer is 16-bit and wraps at `$FFFF`.
-  Playback (`$8C:F210`) does stop at any negative stream word; the demos'
-  past-the-end reads are padding-trust, not missing length checks.
-- The sweep covers `wDemoInputPtr` (`$0A94`), `wDemoRecord` (`$0A86`) and
-  `wDemoMode` (`$0A6E`) on its way down, so the expected corrupted state is:
-  `wDemoMode` negative, `wDemoRecord` 1 or 2, and `wDemoInputPtr` a small word
-  (columns 0-18, rows `$FFFE`-`$000F`). Entries then land at `$0000`-`$0012`,
-  not at `$0C00`.
-
-With `wDemoRecord` = 2 and a swept pointer, every change of held input writes
-`[frames_lo, $00, btn_hi, btn_lo]`: `frames_lo` is fully timing-controlled (holds
-under 256 frames), button bytes are multiples of `$10` (default assignment), at most
-one entry per frame. From a pointer at or below `$0012` the stream reaches the joypad
-variables and stack at `$0100` within seconds; reaching the MMIO window at `$2100`
-takes ~1300 entries and forces blank when it writes `$2100` (button bytes have bit 7
-set). From `$0C00` in a real demo the 900/1200-frame demo cap limits the walk to
-`$1A10`/`$1EC0`. A natural trigger is overwriting a live stack return address with a
-buttons word (`$0080` = A) so an `RTL` lands in mirrored WRAM inside the recorded
-stream itself; the `$0AD6` cannon-driver jump targets ROM and is the weaker option.
+The run's page has the details: the stack layout, how the board was found, and the payload.
 
 ## Tools
 In `tools/tas`.
