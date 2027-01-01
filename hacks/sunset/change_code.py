@@ -1,6 +1,8 @@
 """Small changes to the source code. A script needs no copy of the whole file, so later changes to
 that file in the project also reach the hack."""
 
+DUSK = 0x40ec           # the color around the drawings before the title: 5f3a82
+
 
 def _replace(path, old, new):
     with open(path) as f:
@@ -18,6 +20,9 @@ def change_code():
     _replace('src/game/game_loop.asm',
              '        lda     .loword(RoundMusic),y\n        sta     $b6\n',
              '        jsl     PickRoundMusic\n        nop                     ; keeps the size\n')
+    # the background of the title does not scroll
+    _replace('src/menu/title.asm', '        inc     wBG2HOFS\n        dec     wBG2VOFS\n', '')
+    _replace('src/menu/title.asm', '        lda     #$4a54\n', '        lda     #$%04x\n' % DUSK)
     _replace('include/globals.inc', '.global ReloadSoundBank\n',
              '.global ReloadSoundBank\n.global PickRoundMusic, RoundMusic\n')
     _replace('src/system/system_main.asm', '.include "sound_restart.asm"\n',

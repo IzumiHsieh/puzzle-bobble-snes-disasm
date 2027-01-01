@@ -57,7 +57,7 @@ Things to know:
 
 ## Title screen
 
-Two files in `assets/title`:
+Three files in `assets/title`:
 
 - `logo.png`: the logo, 160x128 pixels. Magenta (or a transparent pixel) lets
   the background show through.
@@ -66,12 +66,23 @@ Two files in `assets/title`:
   - At most 245 different 8x8 tiles (mirrored copies count once, blank ones are
     free). The original uses all 245, so new detail in empty areas needs other
     areas to become blank or repeat.
+- `background.png`: what is behind the logo, the original stars on green. It has two pictures of
+  256x256 pixels, one above the other. The game shows them in turn, each for 16 frames.
+  - Each picture repeats in both directions, because the background scrolls. The screen shows
+    224 lines at a time.
+  - At most 15 colors in each 8x8 square, and about 30 in all: the squares have to fit in two
+    palettes of 15. The build says if they do not.
+  - At most 266 different 8x8 squares in both pictures together (mirrored copies count once).
+  - To stop the scrolling, remove `inc wBG2HOFS` and `dec wBG2VOFS` from the end of `TitleScreen` in
+    `src/menu/title.asm`. Then the top 224 lines are on the screen, and the others are never seen.
+    `hacks/sunset` does that.
 - `title.txt`: `PUSH START` and the two copyright lines, each with its screen
   row and column.
 
-The dragons, stars and the hand-drawn intro before the logo are
+The dragons and the hand-drawn intro before the logo are
 [gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits
-keep their own copy of the copyright lines.
+keep their own copy of the copyright lines. `stars.png` is for
+the hidden sound menu, which has the same stars.
 
 ## Credits
 

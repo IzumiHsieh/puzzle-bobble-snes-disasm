@@ -94,19 +94,19 @@ TitleScreen:
         sta     $c2
         longa
         jsl     CopyToVram
-        lda     #.loword(Gfx_8ADFAD)
+        lda     #.loword(TitleBackArt)
         sta     $c0
         stz     $c4
-        lda     #$000b
+        lda     #TitleBackTiles
         sta     $b0
         shorta
-        lda     #^Gfx_8ADFAD
+        lda     #^TitleBackArt
         sta     $c2
         lda     #$7f
         sta     $c6
         longa
         jsl     DecompressGfx
-        lda     #$0160
+        lda     #TitleBackSize
         sta     $b0
         lda     #$0000
         sta     $c0
@@ -162,10 +162,10 @@ TitleScreen:
         sta     $b0
         lda     #$0080
         sta     $b2
-        lda     #.loword(TitleStarPals)
+        lda     #.loword(TitleBackPals)
         sta     $c0
         shorta
-        lda     #^TitleStarPals
+        lda     #^TitleBackPals
         sta     $c2
         longa
         jsl     LoadPalette
@@ -623,10 +623,10 @@ TitleScreen:
         lda     #$1000
         sta     $b4
         shorta
-        lda     #$8a
+        lda     #^TitleBackMaps
         sta     $c2
         longa
-        lda     #.loword(TitleStarMaps)
+        lda     #.loword(TitleBackMaps)
         sta     $c0
         lda     #$0000
         sta     $c4

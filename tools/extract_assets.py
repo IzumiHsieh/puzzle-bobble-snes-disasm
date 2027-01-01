@@ -15,7 +15,7 @@ from level_codec import to_json
 from seq import COUNT, MUSIC, file_name, title, to_text as sequence_text
 from sound import boot_ram, samples as sound_samples, wav
 from spc_export import spc_file
-from title_codec import logo_png, text_file as title_text
+from title_codec import logo_png, text_file as title_text, title_background_png
 from credits_codec import to_text as credits_text
 from gfx import arrow_png, background_png, bubbles_png, decompress, playfield_png, sprite_pngs, text_pngs, tiles_png
 from graphics_codec import RomData, pictures
@@ -168,10 +168,12 @@ def main():
     write_new('assets/credits/credits.txt',
               credits_text(rom[0x7c10a:0x7c10a + 804], shared, rom[0x7bb65:0x7bb6d]))
 
-    # title screen logo and English text to edit
+    # title screen logo, background and English text to edit
     write_new('assets/title/logo.png', logo_png(decompress(read_stream(rom, '8E83B6')),
                                                 rom[0x71fb3:0x71fb3 + 0x280],
                                                 rom[0x72233:0x72233 + 0x20]))
+    write_new('assets/title/background.png', title_background_png(
+        decompress(read_stream(rom, '8ADFAD')), rom[0x5609f:0x5709f], rom[0x5709f:0x570df]))
     lines = [(row, column, rom[a:rom.index(0, a)].decode('ascii').replace('@', '\xa9'))
              for (row, column), a in zip(((21, 11), (24, 4), (25, 6)), (0x79db6, 0x79dcc, 0x79de5))]
     write_new('assets/title/title.txt', title_text(lines))
