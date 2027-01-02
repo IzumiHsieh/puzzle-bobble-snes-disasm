@@ -4,7 +4,8 @@ A disassembly of the Super Famicom version of Puzzle Bobble that rebuilds the RO
 change it: levels, graphics, text, music and sound.
 
 The repository has the code only. Graphics, sound, levels and tables are extracted from your own
-ROM, so no ROM data is distributed. The layout follows <https://github.com/everything8215/ff6>.
+ROM, so no ROM data is distributed. Only the screenshots of the example hack show the game's art.
+The layout follows <https://github.com/everything8215/ff6>.
 
 ## Where to Look
 
@@ -63,6 +64,8 @@ make hack HACK=sunset    a hack:            build/rom/sunset.sfc
 ```
 
 ### Play the sunset hack
+
+[![Rounds of the sunset hack, from evening to night](hacks/sunset/pictures/evening.gif)](hacks/sunset/README.md)
 
 [**The sunset hack**](hacks/sunset/README.md) is Puzzle Bobble at the end of a summer day. The sun goes
 down over 99 new levels, the night brings lanterns, snow and northern lights, and in round 100 it is
