@@ -138,6 +138,7 @@ effect was not checked.
 - `FindFloating` has a second call site besides the normal post-shot one in
   `State05_MarkFloating`: `BossClearStep` (`$8C:F9A5`, boss_clear.asm), reached
   from `State16_BossCheck` once a boss dies, calls it once after its
-  cell-by-cell clear cinematic finishes (not checked).
+  cell-by-cell clear cinematic finishes.
 - Deepest stack use seen in play, survival, versus and boss states: task 40
-  bytes of 128, private stacks about 310 bytes.
+  bytes of 128, private stacks about 310 bytes in versus mode and 552 bytes in one-player rounds
+  (the color mask scan, down to `$19d7` for P1 and `$11d7` for P2).

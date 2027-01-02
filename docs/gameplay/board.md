@@ -75,6 +75,7 @@ computer:
 - Between two players, a [handicap](versus.md#hurry-up) makes the first part shorter.
 - In the demo with two players, HURRY UP appears at once. That is a bug: the handicap is 0 there, so
   `GetHurryDelay` reads outside of its table, at `$81:ee20`, and the time becomes negative.
+  [The ceiling has the same bug](../glitches/small-bugs.md#the-ceiling-of-the-demo-with-two-players).
 - The code is `UpdateLauncherAnim` with `HurryScript` (`launcher_anim.asm`), and the forced shot is
   `wForcedShot`.
 - Measured in Snes9x in one-player rounds, against Super Drunk, in survival and in versus mode.

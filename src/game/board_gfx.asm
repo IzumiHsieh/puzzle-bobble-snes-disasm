@@ -355,7 +355,7 @@ PlayfieldVBlank:
         longa
         lda     #$0160
         sta     hDASL0
-        lda     wArrowTiles
+        lda     wArrowTiles             ; 0 for a player who is not there: then $00:0000 is sent
         sta     hA1TL0
         lda     #$6000
         sta     hVMADDL

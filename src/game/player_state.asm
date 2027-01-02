@@ -1003,7 +1003,8 @@ State16_BossCheck:
 @bossStage:
         lda     wBossHP
         bne     @bossAlive
-        jsl     BossClearUpdate         ; board-clear cinematic; ends with FindFloating
+        jsl     BossClearUpdate         ; board-clear cinematic; ends with FindFloating.
+                                        ; bug: it changes y, see docs/glitches/small-bugs.md
         bra     @stayInState
 @bossAlive:
         lda     wBossShots              ; drop after $0AAE >= 8
