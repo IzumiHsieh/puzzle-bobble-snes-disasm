@@ -72,6 +72,10 @@ down over 99 new levels, the night brings lanterns, snow and northern lights, an
 morning. It has new music, and even the arrow changes its colors with the scene. If you like
 the original but want a quieter evening with it, give it a try!
 
+**Just want to play?** You don't have to build anything. Download `sunset-hack.bps` from the
+[releases page](https://github.com/IzumiHsieh/puzzle-bobble-snes-disasm/releases/latest) and
+apply it to your own ROM with Floating IPS. [More about that](hacks/sunset/README.md#how-to-play-it).
+
 It is also the example for the tools here. How to make your own hack is in
 [a hack in its own folder](docs/hacking/own-folder.md).
 

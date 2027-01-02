@@ -4,6 +4,9 @@
 
 **One evening, one night, one hundred rounds.**
 
+**[Download the patch](https://github.com/IzumiHsieh/puzzle-bobble-snes-disasm/releases/latest)**
+and see [how to play it](#how-to-play-it).
+
 You know Puzzle Bobble: bright, loud and always cheerful. This is the same game at the end of a long
 summer day. The bubbles pop as they always did, but the sun is low, the music takes its time, and
 nobody is in a hurry. Except for the ceiling.
@@ -50,15 +53,30 @@ that far. And if you see the morning, tell us how it was.
 
 ## How to play it
 
-Put your own Puzzle Bobble (J) ROM into the folder `vanilla`, install what is listed under
-[building](../../README.md#building), and run:
+You need your own ROM of Puzzle Bobble (Japan). It is not included here.
+
+1. Download `sunset-hack.bps` from the
+   [releases page](https://github.com/IzumiHsieh/puzzle-bobble-snes-disasm/releases/latest).
+2. Apply it to your ROM with Floating IPS, or another patcher that can use BPS files. Lunar IPS
+   can't.
+3. Open the patched ROM in an emulator.
+
+If the patcher says that the patch is not for your ROM, you have another version of the game. The
+CRC32 of the right one is `96BD588B`, without a header.
+
+The hack was made and tested with Snes9x, and not yet on a real console. If you try it on one,
+please tell us!
+
+### Build it yourself
+
+This gives you the newest version, and you can change it. Put your own Puzzle Bobble (J) ROM into
+the folder `vanilla`, install what is listed under [building](../../README.md#building), and run:
 
 ```
 make hack HACK=sunset
 ```
 
-Then open `build/rom/sunset.sfc` in an emulator. It was made and tested with Snes9x, and not yet on
-a real console.
+Then open `build/rom/sunset.sfc` in an emulator.
 
 The rest of this page is about how it was made. The hack is also an example of what the tools in
 this project can do. `make editor HACK=sunset` opens the level editor with its levels and graphics,
