@@ -205,6 +205,31 @@ def wall(post):
     return lambda x, y: post(y % 8, x + y // 8 % 2 * 5)
 
 
+def log_ends(dark, bark, wood, light):
+    """A pile of thick logs, seen from their round ends, with a period of 16."""
+    def hang(x, y):
+        far = math.hypot(x % 16 - 7.5, (y + 8) % 16 - 7.5)
+        if far > 8:
+            return dark
+        if far > 6.3:
+            return bark
+        return light if far > 5.2 or 2.4 < far < 3.7 else bark if far < 1 else wood
+    return hang
+
+
+def crystals(colors, glint):
+    """Cut ice: diamonds that catch the light from the top left, with a period of 16."""
+    d, c, b, a = colors
+    def hang(x, y):
+        u, v = x % 16 - 7.5, y % 16 - 7.5
+        if abs(u) + abs(v) > 8:                                         # the ones in between
+            u, v = u - math.copysign(8, u), v - math.copysign(8, v)
+        if (u, v) in ((-1.5, -3.5), (-2.5, -2.5), (-3.5, -1.5)):
+            return glint
+        return (a if u < 0 else b) if v < 0 else (c if u < 0 else d)
+    return hang
+
+
 # floors ------------------------------------------------------------------------------------
 
 BLADES = (3, 1, 2, 0, 2, 3, 1, 2, 1, 3, 0, 1, 3, 2, 1, 2)
@@ -247,13 +272,19 @@ def boards(colors, gap, size=16):
 
 
 def puffs(edge, body, low):
-    """Clouds."""
+    """Two rows of clouds. The tops are only 2 pixels deep, because the dragons stand on them."""
+    def top(x, puffs, period):
+        return min(y + r - math.sqrt(max(0, r * r - d * d)) for m, r, y in puffs
+                   for d in [(x - m + period / 2) % period - period / 2 + .5] if abs(d) < r)
+
     def floor(x, y):
-        high = max(r - math.hypot((x + 32 - m) % 64 - 32 + .5, y - b) for m, b, r in (
-            (10, 12, 11), (28, 14, 9), (44, 12, 12), (60, 14, 8)))
-        if high < 0:
-            return '.' if y < 11 else body
-        return edge if high < 2 and y < 9 else low if y > 12 and (x + y) % 2 else body
+        back = top(x, ((8, 20, 0), (24, 20, 0), (40, 24, 0), (54, 16, 0)), 64)
+        front = top(x, ((0, 10, 6), (17, 9, 7), (32, 11, 5), (48, 9, 7)), 64)
+        if y >= front - .5:
+            return edge if y < front + 1.5 else body if y < front + 7 else low
+        if y < min(back, 2) - .5:
+            return '.'
+        return edge if y < back + 1.5 else low if y > front - 2.5 else body
     return floor
 
 
@@ -287,8 +318,8 @@ def rocks(colors, period=32):
 
 def waves(crest, light, sea, deep):
     def floor(x, y):
-        high = 2.5 + 2 * math.cos(2 * math.pi * x / 32)
-        if y < high - .5:
+        high = 1.2 + .9 * math.cos(2 * math.pi * x / 32)
+        if y < high - .9:
             return '.'
         if y < high + 1:
             return crest
@@ -299,8 +330,8 @@ def waves(crest, light, sea, deep):
 
 def drift(snow, shade_, blue):
     def floor(x, y):
-        high = 2 + 1.8 * math.cos(2 * math.pi * x / 64) + math.cos(2 * math.pi * x / 32 + 1)
-        if y < high:
+        high = .7 + .6 * math.cos(2 * math.pi * x / 64) + .4 * math.cos(2 * math.pi * x / 32 + 1)
+        if y < high - 1:
             return '.'
         low = 9 + 2 * math.cos(2 * math.pi * (x + 20) / 64)
         return snow if y < low else shade_ if y < low + 2 or (x + y) % 2 and y < low + 4 else blue
@@ -323,7 +354,7 @@ def sparkling(dark, line, star, white):
     spots = {(6, 6): star, (21, 10): white, (37, 7): star, (52, 12): star, (60, 5): white,
              (29, 13): star, (45, 4): star}
     def floor(x, y):
-        high = 2 + 1.5 * math.cos(2 * math.pi * x / 64)
+        high = .5 + .5 * math.cos(2 * math.pi * x / 64)
         if y < high:
             return '.'
         return line if y < high + 1 else spots.get((x % 64, y), dark)
@@ -367,7 +398,7 @@ BOXES = {
                 wheat('e', 'f', 'g', 'h'), BLOCK, 'abcdi'),
     # 30-36, mountains: pine and rock
     'frame08': ('2a1420 582a30 84443a b46c48 34203a 5c3450 8c4c60 c47868 e09468',
-                log(WOOD, 'a'), log(WOOD, 'a'), wall(log(WOOD, 'a')), rocks('efgh'), BLOCK, 'abcdi'),
+                log(WOOD, 'a'), log(WOOD, 'a'), log_ends('a', 'b', 'c', 'd'), rocks('efgh'), BLOCK, 'abcdi'),
     # 37-43 and survival, the town: bricks and an awning, over a street
     'frame05': ('241428 5c2838 8c4040 b86450 9c3448 d8a088 401828 2e2440 4c3c60 6c5880 9480a0',
                 bricks('a', 'b', 'c', 'd'), bricks('a', 'b', 'c', 'd'), cloth('e', 'f', 'g'),
@@ -394,7 +425,7 @@ BOXES = {
                 rocks(WOOD), drift('e', 'f', 'c'), SNOW, 'abcfe'),
     # 86-92, northern lights: ice
     'frame06': ('0c2c44 1c5468 3c8c94 88d0c4 e8fff4 14384c',
-                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD), BLOCK, 'abcde'),
+                ice(WOOD, 'e'), ice(WOOD, 'e'), crystals(WOOD, 'e'), rocks(WOOD), BLOCK, 'abcde'),
     # 93-99, stars: lines between them
     'frame01': ('0e0e2c 7078dc a8b0f8 f8f8ff 34388c',
                 starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'),
@@ -404,10 +435,20 @@ BOXES = {
     'frame13': ('4a3458 84688c bc9cac f0d4c4 ffe4a0 d8a45c 6c5078',
                 stones(WOOD), stones(WOOD), rocks(WOOD), rocks(WOOD), TOWER, 'abcdd'),
 }
-# Colors of the bag, the wheel, the line and NEXT, and of the arrow and the lever. Boxes that are not
-# here keep the original ones. From dark to light: 7 of wood or cloth, then the outline, a small
+# Colors of the bag, the wheel, the line and NEXT, and of the arrow and the lever. From dark to light: 7 of wood or cloth, then the outline, a small
 # accent, a middle one, 4 of the line, and NEXT
 GEAR = {
+    # the first scenes: the wood of their posts
+    'frame00': '3a1a22 5c2a26 844228 b06a38 d8924c f0bc7c fce4bc 24101a b83030 6e3428 '
+               '8c5020 bc8430 e4b44c fce898 f4f070',
+    'frame04': '2c1626 4c2438 74384c a45450 d07c58 ecb080 fce0bc 1e0e1c c03848 5c2c44 '
+               '8c4840 c07848 eca860 fce0a0 f8f080',
+    'frame02': '3a2030 5e3838 8a583e b47e4a dca85e f0cc90 fcecc8 281624 c03848 6c4438 '
+               '90603c c09044 ecbc58 fceca8 f8f080',
+    'frame03': '34181e 5a2e2c 8a5040 b4785a dca47a f0cca0 fcecd0 241016 b83038 6c3a34 '
+               '945838 c89040 f0c058 fcecb0 f8f080',
+    'frame08': '2a1420 461f2a 6a3434 965440 c07c50 e0a878 f8dcb4 1c0c16 c03848 582a30 '
+               '884838 b87440 e4a850 fce09c f8f080',
     # the town: brown with violet
     'frame05': '2c142c 44223c 6c3850 96586a b88a90 d6bab4 f0e4dc 1c1020 e04848 583048 '
                '703048 a84c50 e08058 f8b878 f8d870',
@@ -442,6 +483,7 @@ SHARED = {'frame11': (11, 14), 'frame05': (5, 15)}      # boxes of two backgroun
 # the game mirrors the right pillar of these. The pieces below and above it are in the picture
 MIRRORED = 'frame00', 'frame01', 'frame06', 'frame07', 'frame10', 'frame12'
 TWO_BOARDS = {'frame00': 'against_computer', 'frame04': 'two_players'}
+ARROW_PLACES = {'frame00': 'computer', 'frame04': 'two players'}
 
 
 def _rgb(text):
@@ -461,8 +503,11 @@ def arrow_colors():
     lines = []
     for name, colors in GEAR.items():
         ramp = [bytes.fromhex(c) for c in colors.split()[:7]]
-        for n in SHARED.get(name, (int(name[-2:]),)):
-            lines.append('%d|%s' % (n, ' '.join(_blend(ramp, part).hex() for part in ARROW)))
+        places = [str(n) for n in SHARED.get(name, (int(name[-2:]),))]
+        if name in ARROW_PLACES:
+            places.append(ARROW_PLACES[name])
+        for place in places:
+            lines.append('%s|%s' % (place, ' '.join(_blend(ramp, part).hex() for part in ARROW)))
     return '\n'.join(lines) + '\n'
 
 
@@ -493,14 +538,14 @@ def _draw(path, lefts, design, mirrored):
         for y in range(8):
             rows[y][8 + n] = colors.get(LETTERS[n // 8], clear)
     name = os.path.basename(path)[:-4]
-    if name in GEAR:
-        old = [rows[0][8 * n] for n in range(17, 32)]
-        new = dict(zip(old, map(_rgb, GEAR[name].split())))
-        for y in list(range(8)) + list(range(SCREEN + 168, height)):
-            for x in range(136 if y < 8 else 0, 256):
-                rows[y][x] = new.get(rows[y][x], rows[y][x])
-        if name in SNOWED:
-            _snow_on_bag(rows)
+    old = [rows[0][8 * n] for n in range(17, 32)]
+    gear = GEAR[next((n for n, other in TWO_BOARDS.items() if other == name), name)]
+    new = dict(zip(old, map(_rgb, gear.split())))
+    for y in list(range(8)) + list(range(SCREEN + 168, height)):
+        for x in range(136 if y < 8 else 0, 256):
+            rows[y][x] = new.get(rows[y][x], rows[y][x])
+    if name in SNOWED:
+        _snow_on_bag(rows)
     for x in range(256):
         for y in range(16):
             put(x, 208 + y, floor(x, y))

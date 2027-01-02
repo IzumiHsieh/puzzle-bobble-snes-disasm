@@ -51,7 +51,8 @@ A small finished hack that shows what the tools can do: [the sunset hack](../hac
 - [x] A title screen that goes with it
 - [x] A set of our own levels, and new demos for the title loop
 - [x] Our own music for everything: title, rounds, versus mode, GAME OVER, endings
-- [ ] Play it from start to end, and write down what was hard to do with the tools
+- [x] Play it from start to end, and write down what was hard to do with the tools
+      ([what we learned](../hacks/sunset/README.md#what-was-hard-to-do-with-the-tools))
 
 The hack must not contain data from the original ROM. New pictures, levels and music can go in
 as files. Changes to original art, like the orange dragons, go in as a script
