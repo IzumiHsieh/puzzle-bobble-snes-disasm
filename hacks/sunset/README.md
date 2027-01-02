@@ -31,6 +31,7 @@ shots in `demos.json` miss.
 
 | Piece | Where | File in `assets/sound/music` |
 |---|---|---|
+| Title | intro and title | `35_title.txt` |
 | Golden hour | rounds 1 to 50 | `32_music_1p.txt` |
 | Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
 | First light | Super Drunk | `39_music_super_drunk.txt` |
@@ -39,9 +40,12 @@ shots in `demos.json` miss.
 The short tune after a round is new too (`33_stage_clear.txt`). It is for drums and a small band, in
 another key, because one with the flute and the piano sounded like more of the round music.
 
-All of them use the original instruments. The title, the menus, versus mode and the ending
-still have the original music. To listen without playing, build the hack and open the files with
-the same names in `build/hacks/sunset/build/sound/spc`.
+All of them use the original instruments. The menus, versus mode, the continue screen and the
+ending still have the original music. To listen without playing, build the hack and open the files
+with the same names in `build/hacks/sunset/build/sound/spc`.
+
+The title music follows the intro: one bar for Bub, one for Bob, and a slower one until the title
+appears. `long_music|on` in `title.txt` lets it go on after that.
 
 The original game has one piece for all rounds. Number 31 is one that it never plays, and
 `assets/sound/round_music.txt` starts it in round 51.

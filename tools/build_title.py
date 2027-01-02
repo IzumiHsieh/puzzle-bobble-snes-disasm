@@ -80,8 +80,9 @@ def main():
     else:
         defines += ('TitleBackArt = Gfx_8ADFAD\nTitleBackMaps = TitleStarMaps\n'
                     'TitleBackPals = TitleStarPals\n')
-    defines += 'TitleScroll = %d\nTitleIntroColor = $%04x\n' % (
-        settings['scroll'], settings['intro_color'])
+    defines += 'TitleScroll = %d\nTitleIntroColor = $%04x\nTitleMusicEnd = $%04x\n' % (
+        settings['scroll'], settings['intro_color'],
+        0xFFFF if settings['long_music'] else 0x023A)
     defines += 'TitleBackTiles = %d\nTitleBackSize = $%04x\n' % (size // 32, size)
     original = [menu[a - 0x9C5E:menu.index(b'\0', a - 0x9C5E)] for _, _, a in STRINGS]
     texts = [text.encode('ascii') for _, _, text in lines]

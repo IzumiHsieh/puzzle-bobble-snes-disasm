@@ -1,0 +1,79 @@
+# Title of the sunset hack.
+#
+# Bar 1 is for Bub, bar 2 for Bob, and bar 3 slows down until the title appears. Then it goes on
+# for 4 bars and ends before the demo. That needs long_music|on in assets/title/title.txt.
+
+order 0
+
+pattern 0
+track 0:
+  tempo(100) master_volume(172) transpose_all(0) transpose(0) fine_tune(0) pan(10) instrument(0)
+    volume(232) vibrato_off
+  len=12,gate=6,vel=12 c5 f5 len=18,gate=6,vel=14 a5 len=6,gate=6,vel=10 g5 len=12,gate=6,vel=12
+    f5 len=24 g5 len=12 rest instrument(5) volume(172) vibrato(16,30,38)  d5 f5
+    len=18,gate=6,vel=14 a#5 len=6,gate=6,vel=10 a5 len=12,gate=6,vel=12 f5 len=24 a5 len=12 rest
+  instrument(0) volume(225) vibrato_off  tempo(88) len=6 g4 c5 d5 f5 g5 a#5 c6 e6 tempo(100)
+    instrument(5) volume(178) vibrato(16,30,38)  len=36,gate=6,vel=14 f6 len=12,gate=6,vel=12 c6
+    len=24 a5 len=12 g5 a5 len=18,gate=6,vel=14 c6 len=18,gate=6,vel=12 a5 len=12 f5
+  d5 f5 len=24 a5 len=24,gate=6,vel=14 a#5 len=12,gate=6,vel=12 a5 g5 len=18,gate=6,vel=14 g5
+    len=18,gate=6,vel=12 f5 len=12 c#5 f5 g5 len=60,gate=6,vel=14 a5 len=12 rest
+track 1:
+  instrument(7) volume(145) transpose(7) fine_tune(64) vibrato_off pan(10)
+  len=72,gate=6,vel=14 f3 len=24 rest len=72 a#2 len=24 rest
+  len=48 c3 len=36 f3 len=12,gate=6,vel=9 c3 len=36,gate=6,vel=12 f3 len=12,gate=6,vel=9 c3
+    len=36,gate=6,vel=14 d3 len=12,gate=6,vel=9 a2
+  len=36,gate=6,vel=12 d3 len=12,gate=6,vel=9 a2 len=36,gate=6,vel=14 a#2 len=12,gate=6,vel=9 f3
+    len=36,gate=6,vel=12 a#2 len=12,gate=6,vel=9 f3 len=36,gate=6,vel=14 f3 len=12,gate=6,vel=9 c3
+  len=42,gate=6,vel=12 f3 len=6 rest
+track 2:
+  instrument(0) volume(185) transpose(0) fine_tune(0) vibrato_off pan(6)
+  len=24 rest len=24,gate=5,vel=11 a4 len=12 rest len=24 a4 len=12 rest len=24 rest d4 len=12
+    rest len=24 d4 len=12 rest
+  len=42,gate=5,vel=13 f4 len=6 rest len=12 a4 len=18,gate=5,vel=11 a4 a4 len=12,gate=5,vel=13 a4
+    len=12,gate=5,vel=8 a4 len=24,gate=5,vel=11 a4 len=12,gate=5,vel=13 f4 len=18,gate=5,vel=11
+    f4 f4
+  len=12,gate=5,vel=13 f4 len=12,gate=5,vel=8 f4 len=24,gate=5,vel=11 f4 len=12,gate=5,vel=13 d4
+    len=18,gate=5,vel=11 d4 d4 len=12,gate=5,vel=13 c#4 len=12,gate=5,vel=8 c#4
+    len=24,gate=5,vel=11 c#4 len=12,gate=5,vel=13 a4 len=18,gate=5,vel=11 a4 len=54,gate=5,vel=13
+    a4 len=12 rest
+track 3:
+  instrument(0) volume(180) transpose(0) fine_tune(0) vibrato_off pan(14)
+  len=24 rest len=24,gate=5,vel=11 c5 len=12 rest len=24 c5 len=12 rest len=24 rest f4 len=12
+    rest len=24 f4 len=12 rest
+  len=42,gate=5,vel=13 a#4 len=6 rest len=12 d5 len=18,gate=5,vel=11 d5 d5 len=12,gate=5,vel=13
+    c5 len=12,gate=5,vel=8 c5 len=24,gate=5,vel=11 c5 len=12,gate=5,vel=13 c5
+    len=18,gate=5,vel=11 c5 c5
+  len=12,gate=5,vel=13 a4 len=12,gate=5,vel=8 a4 len=24,gate=5,vel=11 a4 len=12,gate=5,vel=13 a4
+    len=18,gate=5,vel=11 a4 a4 len=12,gate=5,vel=13 f4 len=12,gate=5,vel=8 f4
+    len=24,gate=5,vel=11 f4 len=12,gate=5,vel=13 c5 len=18,gate=5,vel=11 c5 len=54,gate=5,vel=13
+    c5 len=12 rest
+track 4:
+  instrument(5) volume(96) transpose(0) fine_tune(0) vibrato(20,28,30) pan(15)
+  len=96 rest len=12,gate=6,vel=12 a#4 d5 len=18 f5 len=6,gate=6,vel=10 f5 len=12,gate=6,vel=12
+    d5 len=24 f5 len=12 rest
+  len=48 rest len=48,gate=6,vel=13 c5 len=48,gate=6,vel=12 c5 len=48,gate=6,vel=13 a4
+  len=48,gate=6,vel=12 f4 len=48,gate=6,vel=13 f5 len=18,gate=6,vel=12 f5 c#5 len=12 a#4 len=24
+    c5 len=60,gate=6,vel=13 f5 len=12 rest
+track 5:
+  instrument(14) volume(118) transpose(0) fine_tune(0) pan(8)
+  len=96 rest rest
+  len=48 rest len=12,gate=7,vel=7 c5 len=6 c5 c5 len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5
+    c5 len=6 c5 c5 len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5 c5 len=6 c5 c5
+    len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5
+  c5 len=6 c5 c5 len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5 c5 len=6 c5 c5
+    len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5 c5 len=6 c5 c5 len=12,gate=7,vel=10 c4
+    len=12,gate=7,vel=7 c5 c5 len=6 c5 c5 len=12,gate=7,vel=10 c4 len=12,gate=7,vel=7 c5
+  len=24 c5 rest
+track 6:
+  instrument(9) volume(150) transpose(0) fine_tune(0) pan(10)
+  len=96 rest rest
+  len=48 rest len=36,gate=7,vel=13 c2 len=12,gate=7,vel=8 c2 len=36,gate=7,vel=11 c2
+    len=12,gate=7,vel=8 c2 len=36,gate=7,vel=13 c2 len=12,gate=7,vel=8 c2
+  len=36,gate=7,vel=11 c2 len=12,gate=7,vel=8 c2 len=36,gate=7,vel=13 c2 len=12,gate=7,vel=8 c2
+    len=36,gate=7,vel=11 c2 len=12,gate=7,vel=8 c2 len=36,gate=7,vel=13 c2 len=12,gate=7,vel=8 c2
+  len=36,gate=7,vel=11 c2 len=12 rest
+track 7:
+  instrument(0) volume(150) transpose(0) fine_tune(0) vibrato_off pan(13)
+  len=96 rest rest
+  len=48 rest len=96 rest rest rest len=36 rest len=6,gate=7,vel=11 f5 c6
+  f6 len=30 g6 len=12 rest

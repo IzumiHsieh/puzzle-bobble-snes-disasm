@@ -8,5 +8,7 @@
 
 # scroll: does the background move, on or off
 # intro_color: what is around the logo while it appears
+# long_music: off stops the music half a second after the title appears
 scroll|off
 intro_color|633984
+long_music|on
