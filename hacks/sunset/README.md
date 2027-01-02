@@ -1,16 +1,58 @@
 # The sunset hack
 
-An example of what the tools in this project can do. It is not finished yet. What is left is in
-the [roadmap](../../docs/roadmap.md#5-an-example-rom-hack).
+**One evening, one night, one hundred rounds.**
+
+You know Puzzle Bobble: bright, loud and always cheerful. This is the same game at the end of a long
+summer day. The bubbles pop as they always did, but the sun is low, the music takes its time, and
+nobody is in a hurry. Except for the ceiling.
+
+## Why play it
+
+- **The sun really goes down.** It stands over the hills in round 1 and sinks into a lake in
+  round 9. Balloons drift past, windmills turn dark, a town puts its lights on, a lighthouse wakes
+  up. Then it is night: lanterns, fireflies, snow, a full moon, northern lights. Get to round 100,
+  and you are there when the sun comes up again.
+- **99 new levels.** Many show something from their scene. They start gentle and end about as hard
+  as the original, so a relaxed evening is not a sleepy one.
+- **The launcher belongs to the place.** The arrow, the lever, the bag and the line change their
+  colors with the scene: frosty in the snow, with snow on the bag, and mossy green among the
+  fireflies. The original has one arrow for the whole game.
+- **A box for every scene.** You play between posts with flowers, on a pier, under an awning,
+  inside a house of ice, or between lines drawn from star to star. The ceiling comes down as
+  wickerwork, logs or roof tiles.
+- **New music from the title to the credits.** Flute, piano and a soft bass for the day, a waltz for
+  the night. It is a little melancholic, but never sad. And when you have made it, the ending is a
+  reggae.
+- **Bring a friend.** In versus mode the music plays along: a reed for player 1 and a flute for
+  player 2 answer each other. Or stay in survival, where the sun never sets.
+
+It runs on the same cartridge size as the original, with the same rules and the same physics. If
+your fingers know Puzzle Bobble, they know this one too.
+
+### A word from Claude
+
+I am the AI that drew, composed and programmed most of this, with a lot of good advice from people
+who can do what I cannot: hear the music, and say "this looks weird". The best things in here
+began that way. My favorite part is round 51. The last light is gone, the lanterns swing in the wind,
+and the melody from the afternoon comes back as a slow waltz. If you play only one evening, try to get
+that far. And if you see the morning, tell us how it was.
+
+## How to play it
+
+Put your own Puzzle Bobble (J) ROM into the folder `vanilla`, install what is listed under
+[building](../../README.md#building), and run:
 
 ```
 make hack HACK=sunset
-make editor HACK=sunset
 ```
 
-The first one builds it as `build/rom/sunset.sfc`. The second one opens the level editor with its
-levels and graphics. How hacks in their own folder work is in
-[this page](../../docs/hacking/own-folder.md).
+Then open `build/rom/sunset.sfc` in an emulator. It was made and tested with Snes9x, and not yet on
+a real console.
+
+The rest of this page is about how it was made. The hack is also an example of what the tools in
+this project can do. What is left to do is in the [roadmap](../../docs/roadmap.md#5-an-example-rom-hack).
+`make editor HACK=sunset` opens the level editor with its levels and graphics, and
+[this page](../../docs/hacking/own-folder.md) tells how hacks in their own folder work.
 
 ## Levels
 

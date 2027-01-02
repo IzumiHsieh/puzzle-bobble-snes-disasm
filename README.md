@@ -62,8 +62,14 @@ make                     the original game: build/rom/puzzle-bobble.sfc
 make hack HACK=sunset    a hack:            build/rom/sunset.sfc
 ```
 
-[`hacks/sunset`](hacks/sunset/README.md) is an example, where the sun goes down as the rounds go
-on. It is still being worked on. How to make your own is in
+### Play the sunset hack
+
+[**The sunset hack**](hacks/sunset/README.md) is Puzzle Bobble at the end of a summer day. The sun goes
+down over 99 new levels, the night brings lanterns, snow and northern lights, and in round 100 it is
+morning. It has new music, and even the arrow changes its colors with the scene. If you like
+the original but want a quieter evening with it, give it a try!
+
+It is also the example for the tools here. How to make your own hack is in
 [a hack in its own folder](docs/hacking/own-folder.md).
 
 ## Folders

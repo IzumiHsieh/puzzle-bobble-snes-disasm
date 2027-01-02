@@ -120,10 +120,10 @@ def ice(colors, glint):
     return post
 
 
-def starry(line, star, white, glow):
+def starry(line, star, white, glow, period=32):
     """A line from star to star, with a glow on both sides."""
     def post(u, v):
-        k = v % 32 - 16
+        k = v % period - period // 2
         x = u - 3
         if k == 0 and x == 0:
             return white
@@ -203,12 +203,6 @@ def wicker(dark, middle, light):
 def wall(post):
     """The material of the pillars, one on top of the other."""
     return lambda x, y: post(y % 8, x + y // 8 % 2 * 5)
-
-
-def dots(star, white):
-    spots = {(5, 3): star, (22, 9): white, (40, 5): star, (60, 12): star, (77, 2): white,
-             (90, 10): star, (33, 13): star, (68, 6): star}
-    return lambda x, y: spots.get((x, y % 16), '.')
 
 
 # floors ------------------------------------------------------------------------------------
@@ -403,7 +397,8 @@ BOXES = {
                 ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD), BLOCK, 'abcde'),
     # 93-99, stars: lines between them
     'frame01': ('0e0e2c 7078dc a8b0f8 f8f8ff 34388c',
-                starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'), dots('c', 'd'),
+                starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'),
+                ropes(starry('b', 'c', 'd', 'e', 16)),
                 sparkling('a', 'b', 'c', 'd'), STAR, 'abbcd'),
     # 100, the castle: light stone
     'frame13': ('4a3458 84688c bc9cac f0d4c4 ffe4a0 d8a45c 6c5078',
