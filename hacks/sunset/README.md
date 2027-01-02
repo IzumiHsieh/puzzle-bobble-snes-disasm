@@ -50,9 +50,8 @@ Then open `build/rom/sunset.sfc` in an emulator. It was made and tested with Sne
 a real console.
 
 The rest of this page is about how it was made. The hack is also an example of what the tools in
-this project can do. What is left to do is in the [roadmap](../../docs/roadmap.md#5-an-example-rom-hack).
-`make editor HACK=sunset` opens the level editor with its levels and graphics, and
-[this page](../../docs/hacking/own-folder.md) tells how hacks in their own folder work.
+this project can do. `make editor HACK=sunset` opens the level editor with its levels and graphics,
+and [this page](../../docs/hacking/own-folder.md) tells how hacks in their own folder work.
 
 ## Levels
 
@@ -64,7 +63,15 @@ rules. The first ideas were much too easy, with about 10 shots per round, becaus
 color. So some bubbles got a similar color, until the number of shots was closer to the original:
 about 13 in the first rounds and about 35 in the last ones.
 
+28 levels have random balls, so they are a little different each time. They are in places where the
+colors had no pattern: where the left and the right side did not match, both are random. The bot
+played these levels 60 times before and after. They stayed about as hard, with 29 shots instead of 31.
+
+The water and thunder balls are mostly in places where they do not help much. A player found that
+funny, so they stay there.
+
 The bot also played the finished ROM in Snes9x, from round 1 to the credits, without losing a round.
+A person has finished it too, and wrote down the notes [below](#what-the-first-player-found).
 
 Rounds 12, 17 and 19 are also in the demos of the title loop. If you change them, the recorded
 shots in `demos.json` miss.
@@ -168,3 +175,13 @@ scrolling.
 - HURRY UP and the countdown share their yellow with the spikes of the dragon. With red spikes
   they were hard to read.
 - The backgrounds of rounds 16-22 and 93-99 are also in the ending, so they have to fit there too.
+
+### What the first player found
+
+A bot shows that a round can be won. What looks wrong, only a person sees:
+
+- The launcher was still in the colors of the original wood, next to posts of another wood.
+- Two ceilings looked the same as the beams around them, so the eye did not know where the edge was.
+- The dragons floated above the clouds. The floor must reach the first line, at least where they
+  stand.
+- Some levels had no pattern in their colors, and needed something else to be interesting.

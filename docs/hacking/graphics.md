@@ -60,8 +60,8 @@ lower. It can have any shape, but the board itself stays where it is:
 The bag, the wheel, the line and NEXT use the last 16 colors, and each box has its own. So they
 can look different in each background. The arrow, the lever and its handle are sprites with the
 colors of `sprites/arrow.png`. `arrow_colors.txt` can give them other colors for a background: a
-line has its number and the 15 colors, for example `11|eeeeee 5a3929 ...`. With two boards they
-always have the normal ones. `hacks/sunset` uses both.
+line has its number and the 15 colors, for example `11|eeeeee 5a3929 ...`. With two boards, write
+`two players` or `computer` in place of the number. `hacks/sunset` uses both.
 
 ## Signs and the TOTAL plate
 

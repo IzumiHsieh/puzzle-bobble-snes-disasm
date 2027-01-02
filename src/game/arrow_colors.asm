@@ -14,19 +14,18 @@
 .if ArrowByBackground
 
 ; [ LoadArrowColors ]
-; puts the colors for background $b0 in sprite palette 4. two boards use the normal ones, which
-; come after those of the 16 backgrounds: $b0 is 1 or 2 there, for other backgrounds
+; puts the colors for background $b0 in sprite palette 4. with two boards, $b0 is 1 for two players
+; and 2 against the computer. their colors come after those of the 16 backgrounds
 
 LoadArrowColors:
 .a16
 .i16
-        lda     wTwoBoards
-        beq     @oneBoard
-        lda     #16
-        bra     @join
-@oneBoard:
         lda     $b0
-@join:
+        ldx     wTwoBoards
+        beq     @oneBoard
+        clc
+        adc     #15
+@oneBoard:
         asl     a
         asl     a
         asl     a
