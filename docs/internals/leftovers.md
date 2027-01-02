@@ -104,6 +104,7 @@ sequences of the game.
 
 `UnusedSoundData` (`$85:8b73`) is a fifth stream that nothing uses. It has its own driver
 (4520 bytes, 78 fewer than the final one) and much less music, so it is probably older.
+Edited graphics that need more room replace it.
 
 After it comes a small program that nothing calls (`sound_test.asm`):
 

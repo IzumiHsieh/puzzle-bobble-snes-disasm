@@ -48,7 +48,8 @@ lower. It can have any shape, but the board itself stays where it is:
 - Draw with the 32 colors on top. Each 8x8 square of the top and the floor can use 15 of them,
   either from the first 16 or from the last 16. The launcher also uses the last 16.
 - Magenta is see-through. Gray areas are not part of the box. The right pillar copies the left
-  one, mirrored in some rounds.
+  one. With one board, it is mirrored in `frame00`, `01`, `06`, `07`, `10` and `12`. Its part below
+  the line is in the picture, so draw that mirrored too.
 - The block inside the board is the ceiling that comes down. Its two upper rows repeat, the lower
   ones are its end.
 - Different 8x8 squares: 80 for the top and floor, 12 for the ceiling and 10 for the pillar.

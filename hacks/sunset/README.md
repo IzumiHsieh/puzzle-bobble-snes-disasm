@@ -61,25 +61,25 @@ scrolling.
 
 ## The story in the backgrounds
 
-| Rounds | Picture | Scene |
-|---|---|---|
-| 1-8 | `bg00` | the sun over the hills |
-| 9-15 | `bg04` | the sun sinks into a lake |
-| 16-22 | `bg02` | balloons (moves) |
-| 23-29 | `bg03` | windmills |
-| 30-36 | `bg08` | half of the sun is gone behind the mountains |
-| 37-43 | `bg05` | the town turns on its lights |
-| 44-50 | `bg07` | the lighthouse starts |
-| 51-57 | `bg12` | lanterns in the wind (moves) |
-| 58-64 | `bg09` | fireflies in the forest |
-| 65-71 | `bg11` | a village in the snow |
-| 72-78 | `bg10` | the full moon over the high mountains |
-| 79-85 | `bg14` | the moon in a lake |
-| 86-92 | `bg06` | northern lights |
-| 93-99 | `bg01` | stars (moves) |
-| 100 | `bg13` | sunrise behind the castle |
-| survival | `bg15` | a sun that never goes down |
-| two boards | `two_boards` | sunset between the boards |
+| Rounds | Picture | Scene | Box |
+|---|---|---|---|
+| 1-8 | `bg00` | the sun over the hills | posts with flowers, grass |
+| 9-15 | `bg04` | the sun sinks into a lake | a pier |
+| 16-22 | `bg02` | balloons (moves) | ropes and a basket, clouds |
+| 23-29 | `bg03` | windmills | light beams, wheat |
+| 30-36 | `bg08` | half of the sun is gone behind the mountains | logs, rock |
+| 37-43 | `bg05` | the town turns on its lights | bricks and an awning, a street |
+| 44-50 | `bg07` | the lighthouse starts | red and white stripes, the sea |
+| 51-57 | `bg12` | lanterns in the wind (moves) | red wood and a tiled roof |
+| 58-64 | `bg09` | fireflies in the forest | trunks, leaves, mushrooms |
+| 65-71 | `bg11` | a village in the snow | logs with snow |
+| 72-78 | `bg10` | the full moon over the high mountains | stone with snow |
+| 79-85 | `bg14` | the moon in a lake | logs with snow |
+| 86-92 | `bg06` | northern lights | ice |
+| 93-99 | `bg01` | stars (moves) | lines between stars |
+| 100 | `bg13` | sunrise behind the castle | light stone |
+| survival | `bg15` | a sun that never goes down | bricks and an awning, a street |
+| two boards | `two_boards` | sunset between the boards | posts with flowers, or a pier |
 
 ## How it is made
 
@@ -87,7 +87,9 @@ scrolling.
   original ones. You can edit the pictures there with any drawing program.
 - `draw_backgrounds.py` and `draw_title.py` drew them. If you run one, it draws them again over your
   changes.
-- `recolor.py` changes the colors of the original art: dragons, boxes, signs, 1UP and 2UP. It has
+- `draw_boxes.py` draws the boxes over the original ones while the hack is built. The bag, the
+  wheel and NEXT stay original, so the finished pictures are not in this folder.
+- `recolor.py` changes the colors of the original art: dragons, signs, 1UP and 2UP. It has
   the new colors only, so the folder has no data of the original ROM. Then it draws the pictures
   again in the new colors, so that the level editor shows them too.
 - `levels.json` has the new levels. The others are the original ones.
@@ -107,6 +109,10 @@ scrolling.
   `assets/title/background.png`.
 - Two of the instruments are a little flat: 07 by 64/256 of a semitone and 06 by 49/256.
   `fine_tune` corrects that.
+- The game mirrors the right pillar only in some boxes. Posts that are not the same on both sides
+  have to follow that.
+- With new boxes, the pictures no longer fit in the ROM. Now they can also use the place of old sound
+  data that the game never reads.
 - HURRY UP and the countdown share their yellow with the spikes of the dragon. With red spikes
   they were hard to read.
 - The backgrounds of rounds 16-22 and 93-99 are also in the ending, so they have to fit there too.
