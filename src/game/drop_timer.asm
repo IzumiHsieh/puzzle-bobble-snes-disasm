@@ -30,7 +30,8 @@ SetDropCountdown:
         sta     wDropCountdown,y
         rts
 @twoHumans:
-        lda     wHandicap,y
+        lda     wHandicap,y             ; bug: 0 in the demo with two players, see
+                                        ; docs/glitches/small-bugs.md
         dec     a
         asl     a
         phx

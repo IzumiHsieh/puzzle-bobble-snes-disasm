@@ -32,7 +32,7 @@ ReloadSoundBank:
         bra     @loop
 @ifApuio3Zero:
         longai
-        lda     #$00ff
+        lda     #$00ff                  ; reset the sound program. $b4 and $b6 are not set
         sta     $b0
         jsl     QueueSound
 @loop2:
