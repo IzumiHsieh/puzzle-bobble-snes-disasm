@@ -60,8 +60,10 @@ LoadRoundSprites:
         lda     .loword(ObjPal7),x
         sta     wPalBuf+$1e0,x
 @join2:
+.if !ArrowByBackground                  ; else LoadArrowColors has done it
         lda     .loword(ObjPal4),x
         sta     wPalBuf+$180,x
+.endif
         lda     .loword(ObjPalBub),x
         sta     wPalBuf+$1a0,x
         lda     f:ObjPalBob,x

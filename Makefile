@@ -153,7 +153,7 @@ $(TITLE_STAMP): $(RIP_STAMP) $(wildcard assets/title/*) tools/build_title.py \
 graphics: $(GRAPHICS_STAMP)
 
 $(GRAPHICS_STAMP): $(RIP_STAMP) $(wildcard assets/graphics/*.png assets/graphics/*/*.png) \
-		tools/build_graphics.py tools/graphics_codec.py tools/layout_codec.py \
+		$(wildcard assets/graphics/*.txt) tools/arrow_colors.py tools/build_graphics.py tools/graphics_codec.py tools/layout_codec.py \
 		tools/text_codec.py
 	$(PYTHON) tools/build_graphics.py
 	@touch $@
@@ -182,7 +182,7 @@ $(RIP_STAMP): tools/rip_list.json tools/gfx_list.json tools/extract_assets.py \
 		tools/text_codec.py tools/level_codec.py \
 		tools/seq.py tools/sound.py tools/spc_export.py tools/credits_codec.py tools/title_codec.py \
 		tools/tutorial_codec.py tools/graphics_codec.py tools/layout_codec.py \
-		tools/sample_codec.py \
+		tools/sample_codec.py tools/round_music.py tools/arrow_colors.py \
 		$(wildcard tools/text/*)
 	$(PYTHON) tools/extract_assets.py
 

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 
+import arrow_colors
 from gfx import decompress
 from graphics_codec import (BACKGROUNDS, BALL_COUNT, BALL_SIZE, BALLS, MASK, ARROW, address,
                             build_arrow, build_background, build_bubbles, build_sheet, sheets,
@@ -150,6 +151,19 @@ def main():
     contents['end_85'] += read(OLD_SOUND)[len(contents['end_85']):dict(SPACE)['85']]
     for name, content in contents.items():
         write(name + '.bin', content.ljust(rooms.get(name, 0), b'\x00'))
+
+    path = IN + '/arrow_colors.txt'
+    try:
+        arrows = arrow_colors.parse(read(path).decode('utf-8'))
+    except (arrow_colors.ArrowColorsError, OSError, UnicodeDecodeError) as e:
+        sys.exit('%s: %s' % (path, e))
+    write('arrow_switch.inc', (NOTE + 'ArrowByBackground = %d\n' % bool(arrows)).encode())
+    write('arrow_colors.inc', NOTE.encode())
+    if arrows:
+        write('arrow_colors.bin', arrow_colors.table(
+            arrows, plain.get('82D37F') or data.plain('82D37F', 32)))
+        write('arrow_colors.inc', (NOTE + 'ArrowColors:\n        .incbin "%s/arrow_colors.bin"\n'
+                                   % OUT).encode())
 
     # where the tiles are, for the macro packed_gfx
     lines = [NOTE]

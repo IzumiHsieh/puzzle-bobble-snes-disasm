@@ -11,6 +11,7 @@ import json
 import os
 import sys
 
+from arrow_colors import EMPTY as ARROW_COLORS
 from level_codec import to_json
 from round_music import text_file as round_music_text
 from seq import COUNT, MUSIC, file_name, title, to_text as sequence_text
@@ -168,6 +169,7 @@ def main():
             write_new(name + '.' + kind, data)
 
     # sprites, bubbles and backgrounds to edit: the build reads these back
+    write_new('assets/graphics/arrow_colors.txt', ARROW_COLORS.encode())
     for name, png in pictures(RomData(rom)):
         write_new('assets/graphics/%s.png' % name, png)
 

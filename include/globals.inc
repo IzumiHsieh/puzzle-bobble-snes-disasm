@@ -434,3 +434,4 @@
 .global PillarMap_889A85
 .global MenuBoxMaps
 .global GfxSlot_end_85
+.global ArrowColors

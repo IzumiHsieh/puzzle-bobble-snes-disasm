@@ -1,0 +1,23 @@
+# Until tomorrow: giving up in the sunset hack.
+
+order 0
+
+pattern 0
+track 0:
+  tempo(84) master_volume(165) transpose_all(0) transpose(0) fine_tune(0) instrument(5)
+    volume(190) vibrato(18,32,42) pan(10)
+  len=24,gate=6,vel=14 c6 len=12,gate=6,vel=13 a5 g5 len=24 f5 d5 len=12 f5 g5
+    len=36,gate=6,vel=14 a#5 len=12,gate=6,vel=13 a5 len=24 g5
+  len=96,gate=6,vel=14 a5 len=24 rest
+track 1:
+  instrument(7) volume(155) transpose(7) fine_tune(64) vibrato_off pan(10)
+  len=48,gate=6,vel=14 f3 len=48,gate=6,vel=13 d3 len=48,gate=6,vel=14 g2 len=48,gate=6,vel=13 c3
+  len=96,gate=6,vel=14 f3 len=24 rest
+track 2:
+  instrument(0) volume(205) transpose(0) fine_tune(0) vibrato_off pan(6)
+  len=12 rest len=12,gate=7,vel=12 a4 c5 f5 rest a4 d5 f5 rest a#4 d5 f5 rest a#4 c5 e5
+  f4 a4 c5 g5 len=48 c6 len=24 rest
+track 3:
+  instrument(15) volume(112) transpose(0) fine_tune(0) vibrato(24,26,30) pan(14)
+  len=48,gate=7,vel=11 a4 a4 a#4 g4
+  len=96 c5 len=24 rest

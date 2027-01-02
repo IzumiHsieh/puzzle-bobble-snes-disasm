@@ -13,6 +13,7 @@
 .include "ram.inc"
 .include "globals.inc"
 .include "build/sound/round_music.inc"
+.include "build/graphics/arrow_switch.inc"
 
 ; ------------------------------------------------------------------------------
 
@@ -36,6 +37,7 @@
 .include "pause.asm"
 .include "button_map.asm"
 .include "round_bg.asm"
+.include "arrow_colors.asm"
 .include "launcher_tiles.asm"
 .include "ceiling_gfx.asm"
 .include "warning.asm"

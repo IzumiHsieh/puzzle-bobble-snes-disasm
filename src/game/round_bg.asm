@@ -278,6 +278,9 @@ LoadRoundBackground:
         dec     a
 @join:
         sta     $b0
+.if ArrowByBackground
+        jsr     LoadArrowColors
+.endif
         lda     wTwoBoards
         lsr     a
         adc     $b0

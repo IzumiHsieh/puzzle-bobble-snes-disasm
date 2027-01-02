@@ -137,7 +137,8 @@ Effects use slot 9 and music uses slot 0.
 | 26 | Super Drunk falls (`boss.asm`) |
 | 32 | music: one-player stages |
 | 33 | stage clear |
-| 34, 36 | continue and versus menu screens |
+| 34 | GAME OVER, after the answer "no" on the continue screen |
+| 36 | continue screen, results of versus mode, rankings |
 | 35 | title |
 | 37 | ending |
 | 38 | music: two players |
