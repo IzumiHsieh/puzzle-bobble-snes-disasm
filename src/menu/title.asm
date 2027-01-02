@@ -478,7 +478,7 @@ TitleScreen:
 @loop2:
         jsl     WaitFrame
         lda     $04de
-        cmp     #$023a
+        cmp     #TitleMusicEnd          ; $023a, or never
         bne     @skipIfVar04deIsNotx23A
         lda     #$0000
         sta     $b6

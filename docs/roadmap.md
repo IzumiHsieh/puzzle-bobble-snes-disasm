@@ -50,7 +50,7 @@ A small finished hack that shows what the tools can do: [the sunset hack](../hac
 - [x] Boxes and signs in matching colors. The bubbles keep theirs, they are easy to tell apart
 - [x] A title screen that goes with it
 - [x] A set of our own levels, and new demos for the title loop
-- [x] Our own music for the one-player rounds, Super Drunk and survival
+- [x] Our own music for the title, the one-player rounds, Super Drunk and survival
 - [ ] Play it from start to end, and write down what was hard to do with the tools
 
 The hack must not contain data from the original ROM. New pictures, levels and music can go in

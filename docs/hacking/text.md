@@ -76,8 +76,11 @@ Three files in `assets/title`:
   - With `scroll|off` in `title.txt` it stands still. Then the top 224 lines are on the screen, and
     the others are never seen.
 - `title.txt`: `PUSH START` and the two copyright lines, each with its screen
-  row and column. It also has two settings: `scroll`, on or off, and `intro_color`, the color around the
-  logo while it appears.
+  row and column. It also has three settings:
+  - `scroll`, on or off: does the background move.
+  - `intro_color`: the color around the logo while it appears.
+  - `long_music`, on or off. The original stops the title music half a second after the title
+    appears. With `on` it can go on until the demo starts, about 16 seconds after the intro begins.
 
 The dragons and the hand-drawn intro before the logo are
 [gray pictures](graphics.md#sprites-and-the-other-pictures) in `assets/graphics/other`. The credits
