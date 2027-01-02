@@ -15,6 +15,7 @@ palette, or '.' for nothing:
 The posts end in a drawing of 12x8 pixels, which is 2 wider than the post on each side.
 """
 import math
+import os
 
 from graphics_codec import MAGENTA, _png
 from text_codec import read_png
@@ -344,10 +345,6 @@ BALL = ('   000000   ', ' 0044443300 ', '044444333220', '044333332210', '0433333
         '022222222110', ' 0011111100 ', '..00000000..')
 SNOW = ('   444444   ', ' 4444444443 ', '444444444433', '444444443332', '344444433322',
         ' 3343.33422 ', '.33...3..2..', '............')
-CRYSTAL = ('     44     ', '    4431    ', '   443321   ', '  04333210  ', ' 0443332210 ',
-           ' 0433322110 ', '  04332210  ', '..04332210..')
-CURVED = ('00        00', '0400    0040', '044400004430', ' 0444444330 ', '  03333220  ',
-          '..00000000..', '............', '............')
 TOWER = ('0000 00 0000', '0430 43 0420', '043004300420', '044444444320', '033333322210',
          ' 0000000000 ', '..01111110..', '............')
 STAR = ('     33     ', '     33     ', '  3  44  3  ', '   344443   ', '334444444433',
@@ -388,7 +385,7 @@ BOXES = {
     # 51-57, lanterns: red wood and a tiled roof
     'frame12': ('30101c 701c28 a83030 dc5c3c f0b848 241838 44306c 6c5098 3c2028 64382c 8c5838 ffe8a8',
                 banded(striped(WOOD, WOOD, 16), 'e', 'a'), planks(WOOD, 'e'), roof('f', 'g', 'h'),
-                boards('ijkd', 'i'), CURVED, 'ajkel'),
+                boards('ijkd', 'i'), BLOCK, 'ajkel'),
     # 58-64, fireflies: trunks, leaves and mushrooms
     'frame09': ('0c1020 1e2848 344070 54669c 142c34 28504c 4c8060 1c2440 2c3858 b85870 f0e0d0',
                 log(WOOD, 'a'), log(WOOD, 'a'), leaves('e', 'f', 'g'),
@@ -403,7 +400,7 @@ BOXES = {
                 rocks(WOOD), drift('e', 'f', 'c'), SNOW, 'abcfe'),
     # 86-92, northern lights: ice
     'frame06': ('0c2c44 1c5468 3c8c94 88d0c4 e8fff4 14384c',
-                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD), CRYSTAL, 'abcde'),
+                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD), BLOCK, 'abcde'),
     # 93-99, stars: lines between them
     'frame01': ('0e0e2c 7078dc a8b0f8 f8f8ff 34388c',
                 starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'), dots('c', 'd'),
@@ -412,6 +409,41 @@ BOXES = {
     'frame13': ('4a3458 84688c bc9cac f0d4c4 ffe4a0 d8a45c 6c5078',
                 stones(WOOD), stones(WOOD), rocks(WOOD), rocks(WOOD), TOWER, 'abcdd'),
 }
+# Colors of the bag, the wheel, the line and NEXT, and of the arrow and the lever. Boxes that are not
+# here keep the original ones. From dark to light: 7 of wood or cloth, then the outline, a small
+# accent, a middle one, 4 of the line, and NEXT
+GEAR = {
+    # the town: brown with violet
+    'frame05': '2c142c 44223c 6c3850 96586a b88a90 d6bab4 f0e4dc 1c1020 e04848 583048 '
+               '703048 a84c50 e08058 f8b878 f8d870',
+    # the lighthouse: painted wood, and a line in the colors of the tower
+    'frame07': '1e1638 322654 54487c 7c70a4 aca4c8 d4d0e4 f4f2fa 141028 dc5c54 40346c '
+               '742c48 b04450 e88478 f8dcd4 f8e890',
+    # lanterns: dark red wood
+    'frame12': '300c18 4e1420 7e2828 ac4838 d08458 e4b88c f6e6cc 1a0c1c f0b848 641c24 '
+               '784818 b07c28 e0b040 f8e088 f8e070',
+    # fireflies: old wood with moss, and a line that glows like them
+    'frame09': '141a30 22303c 3c4c4c 5c7460 90a47c c0cca0 ecf0d0 0c1020 b85870 304040 '
+               '40582c 6c8c34 a4c848 e4fc90 e4fc70',
+    # snow and ice: cold wood, and a line of ice
+    'frame11': '1e1a40 302c60 4c4884 706ea8 9c9ccc c8cce8 f4f6ff 141430 e05c7c 403c74 '
+               '40589c 6488cc 98bcf0 e0f0ff fff0a0',
+    'frame10': '101a40 1e3060 385088 5c7cb0 8cacd4 bcd4f0 f4faff 0c1230 e05c7c 2c4074 '
+               '305c9c 5090cc 88c4f0 dcf4ff fff0a0',
+    'frame06': '082834 104450 246c74 449c98 80c8bc b8e8d8 f0fff8 061c28 e86c8c 185860 '
+               '2c98a0 50c8c0 90f0dc ecfff8 f0ffa0',
+    # stars: the same violet as their lines
+    'frame01': '16163c 26265c 404090 6464bc 9494e0 c4c4f4 f6f6ff 0c0c28 e070a0 34347c '
+               '5c60c8 888cec b8bcff f4f4ff fff0a0',
+    # the castle: weathered wood next to light stone
+    'frame13': '342038 503450 78586c a48490 ccb0ac e6d4c8 faf2e8 241830 d84c50 644460 '
+               '785028 ac7c3c dcb05c fce8a4 fce890',
+}
+SNOWED = 'frame10', 'frame11'           # with snow on the bag
+# brightness of the 15 colors of the arrow, in percent: they become the 7 of the wood
+ARROW = 100, 12, 20, 28, 35, 44, 52, 50, 58, 64, 76, 78, 82, 90, 96
+SHARED = {'frame11': (11, 14), 'frame05': (5, 15)}      # boxes of two backgrounds
+
 # the game mirrors the right pillar of these. The pieces below and above it are in the picture
 MIRRORED = 'frame00', 'frame01', 'frame06', 'frame07', 'frame10', 'frame12'
 TWO_BOARDS = {'frame00': 'against_computer', 'frame04': 'two_players'}
@@ -420,6 +452,35 @@ TWO_BOARDS = {'frame00': 'against_computer', 'frame04': 'two_players'}
 def _rgb(text):
     """The nearest color that the console has, as it is in the pictures."""
     return bytes((int(text[n:n + 2], 16) * 31 + 127) // 255 * 255 // 31 for n in (0, 2, 4))
+
+
+def _blend(ramp, part):
+    """A color of the ramp, 0 to 100 percent from dark to light."""
+    at = part / 100 * (len(ramp) - 1)
+    n = min(int(at), len(ramp) - 2)
+    return bytes(round(a + (b - a) * (at - n)) for a, b in zip(ramp[n], ramp[n + 1]))
+
+
+def arrow_colors():
+    """The file assets/graphics/arrow_colors.txt"""
+    lines = []
+    for name, colors in GEAR.items():
+        ramp = [bytes.fromhex(c) for c in colors.split()[:7]]
+        for n in SHARED.get(name, (int(name[-2:]),)):
+            lines.append('%d|%s' % (n, ' '.join(_blend(ramp, part).hex() for part in ARROW)))
+    return '\n'.join(lines) + '\n'
+
+
+def _snow_on_bag(rows):
+    """Snow on top of the bag, and on its opening."""
+    white, shadow = (rows[0][8 * n] for n in (23, 22))
+    clear = bytes((255, 0, 255))
+    for x in range(58, 87):
+        top = next((y for y in range(184, 208) if rows[SCREEN + y][x] != clear), None)
+        if top is not None and top < 200:
+            deep = (3, 4, 4, 3, 3, 2, 3, 4, 5, 4, 3, 3, 2, 2, 3, 4)[x % 16]
+            for y in range(deep):
+                rows[SCREEN + top + y][x] = shadow if y == deep - 1 else white
 
 
 def _draw(path, lefts, design, mirrored):
@@ -436,6 +497,15 @@ def _draw(path, lefts, design, mirrored):
     for n in range(8 * 15):                                             # its colors
         for y in range(8):
             rows[y][8 + n] = colors.get(LETTERS[n // 8], clear)
+    name = os.path.basename(path)[:-4]
+    if name in GEAR:
+        old = [rows[0][8 * n] for n in range(17, 32)]
+        new = dict(zip(old, map(_rgb, GEAR[name].split())))
+        for y in list(range(8)) + list(range(SCREEN + 168, height)):
+            for x in range(136 if y < 8 else 0, 256):
+                rows[y][x] = new.get(rows[y][x], rows[y][x])
+        if name in SNOWED:
+            _snow_on_bag(rows)
     for x in range(256):
         for y in range(16):
             put(x, 208 + y, floor(x, y))
@@ -483,3 +553,5 @@ def draw_boxes(folder='assets/graphics/boxes'):
         if name in TWO_BOARDS:
             _draw('%s/%s.png' % (folder, TWO_BOARDS[name]), TWO, design,
                   name in MIRRORED)
+    with open(folder + '/../arrow_colors.txt', 'w') as f:
+        f.write(arrow_colors())

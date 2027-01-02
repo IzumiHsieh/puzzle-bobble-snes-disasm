@@ -19,6 +19,7 @@ that saves normal PNG files (8 bits per channel or a palette, not interlaced).
 | `sprites/bub_results.png` | Bub and Bob when they win or lose |
 | `sprites/opponent01.png` to `opponent10.png`, `super_drunk.png` | the computer's characters |
 | `sprites/arrow.png` | the arrow, from straight up to the side |
+| `arrow_colors.txt` | other colors for the arrow and the lever with some backgrounds |
 | `other/*.png` | menus, title, intro and endings, in gray |
 
 Which background is in which round: 1-8 `bg00`, 9-15 `bg04`, 16-22 `bg02`, 23-29 `bg03`, 30-36 `bg08`,
@@ -55,6 +56,12 @@ lower. It can have any shape, but the board itself stays where it is:
 - Different 8x8 squares: 80 for the top and floor, 12 for the ceiling and 10 for the pillar.
   `frame00` and `against_computer` share their tiles, colors and pillars, and have 56 and 6.
   The same goes for `frame04` and `two_players`.
+
+The bag, the wheel, the line and NEXT use the last 16 colors, and each box has its own. So they
+can look different in each background. The arrow, the lever and its handle are sprites with the
+colors of `sprites/arrow.png`. `arrow_colors.txt` can give them other colors for a background: a
+line has its number and the 15 colors, for example `11|eeeeee 5a3929 ...`. With two boards they
+always have the normal ones. `hacks/sunset` uses both.
 
 ## Signs and the TOTAL plate
 

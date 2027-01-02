@@ -55,6 +55,8 @@ NightHouseDarkPal:
         .include "build/tutorial/overflow.inc"
 ; sound streams that had to make room for edited samples
         .include "build/sound/overflow.inc"
+; colors of the arrow for each background
+        .include "build/graphics/arrow_colors.inc"
 ; and edited graphics
 GfxSlot_end_8E:
         .incbin "build/graphics/end_8E.bin"

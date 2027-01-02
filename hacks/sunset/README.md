@@ -36,14 +36,18 @@ shots in `demos.json` miss.
 | Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
 | First light | Super Drunk | `39_music_super_drunk.txt` |
 | The sun that never sets | survival | `40_music_survival.txt` |
+| Race the sun | versus mode | `38_music_2p.txt` |
+| One more evening | continue screen, results, rankings | `36_versus_menu.txt` |
+| Until tomorrow | GAME OVER | `34_continue_screen.txt` |
 | All the way home, a reggae | both endings | `37_ending.txt` |
 
 The short tune after a round is new too (`33_stage_clear.txt`). It is for drums and a small band, in
 another key, because one with the flute and the piano sounded like more of the round music.
 
-All of them use the original instruments. The versus menu, versus mode and the
-continue screen still have the original music. To listen without playing, build the hack and open the files
-with the same names in `build/hacks/sunset/build/sound/spc`.
+All of them use the original instruments. To listen without playing, build the hack and open the
+files with the same names in `build/hacks/sunset/build/sound/spc`.
+
+In versus mode the players answer each other: a reed on the left, a flute on the right.
 
 The ending has one part for each scene, about 100 seconds in all. Its patterns are only 2 bars long:
 equal tracks are stored once, so the parts share their drums and chords. Otherwise it did not fit.
@@ -92,7 +96,9 @@ scrolling.
 - `draw_backgrounds.py` and `draw_title.py` drew them. If you run one, it draws them again over your
   changes.
 - `draw_boxes.py` draws the boxes over the original ones while the hack is built. The bag, the
-  wheel and NEXT stay original, so the finished pictures are not in this folder.
+  wheel, the line, the arrow and NEXT keep their shapes, but get colors that go with the scene,
+  and in the snow there is snow on the bag. The finished pictures are not in this folder, because
+  they have original art in them.
 - `recolor.py` changes the colors of the original art: dragons, signs, 1UP and 2UP. It has
   the new colors only, so the folder has no data of the original ROM. Then it draws the pictures
   again in the new colors, so that the level editor shows them too.
