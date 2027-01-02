@@ -74,7 +74,8 @@ Things to know:
 - A track cannot pause for a pattern. Fill it with rests (or leave it out for the rest of the
   piece, if that does not loop).
 - All pieces together can be about 16600 bytes, and the original ones leave 1566. Equal
-  tracks are stored once. The build says how much is left. This memory is separate from the
+  tracks are stored once, so short patterns with the same drums save a lot. The build says how much
+  is left. This memory is separate from the
   one for samples.
 - Effects (1 to 31) can only use tracks 0 to 3. While they sound, those replace tracks 7, 6, 5
   and 4 of the music, in that order. A long note there stays silent until the next one, so
