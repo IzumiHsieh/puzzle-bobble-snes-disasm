@@ -221,15 +221,9 @@ IntroNameTimes:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $004e, $0010
 ; animations: frames, sprite list, x, y. frames = 0 starts again
 TitleBobAnim:
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $005e, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $0060, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $0062, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $0064, $0014
+        .include "assets/ptr/TitleBobAnim.inc"
 TitleBubAnim:
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $0078, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $007a, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $007c, $0002
-        .incbin "assets/data/bank_8f/8f9c5e.bin", $007e, $004c
+        .include "assets/ptr/TitleBubAnim.inc"
 TitleShadowList:
         .incbin "assets/data/bank_8f/8f9c5e.bin", $00ca, $008e
 TitlePromptText:

@@ -427,7 +427,7 @@ SendCellPictures:
 ; the rest of it again for each tile
 
 CopyCellTiles:
-        ldy     #$8716
+        ldy     #.loword(@again-1)
         phy
         phy
         phy
@@ -436,6 +436,7 @@ CopyCellTiles:
         phy
         phy
         phy
+@again:
         longa
         lda     #$0040
         sta     hDASL0
@@ -620,9 +621,9 @@ BlitBall:
         lda     $b4
         bmi     @ifTmpB4Negative
         pha
-        lda     #$0088
+        lda     #^BallTiles
         sta     f:$000820
-        lda     #$a8b9
+        lda     #.loword(BallTiles)
         sta     f:$00081e
         pla
         bra     @join

@@ -35,10 +35,10 @@ SoundMenuBgmNames:
         .incbin "assets/data/bank_8b/8b8000.bin", $777a, $006d
 ; sequence number and address of the name. 27 entries, but the menu stops after the 22nd
 SoundMenuSeTbl:
-        .incbin "assets/data/bank_8b/8b8000.bin", $77e7, $006c
+        .include "assets/ptr/SoundMenuSeTbl.inc"
 ; 9 entries
 SoundMenuBgmTbl:
-        .incbin "assets/data/bank_8b/8b8000.bin", $7853, $0024
+        .include "assets/ptr/SoundMenuBgmTbl.inc"
 
 ; ------------------------------------------------------------------------------
 
@@ -122,7 +122,7 @@ SoundMenu:
         sta     $0522
         lda     #.loword(UnusedCursorAnim)
         sta     $0524
-        lda     #$8671
+        lda     #.loword(BubCursorAnim)
         sta     $0526
         lda     #.loword(BubCursorList)
         sta     $0528

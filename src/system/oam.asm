@@ -225,4 +225,8 @@ SpriteSlotAdvance:
 ; $85DF69-$85DF94 (44 bytes)
 
 SpriteSlotLists:
-        .incbin "assets/data/bank_85/85df69.bin"
+        .include "assets/ptr/SpriteSlotLists.inc"
+SpriteSlotList1:
+        .incbin "assets/data/bank_85/85df69.bin", $0004, $0016
+SpriteSlotList2:
+        .incbin "assets/data/bank_85/85df69.bin", $001a, $0012

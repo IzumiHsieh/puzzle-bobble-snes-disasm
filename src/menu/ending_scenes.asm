@@ -963,7 +963,10 @@ LauncherScene:
 
 ; sprite lists of the 15 letters: addresses, then the lists
 CongratulationsLists:
-        .incbin "assets/data/bank_8f/8fcd65.bin", $0000, $008c
+        .include "assets/ptr/CongratulationsLists.inc"
+; sprite lists, see DrawSpriteList
+CongratulationsSprites:
+        .incbin "assets/data/bank_8f/8fcd65.bin", $001e, $006e
 ; x, y, picture and first list of the 20 sparkles, 10 on the book and 10 on the treasure
 SparkleInit:
         .incbin "assets/data/bank_8f/8fcd65.bin", $008c

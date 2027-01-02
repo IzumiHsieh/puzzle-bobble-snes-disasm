@@ -110,5 +110,3 @@ These parts belong to no routine, and no instruction refers to them directly. No
 | `$80FFB0`-`$80FFDF` | 48 | SNES header |
 | `$8584EA`-`$8584F9` | 16 | 8 words, purpose unknown |
 | `$8FEADC`-`$8FEB0F` | 52 | copy of `VersusExpressions`, not used |
-
-[`unresolved-pointers.txt`](unresolved-pointers.txt) lists numbers in the code that may be addresses.

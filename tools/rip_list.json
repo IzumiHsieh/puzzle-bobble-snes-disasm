@@ -527,6 +527,452 @@
    "asset_path": "assets/data/bank_8f/8ff359.bin",
    "range": "0x8FF359-0x8FFFFF",
    "trim_after": "0x8FF359"
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/WheelStandScript.inc",
+   "range": "0x80E935-0x80E9D8",
+   "targets": {
+    "CharStandScript": "0x80E8E7-0x80E9D8"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/CharAnimTbl.inc",
+   "range": "0x80E9D9-0x80E9E8",
+   "targets": {
+    "CharStandScript": "0x80E8E7-0x80E9D8"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ResultAnimTbl.inc",
+   "range": "0x80E9E9-0x80E9F0",
+   "targets": {
+    "CharStandScript": "0x80E8E7-0x80E9D8"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/OppFrameTbls.inc",
+   "range": "0x85DDA4-0x85DDCB",
+   "targets": {
+    "OppData": "0x85C2CC-0x85DDA3"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/OppScripts.inc",
+   "range": "0x85DDCC-0x85DE1B",
+   "targets": {
+    "OppData": "0x85C2CC-0x85DDA3"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/OppResultScripts.inc",
+   "range": "0x85DE1C-0x85DE6B",
+   "targets": {
+    "OppData": "0x85C2CC-0x85DDA3"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/SpriteSlotLists.inc",
+   "range": "0x85DF69-0x85DF6C",
+   "targets": {
+    "SpriteSlotList1": "0x85DF6D-0x85DF82",
+    "SpriteSlotList2": "0x85DF83-0x85DF94"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/FireFrames.inc",
+   "range": "0x85E725-0x85E730",
+   "targets": {
+    "FireSprites": "0x85E731-0x85E790"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ThunderFrames.inc",
+   "range": "0x85E79B-0x85E79E",
+   "targets": {
+    "ThunderSprites": "0x85E79F-0x85E7AA"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/TutorialShiftPtrs.inc",
+   "range": "0x85EB69-0x85EB6C",
+   "targets": {
+    "TutorialShiftSlots": "0x85EB35-0x85EB52",
+    "TutorialShiftSlots2P": "0x85EB53-0x85EB68"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BossFrames.inc",
+   "range": "0x85F398-0x85F3A7",
+   "targets": {
+    "BossSprites": "0x85F16C-0x85F397"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/SoundMenuSeTbl.inc",
+   "range": "0x8BF7E7-0x8BF852",
+   "targets": {
+    "SoundMenuSeNames": "0x8BF651-0x8BF779"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/SoundMenuBgmTbl.inc",
+   "range": "0x8BF853-0x8BF876",
+   "targets": {
+    "SoundMenuBgmNames": "0x8BF77A-0x8BF7E6"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/DemoInputPtrs.inc",
+   "range": "0x8CF390-0x8CF39F",
+   "targets": {
+    "DemoInputVersusP1": "0x8CF3A0-0x8CF49F",
+    "DemoInputVersusP2": "0x8CF4A0-0x8CF59F",
+    "DemoInputRound19": "0x8CF5A0-0x8CF69F",
+    "DemoInputRound17": "0x8CF6A0-0x8CF79F",
+    "DemoInputRound12": "0x8CF7A0-0x8CF89F"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/DemoBallPtrs.inc",
+   "range": "0x8CF90C-0x8CF91F",
+   "targets": {
+    "DemoBallsTutorial": "0x8CF920-0x8CF949",
+    "DemoBallsVersusP1": "0x8CF94A-0x8CF957",
+    "DemoBallsVersusP2": "0x8CF958-0x8CF965",
+    "DemoBallsRound19": "0x8CF966-0x8CF971",
+    "DemoBallsRound17": "0x8CF972-0x8CF97D",
+    "DemoBallsRound12": "0x8CF97E-0x8CF989"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/MenuBoxShapes.inc",
+   "range": "0x8F9346-0x8F9375",
+   "targets": {
+    "MenuBoxMaps": "0x8E803E-0x8E83B5"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/MessageLines.inc",
+   "range": "0x8F9376-0x8F95AD",
+   "targets": {
+    "MessageRecords": "0x8F90DA-0x8F92EF"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/MessageLists.inc",
+   "range": "0x8F95AE-0x8F9677",
+   "targets": {
+    "MessageLines": "0x8F9376-0x8F95AD"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/MessageGroupTbl.inc",
+   "range": "0x8F9678-0x8F968D",
+   "targets": {
+    "MessageLists": "0x8F95AE-0x8F9677"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/MenuBoxTbl.inc",
+   "range": "0x8F968E-0x8F969D",
+   "targets": {
+    "MenuBoxShapes": "0x8F9346-0x8F9375"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/PortraitMapTbl.inc",
+   "range": "0x8F9863-0x8F987A",
+   "targets": {
+    "PortraitExpressions": "0x8F9813-0x8F9852"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/TitleBobAnim.inc",
+   "range": "0x8F9CBC-0x8F9CD5",
+   "targets": {
+    "TitleShadowList": "0x8F9D28-0x8F9DB5"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/TitleBubAnim.inc",
+   "range": "0x8F9CD6-0x8F9D27",
+   "targets": {
+    "TitleShadowList": "0x8F9D28-0x8F9DB5"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/CongratulationsLists.inc",
+   "range": "0x8FCD65-0x8FCD82",
+   "targets": {
+    "CongratulationsSprites": "0x8FCD83-0x8FCDF0"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/UnusedCursorAnim.inc",
+   "range": "0x8F866B-0x8F8670",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BubCursorAnim.inc",
+   "range": "0x8F8671-0x8F869A",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BubWrongAnim.inc",
+   "range": "0x8F869B-0x8F86AA",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BobCursorAnim.inc",
+   "range": "0x8F86AB-0x8F86D4",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/EndingCrankLists.inc",
+   "range": "0x8F86D5-0x8F86E4",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/EndingLoaderLists.inc",
+   "range": "0x8F86E5-0x8F86F0",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/EndingTubeLists.inc",
+   "range": "0x8F86F1-0x8F86FC",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/EndingBallLists.inc",
+   "range": "0x8F86FD-0x8F870C",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/FallingMonsterLists.inc",
+   "range": "0x8F870D-0x8F874C",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/FallingBubBobLists.inc",
+   "range": "0x8F874D-0x8F8754",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/LandingDustLists.inc",
+   "range": "0x8F8755-0x8F875C",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BubWaitAnim.inc",
+   "range": "0x8F875D-0x8F87C8",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BobWaitAnim.inc",
+   "range": "0x8F87C9-0x8F8830",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BubJumpLists.inc",
+   "range": "0x8F8831-0x8F8838",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BobJumpLists.inc",
+   "range": "0x8F8839-0x8F8840",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BubBobCheerLists.inc",
+   "range": "0x8F8841-0x8F8848",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/SparkleLists.inc",
+   "range": "0x8F8849-0x8F886C",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/FlyingMonsterLists.inc",
+   "range": "0x8F886D-0x8F8878",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ParadeWalkLists.inc",
+   "range": "0x8F8879-0x8F8880",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ParadeWalkBackLists.inc",
+   "range": "0x8F8881-0x8F8888",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ParadeBobLists.inc",
+   "range": "0x8F8889-0x8F8890",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/ParadeBobWaitAnim.inc",
+   "range": "0x8F8891-0x8F88AC",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BookBubBobAnim.inc",
+   "range": "0x8F88AD-0x8F88D8",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BookDustAnim.inc",
+   "range": "0x8F88D9-0x8F890C",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BookMonsterLists.inc",
+   "range": "0x8F890D-0x8F8910",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BookMonsterLeaveList.inc",
+   "range": "0x8F8911-0x8F8912",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
+  },
+  {
+   "type": "table",
+   "asset_path": "assets/ptr/BookMonsterHiddenList.inc",
+   "range": "0x8F8913-0x8F8914",
+   "targets": {
+    "BobCursorList": "0x8F8915-0x8F8A46",
+    "BubCursorList": "0x8F8A47-0x8F8EBE"
+   }
   }
  ],
  "code": [
