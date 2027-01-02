@@ -304,7 +304,7 @@ ScriptedOverride:
 
 ; input streams for wDemoMode 2-5: P1, P2. one-player demos list the same twice
 DemoInputPtrs:
-        .incbin "assets/data/bank_8c/8cf390.bin", $0000, $0010
+        .include "assets/ptr/DemoInputPtrs.inc"
 
 ; (frames, buttons held). each fills a $100 byte buffer padded with $ffff, just
 ; like the recording buffers at $0c00 and $0d00 (see PlayDemoInput)
@@ -333,7 +333,7 @@ DemoDropList:
 
 ; ball lists for wDemoMode 1-5: P1, P2
 DemoBallPtrs:
-        .incbin "assets/data/bank_8c/8cf390.bin", $057c, $0014
+        .include "assets/ptr/DemoBallPtrs.inc"
 
 ; colors, one word each: first ball, first next ball, then one per shot. only
 ; the tutorial's list has an end marker ($ffff)

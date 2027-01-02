@@ -68,8 +68,8 @@ hacks do not see it. If you already edited `src`, move the file to your folder a
   rounds.
 - The copy does not get later changes of the project to the same file. Compare them after an
   update.
-- If code gets longer or shorter, everything behind it moves, and some tables do not follow. So
-  read [moving code](code.md#moving-code) first.
+- Code can get longer or shorter, as long as its bank has room. See
+  [moving code](code.md#moving-code).
 
 ## Publishing
 

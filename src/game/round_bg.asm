@@ -58,8 +58,22 @@ BgPalColor32Tbl:
         .faraddr BgPal_86E949, BgPal_86888B   ; bg 15
 ; tilemaps of the box, one pointer per background: one board, two boards
 BoxMapTbl:
-        .incbin "assets/data/bank_80/80c539.bin", $00e6, $0002
-        .incbin "assets/data/bank_80/80c539.bin", $00e8, $005e
+        .faraddr BoxMap_86840B, BoxMap_86864B   ; bg 0
+        .faraddr BoxMap_8698F2, BoxMap_86D512   ; bg 1
+        .faraddr BoxMap_86AEBD, BoxMap_86864B   ; bg 2
+        .faraddr BoxMap_86C0C2, BoxMap_86864B   ; bg 3
+        .faraddr BoxMap_86D2D2, BoxMap_86864B   ; bg 4
+        .faraddr BoxMap_86E709, BoxMap_86864B   ; bg 5
+        .faraddr BoxMap_878316, BoxMap_86864B   ; bg 6
+        .faraddr BoxMap_87953B, BoxMap_86864B   ; bg 7
+        .faraddr BoxMap_87A79A, BoxMap_86864B   ; bg 8
+        .faraddr BoxMap_87BB53, BoxMap_86864B   ; bg 9
+        .faraddr BoxMap_87CD54, BoxMap_86864B   ; bg 10
+        .faraddr BoxMap_87DF71, BoxMap_86864B   ; bg 11
+        .faraddr BoxMap_88838B, BoxMap_86864B   ; bg 12
+        .faraddr BoxMap_88975C, BoxMap_86864B   ; bg 13
+        .faraddr BoxMap_87DF71, BoxMap_86864B   ; bg 14
+        .faraddr BoxMap_86E709, BoxMap_86864B   ; bg 15
 ; compressed tiles. per background: one board, two boards
 BgTiles1140Tbl:
         .faraddr BgTiles_8689F7, BgTiles_8689F7   ; bg 0
@@ -82,8 +96,22 @@ BgTiles1140Tbl:
 ; its lower edge. one pointer per background:
 ; one board, two boards
 CeilingMapTbl:
-        .incbin "assets/data/bank_80/80c539.bin", $01a6, $0002
-        .incbin "assets/data/bank_80/80c539.bin", $01a8, $005e
+        .faraddr CeilingMap_868B13, CeilingMap_868B13   ; bg 0
+        .faraddr CeilingMap_869E7F, CeilingMap_869E7F   ; bg 1
+        .faraddr CeilingMap_86B2CD, CeilingMap_86B2CD   ; bg 2
+        .faraddr CeilingMap_86C4CC, CeilingMap_86C4CC   ; bg 3
+        .faraddr CeilingMap_86D966, CeilingMap_86D966   ; bg 4
+        .faraddr CeilingMap_86EADC, CeilingMap_869E7F   ; bg 5
+        .faraddr CeilingMap_8786DF, CeilingMap_8786DF   ; bg 6
+        .faraddr CeilingMap_8798F2, CeilingMap_869E7F   ; bg 7
+        .faraddr CeilingMap_87ABBE, CeilingMap_869E7F   ; bg 8
+        .faraddr CeilingMap_87BF70, CeilingMap_869E7F   ; bg 9
+        .faraddr CeilingMap_87D11D, CeilingMap_87D11D   ; bg 10
+        .faraddr CeilingMap_87E3E2, CeilingMap_87E3E2   ; bg 11
+        .faraddr CeilingMap_8887AA, CeilingMap_869E7F   ; bg 12
+        .faraddr CeilingMap_889BA1, CeilingMap_889BA1   ; bg 13
+        .faraddr CeilingMap_87E3E2, CeilingMap_889BA1   ; bg 14
+        .faraddr CeilingMap_86EADC, CeilingMap_889BA1   ; bg 15
 ; compressed tiles. per background: one board, two boards
 ; (the side pillars of the box, 256-color tiles)
 BgTiles1000Tbl:
@@ -123,8 +151,22 @@ BgPalColor0Tbl:
         .faraddr BgPal_86E9D1, BgPal_868997   ; bg 15
 ; 17-row tilemaps of a side pillar, one pointer per background: one board, two boards
 PillarMapTbl:
-        .incbin "assets/data/bank_80/80c539.bin", $02c6, $0002
-        .incbin "assets/data/bank_80/80c539.bin", $02c8, $005e
+        .faraddr PillarMap_868975, PillarMap_868975   ; bg 0
+        .faraddr PillarMap_869C66, PillarMap_86D7E8   ; bg 1
+        .faraddr PillarMap_86B1BD, PillarMap_868975   ; bg 2
+        .faraddr PillarMap_86C3A1, PillarMap_868975   ; bg 3
+        .faraddr PillarMap_86D7E8, PillarMap_868975   ; bg 4
+        .faraddr PillarMap_86E9AF, PillarMap_868975   ; bg 5
+        .faraddr PillarMap_8785C2, PillarMap_868975   ; bg 6
+        .faraddr PillarMap_8797E2, PillarMap_868975   ; bg 7
+        .faraddr PillarMap_87AAC6, PillarMap_868975   ; bg 8
+        .faraddr PillarMap_87BE2D, PillarMap_868975   ; bg 9
+        .faraddr PillarMap_87D000, PillarMap_868975   ; bg 10
+        .faraddr PillarMap_87E26F, PillarMap_868975   ; bg 11
+        .faraddr PillarMap_88865F, PillarMap_868975   ; bg 12
+        .faraddr PillarMap_889A85, PillarMap_868975   ; bg 13
+        .faraddr PillarMap_87E26F, PillarMap_868975   ; bg 14
+        .faraddr PillarMap_86E9AF, PillarMap_868975   ; bg 15
 ; 2-bit tiles of the scenery, loaded at VRAM $05e0. per background: one board, two boards
 BgSceneTilesTbl:
         .faraddr BgTiles_868BD3, BgTiles_828000   ; bg 0

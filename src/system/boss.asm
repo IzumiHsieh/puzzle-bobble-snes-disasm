@@ -422,7 +422,7 @@ BossSprites:
         .incbin "assets/data/bank_85/85f16c.bin", $0000, $022c
 ; frames 0, 1 idle, 2, 3 waving his staff, 4, 6 hit, 5 beaten, 7 upside down
 BossFrames:
-        .incbin "assets/data/bank_85/85f16c.bin", $022c, $0010
+        .include "assets/ptr/BossFrames.inc"
 ; frame + 1 and duration. offsets: $00 idle, $0a attack, $2a hit, $3c defeat.
 ; $ffff goes on at wBossNextAnim, $fffe = attack now, $fffd = jump, $fffc = turn blue
 BossAnims:

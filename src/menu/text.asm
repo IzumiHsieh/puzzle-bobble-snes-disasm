@@ -232,13 +232,13 @@ DrawMenuBackground:
 
 ; $8F9813-$8F9892 (128 bytes)
 
-; not used: byte offset of each tilemap row, in steps of 2 rows
-UnusedRowOffsets:
+; per expression, offset in PortraitMaps. the lists of PortraitMapTbl start in here
+PortraitExpressions:
         .incbin "assets/data/bank_8f/8f9813.bin", $0000, $0040
 PortraitPos:
         .incbin "assets/data/bank_8f/8f9813.bin", $0040, $0010
 PortraitMapTbl:
-        .incbin "assets/data/bank_8f/8f9813.bin", $0050, $0018
+        .include "assets/ptr/PortraitMapTbl.inc"
 PortraitPalTbl:
         .incbin "assets/data/bank_8f/8f9813.bin", $0068
 

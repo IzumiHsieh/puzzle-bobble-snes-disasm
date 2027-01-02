@@ -13,14 +13,17 @@
 ; $888000-$88FFFF (32768 bytes, trailing $ff padding is trimmed)
 
         packed_gfx BgTiles_888000, "888000"
+BoxMap_88838B:
         .incbin "build/graphics/88838B.bin"
 BgPal_8885CB:
         .incbin "build/graphics/8885CB.bin"
         packed_gfx BgTiles_88860B, "88860B"
+PillarMap_88865F:
         .incbin "build/graphics/88865F.bin"
 BgPal_888681:
         .incbin "assets/gfx/888681.pal"
         packed_gfx BgTiles_8886E1, "8886E1"
+CeilingMap_8887AA:
         .incbin "build/graphics/8887AA.bin"
         .incbin "assets/data/bank_88/888000.bin", $080a, $0060
         packed_gfx BgTiles_88886A, "88886A"
@@ -29,14 +32,17 @@ BgMap_888B10:
 BgPal_889310:
         .incbin "build/graphics/889310.bin"
         packed_gfx BgTiles_889350, "889350"
+BoxMap_88975C:
         .incbin "build/graphics/88975C.bin"
 BgPal_88999C:
         .incbin "build/graphics/88999C.bin"
         packed_gfx BgTiles_8899DC, "8899DC"
+PillarMap_889A85:
         .incbin "build/graphics/889A85.bin"
 BgPal_889AA7:
         .incbin "assets/gfx/889AA7.pal"
         packed_gfx BgTiles_889B07, "889B07"
+CeilingMap_889BA1:
         .incbin "build/graphics/889BA1.bin"
         .incbin "assets/data/bank_88/888000.bin", $1c01, $0060
         packed_gfx BgTiles_889C61, "889C61"

@@ -41,6 +41,21 @@ def decode(script, shared):
         i += 8
 
 
+def original_assembly(script, shared, path):
+    """ca65 source for the original script. Its bytes are in the file `path`, but the addresses of
+    the strings are labels, so that code before it can get longer. shared: {address: label}"""
+    lines, i = ['CreditsScript:'], 0
+    while True:
+        words = struct.unpack_from('<4H', script, i)
+        pointer = shared.get(words[1], 'CreditsScript + $%x' % (words[1] - SCRIPT))
+        lines.append('        .word   $%04x, .loword(%s), $%04x, $%04x' % (
+            words[0], pointer, *words[2:]))
+        i += 8
+        if words[3] == 0xFFFF:
+            break
+    return '\n'.join(lines) + '\n        .incbin "%s", $%04x\n' % (path, i)
+
+
 def to_text(script, shared, end):
     out = ['# The credits, one line of text per row of this file:',
            '#   color column rows|text',

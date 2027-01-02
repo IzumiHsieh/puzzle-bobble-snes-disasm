@@ -931,67 +931,59 @@ CalcPercent:
 
 ; not used: Bub beside the cursor, without moving
 UnusedCursorAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0000, $0006
+        .include "assets/ptr/UnusedCursorAnim.inc"
 BubCursorAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0006, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0008, $0028
+        .include "assets/ptr/BubCursorAnim.inc"
 BubWrongAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0030, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0032, $000e
+        .include "assets/ptr/BubWrongAnim.inc"
 BobCursorAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0040, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0042, $0028
+        .include "assets/ptr/BobCursorAnim.inc"
 EndingCrankLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $006a, $0010
+        .include "assets/ptr/EndingCrankLists.inc"
 EndingLoaderLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $007a, $000c
+        .include "assets/ptr/EndingLoaderLists.inc"
 EndingTubeLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0086, $000c
+        .include "assets/ptr/EndingTubeLists.inc"
 EndingBallLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0092, $0010
+        .include "assets/ptr/EndingBallLists.inc"
 FallingMonsterLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $00a2, $0040
+        .include "assets/ptr/FallingMonsterLists.inc"
 FallingBubBobLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $00e2, $0008
+        .include "assets/ptr/FallingBubBobLists.inc"
 LandingDustLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $00ea, $0008
+        .include "assets/ptr/LandingDustLists.inc"
 BubWaitAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $00f2, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $00f4, $006a
+        .include "assets/ptr/BubWaitAnim.inc"
 BobWaitAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $015e, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0160, $0066
+        .include "assets/ptr/BobWaitAnim.inc"
 BubJumpLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $01c6, $0008
+        .include "assets/ptr/BubJumpLists.inc"
 BobJumpLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $01ce, $0008
+        .include "assets/ptr/BobJumpLists.inc"
 BubBobCheerLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $01d6, $0008
+        .include "assets/ptr/BubBobCheerLists.inc"
 SparkleLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $01de, $0024
+        .include "assets/ptr/SparkleLists.inc"
 FlyingMonsterLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0202, $000c
+        .include "assets/ptr/FlyingMonsterLists.inc"
 ParadeWalkLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $020e, $0008
+        .include "assets/ptr/ParadeWalkLists.inc"
 ParadeWalkBackLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0216, $0008
+        .include "assets/ptr/ParadeWalkBackLists.inc"
 ParadeBobLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $021e, $0008
+        .include "assets/ptr/ParadeBobLists.inc"
 ParadeBobWaitAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0226, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0228, $001a
+        .include "assets/ptr/ParadeBobWaitAnim.inc"
 BookBubBobAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $0242, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0244, $002a
+        .include "assets/ptr/BookBubBobAnim.inc"
 BookDustAnim:
-        .incbin "assets/data/bank_8f/8f866b.bin", $026e, $0002
-        .incbin "assets/data/bank_8f/8f866b.bin", $0270, $0032
+        .include "assets/ptr/BookDustAnim.inc"
 BookMonsterLists:
-        .incbin "assets/data/bank_8f/8f866b.bin", $02a2, $0004
+        .include "assets/ptr/BookMonsterLists.inc"
 BookMonsterLeaveList:
-        .incbin "assets/data/bank_8f/8f866b.bin", $02a6, $0002
+        .include "assets/ptr/BookMonsterLeaveList.inc"
 BookMonsterHiddenList:
-        .incbin "assets/data/bank_8f/8f866b.bin", $02a8, $0002
+        .include "assets/ptr/BookMonsterHiddenList.inc"
 BobCursorList:
         .incbin "assets/data/bank_8f/8f866b.bin", $02aa, $0132
 BubCursorList:

@@ -588,6 +588,7 @@ OppPositions:
 OppAttributes:
         .incbin "assets/data/bank_85/85c2b0.bin", $0018, $0004
 ; frame tables and scripts of the opponents, found through the tables after OppExtraSprites
+OppData:
         .incbin "assets/data/bank_85/85c2b0.bin", $001c, $0516
 ; 2 more sprites for opponents 2 and 8, in frames 12 to 14 of the result. then more frames
 ; and scripts
@@ -595,14 +596,10 @@ OppExtraSprites:
         .incbin "assets/data/bank_85/85c2b0.bin", $0532, $15c2
 ; per opponent 1-10: addresses of its two frame tables (body, second layer)
 OppFrameTbls:
-        .incbin "assets/data/bank_85/85c2b0.bin", $1af4, $0002
-        .incbin "assets/data/bank_85/85c2b0.bin", $1af6, $0026
+        .include "assets/ptr/OppFrameTbls.inc"
 ; per opponent 1-10, addresses of 4 scripts: at the wheel, standing, impatient, shooting
 OppScripts:
-        .incbin "assets/data/bank_85/85c2b0.bin", $1b1c, $0002
-        .incbin "assets/data/bank_85/85c2b0.bin", $1b1e, $0002
-        .incbin "assets/data/bank_85/85c2b0.bin", $1b20, $004c
+        .include "assets/ptr/OppScripts.inc"
 ; and 4 more: at the wheel after winning and losing, loading after winning and losing
 OppResultScripts:
-        .incbin "assets/data/bank_85/85c2b0.bin", $1b6c, $0004
-        .incbin "assets/data/bank_85/85c2b0.bin", $1b70
+        .include "assets/ptr/OppResultScripts.inc"

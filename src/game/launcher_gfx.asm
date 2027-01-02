@@ -56,10 +56,10 @@ DrawArrow:
         tax
         lda     .loword(ArrowOffsetTbl),y
         clc
-        adc     #$92c2
+        adc     #.loword(ArrowTiles)
         ldy     wPlayer
         sta     wArrowTiles,y
-        lda     #$0083
+        lda     #^ArrowTiles
         sta     wArrowTilesBank,y
         lda     wTwoBoards
         asl     a

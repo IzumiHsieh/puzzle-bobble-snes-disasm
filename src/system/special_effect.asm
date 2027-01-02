@@ -650,12 +650,16 @@ FireAnim:
         .incbin "assets/data/bank_85/85e70b.bin", $0000, $001a
 ; addresses of 6 sprite lists, and the lists: number of sprites, then position and tile of each
 FireFrames:
-        .incbin "assets/data/bank_85/85e70b.bin", $001a, $006c
+        .include "assets/ptr/FireFrames.inc"
+FireSprites:
+        .incbin "assets/data/bank_85/85e70b.bin", $0026, $0060
 ; the same for thunder, but 0 = start again
 ThunderAnim:
         .incbin "assets/data/bank_85/85e70b.bin", $0086, $000a
 ThunderFrames:
-        .incbin "assets/data/bank_85/85e70b.bin", $0090, $0010
+        .include "assets/ptr/ThunderFrames.inc"
+ThunderSprites:
+        .incbin "assets/data/bank_85/85e70b.bin", $0094, $000c
 FireScript:
         .incbin "assets/data/bank_85/85e70b.bin", $00a0, $0038
 ThunderScriptR:

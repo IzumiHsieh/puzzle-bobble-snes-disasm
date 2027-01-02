@@ -451,15 +451,13 @@ CharStandScript:
 CharImpatientScript:
         .incbin "assets/data/bank_80/80e527.bin", $03ea, $0024
 WheelStandScript:
-        .incbin "assets/data/bank_80/80e527.bin", $040e, $00a4
+        .include "assets/ptr/WheelStandScript.inc"
 ; for StartCharacterAnim: script, and whether the character is impatient after it
 CharAnimTbl:
-        .incbin "assets/data/bank_80/80e527.bin", $04b2, $0002
-        .incbin "assets/data/bank_80/80e527.bin", $04b4, $000e
+        .include "assets/ptr/CharAnimTbl.inc"
 ; scripts of the two layers: win, lose
 ResultAnimTbl:
-        .incbin "assets/data/bank_80/80e527.bin", $04c2, $0002
-        .incbin "assets/data/bank_80/80e527.bin", $04c4
+        .include "assets/ptr/ResultAnimTbl.inc"
 
 ; ------------------------------------------------------------------------------
 

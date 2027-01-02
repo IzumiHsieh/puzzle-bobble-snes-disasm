@@ -264,7 +264,7 @@ TutorialShiftSlots:
 TutorialShiftSlots2P:
         .incbin "assets/data/bank_85/85eb35.bin", $001e, $0016
 TutorialShiftPtrs:
-        .incbin "assets/data/bank_85/85eb35.bin", $0034
+        .include "assets/ptr/TutorialShiftPtrs.inc"
 
 ; ------------------------------------------------------------------------------
 
