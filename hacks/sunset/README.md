@@ -1,5 +1,7 @@
 # The sunset hack
 
+![The rounds of the sunset hack, from the evening sun to the stars](pictures/evening.gif)
+
 **One evening, one night, one hundred rounds.**
 
 You know Puzzle Bobble: bright, loud and always cheerful. This is the same game at the end of a long
@@ -25,6 +27,15 @@ nobody is in a hurry. Except for the ceiling.
   reggae.
 - **Bring a friend.** In versus mode the music plays along: a reed for player 1 and a flute for
   player 2 answer each other. Or stay in survival, where the sun never sets.
+
+| | | |
+|---|---|---|
+| <img src="pictures/title.png" alt="the title screen, with a big sun behind the logo" width="270"> | <img src="pictures/hills.png" alt="round 1, the sun over the hills" width="270"> | <img src="pictures/balloons.png" alt="round 16, balloons" width="270"> |
+| The title | Round 1, the hills | Round 16, balloons |
+| <img src="pictures/lighthouse.png" alt="round 44, a lighthouse at dusk" width="270"> | <img src="pictures/lanterns.png" alt="round 51, lanterns in the night" width="270"> | <img src="pictures/northern-lights.png" alt="round 86, northern lights" width="270"> |
+| Round 44, the lighthouse | Round 51, lanterns | Round 86, northern lights |
+
+The morning is not in these pictures. You have to play to see it.
 
 It runs on the same cartridge size as the original, with the same rules and the same physics. If
 your fingers know Puzzle Bobble, they know this one too.
@@ -155,6 +166,7 @@ scrolling.
 - `demos.json` has the balls and buttons for the demos of rounds 12, 17 and 19. They were recorded
   with the [recorder](../../docs/gameplay/rounds.md#demos-and-tutorial) that the developers left in
   the game. `demos.py` puts them in.
+- `pictures` has the screenshots for this page, taken in Snes9x. The build does not use them.
 - There are no changes to the code. All of it is in assets, and in scripts that change assets.
 - `hack.py` runs the scripts when the hack is built.
 
