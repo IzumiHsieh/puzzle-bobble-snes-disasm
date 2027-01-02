@@ -252,7 +252,9 @@ UploadSoundData:
 
 ; $858B73-$85B6F4 (11138 bytes)
 ; a smaller set of sound data for UploadSoundData, with its own driver. probably an
-; older version: nothing uses it, and sound_test.asm reads the address of its sequences
+; older version: nothing uses it, and sound_test.asm reads the address of its sequences.
+; edited graphics that outgrow their place replace it from the start
 
+GfxSlot_end_85:
 UnusedSoundData:
-        .incbin "assets/data/bank_85/858b73.bin", $0000, $2b82
+        .incbin "build/graphics/end_85.bin"

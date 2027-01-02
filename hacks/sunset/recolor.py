@@ -1,12 +1,11 @@
-"""Changes to the original art: orange and violet dragons, and boxes and signs in the light of
-the evening. Only colors change, so this script has no original data in it."""
+"""Changes to the original art: orange and violet dragons, and signs in the light of the
+evening. Only colors change, so this script has no original data in it."""
 import json
-import os
 import zlib
 
 from build_graphics import AssetData
-from graphics_codec import MAGENTA, address, pictures
-from layout_codec import BOXES, SIGN_COLORS
+from graphics_codec import address, pictures
+from layout_codec import SIGN_COLORS
 from romfile import parse_range
 
 # {number in their palette: color}
@@ -30,12 +29,6 @@ OTHER_DRAGONS = (
     ('89CA0D', {**{n: BUB[8] for n in (2, 6, 10)}, **{n: BOB[8] for n in (22, 26, 30)}}),
 )
 
-# the light on each box, in percent of red, green and blue
-LIGHT = {'frame00': (100, 84, 84), 'frame04': (100, 78, 80), 'frame02': (92, 76, 96),
-         'frame03': (98, 72, 74), 'frame08': (92, 66, 76), 'frame05': (80, 64, 84),
-         'frame07': (72, 62, 90), 'frame12': (88, 68, 84), 'frame09': (60, 62, 92),
-         'frame11': (74, 74, 100), 'frame10': (66, 70, 100), 'frame06': (60, 72, 92),
-         'frame01': (62, 64, 100), 'frame13': (100, 88, 88)}
 # numbers in the palette of hud/score.png: 2UP and 1UP, light and dark
 PLAYERS = {4: 'c4b4ff', 5: '5c44a8', 6: 'ffa040', 7: 'a8440c'}
 # hud/signs.png: letters, their shadow, sign
@@ -58,7 +51,7 @@ def _rgb(text):
 
 def _patch(name, colors):
     """Change colors in the extracted data. name: their address in the ROM. colors: {number: new
-    color as text, or percent of red, green and blue}"""
+    color as text}"""
     with open('tools/rip_list.json') as f:
         files = [(parse_range(i['range']), i['asset_path'])
                  for i in json.load(f)['assets'] if i['type'] == 'raw']
@@ -68,16 +61,7 @@ def _patch(name, colors):
     with open(path, 'r+b') as f:
         for n, color in colors.items():
             f.seek(place - first + 2 * n)
-            if isinstance(color, str):
-                rgb = _rgb(color)
-            else:
-                old = int.from_bytes(f.read(2), 'little')
-                if old == MAGENTA:      # not used
-                    continue
-                rgb = [(old >> s & 31) * 255 // 31 * part // 100
-                       for s, part in zip((0, 5, 10), color)]
-                f.seek(place - first + 2 * n)
-            r, g, b = ((v * 31 + 127) // 255 for v in rgb)
+            r, g, b = ((v * 31 + 127) // 255 for v in _rgb(color))
             f.write((r | g << 5 | b << 10).to_bytes(2, 'little'))
 
 
@@ -106,9 +90,6 @@ def recolor():
     for name, colors in INTRO:
         _patch(name, colors)
     _logo()
-    for box in BOXES:
-        light = LIGHT[os.path.basename(box.path)]
-        _patch(box.colors, {n: light for n in range(1, 16)})
     _patch(SIGN_COLORS, {n: color for n, color in enumerate(SIGNS, 1)})
     _patch('83EB9E', PLAYERS)
     # draw all pictures again, so that they have the new colors too

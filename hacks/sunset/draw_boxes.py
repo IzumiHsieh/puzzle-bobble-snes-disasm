@@ -1,0 +1,459 @@
+"""Draws the box around the board for each background: wood, rope, bricks, snow and so on, to go
+with the scenes of draw_backgrounds.py.
+
+It runs while the hack is built and draws over the original pictures in assets/graphics/boxes. So
+the bag, the wheel, NEXT and the line stay, and this file has no original art in it.
+
+A box is made of four things. Each is a function that gives the color of a pixel as a letter of the
+palette, or '.' for nothing:
+
+- post(u, v): the pillars. u goes across (0-7), v along. The bar on top is the same, turned
+- end(x, y): the lower end of the ceiling, 96x8 pixels. None: like the bar on top
+- hang(x, y): what it hangs from, 96x24 pixels. Lines 0-15 repeat above it
+- floor(x, y): 256x16 pixels
+"""
+import math
+
+from graphics_codec import MAGENTA, _png
+from text_codec import read_png
+
+SCREEN = 16                             # the screen starts here in the pictures
+ONE, TWO = (72,), (8, 136)              # left side of the boxes, with one and two boards
+LETTERS = 'abcdefghijklmno'             # color numbers 1 to 15
+
+
+def shade(u, colors):
+    """Light across something round, 8 pixels wide. colors: dark to light, 4 letters"""
+    d, c, b, a = colors[0], colors[1], colors[2], colors[3]
+    return (d, c, b, a, a, b, c, d)[u]
+
+
+def log(colors, mark):
+    """A round trunk with lines in its bark."""
+    def post(u, v):
+        if (u, v % 16) in ((2, 3), (2, 4), (3, 5), (5, 10), (5, 11), (4, 12), (3, 15)):
+            return mark
+        return shade(u, colors)
+    return post
+
+
+def striped(first, second, size):
+    return lambda u, v: shade(u, first if v // size % 2 == 0 else second)
+
+
+def rope(dark, middle, light):
+    """Twisted, with a period of 8."""
+    def post(u, v):
+        if u in (0, 7):
+            return '.' if (v + (u == 7) * 4) % 8 < 2 else dark
+        k = (v + u) % 8
+        return dark if k == 0 else light if k in (3, 4) and u < 5 else middle
+    return post
+
+
+def planks(colors, nail):
+    """A flat beam, with a joint every 32 pixels."""
+    d, c, b, a = colors
+    def post(u, v):
+        k = v % 32
+        if u == 0 or u == 7 or k == 31:
+            return d
+        if k in (3, 27) and u == 3:
+            return nail
+        if u == 1:
+            return a
+        return c if u == 6 or (u == 4 and 8 <= k < 22) or (u == 3 and 12 <= k < 17) else b
+    return post
+
+
+def bricks(mortar, dark, light, edge):
+    def post(u, v):
+        row, k = v // 4 % 2, v % 4
+        if u in (0, 7):
+            return mortar
+        if k == 3 or u == (3 if row else 5):
+            return mortar
+        return edge if k == 0 else light if u < 4 else dark
+    return post
+
+
+def banded(post, band, edge):
+    """Metal bands around a post."""
+    return lambda u, v: band if v % 32 in (13, 14, 15) and 0 < u < 7 else (
+        edge if v % 32 in (12, 16) else post(u, v))
+
+
+def stones(colors, period=16):
+    """Cut blocks."""
+    d, c, b, a = colors
+    def post(u, v):
+        k = v % period
+        if k == period - 1 or u == 0 or u == 7:
+            return d
+        if k == 0 or u == 1:
+            return a
+        return c if u == 6 or k == period - 2 else b
+    return post
+
+
+def snowy(post, snow, shadow):
+    """Snow that sticks to the left side."""
+    wide = (2, 3, 3, 2, 2, 1, 1, 1, 2, 2, 3, 3, 4, 3, 3, 2)
+    def new(u, v):
+        w = wide[v % 16]
+        return snow if u < w else shadow if u == w else post(u, v)
+    return new
+
+
+def ice(colors, glint):
+    d, c, b, a = colors
+    def post(u, v):
+        k = (v + 2 * u) % 16
+        if u in (0, 7):
+            return c
+        if u == 1:
+            return a
+        return glint if k == 4 else a if k in (5, 9) else d if u == 6 else b if k > 9 else c
+    return post
+
+
+def starry(line, star, white, glow):
+    """A line from star to star, with a glow on both sides."""
+    def post(u, v):
+        k = v % 32 - 16
+        x = u - 3
+        if k == 0 and x == 0:
+            return white
+        if abs(k) + abs(x) <= 2 and (k == 0 or x == 0):
+            return star
+        if abs(k) <= 3:
+            return '.'
+        return line if x in (0, 1) else glow if x in (-1, 2) else '.'
+    return post
+
+
+def vine(post, dark, light, flower):
+    """Leaves that climb up a post."""
+    def new(u, v):
+        k = v % 32
+        x = round(3.5 + 2.6 * math.sin(2 * math.pi * k / 32))
+        if u == x:
+            return dark
+        for top, left in ((3, 1), (11, 5), (19, 4), (27, 0)):
+            if 0 <= k - top < 3 and 0 <= u - left < 3 and (k - top, u - left) not in ((0, 0), (2, 2)):
+                return light if k - top < 2 else dark
+        if (k, u) in ((14, 1), (15, 0), (15, 1), (15, 2), (16, 1)):
+            return flower
+        return post(u, v)
+    return new
+
+
+# what the ceiling hangs from ---------------------------------------------------------------
+
+def ropes(post, places=(12, 76)):
+    def hang(x, y):
+        for left in places:
+            if left <= x < left + 8:
+                return post(x - left, y)
+        return '.'
+    return hang
+
+
+def roof(dark, middle, light):
+    """Round tiles, 8 pixels high. The rows are shifted, with a period of 16."""
+    def hang(x, y):
+        k, u = y % 8, (x + y // 8 % 2 * 4) % 8
+        edge = 7 if 2 <= u <= 5 else 6 if u in (1, 6) else 4
+        if k == edge or (u in (0, 7) and k > 3):
+            return dark
+        return light if k < 2 and 1 < u < 5 else dark if k > edge else middle
+    return hang
+
+
+def leaves(dark, middle, light):
+    def hang(x, y):
+        k, u = y % 8, (x + y // 8 % 2 * 4) % 8
+        high = (5, 7, 7, 6, 4, 6, 7, 6)[u]
+        if k > high:
+            return dark
+        return light if (u, k) in ((1, 3), (2, 2), (2, 3), (5, 2), (6, 3), (6, 1)) else (
+            dark if (u, k) in ((3, 5), (4, 3), (7, 4), (0, 1)) else middle)
+    return hang
+
+
+def cloth(first, second, low):
+    """An awning with stripes, 16 wide. low: color of its shadow"""
+    def hang(x, y):
+        c = first if x // 8 % 2 == 0 else second
+        return low if y in (22, 23) and x % 8 in (0, 7) else c
+    return hang
+
+
+def wicker(dark, middle, light):
+    def hang(x, y):
+        a, b = x // 4 % 2, y // 4 % 2
+        k = (x if a == b else y) % 4
+        return dark if k == 3 else light if k == 1 else middle
+    return hang
+
+
+def wall(post):
+    """The material of the pillars, one on top of the other."""
+    return lambda x, y: post(y % 8, x + y // 8 % 2 * 5)
+
+
+def dots(star, white):
+    spots = {(5, 3): star, (22, 9): white, (40, 5): star, (60, 12): star, (77, 2): white,
+             (90, 10): star, (33, 13): star, (68, 6): star}
+    return lambda x, y: spots.get((x, y % 16), '.')
+
+
+# floors ------------------------------------------------------------------------------------
+
+BLADES = (3, 1, 2, 0, 2, 3, 1, 2, 1, 3, 0, 1, 3, 2, 1, 2)
+
+
+def grass(light, dark, soil, low, spot, flower=None):
+    """Grass on soil, with a period of 64."""
+    spots = ((9, 9), (25, 12), (38, 8), (50, 13), (59, 10))
+    def floor(x, y):
+        u = x % 64
+        if y < BLADES[u % 16]:
+            return '.'
+        if flower and (u - 20, y) in ((0, 1), (1, 1), (0, 2), (1, 2)):
+            return flower
+        if y < 4:
+            return light
+        if y < 5 + BLADES[(u * 5 + 3) % 16]:
+            return dark
+        if any(0 <= u - a < 3 and y - b in (0, 1) for a, b in spots):
+            return spot
+        return low if y > 13 else soil
+    return floor
+
+
+def boards(colors, gap, size=16):
+    """Boards, seen from the front."""
+    d, c, b, a = colors
+    def floor(x, y):
+        k = x % size
+        if k == size - 1:
+            return gap
+        if y == 0:
+            return a
+        if y == 15 or y == 7:
+            return d
+        if y in (3, 11) and k in (2, size - 4):
+            return d
+        return b if y < 7 else c
+    return floor
+
+
+def puffs(edge, body, low):
+    """Clouds."""
+    def floor(x, y):
+        high = max(r - math.hypot((x + 32 - m) % 64 - 32 + .5, y - b) for m, b, r in (
+            (10, 12, 11), (28, 14, 9), (44, 12, 12), (60, 14, 8)))
+        if high < 0:
+            return '.' if y < 11 else body
+        return edge if high < 2 and y < 9 else low if y > 12 and (x + y) % 2 else body
+    return floor
+
+
+def wheat(light, middle, dark, soil):
+    def floor(x, y):
+        u = x % 32
+        k = u % 4
+        top = (1, 3, 0, 2, 1, 2, 0, 3)[u // 4]
+        if y < top or (k == 3 and y < top + 5):
+            return '.' if y < 4 else dark
+        if y < top + 5:
+            return light if (k + y) % 2 == 0 else middle
+        return middle if k == 1 and y < 12 else dark if y < 13 else soil
+    return floor
+
+
+def rocks(colors, period=32):
+    """A ledge of broken stone."""
+    d, c, b, a = colors
+    joints = {16: ((0, 9), (9, 16)), 32: ((0, 11), (11, 19), (19, 32))}[period]
+    def floor(x, y):
+        row = y // 8
+        u = (x + row * 13) % period
+        left, right = next((p, q) for p, q in joints if p <= u < q)
+        k = y % 8
+        if u == left or k == 7 or (k == 0 and u in (left + 1, right - 1)):
+            return d
+        return a if k == 0 or (k == 1 and u < left + 4) else c if k > 4 or u > right - 3 else b
+    return floor
+
+
+def waves(crest, light, sea, deep):
+    def floor(x, y):
+        high = 2.5 + 2 * math.cos(2 * math.pi * x / 32)
+        if y < high - .5:
+            return '.'
+        if y < high + 1:
+            return crest
+        second = 9 + 1.6 * math.cos(2 * math.pi * (x + 12) / 32)
+        return light if abs(y - second) < .8 else sea if y < second else deep
+    return floor
+
+
+def drift(snow, shade_, blue):
+    def floor(x, y):
+        high = 2 + 1.8 * math.cos(2 * math.pi * x / 64) + math.cos(2 * math.pi * x / 32 + 1)
+        if y < high:
+            return '.'
+        low = 9 + 2 * math.cos(2 * math.pi * (x + 20) / 64)
+        return snow if y < low else shade_ if y < low + 2 or (x + y) % 2 and y < low + 4 else blue
+    return floor
+
+
+def moss(post_floor, light, dark, red, white):
+    """Mushrooms."""
+    cap = ('..rrrr..', '.rwrrwr.', 'rrrrrrrr', '..wwww..', '..wwww..')
+    def floor(x, y):
+        u = x % 64 - 40
+        if 0 <= u < 8 and y < 5 and cap[y][u] != '.':
+            return red if cap[y][u] == 'r' else white
+        return post_floor(x, y)
+    return floor
+
+
+def sparkling(dark, line, star, white):
+    """A thin hill with stars on it."""
+    spots = {(6, 6): star, (21, 10): white, (37, 7): star, (52, 12): star, (60, 5): white,
+             (29, 13): star, (45, 4): star}
+    def floor(x, y):
+        high = 2 + 1.5 * math.cos(2 * math.pi * x / 64)
+        if y < high:
+            return '.'
+        return line if y < high + 1 else spots.get((x % 64, y), dark)
+    return floor
+
+
+# the boxes ---------------------------------------------------------------------------------
+# name: palette (up to 15 colors), post, end, hang, floor
+
+WOOD = 'abcd'
+BOXES = {
+    # rounds 1-8 and against the computer, the hills: posts with flowers
+    'frame00': ('3a1a22 6e3428 9c5430 cc8040 2e4a34 5c7c3c ffb8c0 8c9c48 4c6c38 6a3a34 4a2630 8c5444',
+                vine(log(WOOD, 'b'), 'e', 'f', 'g'), log(WOOD, 'b'), ropes(rope('b', 'c', 'd')),
+                grass('h', 'i', 'j', 'k', 'l', 'g')),
+    # 9-15 and two players, the lake: a pier
+    'frame04': ('2c1626 64304a 9a4c50 d88458 4c2038 f0b878 7a5040',
+                log(WOOD, 'b'), planks(WOOD, 'f'), ropes(rope('e', 'g', 'f')),
+                boards(WOOD, 'e')),
+    # 16-22, balloons: ropes and a basket, over the clouds
+    'frame02': ('4a2838 80503c b87c48 e8b468 f4c8b0 e0908c b46480',
+                rope('b', 'c', 'd'), planks('abcd', 'b'), wicker('b', 'c', 'd'),
+                puffs('e', 'f', 'g')),
+    # 23-29, windmills: light beams and wheat
+    'frame03': ('34181e 7c4238 b8785c ecc08c f8c860 cc8434 7c4428 462028',
+                planks(WOOD, 'a'), planks(WOOD, 'a'), ropes(planks(WOOD, 'a'), (16, 72)),
+                wheat('e', 'f', 'g', 'h')),
+    # 30-36, mountains: pine and rock
+    'frame08': ('2a1420 582a30 84443a b46c48 34203a 5c3450 8c4c60 c47868',
+                log(WOOD, 'a'), log(WOOD, 'a'), wall(log(WOOD, 'a')), rocks('efgh')),
+    # 37-43 and survival, the town: bricks and an awning, over a street
+    'frame05': ('241428 5c2838 8c4040 b86450 9c3448 d8a088 401828 2e2440 4c3c60 6c5880 9480a0',
+                bricks('a', 'b', 'c', 'd'), bricks('a', 'b', 'c', 'd'), cloth('e', 'f', 'g'),
+                rocks('hijk', 16)),
+    # 44-50, the lighthouse: its stripes, over the sea
+    'frame07': ('381c3c 742c48 b04450 dc7060 4c4470 8c84b0 c8c0dc f4eef8 9088d0 5c58ac 343484 242460',
+                striped(WOOD, 'efgh', 16), planks('efgh', 'b'), ropes(rope('e', 'f', 'g')),
+                waves('h', 'i', 'j', 'l')),
+    # 51-57, lanterns: red wood and a tiled roof
+    'frame12': ('30101c 701c28 a83030 dc5c3c f0b848 241838 44306c 6c5098 3c2028 64382c 8c5838',
+                banded(striped(WOOD, WOOD, 16), 'e', 'a'), planks(WOOD, 'e'), roof('f', 'g', 'h'),
+                boards('ijkd', 'i')),
+    # 58-64, fireflies: trunks, leaves and mushrooms
+    'frame09': ('0c1020 1e2848 344070 54669c 142c34 28504c 4c8060 1c2440 2c3858 b85870 f0e0d0',
+                log(WOOD, 'a'), log(WOOD, 'a'), leaves('e', 'f', 'g'),
+                moss(grass('g', 'f', 'i', 'h', 'd'), 'g', 'f', 'j', 'k')),
+    # 65-71 and 79-85, snow: logs in the snow
+    'frame11': ('141430 343058 54487c 7c6ca0 f4f6ff a8b4e8 6c7cc0 48549c',
+                snowy(log(WOOD, 'a'), 'e', 'f'), snowy(log(WOOD, 'a'), 'e', 'f'),
+                wall(log(WOOD, 'a')), drift('e', 'f', 'g')),
+    # 72-78, high mountains: cut stone with snow
+    'frame10': ('10163c 2c3a74 4c62a4 7c94d0 f0f6ff b4c8f4 2c3c78 1c2858',
+                snowy(stones(WOOD), 'e', 'f'), snowy(stones(WOOD), 'e', 'f'),
+                rocks(WOOD), drift('e', 'f', 'c')),
+    # 86-92, northern lights: ice
+    'frame06': ('0c2c44 1c5468 3c8c94 88d0c4 e8fff4 14384c',
+                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD)),
+    # 93-99, stars: lines between them
+    'frame01': ('0e0e2c 7078dc a8b0f8 f8f8ff 34388c',
+                starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'), dots('c', 'd'),
+                sparkling('a', 'b', 'c', 'd')),
+    # 100, the castle: light stone
+    'frame13': ('4a3458 84688c bc9cac f0d4c4 ffe4a0 d8a45c 6c5078',
+                stones(WOOD), stones(WOOD), rocks(WOOD), rocks(WOOD)),
+}
+# the game mirrors the right pillar of these. The pieces below and above it are in the picture
+MIRRORED = 'frame00', 'frame01', 'frame06', 'frame07', 'frame10', 'frame12'
+TWO_BOARDS = {'frame00': 'against_computer', 'frame04': 'two_players'}
+
+
+def _rgb(text):
+    """The nearest color that the console has, as it is in the pictures."""
+    return bytes((int(text[n:n + 2], 16) * 31 + 127) // 255 * 255 // 31 for n in (0, 2, 4))
+
+
+def _draw(path, lefts, design, mirrored):
+    colors, post, end, hang, floor = design
+    colors = dict(zip(LETTERS, map(_rgb, colors.split())))
+    clear = bytes((255, 0, 255))
+    with open(path, 'rb') as f:
+        width, height, rows = read_png(f.read())
+    rows = [[bytes(p[:3]) for p in row] for row in rows]
+
+    def put(x, y, letter):
+        rows[SCREEN + y][x] = clear if letter == '.' else colors[letter]
+
+    for n in range(8 * 15):                                             # its colors
+        for y in range(8):
+            rows[y][8 + n] = colors.get(LETTERS[n // 8], clear)
+    for x in range(256):
+        for y in range(16):
+            put(x, 208 + y, floor(x, y))
+    for left in lefts:
+        right = left + 104
+
+        def right_post(u, v):
+            return post(7 - u if mirrored else u, v)
+        for x in range(left, right + 8):
+            for y in range(8):
+                u = x - left
+                put(x, 24 + y, post(u, 24 + y) if u < 8 else
+                    right_post(u - 104, 24 + y) if u >= 104 else post(y, u))
+        for side, pillar in ((left, post), (right, right_post)):
+            # the part below 168 is its own piece. the bag covers it, or the other player's
+            for y in list(range(168, 184)) + list(range(224, 232)):
+                for u in range(8):
+                    put(side + u, y, pillar(u, y))
+    if len(lefts) == 1:
+        for y in range(184, 208):
+            for u in range(8):
+                put(right + u, y, right_post(u, y))
+        for y in range(32, 168):
+            for u in range(8):
+                put(left + u, y, post(u, y))
+        for x in range(96):
+            for y in range(24):
+                put(80 + x, 56 + y, hang(x, y))
+            for y in range(8):
+                put(80 + x, 80 + y, end(y, x))
+    with open(path, 'wb') as f:
+        f.write(_png(width, height, [b''.join(row) for row in rows]))
+
+
+def draw_boxes(folder='assets/graphics/boxes'):
+    """Runs in the copy of the project that becomes the hack."""
+    for name, design in BOXES.items():
+        _draw('%s/%s.png' % (folder, name), ONE, design, name in MIRRORED)
+        if name in TWO_BOARDS:
+            _draw('%s/%s.png' % (folder, TWO_BOARDS[name]), TWO, design,
+                  name in MIRRORED)
