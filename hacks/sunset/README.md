@@ -36,13 +36,17 @@ shots in `demos.json` miss.
 | Lanterns, in 3/4 | rounds 51 to 99 | `31_sequence_31.txt` |
 | First light | Super Drunk | `39_music_super_drunk.txt` |
 | The sun that never sets | survival | `40_music_survival.txt` |
+| All the way home, a reggae | both endings | `37_ending.txt` |
 
 The short tune after a round is new too (`33_stage_clear.txt`). It is for drums and a small band, in
 another key, because one with the flute and the piano sounded like more of the round music.
 
-All of them use the original instruments. The menus, versus mode, the continue screen and the
-ending still have the original music. To listen without playing, build the hack and open the files
+All of them use the original instruments. The versus menu, versus mode and the
+continue screen still have the original music. To listen without playing, build the hack and open the files
 with the same names in `build/hacks/sunset/build/sound/spc`.
+
+The ending has one part for each scene, about 100 seconds in all. Its patterns are only 2 bars long:
+equal tracks are stored once, so the parts share their drums and chords. Otherwise it did not fit.
 
 The title music follows the intro: one bar for Bub, one for Bob, and a slower one until the title
 appears. `long_music|on` in `title.txt` lets it go on after that.

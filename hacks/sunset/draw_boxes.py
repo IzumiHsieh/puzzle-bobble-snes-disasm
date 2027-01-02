@@ -4,13 +4,15 @@ with the scenes of draw_backgrounds.py.
 It runs while the hack is built and draws over the original pictures in assets/graphics/boxes. So
 the bag, the wheel, NEXT and the line stay, and this file has no original art in it.
 
-A box is made of four things. Each is a function that gives the color of a pixel as a letter of the
+A box is made of these things. Each is a function that gives the color of a pixel as a letter of the
 palette, or '.' for nothing:
 
 - post(u, v): the pillars. u goes across (0-7), v along. The bar on top is the same, turned
 - end(x, y): the lower end of the ceiling, 96x8 pixels. None: like the bar on top
 - hang(x, y): what it hangs from, 96x24 pixels. Lines 0-15 repeat above it
 - floor(x, y): 256x16 pixels
+
+The posts end in a drawing of 12x8 pixels, which is 2 wider than the post on each side.
 """
 import math
 
@@ -333,64 +335,82 @@ def sparkling(dark, line, star, white):
     return floor
 
 
+# tops of the posts -------------------------------------------------------------------------
+# 0-4: dark to light, in the letters of the box. '.': what is behind. ' ': nothing
+
+BLOCK = (' 0000000000 ', '044444443310', '043333332210', '022222222110', ' 0000000000 ',
+         '..01111110..', '............', '............')
+BALL = ('   000000   ', ' 0044443300 ', '044444333220', '044333332210', '043333322210',
+        '022222222110', ' 0011111100 ', '..00000000..')
+SNOW = ('   444444   ', ' 4444444443 ', '444444444433', '444444443332', '344444433322',
+        ' 3343.33422 ', '.33...3..2..', '............')
+CRYSTAL = ('     44     ', '    4431    ', '   443321   ', '  04333210  ', ' 0443332210 ',
+           ' 0433322110 ', '  04332210  ', '..04332210..')
+CURVED = ('00        00', '0400    0040', '044400004430', ' 0444444330 ', '  03333220  ',
+          '..00000000..', '............', '............')
+TOWER = ('0000 00 0000', '0430 43 0420', '043004300420', '044444444320', '033333322210',
+         ' 0000000000 ', '..01111110..', '............')
+STAR = ('     33     ', '     33     ', '  3  44  3  ', '   344443   ', '334444444433',
+        '   344443   ', '  3  44  3  ', '     33     ')
+
 # the boxes ---------------------------------------------------------------------------------
-# name: palette (up to 15 colors), post, end, hang, floor
+# name: palette (up to 15 colors), post, end, hang, floor, top, letters of its 5 shades
 
 WOOD = 'abcd'
 BOXES = {
     # rounds 1-8 and against the computer, the hills: posts with flowers
-    'frame00': ('3a1a22 6e3428 9c5430 cc8040 2e4a34 5c7c3c ffb8c0 8c9c48 4c6c38 6a3a34 4a2630 8c5444',
+    'frame00': ('3a1a22 6e3428 9c5430 cc8040 2e4a34 5c7c3c ffb8c0 8c9c48 4c6c38 6a3a34 4a2630 8c5444 f4b468',
                 vine(log(WOOD, 'b'), 'e', 'f', 'g'), log(WOOD, 'b'), ropes(rope('b', 'c', 'd')),
-                grass('h', 'i', 'j', 'k', 'l', 'g')),
+                grass('h', 'i', 'j', 'k', 'l', 'g'), BLOCK, 'abcdm'),
     # 9-15 and two players, the lake: a pier
     'frame04': ('2c1626 64304a 9a4c50 d88458 4c2038 f0b878 7a5040',
                 log(WOOD, 'b'), planks(WOOD, 'f'), ropes(rope('e', 'g', 'f')),
-                boards(WOOD, 'e')),
+                boards(WOOD, 'e'), BALL, 'abcdf'),
     # 16-22, balloons: ropes and a basket, over the clouds
     'frame02': ('4a2838 80503c b87c48 e8b468 f4c8b0 e0908c b46480',
                 rope('b', 'c', 'd'), planks('abcd', 'b'), wicker('b', 'c', 'd'),
-                puffs('e', 'f', 'g')),
+                puffs('e', 'f', 'g'), BALL, 'abccd'),
     # 23-29, windmills: light beams and wheat
-    'frame03': ('34181e 7c4238 b8785c ecc08c f8c860 cc8434 7c4428 462028',
+    'frame03': ('34181e 7c4238 b8785c ecc08c f8c860 cc8434 7c4428 462028 fce4bc',
                 planks(WOOD, 'a'), planks(WOOD, 'a'), ropes(planks(WOOD, 'a'), (16, 72)),
-                wheat('e', 'f', 'g', 'h')),
+                wheat('e', 'f', 'g', 'h'), BLOCK, 'abcdi'),
     # 30-36, mountains: pine and rock
-    'frame08': ('2a1420 582a30 84443a b46c48 34203a 5c3450 8c4c60 c47868',
-                log(WOOD, 'a'), log(WOOD, 'a'), wall(log(WOOD, 'a')), rocks('efgh')),
+    'frame08': ('2a1420 582a30 84443a b46c48 34203a 5c3450 8c4c60 c47868 e09468',
+                log(WOOD, 'a'), log(WOOD, 'a'), wall(log(WOOD, 'a')), rocks('efgh'), BLOCK, 'abcdi'),
     # 37-43 and survival, the town: bricks and an awning, over a street
     'frame05': ('241428 5c2838 8c4040 b86450 9c3448 d8a088 401828 2e2440 4c3c60 6c5880 9480a0',
                 bricks('a', 'b', 'c', 'd'), bricks('a', 'b', 'c', 'd'), cloth('e', 'f', 'g'),
-                rocks('hijk', 16)),
+                rocks('hijk', 16), BLOCK, 'abcdf'),
     # 44-50, the lighthouse: its stripes, over the sea
     'frame07': ('381c3c 742c48 b04450 dc7060 4c4470 8c84b0 c8c0dc f4eef8 9088d0 5c58ac 343484 242460',
                 striped(WOOD, 'efgh', 16), planks('efgh', 'b'), ropes(rope('e', 'f', 'g')),
-                waves('h', 'i', 'j', 'l')),
+                waves('h', 'i', 'j', 'l'), BALL, 'abcdh'),
     # 51-57, lanterns: red wood and a tiled roof
-    'frame12': ('30101c 701c28 a83030 dc5c3c f0b848 241838 44306c 6c5098 3c2028 64382c 8c5838',
+    'frame12': ('30101c 701c28 a83030 dc5c3c f0b848 241838 44306c 6c5098 3c2028 64382c 8c5838 ffe8a8',
                 banded(striped(WOOD, WOOD, 16), 'e', 'a'), planks(WOOD, 'e'), roof('f', 'g', 'h'),
-                boards('ijkd', 'i')),
+                boards('ijkd', 'i'), CURVED, 'ajkel'),
     # 58-64, fireflies: trunks, leaves and mushrooms
     'frame09': ('0c1020 1e2848 344070 54669c 142c34 28504c 4c8060 1c2440 2c3858 b85870 f0e0d0',
                 log(WOOD, 'a'), log(WOOD, 'a'), leaves('e', 'f', 'g'),
-                moss(grass('g', 'f', 'i', 'h', 'd'), 'g', 'f', 'j', 'k')),
+                moss(grass('g', 'f', 'i', 'h', 'd'), 'g', 'f', 'j', 'k'), BALL, 'aeffg'),
     # 65-71 and 79-85, snow: logs in the snow
     'frame11': ('141430 343058 54487c 7c6ca0 f4f6ff a8b4e8 6c7cc0 48549c',
                 snowy(log(WOOD, 'a'), 'e', 'f'), snowy(log(WOOD, 'a'), 'e', 'f'),
-                wall(log(WOOD, 'a')), drift('e', 'f', 'g')),
+                wall(log(WOOD, 'a')), drift('e', 'f', 'g'), SNOW, 'abgfe'),
     # 72-78, high mountains: cut stone with snow
     'frame10': ('10163c 2c3a74 4c62a4 7c94d0 f0f6ff b4c8f4 2c3c78 1c2858',
                 snowy(stones(WOOD), 'e', 'f'), snowy(stones(WOOD), 'e', 'f'),
-                rocks(WOOD), drift('e', 'f', 'c')),
+                rocks(WOOD), drift('e', 'f', 'c'), SNOW, 'abcfe'),
     # 86-92, northern lights: ice
     'frame06': ('0c2c44 1c5468 3c8c94 88d0c4 e8fff4 14384c',
-                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD)),
+                ice(WOOD, 'e'), ice(WOOD, 'e'), wall(ice(WOOD, 'e')), rocks(WOOD), CRYSTAL, 'abcde'),
     # 93-99, stars: lines between them
     'frame01': ('0e0e2c 7078dc a8b0f8 f8f8ff 34388c',
                 starry('b', 'c', 'd', 'e'), starry('b', 'c', 'd', 'e'), dots('c', 'd'),
-                sparkling('a', 'b', 'c', 'd')),
+                sparkling('a', 'b', 'c', 'd'), STAR, 'abbcd'),
     # 100, the castle: light stone
     'frame13': ('4a3458 84688c bc9cac f0d4c4 ffe4a0 d8a45c 6c5078',
-                stones(WOOD), stones(WOOD), rocks(WOOD), rocks(WOOD)),
+                stones(WOOD), stones(WOOD), rocks(WOOD), rocks(WOOD), TOWER, 'abcdd'),
 }
 # the game mirrors the right pillar of these. The pieces below and above it are in the picture
 MIRRORED = 'frame00', 'frame01', 'frame06', 'frame07', 'frame10', 'frame12'
@@ -403,7 +423,7 @@ def _rgb(text):
 
 
 def _draw(path, lefts, design, mirrored):
-    colors, post, end, hang, floor = design
+    colors, post, end, hang, floor, top, shades = design
     colors = dict(zip(LETTERS, map(_rgb, colors.split())))
     clear = bytes((255, 0, 255))
     with open(path, 'rb') as f:
@@ -429,6 +449,12 @@ def _draw(path, lefts, design, mirrored):
                 u = x - left
                 put(x, 24 + y, post(u, 24 + y) if u < 8 else
                     right_post(u - 104, 24 + y) if u >= 104 else post(y, u))
+        for side in (left, right):                                      # the tops of the posts
+            for y, line in enumerate(top):
+                for u, c in enumerate(line, -2):
+                    inner = u > 7 if side == left else u < 0
+                    if c != '.' and not (c == ' ' and inner):
+                        put(side + u, 24 + y, '.' if c == ' ' else shades[int(c)])
         for side, pillar in ((left, post), (right, right_post)):
             # the part below 168 is its own piece. the bag covers it, or the other player's
             for y in list(range(168, 184)) + list(range(224, 232)):
